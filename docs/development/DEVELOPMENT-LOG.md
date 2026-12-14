@@ -1,0 +1,51 @@
+# Development Log
+
+## 2026-12-14 — Phase 1 foundation and Personal Finance MVP
+
+### Scope
+
+Built from an empty repository using the seven supplied product documents (copied unchanged into `docs/finance-sandbox/`). Delivered Phase 1 (foundation) and the MVP portion of Phase 2 (Personal Finance). Phases 3+ were intentionally not started; they appear in the app as planned with their phase.
+
+### Work completed
+
+1. **Domain layer** (`src/domain`): integer-cent money and basis-point rates with round-half-even; simulation dates; double-entry ledger with validation, atomic immutable posting, idempotency with request fingerprints, pending/posted/voided lifecycle, compensating reversals, balance projection and reconciliation; transaction processor for 15 command types plus reversal; share positions with average cost; financial snapshot, net worth, cash flow and goals; budgets with ledger-derived actuals; take-home pay and amortization; curriculum (6 divisions, 5 authored lessons, 8 explanations); first-paycheck exercise definition, month simulation and evaluation; progress, achievements and recommendations; fictional seed profile built entirely through the processor.
+2. **Service layer**: `SimulationApi` as the backend boundary (async `ApiResult`), pure state operations (clock advance, budgets, categories), storage repositories with load-time verification and repair, memoised selectors.
+3. **Design system and shell**: "security paper" visual concept with light and dark themes, self-hosted fonts, tokens, 20+ components, three SVG chart types with table views, responsive shell with desktop rail and mobile drawer, simulation notice, skip link, focus management.
+4. **Pages**: Dashboard, Learn (division, lesson), Simulations hub, Banking, Budget, Challenges, First Paycheck exercise (6 steps + results + attempt comparison), My Progress, Settings & account, Not found. Feature pages are lazy-loaded.
+5. **Tests**: unit, integration, UI integration with axe (jsdom), Playwright end-to-end on desktop and mobile with axe WCAG 2.2 AA scans in light and dark themes.
+6. **Documentation**: seven technical documents, four development documents, README.
+
+### Decisions
+
+- In-browser `SimulationApi` + localStorage instead of a backend for the MVP; the API contract is HTTP-ready. Authentication deferred (recorded in KNOWN-ISSUES #1 and the roadmap).
+- No chart, state or UI libraries; charts are small accessible SVG components.
+- Balances are always derived from entries; nothing stores a balance on an account.
+- Loan payments and trades are not reversible by mirror posting (they change side state).
+- The `useAppState` hook subscribes to the whole immutable state and derives during render, so selectors may return fresh arrays without render loops.
+
+### Problems found and fixed during verification
+
+- Render loop (React error #185) when a selector returned a new array from `useSyncExternalStore`'s snapshot — fixed by snapshotting the state object and deriving in render (found by the first screenshot pass).
+- Charts scaled text with a fixed `viewBox`, producing oversized labels on wide single-category charts — charts now draw at measured container width.
+- Simulation notice strip sat outside any landmark (axe `region`) — now a labelled region.
+- Exercise step labels overlapped on mobile — collapsed to "Step n of 6" with 24px targets.
+- Some domain messages printed bare numbers (e.g. "102.77") — now formatted as currency.
+- Saved data from an unsupported version was silently replaced — the learner now sees a notice (with a test).
+- `@axe-core/playwright` pulled a newer `playwright-core` than the pinned test runner, breaking types — pinned via npm `overrides`.
+- Seed checking balance originally overdrew during November activity — opening balance raised to $2,640.
+
+### Verification results (this commit)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 0 warnings |
+| `npm test` (Vitest) | 10 files, 98 tests passed |
+| `npm run build` | Pass; main chunk ≈ 475 kB (150 kB gzip), feature pages split |
+| `npm run test:e2e` (Playwright, desktop + Pixel 7) | 32 tests passed |
+
+Screenshots of every page at 1440×900 and 390×844 were reviewed manually during development.
+
+### Next
+
+See IMPLEMENTATION-ROADMAP "Recommended next tasks".

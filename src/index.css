@@ -1,0 +1,206 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource-variable/source-serif-4';
+@import 'tailwindcss';
+
+/*
+ * Finance Sandbox design tokens. Light = "security paper", dark = "night ledger".
+ * Components reference semantic roles only; themes swap values in one place.
+ */
+:root {
+  color-scheme: light;
+  --paper: #f3f5f2;
+  --surface: #ffffff;
+  --surface-sunken: #e9eeea;
+  --surface-raised: #ffffff;
+  --rule: #d5ddd8;
+  --rule-strong: #b6c2bb;
+  --ink: #18242b;
+  --ink-muted: #4f5f66;
+  --ink-faint: #6b7a80;
+  --primary: #1b4f72;
+  --primary-hover: #153f5b;
+  --primary-soft: #e3edf4;
+  --on-primary: #ffffff;
+  --stamp: #6b3fa0;
+  --stamp-soft: #efe8f7;
+  --positive: #1e7a4f;
+  --positive-soft: #e3f2ea;
+  --negative: #b42318;
+  --negative-soft: #fbe9e7;
+  --warning: #a15c07;
+  --warning-soft: #fcf0dc;
+  --focus: #1b4f72;
+  --rail: #e7ece8;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --guilloche: rgba(27, 79, 114, 0.13);
+  --shadow-raised: 0 1px 2px rgba(24, 36, 43, 0.06), 0 8px 24px rgba(24, 36, 43, 0.08);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0f1a1f;
+  --surface: #15232a;
+  --surface-sunken: #0c1519;
+  --surface-raised: #1b2c34;
+  --rule: #26383f;
+  --rule-strong: #3a4f57;
+  --ink: #e6ede9;
+  --ink-muted: #a9b8b4;
+  --ink-faint: #8a9a97;
+  --primary: #8cc0e6;
+  --primary-hover: #a9d1ee;
+  --primary-soft: #18344a;
+  --on-primary: #0c1a24;
+  --stamp: #c3aef0;
+  --stamp-soft: #2a2140;
+  --positive: #5fcf97;
+  --positive-soft: #143226;
+  --negative: #ff8a7e;
+  --negative-soft: #3a1b1a;
+  --warning: #f0b45a;
+  --warning-soft: #3a2a12;
+  --focus: #8cc0e6;
+  --rail: #121f25;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --guilloche: rgba(140, 192, 230, 0.12);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-faint: var(--ink-faint);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-stamp: var(--stamp);
+  --color-stamp-soft: var(--stamp-soft);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-rail: var(--rail);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+
+  /* Type scale (1.2 minor third, 16px base). */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-4xl: 2.488rem;
+  --text-5xl: 2.986rem;
+
+  /* Radius hierarchy: containers > controls > chips. */
+  --radius-panel: 10px;
+  --radius-control: 6px;
+  --radius-chip: 999px;
+
+  --shadow-raised: var(--shadow-raised);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-enter: enter 240ms var(--ease-out) both;
+  --animate-stamp: stamp 420ms var(--ease-out) both;
+  --animate-flash: flash 1200ms ease-out both;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.35) rotate(-8deg); }
+  60% { opacity: 1; transform: scale(0.96) rotate(-4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+
+@keyframes flash {
+  0% { background-color: var(--primary-soft); }
+  100% { background-color: transparent; }
+}
+
+html {
+  font-size: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html[data-text-size='large'] { font-size: 112.5%; }
+html[data-text-size='larger'] { font-size: 125%; }
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-feature-settings: 'kern';
+}
+
+/* Financial figures always align. */
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Headings and <main> receive programmatic focus for screen-reader context only. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+::selection { background: var(--primary-soft); }
+
+/* Motion: user preference wins; "system" follows the OS. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (forced-colors: active) {
+  .stamp-mark { border: 2px solid CanvasText; }
+}
+
+dialog::backdrop { background: rgba(12, 21, 25, 0.45); }
+dialog[open] { animation: var(--animate-enter); }

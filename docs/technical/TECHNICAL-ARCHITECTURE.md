@@ -1,0 +1,106 @@
+# Technical Architecture
+
+Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP). Sections marked **Planned** describe intended structure that is not built.
+
+Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of the supplied documents). This document records how the current code realises them.
+
+## 1. Stack and why
+
+| Concern | Choice | Reasoning |
+|---|---|---|
+| UI | React 19 + TypeScript (strict, `noUncheckedIndexedAccess`) | Requested stack; strict typing matters for money code. |
+| Build | Vite 8 | Fast dev server, static output that any host can serve. |
+| Styling | Tailwind CSS v4 with CSS-variable design tokens (`src/index.css`) | Tokens defined once, mapped into Tailwind via `@theme inline`; light/dark flip in one place. |
+| Routing | React Router 7 (data router, lazy routes) | Feature pages are code-split; dashboard is in the main bundle. |
+| State | A single immutable `AppState` held by `SimulationApi`, read with `useSyncExternalStore` | No state library needed; immutability gives atomic commits for free. |
+| Persistence | `StateRepository` interface; `LocalStorageRepository` in the browser, `InMemoryRepository` in tests | Keeps the MVP serverless while leaving a seam for a real backend. |
+| Fonts | Self-hosted via `@fontsource` (IBM Plex Sans, Source Serif 4) | No third-party font requests; works offline. |
+| Tests | Vitest + jsdom + Testing Library + axe-core; Playwright + `@axe-core/playwright` | Unit, integration, UI and real-browser accessibility coverage. |
+| Lint | ESLint 9 flat config, typescript-eslint, react-hooks, jsx-a11y | Includes two project rules: no `Math.random` (deterministic simulations) and no direct ledger imports from UI code. |
+
+Dependencies deliberately **not** added: a state-management library, a chart library (charts are small SVG components), a UI kit, a date library, any market-data or banking API. Runtime dependencies are `react`, `react-dom`, `react-router` and the two font packages.
+
+## 2. Layering
+
+```
+src/
+  domain/      Pure TypeScript. No React, no I/O, no clock, no randomness.
+    core/        money (integer cents, basis points, rounding), dates, Result, fingerprint
+    ledger/      account model, double-entry ledger, transaction processor, system accounts
+    holdings/    share positions and cost basis (used by the retirement account)
+    identity/    financial snapshot, net worth, cash flow, goals (read models)
+    budget/      budget plans and planned-vs-actual view
+    paycheck/    take-home pay estimate
+    lending/     amortization
+    learning/    curriculum, explanations, exercise definition/simulation/evaluation, progress
+    scenarios/   fictional seed profile and synthetic price data
+  data/        StateRepository implementations (localStorage, in-memory)
+  services/    AppState shape, operations (pure state transitions), SimulationApi, selectors
+  app/         Providers, router, application shell
+  ui/          Design-system components (no business logic)
+  features/    Pages composed from ui/ components and SimulationApi calls
+  test/        Test setup and helpers
+e2e/           Playwright specs (desktop + mobile)
+```
+
+Rules enforced by code review and lint:
+
+1. **The UI never calculates authoritative balances or posts to the ledger.** `src/features`, `src/ui` and `src/app` cannot import `domain/ledger/ledger` or `domain/ledger/processor` (ESLint `no-restricted-imports`). They call `SimulationApi` methods and read derived values through `services/selectors`.
+2. **The domain is deterministic.** Time comes in as arguments (`PostingContext.today`, `recordedAt`). `Math.random` is banned by lint.
+3. **All money is integer cents.** Rates are integer basis points. See `LEDGER-SPECIFICATION.md`.
+
+## 3. Request flow
+
+```
+Component ──calls──▶ SimulationApi.transfer(input, idempotencyKey)
+                         │  builds a FinancialCommand
+                         ▼
+                   processCommand(ledger, command, ctx)   (domain, pure)
+                         │  validate → build balanced draft → check funds → post
+                         ▼
+                   new AppState (or DomainError)
+                         │  commit = replace state, persist via StateRepository, notify subscribers
+                         ▼
+Component ◀──useAppState(selector)── re-render with derived values
+```
+
+`SimulationApi` is the backend boundary. Every method is `async` and returns `ApiResult<T>` (`{ ok: true, value } | { ok: false, error }`), so it can be replaced by an HTTP client without changing callers. See `API-SPECIFICATION.md`.
+
+## 4. Persistent profile vs. challenge accounts
+
+Implements the "Virtual money: persistent profile plus isolated challenge accounts" recommendation from `06-Roadmap-and-Open-Decisions.md`.
+
+- Every account has `scope: 'profile' | 'challenge' | 'system'`; challenge accounts carry a `challengeId`.
+- The ledger rejects a transaction that mixes profile and challenge accounts, or two different challenges (`SCOPE_VIOLATION`).
+- Read models take a `ScopeFilter`; dashboard figures use `PROFILE_SCOPE`, so challenge activity never changes net worth.
+- Challenge accounts appear in the banking simulator in a separate, collapsed, read-only group labelled "Challenge account · isolated".
+
+## 5. Startup, persistence and integrity
+
+- On load, `SimulationApi` reads the stored state, checks the schema version, runs `verifyOnLoad` (rebuilds the balance projection from posted entries and compares) and reports `restored` / `repaired` status, which the shell surfaces to the learner.
+- If stored data is unreadable, the app starts from the fictional seed and shows an error notice rather than crashing.
+- `Settings & account → Your data` shows a live reconciliation result and offers JSON export, reset, and delete-all.
+
+## 6. Deployment
+
+The build output (`dist/`) is a static single-page app. Any static host works; configure a fallback that serves `index.html` for unknown paths so deep links such as `/simulations/budget` load. No environment variables are required (see README).
+
+## 7. Decisions on open questions
+
+| Open decision (doc 06) | What the MVP does | Recommendation |
+|---|---|---|
+| Positioning: academy + simulators | Learn and Simulations share one ledger; lessons link to practice and practice links back to explanations. | Keep. |
+| Initial audience | Beginner content; guided mode on by default; independent mode in Settings. | Keep; add intermediate tracks with Phase 3. |
+| Simulation style: realistic + overlays | Banking UI resembles a bank app; "Explain" overlays follow the What / Why / How / What can go wrong / Try it pattern. | Keep. |
+| Initial platform: responsive web | Tested at 1440×900 and Pixel 7. | Keep. |
+| Virtual money | Persistent profile + isolated challenge accounts, enforced in the ledger. | Keep. |
+| Market data | No external data. A synthetic price file (`scenarios/marketData.ts`) values two fictional funds and is labelled with provenance. Historical replay is **Planned** for Phase 3 after a licensing review. | Evaluate free/redistributable historical sources (licence terms first) before any integration. |
+| Real money | Out of scope; no payment or bank connections exist. | Keep out of scope. |
+| Progression | Mastery levels from process-based criteria; reasoning questions and written trade-offs are scored. | Keep. |
+| Authentication (Phase 1 item) | **Not implemented.** Profile and progress are local to the browser. | Add a backend (auth, server-side ledger, the same `SimulationApi` contract over HTTP) before any multi-device or classroom feature. Recommend a managed auth provider over building one. |
+
+## 8. Planned (not built)
+
+- Server-side persistence and authentication behind the `SimulationApi` contract.
+- Brokerage, trading, real-estate, corporate-finance and retirement environments (Phases 3–4). The ledger already supports securities buys/sells, dividends, cost basis and realized gains, which the seed uses for a retirement fund, but there is no trading UI.
+- Historical-replay scenario mode.

@@ -1,0 +1,80 @@
+# API Specification
+
+Status: implemented as an in-process service, `SimulationApi` (`src/services/simulationApi.ts`). There is no HTTP server yet. The contract is shaped so it can move behind HTTP unchanged: async methods, serialisable inputs and outputs, explicit idempotency keys, typed errors.
+
+## 1. Conventions
+
+- Every mutating method returns `Promise<ApiResult<T>>`:
+  `{ ok: true, value: T } | { ok: false, error: { code: DomainErrorCode, message: string, field?: string } }`.
+- `message` is written for the learner and is shown as-is; `field` lets forms attach the error to an input.
+- Money is integer cents. Dates are `YYYY-MM-DD` simulation dates.
+- Financial commands take an `idempotencyKey`. Repeating a call with the same key and same input returns the original transaction (`duplicate: true`); the same key with different input returns `IDEMPOTENCY_CONFLICT`.
+- A successful call replaces the state atomically, persists it, then notifies subscribers. A failed call changes nothing.
+
+Error codes: `VALIDATION`, `INVALID_AMOUNT`, `INVALID_DATE`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_CLOSED`, `ACCOUNT_KIND_NOT_ALLOWED`, `INSUFFICIENT_FUNDS`, `CREDIT_LIMIT_EXCEEDED`, `OVERPAYMENT`, `UNBALANCED_TRANSACTION`, `SCOPE_VIOLATION`, `IDEMPOTENCY_CONFLICT`, `TRANSACTION_NOT_FOUND`, `NOT_REVERSIBLE`, `NOT_FOUND`, and others listed in `src/domain/core/result.ts`.
+
+## 2. Reading state
+
+| Member | Returns |
+|---|---|
+| `ready` | Promise resolved once stored state is loaded (or the seed is created). |
+| `getState()` | Current immutable `AppState`. |
+| `getStatus()` | `{ kind: 'loading' } \| { kind: 'ready', restored, repaired } \| { kind: 'error', message }` |
+| `getPersistError()` | Last storage write error, if any (e.g. storage full). |
+| `subscribe(listener)` | Unsubscribe function. |
+| `reconcile()` | `ReconciliationReport` for the current ledger. |
+| `exportData()` | JSON string: notice, export time, reconciliation report and full state. |
+
+Derived values are read through memoised selectors in `src/services/selectors.ts` (`selectSnapshot`, `selectCashFlow`, `selectBudgetView`, `selectSkills`, …), never recomputed in components.
+
+## 3. Banking (profile accounts)
+
+| Method | Input | Result |
+|---|---|---|
+| `deposit` | `{ accountId, amount, description? }`, key | `TransactionResult` |
+| `withdraw` | `{ accountId, toAccountId, amount, description? }`, key | |
+| `transfer` | `{ fromAccountId, toAccountId, amount, description? }`, key | |
+| `recordIncome` | `{ accountId, amount, payer?, description? }`, key | |
+| `recordExpense` | `{ fromAccountId, amount, categoryAccountId, payee, description? }`, key | |
+| `payBill` | `{ fromAccountId, amount, categoryAccountId, payee, scheduledDate? }`, key | pending if the date is after today |
+| `payCreditCard` | `{ fromAccountId, cardAccountId, amount }`, key | |
+| `payLoan` | `{ fromAccountId, loanAccountId, amount }`, key | principal/interest split in `transaction.details` |
+| `reverseTransaction` | `{ transactionId, reason }`, key | the new reversal transaction |
+| `cancelScheduled` | `transactionId` | the voided transaction |
+
+`TransactionResult` = `{ transaction: LedgerTransaction, duplicate: boolean }`. The first successful banking transaction records the `first-banking-transaction` milestone.
+
+## 4. Clock
+
+`advanceClock(target)` → `ClockAdvanceSummary { from, to, posted[], settled[], returned[] }`. Forward only, at most 92 days.
+
+## 5. Budget
+
+| Method | Notes |
+|---|---|
+| `setBudgetLine(month, categoryId, amount)` | Creates the month's plan if needed (copying the latest earlier plan). Records `budget-planned` for the current month. |
+| `setPlannedIncome(month, amount)` | |
+| `startBudgetPlan(month)` | Copies the most recent earlier plan into an empty month. No-op if a plan exists. |
+| `createBudgetCategory({ name, group })` | `group` is `needs` or `wants`; creates a `cat:custom-*` expense account. Names must be unique, 2–40 characters. |
+
+## 6. Learning
+
+| Method | Notes |
+|---|---|
+| `startLesson(lessonId)` | Idempotent. |
+| `answerLessonCheck(lessonId, optionId)` | `{ correct, feedback }`; first answer is kept as evidence. |
+| `completeLesson(lessonId)` | Idempotent. |
+| `recordMilestone(id)` | One-time; keeps the first timestamp. |
+| `submitFirstPaycheck(submission, startedAt)` | Simulates the month in new challenge accounts, evaluates it and stores an `ExerciseAttempt`. |
+
+## 7. Settings and data
+
+| Method | Notes |
+|---|---|
+| `updateSettings(patch)` | |
+| `updateProfile({ displayName?, experienceLevel? })` | Display name 1–40 characters. |
+| `resetSimulation({ everything? })` | Restores the fictional seed. Without `everything`, the display name and settings are kept; with it, stored data is cleared first. |
+
+## 8. Planned HTTP mapping
+
+When a backend is added, each method maps to one endpoint (e.g. `POST /v1/transfers` with an `Idempotency-Key` header), authenticated per user, with the domain layer running server-side. The UI already treats every call as asynchronous and fallible.

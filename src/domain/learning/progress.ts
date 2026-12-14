@@ -1,0 +1,198 @@
+/**
+ * Learning progress projections: skill mastery, achievements and
+ * recommendations are derived from recorded lesson progress and attempts,
+ * so they can never disagree with the learner's history.
+ */
+import type { LedgerState } from '../ledger/types';
+import { DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSONS, getLesson, lessonsForModule } from './curriculum';
+import type { Evaluation, MasteryLevel } from './exercises/evaluateFirstPaycheck';
+import type { FirstPaycheckSubmission } from './exercises/firstPaycheck';
+import type { MonthOutcome } from './exercises/simulateMonth';
+import type { SkillId } from './types';
+
+export interface LessonProgress {
+  status: 'in_progress' | 'completed';
+  startedAt: string;
+  completedAt?: string;
+  checkAnswer?: string;
+  checkCorrect?: boolean;
+}
+
+export interface ExerciseAttempt {
+  id: string;
+  exerciseId: string;
+  exerciseVersion: number;
+  number: number;
+  challengeId: string;
+  startedAt: string;
+  submittedAt: string;
+  submission: FirstPaycheckSubmission;
+  evaluation: Evaluation;
+  outcome: MonthOutcome;
+}
+
+export interface LearningState {
+  lessons: Record<string, LessonProgress>;
+  attempts: ExerciseAttempt[];
+  /** One-time learner events used for achievements, e.g. "viewed-ledger-entries". */
+  milestones: Record<string, string>;
+}
+
+export function emptyLearningState(): LearningState {
+  return { lessons: {}, attempts: [], milestones: {} };
+}
+
+export const SKILLS: Record<SkillId, { label: string; description: string }> = {
+  'income-literacy': { label: 'Income literacy', description: 'Understanding gross pay, deductions and take-home pay.' },
+  'budget-construction': { label: 'Budget construction', description: 'Building a complete plan that gives every dollar a job.' },
+  'cash-flow': { label: 'Cash-flow management', description: 'Keeping outflows within income.' },
+  saving: { label: 'Saving & emergency planning', description: 'Directing money to savings and sizing an emergency fund.' },
+  'debt-prioritization': { label: 'Debt & prioritization', description: 'Covering obligations first and weighing trade-offs.' },
+  'financial-reasoning': { label: 'Financial reasoning', description: 'Explaining the trade-offs behind decisions.' },
+  'banking-operations': { label: 'Banking operations', description: 'Using accounts, balances and transactions correctly.' },
+};
+
+export interface SkillMastery {
+  skill: SkillId;
+  label: string;
+  description: string;
+  /** 0–100, from the best evidence available. */
+  percent: number;
+  level: MasteryLevel;
+  evidence: string[];
+  hasEvidence: boolean;
+}
+
+function levelForPercent(percent: number): MasteryLevel {
+  if (percent >= 92) return 'mastered';
+  if (percent >= 80) return 'proficient';
+  if (percent >= 60) return 'developing';
+  return 'not_yet';
+}
+
+export function computeSkillMastery(state: LearningState, ledger?: LedgerState): SkillMastery[] {
+  const evidence = new Map<SkillId, { scores: number[]; notes: string[] }>();
+  const add = (skill: SkillId, percent: number, note: string) => {
+    const entry = evidence.get(skill) ?? { scores: [], notes: [] };
+    entry.scores.push(percent);
+    entry.notes.push(note);
+    evidence.set(skill, entry);
+  };
+  for (const [lessonId, progress] of Object.entries(state.lessons)) {
+    const lesson = getLesson(lessonId);
+    if (!lesson?.check || progress.checkCorrect === undefined) continue;
+    add(lesson.check.skill, progress.checkCorrect ? 70 : 30, `Knowledge check: ${lesson.title}`);
+  }
+  // Skills shared by several criteria (e.g. saving) combine scores within an attempt.
+  for (const attempt of state.attempts) {
+    const bySkill = new Map<SkillId, { score: number; max: number }>();
+    for (const c of attempt.evaluation.criteria) {
+      const agg = bySkill.get(c.skill) ?? { score: 0, max: 0 };
+      bySkill.set(c.skill, { score: agg.score + c.score, max: agg.max + c.max });
+    }
+    for (const [skill, agg] of bySkill) add(skill, Math.round((agg.score / agg.max) * 100), `Exercise attempt ${attempt.number}`);
+    for (const r of attempt.evaluation.reasoning) {
+      if (r.questionId === 'gross-net') add('income-literacy', r.correct ? 100 : 30, `Exercise attempt ${attempt.number}: gross vs. net question`);
+    }
+  }
+  if (ledger && Object.keys(state.milestones).includes('first-banking-transaction')) {
+    add('banking-operations', state.milestones['viewed-ledger-entries'] ? 85 : 65, 'Banking simulator activity');
+  }
+  return (Object.keys(SKILLS) as SkillId[]).map((skill) => {
+    const entry = evidence.get(skill);
+    const percent = entry ? Math.max(...entry.scores) : 0;
+    return { skill, ...SKILLS[skill], percent, level: levelForPercent(percent), evidence: entry?.notes ?? [], hasEvidence: Boolean(entry) };
+  });
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  earnedAt?: string;
+}
+
+export function computeAchievements(state: LearningState): Achievement[] {
+  const attempts = state.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
+  const moduleLessons = lessonsForModule(FIRST_PAYCHECK_MODULE_ID).map((l) => l.id);
+  const lastCompleted = moduleLessons.map((id) => state.lessons[id]).every((p) => p?.status === 'completed')
+    ? moduleLessons.map((id) => state.lessons[id]!.completedAt!).sort().at(-1)
+    : undefined;
+  const balanced = attempts.find((a) => a.evaluation.plan.surplus >= 0 && a.submission.allocations.debt >= 0 && a.evaluation.criteria.find((c) => c.id === 'cash_flow')?.score === 20);
+  const resilient = attempts.find((a) => a.outcome.surpriseCoveredBy === 'savings');
+  const proficient = attempts.find((a) => a.evaluation.passed);
+  const improved = attempts.find((a, i) => i > 0 && attempts.slice(0, i).every((prev) => prev.evaluation.score < a.evaluation.score));
+  const list: Achievement[] = [
+    { id: 'first-transaction', title: 'First transaction', description: 'Completed your first simulated banking transaction.', earnedAt: state.milestones['first-banking-transaction'] },
+    { id: 'ledger-explorer', title: 'Ledger explorer', description: 'Inspected the balanced debit and credit entries behind a transaction.', earnedAt: state.milestones['viewed-ledger-entries'] },
+    { id: 'budget-builder', title: 'Budget builder', description: 'Planned a month in the budgeting simulator.', earnedAt: state.milestones['budget-planned'] },
+    { id: 'module-complete', title: 'Paycheck fundamentals', description: 'Completed every lesson in “Managing Your First Paycheck”.', earnedAt: lastCompleted },
+    { id: 'balanced-plan', title: 'Balanced plan', description: 'Submitted a plan that fits within take-home pay.', earnedAt: balanced?.submittedAt },
+    { id: 'resilient', title: 'Shock absorber', description: 'Covered an unexpected expense entirely from emergency savings.', earnedAt: resilient?.submittedAt },
+    { id: 'proficient', title: 'Proficient planner', description: 'Demonstrated proficiency in the first-paycheck exercise.', earnedAt: proficient?.submittedAt },
+    { id: 'reflective', title: 'Reflect and improve', description: 'Improved on a previous attempt after reviewing feedback.', earnedAt: improved?.submittedAt },
+  ];
+  return list.map((a) => (a.earnedAt ? a : { id: a.id, title: a.title, description: a.description }));
+}
+
+export interface Recommendation {
+  id: string;
+  title: string;
+  description: string;
+  to: string;
+  kind: 'lesson' | 'exercise' | 'simulation' | 'review';
+}
+
+export function computeRecommendations(state: LearningState, context: { hasBudgetThisMonth: boolean }): Recommendation[] {
+  const recs: Recommendation[] = [];
+  const pathLessons = lessonsForModule(FIRST_PAYCHECK_MODULE_ID);
+  const nextLesson = pathLessons.find((l) => state.lessons[l.id]?.status !== 'completed');
+  if (nextLesson) {
+    recs.push({ id: `lesson-${nextLesson.id}`, title: nextLesson.title, description: nextLesson.summary, to: `/learn/lesson/${nextLesson.id}`, kind: 'lesson' });
+  }
+  const attempts = state.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
+  const best = attempts.reduce<ExerciseAttempt | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
+  if (!attempts.length) {
+    recs.push({ id: 'exercise-first-paycheck', title: 'Challenge: Managing Your First Paycheck', description: nextLesson ? 'Available any time — the lessons will make it easier.' : 'Put the lessons into practice with a $65,000 salary scenario.', to: '/challenges/first-paycheck', kind: 'exercise' });
+  } else if (best && !best.evaluation.passed) {
+    const weakest = [...best.evaluation.criteria].sort((x, y) => x.score / x.max - y.score / y.max)[0]!;
+    recs.push({ id: 'retry-first-paycheck', title: 'Retry: Managing Your First Paycheck', description: `Best score ${best.evaluation.score}/100. Focus on ${weakest.label.toLowerCase()}.`, to: '/challenges/first-paycheck', kind: 'exercise' });
+  } else if (best) {
+    recs.push({ id: 'review-first-paycheck', title: 'Compare an alternative plan', description: 'Try a different housing or transportation choice and compare outcomes side by side.', to: '/challenges/first-paycheck', kind: 'review' });
+  }
+  if (!state.lessons['pf-accounts-ledger'] || state.lessons['pf-accounts-ledger'].status !== 'completed') {
+    recs.push({ id: 'lesson-pf-accounts-ledger', title: 'Your accounts and the ledger', description: 'Learn how posted and available balances work.', to: '/learn/lesson/pf-accounts-ledger', kind: 'lesson' });
+  }
+  if (!context.hasBudgetThisMonth) {
+    recs.push({ id: 'plan-budget', title: 'Plan this month’s budget', description: 'Set planned amounts and compare them with actual simulated spending.', to: '/simulations/budget', kind: 'simulation' });
+  }
+  if (!state.milestones['first-banking-transaction']) {
+    recs.push({ id: 'banking', title: 'Move money in the banking simulator', description: 'Transfer to savings or pay a bill, then inspect the ledger entries.', to: '/simulations/banking', kind: 'simulation' });
+  }
+  return recs.slice(0, 4);
+}
+
+export interface DivisionProgress {
+  divisionId: string;
+  title: string;
+  status: 'available' | 'planned';
+  lessonsCompleted: number;
+  lessonsTotal: number;
+}
+
+export function divisionProgress(state: LearningState): DivisionProgress[] {
+  return DIVISIONS.map((d) => {
+    const lessonIds = d.modules.flatMap((m) => m.lessonIds);
+    return {
+      divisionId: d.id,
+      title: d.title,
+      status: d.status,
+      lessonsCompleted: lessonIds.filter((id) => state.lessons[id]?.status === 'completed').length,
+      lessonsTotal: lessonIds.length,
+    };
+  });
+}
+
+export function completedLessonCount(state: LearningState): number {
+  return LESSONS.filter((l) => state.lessons[l.id]?.status === 'completed').length;
+}

@@ -1,0 +1,41 @@
+import { createBrowserRouter, RouterProvider, type RouteObject } from 'react-router';
+import { ToastProvider } from '@/ui/Toast';
+import type { SimulationApi } from '@/services/simulationApi';
+import { AppShell } from './AppShell';
+import { SimulationProvider } from './SimulationProvider';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { NotFoundPage } from '@/features/shared/NotFoundPage';
+
+export const routes: RouteObject[] = [
+  {
+    path: '/',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      // Feature pages are code-split; the dashboard ships in the main bundle.
+      { path: 'learn', lazy: async () => ({ Component: (await import('@/features/learn/LearnPage')).LearnPage }) },
+      { path: 'learn/division/:divisionId', lazy: async () => ({ Component: (await import('@/features/learn/DivisionPage')).DivisionPage }) },
+      { path: 'learn/lesson/:lessonId', lazy: async () => ({ Component: (await import('@/features/learn/LessonPage')).LessonPage }) },
+      { path: 'simulations', lazy: async () => ({ Component: (await import('@/features/simulations/SimulationsPage')).SimulationsPage }) },
+      { path: 'simulations/banking', lazy: async () => ({ Component: (await import('@/features/banking/BankingPage')).BankingPage }) },
+      { path: 'simulations/budget', lazy: async () => ({ Component: (await import('@/features/budget/BudgetPage')).BudgetPage }) },
+      { path: 'challenges', lazy: async () => ({ Component: (await import('@/features/challenges/ChallengesPage')).ChallengesPage }) },
+      { path: 'challenges/first-paycheck', lazy: async () => ({ Component: (await import('@/features/challenges/FirstPaycheckPage')).FirstPaycheckPage }) },
+      { path: 'progress', lazy: async () => ({ Component: (await import('@/features/progress/ProgressPage')).ProgressPage }) },
+      { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/SettingsPage')).SettingsPage }) },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+];
+
+const router = createBrowserRouter(routes);
+
+export function App({ api }: { api?: SimulationApi }) {
+  return (
+    <SimulationProvider api={api}>
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
+    </SimulationProvider>
+  );
+}

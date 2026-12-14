@@ -1,0 +1,170 @@
+/**
+ * Pure state transitions for the application. Each takes an AppState and
+ * returns a new AppState (or an error). The SimulationApi wraps these with
+ * persistence and change notification.
+ */
+import { addDays, compareDates, daysBetween, endOfMonth, isSimDate, monthKey, type SimDate } from '@/domain/core/dates';
+import { daysInMonth } from '@/domain/core/dates';
+import { simpleInterest, type Cents } from '@/domain/core/money';
+import { fail, ok, type Result } from '@/domain/core/result';
+import { classForKind } from '@/domain/ledger/accounts';
+import { computeBalances, openAccount, rebuildProjection, reconcile, type PostingContext } from '@/domain/ledger/ledger';
+import { processCommand, settleDuePending, type FinancialCommand } from '@/domain/ledger/processor';
+import type { LedgerTransaction } from '@/domain/ledger/types';
+import { planForMonth, setPlanLine, slugify, type BudgetCategory, type BudgetGroup } from '@/domain/budget/budget';
+import { createProfileSeed, PROFILE_ACCOUNTS, SEED_VERSION } from '@/domain/scenarios/profileSeed';
+import { emptyLearningState } from '@/domain/learning/progress';
+import { estimateTakeHome } from '@/domain/paycheck/takeHome';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent } from './appState';
+
+export function createInitialState(now: string): AppState {
+  const seed = createProfileSeed(now);
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    seedVersion: SEED_VERSION,
+    clock: { today: seed.today },
+    ledger: seed.ledger,
+    budget: seed.budget,
+    goals: seed.goals,
+    recurring: [
+      {
+        id: 'payroll',
+        description: 'Payroll deposit',
+        payer: 'Brightpath Analytics (fictional employer)',
+        accountId: PROFILE_ACCOUNTS.checking,
+        amount: estimateTakeHome(65_000_00).netPerPaycheck,
+        anchorDate: '2026-11-14',
+        everyDays: 14,
+      },
+    ],
+    learning: emptyLearningState(),
+    profile: { displayName: 'Learner', experienceLevel: 'beginner', createdAt: now },
+    settings: { ...DEFAULT_SETTINGS },
+    audit: [{ id: 'audit-1', at: now, simDate: seed.today, type: 'profile.created', summary: 'Simulated financial profile created with fictional seed data' }],
+  };
+}
+
+export function appendAudit(state: AppState, at: string, type: string, summary: string): AppState {
+  const event: AuditEvent = { id: `audit-${state.audit.length + 1}`, at, simDate: state.clock.today, type, summary };
+  return { ...state, audit: [...state.audit.slice(-499), event] };
+}
+
+export function postCommand(state: AppState, command: FinancialCommand, now: string): Result<{ state: AppState; transaction: LedgerTransaction; duplicate: boolean }> {
+  const ctx: PostingContext = { recordedAt: now, today: state.clock.today };
+  const result = processCommand(state.ledger, command, ctx);
+  if (!result.ok) return result;
+  return ok({ state: { ...state, ledger: result.value.ledger }, transaction: result.value.transaction, duplicate: result.value.duplicate });
+}
+
+export interface ClockAdvanceSummary {
+  from: SimDate;
+  to: SimDate;
+  settled: LedgerTransaction[];
+  returned: LedgerTransaction[];
+  posted: LedgerTransaction[];
+}
+
+/**
+ * Moves the simulation clock forward one day at a time, posting due
+ * scheduled payments, recurring income and month-end savings interest.
+ * Each automatic posting has a deterministic idempotency key.
+ */
+export function advanceClock(state: AppState, target: SimDate, now: string): Result<{ state: AppState; summary: ClockAdvanceSummary }> {
+  if (!isSimDate(target)) return fail('INVALID_DATE', 'Choose a valid date');
+  const from = state.clock.today;
+  const days = daysBetween(from, target);
+  if (days <= 0) return fail('INVALID_DATE', 'The simulation can only move forward in time');
+  if (days > 92) return fail('INVALID_DATE', 'Advance at most 92 days at a time');
+  let ledger = state.ledger;
+  const summary: ClockAdvanceSummary = { from, to: target, settled: [], returned: [], posted: [] };
+  const post = (command: FinancialCommand, today: SimDate) => {
+    const result = processCommand(ledger, command, { recordedAt: now, today });
+    if (result.ok && !result.value.duplicate) {
+      ledger = result.value.ledger;
+      summary.posted.push(result.value.transaction);
+    }
+  };
+  for (let i = 1; i <= days; i += 1) {
+    const today = addDays(from, i);
+    for (const rule of state.recurring) {
+      const offset = daysBetween(rule.anchorDate, today);
+      if (offset >= 0 && offset % rule.everyDays === 0) {
+        post({ kind: 'income', accountId: rule.accountId, amount: rule.amount, payer: rule.payer, description: rule.description, date: today, idempotencyKey: `recurring:${rule.id}:${today}`, source: { context: 'system' } }, today);
+      }
+    }
+    const settlement = settleDuePending(ledger, { recordedAt: now, today });
+    ledger = settlement.ledger;
+    summary.settled.push(...settlement.settled);
+    summary.returned.push(...settlement.returned);
+    if (today === endOfMonth(monthKey(today))) {
+      const balances = computeBalances(ledger);
+      for (const account of Object.values(ledger.accounts)) {
+        if (account.scope !== 'profile' || account.terms?.type !== 'deposit' || account.terms.apyBps <= 0) continue;
+        const amount = simpleInterest(Math.max(0, balances[account.id]?.posted ?? 0), account.terms.apyBps, daysInMonth(monthKey(today)));
+        if (amount > 0) {
+          post({ kind: 'interest_earned', accountId: account.id, amount, description: `Monthly interest (${(account.terms.apyBps / 100).toFixed(2)}% APY, simplified)`, date: today, idempotencyKey: `interest:${account.id}:${monthKey(today)}`, source: { context: 'system' } }, today);
+        }
+      }
+    }
+  }
+  let next: AppState = { ...state, ledger, clock: { today: target } };
+  next = appendAudit(next, now, 'clock.advanced', `Simulation advanced from ${from} to ${target}: ${summary.posted.length} automatic postings, ${summary.settled.length} scheduled payments settled, ${summary.returned.length} returned`);
+  return ok({ state: next, summary });
+}
+
+export function setBudgetLine(state: AppState, month: string, categoryId: string, amount: Cents, now: string): Result<AppState> {
+  if (!Number.isSafeInteger(amount) || amount < 0) return fail('INVALID_AMOUNT', 'Planned amounts must be zero or more', 'amount');
+  if (!state.budget.categories.some((c) => c.id === categoryId)) return fail('NOT_FOUND', 'Unknown budget category');
+  const plan = setPlanLine(planForMonth(state.budget, month, now), categoryId, amount, now);
+  return ok({ ...state, budget: { ...state.budget, plans: { ...state.budget.plans, [month]: plan } } });
+}
+
+export function setPlannedIncome(state: AppState, month: string, amount: Cents, now: string): Result<AppState> {
+  if (!Number.isSafeInteger(amount) || amount < 0) return fail('INVALID_AMOUNT', 'Planned income must be zero or more', 'amount');
+  const plan = { ...planForMonth(state.budget, month, now), plannedIncome: amount, updatedAt: now };
+  return ok({ ...state, budget: { ...state.budget, plans: { ...state.budget.plans, [month]: plan } } });
+}
+
+/** Starts a month's plan by copying the most recent earlier plan (or an empty plan if none exists). */
+export function startBudgetPlan(state: AppState, month: string, now: string): Result<AppState> {
+  if (state.budget.plans[month]) return ok(state);
+  return ok({ ...state, budget: { ...state.budget, plans: { ...state.budget.plans, [month]: planForMonth(state.budget, month, now) } } });
+}
+
+/** Creates a custom spending category, backed by its own ledger expense account. */
+export function createBudgetCategory(state: AppState, input: { name: string; group: Extract<BudgetGroup, 'needs' | 'wants'> }): Result<{ state: AppState; category: BudgetCategory }> {
+  const name = input.name.trim();
+  if (name.length < 2) return fail('VALIDATION', 'Enter a category name of at least 2 characters', 'name');
+  if (name.length > 40) return fail('VALIDATION', 'Keep category names under 40 characters', 'name');
+  if (state.budget.categories.some((c) => c.name.toLowerCase() === name.toLowerCase())) return fail('VALIDATION', 'A category with this name already exists', 'name');
+  const slug = slugify(name) || 'category';
+  let id = `custom-${slug}`;
+  let suffix = 2;
+  while (state.budget.categories.some((c) => c.id === id)) id = `custom-${slug}-${suffix++}`;
+  const accountId = `cat:${id}`;
+  const opened = openAccount(state.ledger, {
+    id: accountId, name, class: classForKind('expense'), kind: 'expense', scope: 'system', status: 'open', currency: 'USD', openedOn: '2026-01-01', category: id,
+  });
+  if (!opened.ok) return opened;
+  const category: BudgetCategory = { id, name, group: input.group, target: { type: 'spending', accountId }, builtIn: false };
+  return ok({ state: { ...state, ledger: opened.value, budget: { ...state.budget, categories: [...state.budget.categories, category] } }, category });
+}
+
+/** Verifies the ledger on load; repairs only the derived projection, never history. */
+export function verifyOnLoad(state: AppState): { state: AppState; repaired: boolean; ok: boolean } {
+  const report = reconcile(state.ledger);
+  if (report.ok) return { state, repaired: false, ok: true };
+  const onlyProjection = report.issues.every((i) => i.kind === 'projection_mismatch');
+  if (onlyProjection) return { state: { ...state, ledger: rebuildProjection(state.ledger) }, repaired: true, ok: true };
+  return { state, repaired: false, ok: false };
+}
+
+export function isPersistedState(value: unknown): value is AppState {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Partial<AppState>;
+  return v.schemaVersion === SCHEMA_VERSION && !!v.ledger && !!v.clock && isSimDate(v.clock.today) && !!v.budget && !!v.learning && !!v.settings && !!v.profile;
+}
+
+export function isFutureOrToday(date: SimDate, today: SimDate): boolean {
+  return compareDates(date, today) >= 0;
+}
