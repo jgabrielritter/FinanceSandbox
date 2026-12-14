@@ -254,38 +254,59 @@ export type CardCharge =
   | { kind: 'late_fee'; cardId: AccountId; month: MonthKey; amount: Cents; date: SimDate; idempotencyKey: string; description: string };
 
 /**
+ * The day a cycle's interest is decided: the day after it closes, or, when the
+ * previous statement is due later than that (only the first cycle of a card
+ * opened mid-month), the day after that due date, so a payment in full made on
+ * time always keeps the grace period.
+ */
+export function interestDecisionDay(statement: Pick<CardStatement, 'close'>, previous: Pick<CardStatement, 'due'>): SimDate {
+  return addDays(compareDates(previous.due, statement.close) > 0 ? previous.due : statement.close, 1);
+}
+
+/** Late-fee key. The carried-in statement of a card opened mid-month shares its month with the first cycle, so it gets its own suffix. */
+function lateFeeKey(cardId: AccountId, statement: CardStatement, policy: CardPolicy): string {
+  const shared = statement.carriedIn && statement.month === monthKey(policy.openedOn);
+  return `card-late-fee:${cardId}:${statement.month}${shared ? ':opening' : ''}`;
+}
+
+/**
  * Charges the issuer posts when the simulation reaches `today`: interest for a
- * cycle that closed yesterday, and a late fee for a statement whose due date
- * was yesterday and whose minimum was not paid. The caller posts them through
- * the transaction processor; idempotency keys make re-running safe.
+ * cycle whose interest is decided today (normally the day after it closes,
+ * dated the closing day), and a late fee for a statement whose due date was
+ * yesterday and whose minimum was not paid. The caller posts them through the
+ * transaction processor; idempotency keys make re-running safe. Zero amounts
+ * are never returned.
  */
 export function dueCardCharges(ledger: LedgerState, cardId: AccountId, today: SimDate): CardCharge[] {
   const policy = cardPolicy(ledger.accounts[cardId]);
   if (!policy || ledger.accounts[cardId]?.status !== 'open') return [];
   const charges: CardCharge[] = [];
   const yesterday = addDays(today, -1);
-  const statements = cardStatements(ledger, cardId, yesterday);
+  // Every statement that has closed by yesterday, with payments now on the ledger.
+  const statements = cardStatements(ledger, cardId, today);
 
-  // Interest for the cycle that closed yesterday (today is the first day of a month).
-  const closedMonth = monthKey(yesterday);
-  if (yesterday === endOfMonth(closedMonth) && compareDates(policy.openedOn, yesterday) <= 0 && statements.length) {
-    const amount = cycleInterest(ledger, policy, cycleFor(closedMonth, policy), statements.at(-1)!);
-    if (amount > 0) {
-      charges.push({
-        kind: 'interest', cardId, month: closedMonth, amount, date: yesterday,
-        idempotencyKey: interestKey(cardId, closedMonth),
-        description: `Interest charged (${formatPercentFromBps(policy.aprBps, 2)} APR on the average daily balance)`,
-      });
-    }
+  for (let n = 1; n < statements.length; n += 1) {
+    const statement = statements[n]!;
+    const previous = statements[n - 1]!;
+    if (interestDecisionDay(statement, previous) !== today) continue;
+    const amount = cycleInterest(ledger, policy, cycleFor(statement.month, policy), previous);
+    if (amount <= 0) continue;
+    // Decided at the close: part of that statement. Decided later: it appears on the next statement.
+    const date = yesterday === statement.close ? statement.close : today;
+    charges.push({
+      kind: 'interest', cardId, month: statement.month, amount, date,
+      idempotencyKey: interestKey(cardId, statement.month),
+      description: `Interest charged (${formatPercentFromBps(policy.aprBps, 2)} APR on the average daily balance)`,
+    });
   }
 
-  // Late fee for a statement due yesterday, using payments now on the ledger.
-  const asOfToday = cardStatements(ledger, cardId, today);
-  const dueYesterday = asOfToday.find((s) => s.due === yesterday);
-  if (dueYesterday && dueYesterday.closingBalance > 0 && dueYesterday.paidByDue < dueYesterday.minimumDue) {
+  // Late fee for a statement due yesterday.
+  const dueYesterday = statements.find((s) => s.due === yesterday);
+  const fee = dueYesterday ? Math.min(policy.lateFee, dueYesterday.minimumDue) : 0;
+  if (dueYesterday && dueYesterday.closingBalance > 0 && dueYesterday.paidByDue < dueYesterday.minimumDue && fee > 0) {
     charges.push({
-      kind: 'late_fee', cardId, month: dueYesterday.month, amount: Math.min(policy.lateFee, dueYesterday.minimumDue), date: today,
-      idempotencyKey: `card-late-fee:${cardId}:${dueYesterday.month}`,
+      kind: 'late_fee', cardId, month: dueYesterday.month, amount: fee, date: today,
+      idempotencyKey: lateFeeKey(cardId, dueYesterday, policy),
       description: `Late fee: minimum payment for the ${dueYesterday.carriedIn ? 'opening' : dueYesterday.month} statement not received by the due date`,
     });
   }

@@ -56,10 +56,10 @@ Posting is **atomic by construction**: `recordTransaction` returns a new `Ledger
 | bill_payment | Dr category / Cr bank account | Future date ⇒ `pending`; checks available balance |
 | credit_card_payment | Dr card / Cr bank account | Cannot exceed amount owed (`OVERPAYMENT`) |
 | loan_payment | Dr loan (principal) + Dr `sys:expense:interest` / Cr bank account | Interest accrues simple daily since `interestPaidThrough`; payment must cover accrued interest; remainder reduces principal; `interestPaidThrough` advances; payoff cap |
-| interest_earned / charged, fee, dividend | income/expense vs. account | |
+| interest_earned / charged, fee, dividend | income/expense vs. account | Issuer interest and fees on a card are charged even past the credit limit, as real issuers do; refusing them would let a maxed-out card escape its charges. A fee on a cash account cannot overdraw it. |
 | investment_buy / sell | cash vs. securities at cost; realized gain/loss to `sys:income:gains` / `sys:expense:losses` | Average-cost basis; cannot sell more than held |
 
-No overdrafts: outflows from asset accounts are checked against the **available** balance (`INSUFFICIENT_FUNDS`).
+No overdrafts: outflows from asset accounts are checked against the **available** balance (`INSUFFICIENT_FUNDS`). Because scheduling a payment reserves the money (it lowers the available balance), nothing can spend it first; the property tests confirm that a scheduled payment is never returned at settlement while this rule holds.
 
 ## 4. Pending vs. posted
 
@@ -72,6 +72,8 @@ No overdrafts: outflows from asset accounts are checked against the **available*
 ## 5. Reversals
 
 Posted transactions are never edited or deleted. `reverse` posts a new `reversal` transaction whose entries mirror the original, linked by `reversalOf`. A transaction can be reversed at most once. Types that cannot be reversed this way (`opening_balance`, `loan_payment`, `investment_buy`, `investment_sell`, `reversal`) are rejected with an explanation, because unwinding them would need to restore side state (loan interest date, cost basis) that a mirror posting cannot express. Charges posted by the simulated issuer or bank (`interest_charged`, `interest_earned`, `fee`) are also not reversible: they are part of the statement record, and a learner undoing a late fee would make the statement disagree with what was charged.
+
+A reversal passes the same funds rules as new activity: it cannot overdraw a cash account (`INSUFFICIENT_FUNDS`, "Reversal would overdraw the account") or put a card past its limit (`CREDIT_LIMIT_EXCEEDED`, "Reversal would take the card past its credit limit"). The second case only arises when issuer charges hold a card over its limit and the learner undoes a payment (KNOWN-ISSUES #21).
 
 ## 6. Idempotency
 

@@ -5,6 +5,7 @@ import { processCommand, reverse, type CommandInput, type FinancialCommand } fro
 import { SPENDING_CATEGORIES, SYS } from '../ledger/systemAccounts';
 import type { LedgerState } from '../ledger/types';
 import { account, baseLedger, key } from '../testing/fixtures';
+import { CARD as SCENARIO_CARD, runDayByDay, type CardScenario } from '../testing/cardScenario';
 import { cardStatements, dueCardCharges, minimumPaymentFor, projectPayoff, utilization, type CardPolicy } from './statements';
 
 /*
@@ -137,5 +138,61 @@ describe('minimum payments, utilization and payoff', () => {
     expect(projectPayoff(dollars(1000), 2400, { type: 'minimum', policy })).toMatchObject({ months: 43, totalInterest: 49761 });
     // A payment below the monthly interest never pays the balance off.
     expect(projectPayoff(dollars(1000), 2400, { type: 'fixed', amount: dollars(10) }).months).toBeNull();
+  });
+});
+
+/*
+ * Regressions found by the property tests (statements.property.test.ts),
+ * pinned as hand-checked examples so they stay fixed whatever seeds run.
+ */
+describe('statement edge cases found by property tests', () => {
+  const issuer = (ledger: LedgerState) => ledger.transactions
+    .filter((t) => t.type === 'interest_charged' || t.type === 'fee')
+    .map((t) => ({ type: t.type, date: t.effectiveDate, amount: t.entries[0]!.amount, key: t.idempotencyKey }));
+  const scenario = (patch: Omit<Partial<CardScenario>, 'terms'> & { terms: Partial<CardScenario['terms']> }): CardScenario => ({
+    openedOn: '2027-01-01', days: 59, opening: 0, purchases: [], payments: [{ rule: { kind: 'none' }, afterClose: 1 }],
+    ...patch,
+    terms: { type: 'credit_card', aprBps: 2400, creditLimit: dollars(500), minimumPayment: dollars(35), ...patch.terms },
+  });
+
+  it('charges interest and late fees on a card at its limit', () => {
+    // $500 spent on Jan 1 of a $500 card, never paid. Jan minimum $35 → $30 late fee Feb 26.
+    // Feb interest: (25 days × $500 + 3 days × $530) × 24% ÷ 365 = $9.26, dated Feb 28.
+    const run = runDayByDay(scenario({ purchases: [{ day: 0, amount: dollars(500) }], terms: {} }));
+    expect(run.refusedCharges).toEqual([]);
+    expect(issuer(run.ledger)).toEqual([
+      { type: 'fee', date: '2027-02-26', amount: dollars(30), key: `card-late-fee:${SCENARIO_CARD}:2027-01` },
+      { type: 'interest_charged', date: '2027-02-28', amount: 926, key: `card-interest:${SCENARIO_CARD}:2027-02` },
+    ]);
+  });
+
+  it('keeps separate late fees for the opening statement and the first cycle of a card opened mid-month', () => {
+    // Opened Jan 10 owing $200: opening statement closed Jan 9, due Feb 3; January cycle due Feb 25. Neither paid.
+    const run = runDayByDay(scenario({ openedOn: '2027-01-10', days: 50, opening: dollars(200), terms: { aprBps: 0, creditLimit: dollars(1000) } }));
+    expect(run.refusedCharges).toEqual([]);
+    expect(issuer(run.ledger)).toEqual([
+      { type: 'fee', date: '2027-02-04', amount: dollars(30), key: `card-late-fee:${SCENARIO_CARD}:2027-01:opening` },
+      { type: 'fee', date: '2027-02-26', amount: dollars(30), key: `card-late-fee:${SCENARIO_CARD}:2027-01` },
+    ]);
+  });
+
+  it('waits for the opening statement’s due date before deciding the first cycle’s interest', () => {
+    // Opened Jan 8 owing $250: opening statement due Feb 1, after the January cycle closes on Jan 31.
+    const base = { openedOn: '2027-01-08' as const, days: 30, opening: dollars(250), terms: { creditLimit: dollars(1000) } };
+    // Paid in full on the due date: the grace period holds, so January has no interest.
+    const paid = runDayByDay(scenario({ ...base, payments: [{ rule: { kind: 'statement' }, afterClose: 25 }] }));
+    expect(issuer(paid.ledger)).toEqual([]);
+    // Only the minimum paid: January interest (24 days × $250 × 24% ÷ 365 = $3.95) is decided on Feb 2
+    // and appears on the February statement, so the January statement never changes after it closes.
+    const minimum = runDayByDay(scenario({ ...base, payments: [{ rule: { kind: 'minimum' }, afterClose: 25 }] }));
+    expect(issuer(minimum.ledger)).toEqual([{ type: 'interest_charged', date: '2027-02-02', amount: 395, key: `card-interest:${SCENARIO_CARD}:2027-01` }]);
+    const statements = cardStatements(minimum.ledger, SCENARIO_CARD, '2027-03-01');
+    expect(statements.find((s) => !s.carriedIn && s.month === '2027-01')?.interest).toBe(0);
+  });
+
+  it('never offers a zero late fee', () => {
+    const run = runDayByDay(scenario({ purchases: [{ day: 0, amount: dollars(100) }], terms: { lateFee: 0 } }));
+    expect(run.refusedCharges).toEqual([]);
+    expect(issuer(run.ledger).filter((c) => c.type === 'fee')).toEqual([]);
   });
 });

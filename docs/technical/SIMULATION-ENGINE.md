@@ -8,7 +8,7 @@ Status: Personal Finance engine implemented. Investing/trading/real-estate engin
 - `advanceClock(target)` moves forward one day at a time (max 92 days per step, never backwards). For each day it:
   1. posts recurring income (seed rule: biweekly payroll of $2,011.87 into checking, anchored 2026-11-14);
   2. settles scheduled payments that are due, or returns them if funds are insufficient;
-  3. posts profile credit-card charges due that day through `postDueCardCharges` (`services/operations.ts`, using `credit/statements.ts` `dueCardCharges`): interest for a statement cycle that closed yesterday, dated the closing day, and a late fee the day after a missed due date (see §6). The version 2 data upgrade uses the same helper to post charges that releases before the credit module skipped (DATA-MODEL §7);
+  3. posts profile credit-card charges due that day through `postDueCardCharges` (`services/operations.ts`, using `credit/statements.ts` `dueCardCharges`): interest for a statement cycle that closed yesterday, dated the closing day (later for the first cycle of a card opened mid-month, §6), and a late fee the day after a missed due date (see §6). The version 2 data upgrade uses the same helper to post charges that releases before the credit module skipped (DATA-MODEL §7);
   4. on the last day of a month, posts savings interest for profile deposit accounts (simple monthly interest at the stated APY on the posted balance).
 - Each automatic posting has a deterministic idempotency key; the result summary lists what posted, settled and returned, and an audit event is recorded.
 
@@ -68,10 +68,10 @@ Before a plan is simulated it passes `validateFirstPaycheckSubmission` (`learnin
 |---|---|
 | Cycle | A calendar month. It closes on the last day; payment is due `dueDays` later (25 by default). |
 | Opening balance | Treated as a statement that closed the day before the card opened. |
-| Interest | Σ(end-of-day balance) × APR ÷ 365 over the cycle (average daily balance × daily rate × days), rounded once. Posted as `interest_charged` dated the closing day, with key `card-interest:<card>:<month>`. The cycle's own interest posting is excluded from the balance it is charged on, so re-running is idempotent. |
+| Interest | Σ(end-of-day balance) × APR ÷ 365 over the cycle (average daily balance × daily rate × days), rounded once. Decided the day after the cycle closes and posted as `interest_charged` dated the closing day, with key `card-interest:<card>:<month>`. Exception: when the previous statement is due after the cycle closes (only the first cycle of a card opened partway through a month, when its opening statement is due after that month ends), the decision waits until the day after that due date, so paying in full on time always keeps the grace period; that interest is dated the day it is decided and appears on the next statement, so a closed statement never changes. The cycle's own interest posting is excluded from the balance it is charged on, so re-running is idempotent. Interest and fees are charged even when they take the card past its limit. |
 | Grace period | No interest for a cycle when the previous statement was paid in full by its due date. One full payment restores it. |
 | Minimum payment | min(balance, max(floor, 1% of the statement balance + the cycle's interest + fees)). Floor and percentage come from the card's terms (`minimumPayment`, `minimumPaymentBps`). |
-| Late fee | min($30, minimum due) when payments between the close and the due date (inclusive) are below the minimum. Posted as `fee` the day after the due date, key `card-late-fee:<card>:<month>`. |
+| Late fee | min(late fee, minimum due) when payments between the close and the due date (inclusive) are below the minimum; never a zero fee. The late fee is $30 unless the card's terms set `lateFee`. Posted as `fee` the day after the due date, key `card-late-fee:<card>:<month>`; the opening statement of a card opened mid-month shares its month with the first cycle, so its key ends in `:opening`. |
 | Status | `no_balance`, `open` (due date not passed), `paid_in_full`, `minimum_met`, `missed`. A reversed payment no longer counts toward the statement. |
 | Utilization | Balance ÷ limit in basis points, with the common 30% guideline (`UTILIZATION_GUIDELINE_BPS`) labelled as a rule of thumb. No credit score is calculated. |
 

@@ -48,6 +48,8 @@ npm run test:e2e
 
 If Playwright's Chromium is not installed on your machine, install it once with `npx playwright install chromium`.
 
+The unit suite includes property-based tests (fast-check) for the ledger, money, card statements and the data upgrade. They use a new random seed each run; a failure prints a seed to replay it (see docs/technical/TESTING-STRATEGY.md §1).
+
 ## Build and deploy
 
 ```bash
@@ -58,7 +60,7 @@ The output in `dist/` is a static single-page app. Deploy it to any static host 
 
 ## Environment variables
 
-None. The app makes no network requests and has no API keys. State is stored in the browser's localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either.
+None for the app. It makes no network requests and has no API keys. Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. State is stored in the browser's localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either.
 
 ## Project structure
 

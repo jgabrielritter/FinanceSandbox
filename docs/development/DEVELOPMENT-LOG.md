@@ -1,5 +1,43 @@
 # Development Log
 
+## 2026-12-14 — Randomised property tests
+
+### Scope
+
+Adds property-based tests for the parts of the app where a wrong number would matter most: the ledger and transaction processor, money arithmetic, the card statement engine and the version 2 data upgrade. Removes "property tests" from the roadmap's next steps.
+
+### Work completed
+
+1. **Dependency**: `fast-check` (MIT, one MIT dependency, `pure-rand`) as a devDependency only. Nothing ships to the browser. `src/domain/testing/property.ts` reads `FC_SEED`, `FC_PATH` and `FC_RUNS` so a failure can be replayed exactly and a long soak run is one command (TESTING-STRATEGY §1).
+2. **Ledger** (`ledger.property.test.ts`, 3 properties, 300 runs each): up to 80 random actions per run (every command kind with valid and invalid amounts, exact retries, reused keys with changed content, reversals, double reversals, pending cancellations and clock moves). After every step the ledger must reconcile, debits must equal credits, cash must stay non-negative, card purchases must stay within the limit, sequences and ids must be unique and ordered, idempotency must be consistent and each reversal must mirror one posted original. Separately: a reversal right after a transaction restores every posted balance, and a refused command never changes the ledger it was given (inputs are deep-frozen).
+3. **Money** (`money.property.test.ts`, 1,000 runs each): format/parse round trips, half-to-even division checked against BigInt, `allocate` sums exactly and stays within a cent of each share, ratio and interest monotonicity and bounds.
+4. **Card statements** (`statements.property.test.ts`, 150 runs each): random cards (opening date, APR including 0%, limit, minimum floor, optional minimum rate, late fee including $0, due days) with random purchases and payment habits, run day by day through the same path as the clock (`src/domain/testing/cardScenario.ts`). Statements must chain and agree with the ledger; interest must follow the grace period, be dated correctly and stay under a highest-balance bound; late fees must post exactly when the minimum was missed; replaying past days must post nothing.
+5. **Data upgrade** (`backfill.property.test.ts`): for random version 1 histories, the charges the upgrade backfills equal the charges the clock would have posted, are append-only and match the upgrade notes; histories that already have their charges gain nothing; the runner never throws on random JSON or damaged saves. In the last run 250 histories were checked (none skipped) with 718 backfilled charges.
+6. **Totals**: 20 properties in 4 files and 4 regression tests; 238 unit/integration tests pass.
+
+### Defects found and fixed
+
+The statement properties found four defects in the credit module, each now also covered by a fixed regression test in `statements.test.ts` (all four fail on the previous code):
+
+- **Lost interest at the limit**: the processor applied the credit-limit check to issuer interest and fees, so a card at its limit never received the charge. Issuer charges now post past the limit, as real issuers do (LEDGER-SPECIFICATION §4).
+- **Two late fees sharing a key**: a card opened mid-month has a carried-in statement and a first full statement in the same month, and both late fees used the same idempotency key, so the second was rejected as a conflict. The carried-in statement's fee key now ends in `:opening`.
+- **First-cycle interest decided too early**: when a card opens mid-month, the carried-in statement's due date can fall after the first full cycle closes. Interest was decided at the close, before the learner had a chance to pay in full. It is now decided the day after the later of the close and the previous due date, and dated that day (SIMULATION-ENGINE §6).
+- **Zero late fee**: with `lateFee` 0 or a zero minimum, a $0.00 fee was offered to the processor. No fee is posted when min(fee, minimum) is zero.
+
+### Decisions
+
+- **Reversal of a card payment while charges hold the card over its limit** is still refused, now with `CREDIT_LIMIT_EXCEEDED` and a message that says so, rather than "would overdraw the account". Allowing it would let a reversal push a card further past its limit; the case is rare and recorded as KNOWN-ISSUES #21.
+- Generators use mostly valid inputs with a few invalid ones, and coverage was checked with temporary statistics: in the ledger property every command kind was both accepted and refused, with 331 successful reversals and pending settlements in a 300-run sample.
+- Run counts keep `npm run check` fast (the four property files finish in about 10 s when run in parallel); `FC_RUNS` raises them for a soak. Money ran at 5,000 runs and statements at 1,500 runs without failures.
+- Property tests compare the migration with the clock and the statements with the ledger rather than with formulas copied from the code under test.
+
+### Problems found and fixed during verification
+
+- fast-check keeps arrays short unless `size: 'max'` is set, so the first ledger runs exercised only a few actions each.
+- A money generator overflowed safe integers; the error was correct (`MoneyError`), so the generator was constrained to realistic proportions.
+- Long soak runs hit Vitest's 5-second default; property tests use `PROPERTY_TIMEOUT`, which grows when `FC_RUNS` is set.
+- The app tsconfig has no Node types, so the environment is read through `globalThis`.
+
 ## 2026-12-14 — Schema migrations for saved data
 
 ### Scope

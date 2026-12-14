@@ -15,7 +15,7 @@ Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of
 | State | A single immutable `AppState` held by `SimulationApi`, read with `useSyncExternalStore` | No state library needed; immutability gives atomic commits for free. |
 | Persistence | `StateRepository` interface; `LocalStorageRepository` in the browser, `InMemoryRepository` in tests | Keeps the MVP serverless while leaving a seam for a real backend. |
 | Fonts | Self-hosted via `@fontsource` (IBM Plex Sans, Source Serif 4) | No third-party font requests; works offline. |
-| Tests | Vitest + jsdom + Testing Library + axe-core; Playwright + `@axe-core/playwright` | Unit, integration, UI and real-browser accessibility coverage. |
+| Tests | Vitest + jsdom + Testing Library + axe-core; fast-check; Playwright + `@axe-core/playwright` | Unit, integration, UI and real-browser accessibility coverage. fast-check (MIT, dev-only, one dependency: `pure-rand`, MIT; nothing ships to the browser) generates random inputs and shrinks failures to minimal counterexamples; writing a generator and shrinker by hand would be more code to trust than the money logic it checks. |
 | Lint | ESLint 9 flat config, typescript-eslint, react-hooks, jsx-a11y | Includes two project rules: no `Math.random` (deterministic simulations) and no direct ledger imports from UI code. |
 
 Dependencies deliberately **not** added: a state-management library, a chart library (charts are small SVG components), a UI kit, a date library, any market-data or banking API. Runtime dependencies are `react`, `react-dom`, `react-router` and the two font packages.
