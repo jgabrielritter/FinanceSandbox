@@ -22,8 +22,9 @@ import { validateFirstPaycheckSubmission } from '@/domain/learning/exercises/val
 import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
 import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
 import type { CardPaydownAttempt, FirstPaycheckAttempt } from '@/domain/learning/progress';
-import type { StateRepository } from '@/data/repository';
-import type { AppState, Profile, Settings } from './appState';
+import type { BackupReason, StateRepository, StoredBackup } from '@/data/repository';
+import { migrate, MIGRATIONS, type MigrationStep } from './migrations';
+import { SCHEMA_VERSION, type AppState, type Profile, type Settings } from './appState';
 import {
   advanceClock,
   appendAudit,
@@ -47,10 +48,43 @@ import {
 
 export type ApiResult<T> = Result<T>;
 
+export type LoadErrorReason =
+  /** The saved ledger failed its integrity checks. */
+  | 'integrity'
+  /** The saved data comes from a newer release of the app; it is left untouched. */
+  | 'newer-version'
+  /** Upgrading the saved data failed; it is left untouched. */
+  | 'upgrade-failed'
+  /** Storage could not be read at all. */
+  | 'storage';
+
 export type LoadStatus =
   | { kind: 'loading' }
-  | { kind: 'ready'; restored: boolean; repaired: boolean; discardedUnreadable?: boolean }
-  | { kind: 'error'; message: string };
+  | {
+      kind: 'ready';
+      restored: boolean;
+      repaired: boolean;
+      /** Saved data could not be read; a fresh simulation started and the old data was kept as a backup. */
+      discardedUnreadable?: boolean;
+      /** Saved data was upgraded from an earlier schema version on this load. */
+      upgraded?: { from: number; to: number; notes: string[] };
+    }
+  | {
+      kind: 'error';
+      reason: LoadErrorReason;
+      message: string;
+      /** True when nothing can be shown until the learner chooses what to do (the saved data was not loaded). */
+      blocking: boolean;
+    };
+
+/** What the backup slot holds, without its content. */
+export interface BackupInfo {
+  savedAt: string;
+  reason: BackupReason;
+  fromVersion: number | null;
+  /** Size of the backed-up text in characters. */
+  size: number;
+}
 
 export interface TransactionResult {
   transaction: LedgerTransaction;
@@ -63,6 +97,8 @@ export interface SimulationApiOptions {
   repository: StateRepository;
   /** Injectable clock for deterministic tests. */
   now?: () => string;
+  /** Upgrade steps for saved data; tests inject failing steps. Defaults to the app's migrations. */
+  migrations?: readonly MigrationStep[];
 }
 
 export class SimulationApi {
@@ -70,13 +106,16 @@ export class SimulationApi {
   private listeners = new Set<Listener>();
   private readonly repository: StateRepository;
   private readonly now: () => string;
+  private readonly migrations: readonly MigrationStep[];
   private status: LoadStatus = { kind: 'loading' };
   private persistError: string | null = null;
+  private backup: BackupInfo | null = null;
   readonly ready: Promise<void>;
 
   constructor(options: SimulationApiOptions) {
     this.repository = options.repository;
     this.now = options.now ?? (() => new Date().toISOString());
+    this.migrations = options.migrations ?? MIGRATIONS;
     this.state = createInitialState(this.now());
     this.ready = this.load();
   }
@@ -86,6 +125,8 @@ export class SimulationApi {
   getState = (): AppState => this.state;
   getStatus = (): LoadStatus => this.status;
   getPersistError = (): string | null => this.persistError;
+  /** The kept copy of earlier saved data, if any (see `exportBackup`). */
+  getBackupInfo = (): BackupInfo | null => this.backup;
 
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
@@ -100,30 +141,100 @@ export class SimulationApi {
 
   private async load(): Promise<void> {
     try {
-      const raw = await this.repository.load();
-      if (raw === null) {
+      this.backup = toBackupInfo(await this.repository.loadBackup());
+      const text = await this.repository.load();
+      if (text === null) {
         this.status = { kind: 'ready', restored: false, repaired: false };
         await this.persist();
-      } else if (isPersistedState(raw)) {
-        const verified = verifyOnLoad(raw);
-        if (!verified.ok) {
-          this.status = { kind: 'error', message: 'Saved simulation data failed integrity checks. You can export it for inspection or reset the simulation.' };
-          this.state = raw;
-        } else {
-          const sanitized = sanitizeLoadedDrafts(verified.state, this.now());
-          this.state = sanitized.state;
-          this.status = { kind: 'ready', restored: true, repaired: verified.repaired };
-          if (sanitized.changed) await this.persist();
-        }
       } else {
-        this.status = { kind: 'ready', restored: false, repaired: false, discardedUnreadable: true };
-        this.state = appendAudit(this.state, this.now(), 'storage.unreadable', 'Saved data was missing or from an unsupported version; started a fresh simulation');
-        await this.persist();
+        await this.restore(text);
       }
     } catch (error) {
-      this.status = { kind: 'error', message: error instanceof Error ? error.message : 'Could not load saved data' };
+      this.status = { kind: 'error', reason: 'storage', blocking: false, message: error instanceof Error ? error.message : 'Could not load saved data' };
     }
     this.emit();
+  }
+
+  /**
+   * Reads saved data, upgrading it if it was saved by an earlier version.
+   * Saved data is only ever overwritten once a copy is in the backup slot,
+   * and never when it comes from a newer release or an upgrade failed.
+   */
+  private async restore(text: string): Promise<void> {
+    const now = this.now();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text) as unknown;
+    } catch {
+      parsed = undefined;
+    }
+    const outcome = migrate(parsed, { now }, this.migrations);
+    const fromVersion = outcome.kind === 'migrated' ? outcome.from : outcome.kind === 'failed' ? outcome.from : outcome.kind === 'newer' ? outcome.version : null;
+
+    if (outcome.kind === 'newer') {
+      await this.keepBackup(text, 'newer-version', fromVersion, now);
+      this.status = {
+        kind: 'error', reason: 'newer-version', blocking: true,
+        message: `Your saved simulation was created by a newer version of Finance Sandbox (data version ${outcome.version}; this version reads up to ${SCHEMA_VERSION}). It has not been changed. Reload to pick up the newer version, or download a copy before starting over.`,
+      };
+      return;
+    }
+    if (outcome.kind === 'failed') {
+      await this.keepBackup(text, 'upgrade-failed', fromVersion, now);
+      this.status = {
+        kind: 'error', reason: 'upgrade-failed', blocking: true,
+        message: `Your saved simulation (data version ${outcome.from}) could not be upgraded: ${outcome.message}. It has not been changed. Download a copy to keep it, or start a fresh simulation.`,
+      };
+      return;
+    }
+    const doc = outcome.kind === 'current' || outcome.kind === 'migrated' ? outcome.doc : null;
+    if (!doc || !isPersistedState(doc)) {
+      const kept = await this.keepBackup(text, 'unreadable', isPersistedDocumentVersion(parsed), now);
+      this.status = { kind: 'ready', restored: false, repaired: false, discardedUnreadable: true };
+      this.state = appendAudit(this.state, now, 'storage.unreadable', kept
+        ? 'Saved data could not be read; a copy was kept as a backup and a fresh simulation started'
+        : 'Saved data could not be read and no backup could be saved; a fresh simulation started');
+      await this.persist();
+      return;
+    }
+
+    let state: AppState = doc;
+    let upgraded: { from: number; to: number; notes: string[] } | undefined;
+    if (outcome.kind === 'migrated') {
+      const kept = await this.keepBackup(text, 'upgraded', outcome.from, now);
+      const notes = outcome.steps.flatMap((step) => step.notes);
+      upgraded = { from: outcome.from, to: SCHEMA_VERSION, notes };
+      state = appendAudit(state, now, 'storage.upgraded', [
+        `Saved data upgraded from version ${outcome.from} to ${SCHEMA_VERSION}${kept ? ' (the earlier data was kept as a backup)' : ' (no backup could be saved)'}`,
+        ...notes,
+      ].join('. '));
+    }
+
+    const verified = verifyOnLoad(state);
+    if (!verified.ok) {
+      // Nothing is saved, so the data in storage stays exactly as it was.
+      this.status = { kind: 'error', reason: 'integrity', blocking: false, message: 'Saved simulation data failed integrity checks. You can export it for inspection or reset the simulation.' };
+      this.state = state;
+      return;
+    }
+    const sanitized = sanitizeLoadedDrafts(verified.state, now);
+    this.state = sanitized.state;
+    this.status = upgraded
+      ? { kind: 'ready', restored: true, repaired: verified.repaired, upgraded }
+      : { kind: 'ready', restored: true, repaired: verified.repaired };
+    if (upgraded || sanitized.changed) await this.persist();
+  }
+
+  /** Copies saved text into the backup slot. Returns false (and keeps going) if storage refuses it. */
+  private async keepBackup(content: string, reason: BackupReason, fromVersion: number | null, now: string): Promise<boolean> {
+    const backup: StoredBackup = { savedAt: now, reason, fromVersion, content };
+    try {
+      await this.repository.saveBackup(backup);
+      this.backup = toBackupInfo(backup);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private emit(): void {
@@ -418,6 +529,25 @@ export class SimulationApi {
     }, null, 2);
   }
 
+  /** The kept copy of earlier saved data, exactly as it was stored. */
+  async exportBackup(): Promise<StoredBackup | null> {
+    await this.ready;
+    return this.repository.loadBackup();
+  }
+
+  /** Deletes the kept copy of earlier saved data. */
+  async deleteBackup(): Promise<ApiResult<void>> {
+    await this.ready;
+    try {
+      await this.repository.clearBackup();
+    } catch (error) {
+      return fail('INVALID_STATE', error instanceof Error ? error.message : 'Could not delete the backup');
+    }
+    this.backup = null;
+    this.emit();
+    return ok(undefined);
+  }
+
   /** Starts a fresh simulation. Settings and profile preferences are kept unless `everything` is true. */
   async resetSimulation(options: { everything?: boolean } = {}): Promise<ApiResult<void>> {
     const now = this.now();
@@ -432,11 +562,24 @@ export class SimulationApi {
           goals: fresh.goals.map((g) => (g.id === EMERGENCY_GOAL_ID && keptTarget ? { ...g, target: keptTarget } : g)),
           profile: { ...fresh.profile, displayName: this.state.profile.displayName, experienceLevel: this.state.profile.experienceLevel, focus: this.state.profile.focus, onboarding: this.state.profile.onboarding },
         };
-    if (options.everything) await this.repository.clear();
+    if (options.everything) {
+      await this.repository.clear();
+      await this.repository.clearBackup();
+      this.backup = null;
+    }
     this.status = { kind: 'ready', restored: false, repaired: false };
     await this.commit(appendAudit(next, now, 'simulation.reset', options.everything ? 'All local data deleted and simulation restarted' : 'Simulation reset to fictional seed data'));
     return ok(undefined);
   }
+}
+
+function toBackupInfo(backup: StoredBackup | null): BackupInfo | null {
+  return backup ? { savedAt: backup.savedAt, reason: backup.reason, fromVersion: backup.fromVersion, size: backup.content.length } : null;
+}
+
+function isPersistedDocumentVersion(value: unknown): number | null {
+  const version = typeof value === 'object' && value !== null ? (value as { schemaVersion?: unknown }).schemaVersion : undefined;
+  return typeof version === 'number' && Number.isSafeInteger(version) ? version : null;
 }
 
 export function errorMessage(error: DomainError): string {

@@ -10,6 +10,8 @@ import { Icon } from '@/ui/Icon';
 import { Callout, PageHeader, Section } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
+import { downloadText } from '@/features/shared/download';
+import { BackupRow } from './BackupRow';
 
 type Pending = 'reset' | 'delete' | null;
 
@@ -39,13 +41,7 @@ export function SettingsPage() {
   };
 
   const download = () => {
-    const blob = new Blob([api.exportData()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'finance-sandbox-export.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(api.exportData(), 'finance-sandbox-export.json');
     toast({ tone: 'success', title: 'Export downloaded', body: 'The file contains only simulated data.' });
   };
 
@@ -122,6 +118,7 @@ export function SettingsPage() {
             <Button variant="danger" icon="undo" onClick={() => setPending('reset')}>Reset simulation</Button>
             <Button variant="danger" icon="close" onClick={() => setPending('delete')}>Delete all local data</Button>
           </div>
+          <BackupRow />
         </div>
       </Section>
 
@@ -130,7 +127,7 @@ export function SettingsPage() {
         onClose={() => { setPending(null); setConfirmText(''); }}
         title={pending === 'delete' ? 'Delete all local data?' : 'Reset the simulation?'}
         description={pending === 'delete'
-          ? 'This removes your simulated accounts, transactions, lesson progress, exercise attempts, profile and settings from this browser, then starts over with fictional seed data.'
+          ? 'This removes your simulated accounts, transactions, lesson progress, exercise attempts, profile, settings and any backup of earlier data from this browser, then starts over with fictional seed data.'
           : 'This replaces your simulated accounts, transactions, budgets, lesson progress and exercise attempts with fresh fictional seed data. Your name and display settings are kept.'}
         footer={
           <>

@@ -43,7 +43,7 @@ describe('Pay Down a Credit Card (UI)', () => {
     expect(attempt).toMatchObject({ exerciseId: CARD_PAYDOWN.id, evaluation: { score: 98, level: 'mastered' } });
     const statements = screen.getByRole('table', { name: 'Statements during the challenge' });
     expect(within(statements).getAllByText('Paid in full')).toHaveLength(3);
-    expect(api.getState().learning.drafts?.[CARD_PAYDOWN.id]).toBeUndefined();
+    expect(api.getState().learning.drafts[CARD_PAYDOWN.id]).toBeUndefined();
     // Isolated challenge accounts: the learner's own card is unchanged.
     expect(computeBalances(api.getState().ledger)[A.card]).toEqual(profileBefore);
     expect(await axeViolations()).toEqual([]);

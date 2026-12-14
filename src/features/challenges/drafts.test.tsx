@@ -7,7 +7,7 @@ import type { ExerciseDraft } from '@/domain/learning/drafts';
 import { axeViolations, renderApp } from '@/test/renderApp';
 
 const EX = FIRST_PAYCHECK.id;
-const draftOf = (api: Awaited<ReturnType<typeof renderApp>>['api']) => api.getState().learning.drafts?.[EX];
+const draftOf = (api: Awaited<ReturnType<typeof renderApp>>['api']) => api.getState().learning.drafts[EX];
 /** The first-paycheck plan inside a draft (drafts hold any exercise's plan). */
 const plan = (draft: ExerciseDraft | undefined) => draft?.submission as FirstPaycheckSubmission | undefined;
 

@@ -39,6 +39,12 @@ export function useLoadStatus() {
   return useSyncExternalStore(api.subscribe, api.getStatus, api.getStatus);
 }
 
+/** What the backup slot holds (earlier saved data kept on upgrade or when it could not be read). */
+export function useBackupInfo() {
+  const api = useApi();
+  return useSyncExternalStore(api.subscribe, api.getBackupInfo, api.getBackupInfo);
+}
+
 /** A fresh idempotency key per form submission; renew it after a confirmed success. */
 export function useIdempotencyKey(): [string, () => void] {
   const [key, setKey] = useState(() => crypto.randomUUID());

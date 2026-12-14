@@ -13,7 +13,7 @@ Legend: **Done** = implemented and tested · **Partial** = some items implemente
 | Authentication and user profiles | Partial | Local profile (name, experience level, focus, learning mode, settings) set in first-run setup at `/welcome`. No authentication or server. |
 | Virtual financial identity and account model | Done | Profile, challenge and system scopes; net worth and snapshots. |
 | Ledger and transaction processor | Done | LEDGER-SPECIFICATION.md. |
-| Event history, validation, reset/replay | Partial | Append-only transactions, audit log, reconciliation, reset. Replay from an event log is not implemented (state is persisted as a snapshot; entries rebuild balances). |
+| Event history, validation, reset/replay | Partial | Append-only transactions, audit log, reconciliation, reset. Saved data is versioned and upgraded on load, with a backup of the earlier copy (DATA-MODEL §7). Replay from an event log is not implemented (state is persisted as a snapshot; entries rebuild balances). |
 | First dashboard and component set | Done | |
 
 ## Phase 2 — Personal finance simulator: **Partial (MVP scope done)**
@@ -34,7 +34,7 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2). The first migration can backfill card charges for older saved data (#19).
+1. **Randomised property tests** for the ledger and the card statement engine (posting, reversal and replay invariants under generated command sequences). Schema migrations are in place (#2), so any data-shape change now ships with a migration step and a fixture.
 2. **Bundle split**: load lesson bodies per module so the main bundle drops back under 500 kB (#16).
 3. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
 4. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.

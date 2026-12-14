@@ -27,7 +27,7 @@ function ChallengeCard({ challenge, to, minutes }: { challenge: ChallengeInfo; t
   const attempts = useAppState((s) => s.learning.attempts.filter((a) => a.exerciseId === challenge.id));
   const best = attempts.reduce<(typeof attempts)[number] | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
   const last = attempts.at(-1);
-  const draft = useAppState((s) => s.learning.drafts?.[challenge.id]);
+  const draft = useAppState((s) => s.learning.drafts[challenge.id]);
   const headingId = `${challenge.id}-heading`;
   return (
     <Section id={challenge.id}>

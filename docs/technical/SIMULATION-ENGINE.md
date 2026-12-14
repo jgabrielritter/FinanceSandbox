@@ -8,7 +8,7 @@ Status: Personal Finance engine implemented. Investing/trading/real-estate engin
 - `advanceClock(target)` moves forward one day at a time (max 92 days per step, never backwards). For each day it:
   1. posts recurring income (seed rule: biweekly payroll of $2,011.87 into checking, anchored 2026-11-14);
   2. settles scheduled payments that are due, or returns them if funds are insufficient;
-  3. posts profile credit-card charges due that day (`credit/statements.ts` `dueCardCharges`): interest for a statement cycle that closed yesterday, dated the closing day, and a late fee the day after a missed due date (see §6);
+  3. posts profile credit-card charges due that day through `postDueCardCharges` (`services/operations.ts`, using `credit/statements.ts` `dueCardCharges`): interest for a statement cycle that closed yesterday, dated the closing day, and a late fee the day after a missed due date (see §6). The version 2 data upgrade uses the same helper to post charges that releases before the credit module skipped (DATA-MODEL §7);
   4. on the last day of a month, posts savings interest for profile deposit accounts (simple monthly interest at the stated APY on the posted balance).
 - Each automatic posting has a deterministic idempotency key; the result summary lists what posted, settled and returned, and an audit event is recorded.
 

@@ -58,8 +58,8 @@ export interface LearningState {
   attempts: ExerciseAttempt[];
   /** One-time learner events used for achievements, e.g. "viewed-ledger-entries". */
   milestones: Record<string, string>;
-  /** Unsubmitted exercise work by exercise id. Optional: data saved before drafts existed has none. */
-  drafts?: Record<string, ExerciseDraft>;
+  /** Unsubmitted exercise work by exercise id (schema version 2 added it to older saves). */
+  drafts: Record<string, ExerciseDraft>;
 }
 
 export function emptyLearningState(): LearningState {
@@ -181,11 +181,11 @@ export interface Recommendation {
 export function computeRecommendations(state: LearningState, context: { hasBudgetThisMonth: boolean; focus?: FocusArea }): Recommendation[] {
   const recs: Recommendation[] = [];
   // Unfinished work comes first: the learner already chose to do it.
-  const draft = state.drafts?.[FIRST_PAYCHECK_EXERCISE_ID];
+  const draft = state.drafts[FIRST_PAYCHECK_EXERCISE_ID];
   if (draft) {
     recs.push({ id: 'draft-first-paycheck', title: 'Finish your plan: Managing Your First Paycheck', description: draft.basedOnAttempt ? `You were revising attempt ${draft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/first-paycheck', kind: 'exercise' });
   }
-  const cardDraft = state.drafts?.[CARD_PAYDOWN_EXERCISE_ID];
+  const cardDraft = state.drafts[CARD_PAYDOWN_EXERCISE_ID];
   if (cardDraft) {
     recs.push({ id: 'draft-card-paydown', title: 'Finish your plan: Pay Down a Credit Card', description: cardDraft.basedOnAttempt ? `You were revising attempt ${cardDraft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/card-paydown', kind: 'exercise' });
   }

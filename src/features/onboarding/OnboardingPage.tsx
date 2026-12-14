@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { formatMonth } from '@/domain/core/dates';
 import { formatMoney, parseMoney, toDecimalString } from '@/domain/core/money';
 import { FOCUS_OPTIONS, getFocusOption, type FocusArea } from '@/domain/learning/focus';
@@ -86,6 +86,8 @@ export function OnboardingPage() {
   useEffect(() => { headingRef.current?.focus(); }, [step, done]);
 
   if (status.kind === 'loading') return null;
+  // Saved data the app could not open is dealt with on the main screen first.
+  if (status.kind === 'error' && status.blocking) return <Navigate to="/" replace />;
 
   // Beginners get explanations by default; confident learners start with them hidden.
   const effectiveMode: LearningMode = mode ?? (experience === 'advanced' ? 'independent' : 'guided');

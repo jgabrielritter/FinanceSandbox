@@ -18,7 +18,8 @@ export type DomainErrorCode =
   | 'INVALID_STATE'
   | 'INVALID_DATE'
   | 'INSUFFICIENT_HOLDINGS'
-  | 'NOT_FOUND';
+  | 'NOT_FOUND'
+  | 'UNREADABLE';
 
 export interface DomainError {
   code: DomainErrorCode;

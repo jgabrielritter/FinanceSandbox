@@ -1,5 +1,34 @@
 # Development Log
 
+## 2026-12-14 — Schema migrations for saved data
+
+### Scope
+
+Resolves KNOWN-ISSUES #2 (no schema migrations; unreadable or other-version data was replaced without a copy) and #19 (card charges not backfilled for data saved before the credit module).
+
+### Work completed
+
+1. **Migration runner** (`src/services/migrations/index.ts`): `MIGRATIONS` lists one step per version; `migrate(raw, context)` applies them in order and returns `current`, `migrated` (with each step's notes), `newer`, `unrecognized` or `failed`. It never throws, never modifies its input, and checks that each step produced the version it promised. `checkMigrationChain` verifies the chain covers 1 → `SCHEMA_VERSION`.
+2. **Version 2** (`v1ToV2.ts`, `SCHEMA_VERSION` 1 → 2): `learning.drafts` is now required (an empty list is added where missing), and card interest and late fees the clock had skipped are posted. The backfill replays the days a charge could be due (`cardChargeDays`, new in the statement engine) through `postDueCardCharges`, a helper extracted from `advanceClock`, so the clock and the upgrade cannot disagree. A ledger that fails its integrity checks is not backfilled.
+3. **Load path** (`SimulationApi.restore`): the repository now hands back saved text and keeps one backup slot (`finance-sandbox:state:backup`). Upgraded and unreadable data are copied to the backup before anything is overwritten. Data from a newer release, or data whose upgrade fails, is never overwritten: the app shows a choice screen instead of any page (download, reload, start fresh) and refuses changes until the learner starts fresh. Load status gained `upgraded` and a typed error `reason` with `blocking`.
+4. **UI**: a "Saved data upgraded" notice lists each posting the upgrade added; the unreadable-data notice says where the copy is; Settings → Your data has a "Backup of earlier data" row with Download and a confirmed Delete. "Delete all local data" also removes the backup; a plain reset keeps it. First-run setup is skipped while the choice screen is showing.
+5. **Real fixture**: `fixtures/v1-before-card-statements.json` was produced by running the release before the credit module (commit f50af3b) in a temporary worktree: setup, a transfer, one first-paycheck attempt, a saved draft, and the clock moved to Jan 10, 2027, leaving an unpaid November card statement.
+6. **Tests**: 12 migration tests, 3 repository tests, 8 service tests (one replaced), 4 UI tests and 2 e2e flows on desktop and mobile. 214 unit/integration tests and 52 e2e tests pass.
+
+### Decisions
+
+- Upgrades run in the service layer on load, not in the repository, so a future server repository only stores text and the same steps can run server-side.
+- The upgraded fixture's charges are compared with what the current clock posts for the same learner actions, rather than with numbers derived from the migration code. Both give a $30.00 late fee on Dec 26, 2026 and $3.64 of interest on Dec 31, 2026.
+- Backfilled charges keep the dates they were due; their `recordedAt` is the upgrade time, so the history shows when they were added.
+- Newer-version data blocks the app instead of starting fresh, because quietly starting over would lose the learner's progress the next time they open the newer release.
+- Current-version data missing a required part is treated as unreadable (backed up, fresh start) rather than patched, because a valid version 2 save always has every part.
+- One backup slot keeps storage use bounded (localStorage is ~5 MB, KNOWN-ISSUES #3).
+
+### Problems found and fixed during verification
+
+- `tsc --noEmit -p .` checks nothing in this project (the root tsconfig only has references); `npm run typecheck` (`tsc -b`) caught a toast tone that did not exist.
+- The Settings backup text first read "saved simulation from 6:29 AM", which suggested the learner saved it then; it now says when the copy was kept.
+
 ## 2026-12-14 — Credit Cards & Utilization module
 
 ### Scope

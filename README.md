@@ -58,7 +58,7 @@ The output in `dist/` is a static single-page app. Deploy it to any static host 
 
 ## Environment variables
 
-None. The app makes no network requests and has no API keys. State is stored in the browser's localStorage under `finance-sandbox:state:v1`; use **Settings → Your data** to export or delete it.
+None. The app makes no network requests and has no API keys. State is stored in the browser's localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either.
 
 ## Project structure
 

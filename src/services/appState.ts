@@ -7,7 +7,11 @@ import type { Cents } from '@/domain/core/money';
 
 import type { FocusArea } from '@/domain/learning/focus';
 
-export const SCHEMA_VERSION = 1;
+/**
+ * Version of the saved `AppState` shape. Bump it together with a new step in
+ * services/migrations whenever the shape or meaning of saved data changes.
+ */
+export const SCHEMA_VERSION = 2;
 
 export type LearningMode = 'guided' | 'independent';
 export type MotionPreference = 'system' | 'reduce' | 'full';

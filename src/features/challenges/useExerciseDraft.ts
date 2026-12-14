@@ -31,10 +31,10 @@ export interface ExerciseDraftOptions<S> {
 export function useExerciseDraft<S, A extends DraftAttempt<S>>({ exerciseId, lastStep, reviseStep, empty, restore }: ExerciseDraftOptions<S>) {
   const api = useApi();
   const clampStep = (n: number) => Math.min(Math.max(n, 0), lastStep);
-  const storedDraft = useAppState((s) => s.learning.drafts?.[exerciseId]);
+  const storedDraft = useAppState((s) => s.learning.drafts[exerciseId]);
   // A saved draft is restored once, when the page opens.
   const [restored] = useState(() => {
-    const draft = api.getState().learning.drafts?.[exerciseId];
+    const draft = api.getState().learning.drafts[exerciseId];
     const submission = draft ? restore(draft.submission) : null;
     return draft && submission !== null ? { draft, submission } : null;
   });

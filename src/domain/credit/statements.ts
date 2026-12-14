@@ -292,6 +292,25 @@ export function dueCardCharges(ledger: LedgerState, cardId: AccountId, today: Si
   return charges;
 }
 
+/**
+ * Days on which `dueCardCharges` can return something for this card, up to
+ * and including `through`: the day after each cycle closes and the day after
+ * each statement's due date, oldest first. Replaying these days in order
+ * posts the same charges the clock would have posted day by day.
+ */
+export function cardChargeDays(ledger: LedgerState, cardId: AccountId, through: SimDate): SimDate[] {
+  const policy = cardPolicy(ledger.accounts[cardId]);
+  if (!policy) return [];
+  const days = new Set<SimDate>([addDays(addDays(policy.openedOn, -1), policy.dueDays + 1)]);
+  for (let month = monthKey(policy.openedOn); ; month = addMonths(month, 1)) {
+    const cycle = cycleFor(month, policy);
+    if (compareDates(cycle.close, through) >= 0) break;
+    days.add(addDays(cycle.close, 1));
+    days.add(addDays(cycle.due, 1));
+  }
+  return [...days].filter((day) => compareDates(day, through) <= 0).sort(compareDates);
+}
+
 // ----- Utilization and payoff --------------------------------------------------------
 
 export interface Utilization {

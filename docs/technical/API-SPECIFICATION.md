@@ -17,9 +17,10 @@ Error codes: `VALIDATION`, `INVALID_AMOUNT`, `INVALID_DATE`, `ACCOUNT_NOT_FOUND`
 
 | Member | Returns |
 |---|---|
-| `ready` | Promise resolved once stored state is loaded (or the seed is created). |
+| `ready` | Promise resolved once stored state is loaded, upgraded if needed (or the seed is created). See DATA-MODEL §7 for every load outcome. |
 | `getState()` | Current immutable `AppState`. |
-| `getStatus()` | `{ kind: 'loading' } \| { kind: 'ready', restored, repaired } \| { kind: 'error', message }` |
+| `getStatus()` | `{ kind: 'loading' }`, `{ kind: 'ready', restored, repaired, discardedUnreadable?, upgraded?: { from, to, notes } }` or `{ kind: 'error', reason, message, blocking }`. `reason` is `integrity`, `newer-version`, `upgrade-failed` or `storage`. While the status is an error every change is refused with `INVALID_STATE` except `resetSimulation`; when `blocking` is true the saved data was not loaded at all and the UI shows only the choice screen. |
+| `getBackupInfo()` | `{ savedAt, reason, fromVersion, size }` for the kept copy of earlier saved data, or `null`. `reason` is `upgraded`, `unreadable`, `newer-version` or `upgrade-failed`. |
 | `getPersistError()` | Last storage write error, if any (e.g. storage full). |
 | `subscribe(listener)` | Unsubscribe function. |
 | `reconcile()` | `ReconciliationReport` for the current ledger. |
@@ -80,7 +81,9 @@ Card statements are read through `selectCardSummary(state, cardId)` (`services/s
 | `updateProfile({ displayName?, experienceLevel? })` | Display name 1–40 characters. |
 | `completeOnboarding({ displayName, experienceLevel, focus, mode, emergencyFundTarget })` | First-run setup (also used to re-run it). A blank name keeps the current one; over 40 characters is `VALIDATION` on `displayName`. `focus` and `mode` must be known values (`VALIDATION` on that field). `emergencyFundTarget` is cents, $500–$100,000 (`INVALID_AMOUNT` on `emergencyFundTarget`). Sets the profile, `settings.mode` and the emergency-fund goal target in one change, and records `onboarding.completed`. Never posts a transaction. |
 | `skipOnboarding()` | Marks setup as skipped (`onboarding.skipped` audit event) so the learner is not redirected again. No-op if setup was already completed or skipped. |
-| `resetSimulation({ everything? })` | Restores the fictional seed (lesson progress, attempts and drafts are cleared). Without `everything`, the display name, experience level, focus, setup record, settings and the emergency-fund target are kept; with it, stored data is cleared first and the learner sees first-run setup again. |
+| `resetSimulation({ everything? })` | Restores the fictional seed (lesson progress, attempts and drafts are cleared). Without `everything`, the display name, experience level, focus, setup record, settings and the emergency-fund target are kept, and so is the backup slot; with it, stored data and the backup are cleared first and the learner sees first-run setup again. |
+| `exportBackup()` | The backup as stored (`{ savedAt, reason, fromVersion, content }`, `content` being the saved text exactly as read), or `null`. |
+| `deleteBackup()` | Removes the backup. |
 
 ## 8. Planned HTTP mapping
 

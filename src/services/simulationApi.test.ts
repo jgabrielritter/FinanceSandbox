@@ -7,6 +7,8 @@ import { FIRST_PAYCHECK, emptySubmission, type FirstPaycheckSubmission } from '@
 import { CARD_PAYDOWN, emptyCardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
 import { InMemoryRepository } from '@/data/repository';
 import { SimulationApi } from './simulationApi';
+import { SCHEMA_VERSION, type AppState } from './appState';
+import v1Fixture from './migrations/fixtures/v1-before-card-statements.json';
 import { selectBudgetView, selectCardSummary, selectGoals, selectSnapshot, selectSkills, selectAchievements, selectRecommendations } from './selectors';
 
 let tick = 0;
@@ -90,13 +92,6 @@ describe('SimulationApi (integration)', () => {
     expect(refused.getStatus().kind).toBe('error');
     const attempt = await refused.deposit({ accountId: A.checking, amount: 100 }, 'x');
     expect(attempt.ok).toBe(false);
-  });
-
-  it('starts fresh and says so when stored data is from an unsupported version', async () => {
-    const { api } = await makeApi(new InMemoryRepository({ schemaVersion: 999, ledger: {} }));
-    expect(api.getStatus()).toMatchObject({ kind: 'ready', restored: false, discardedUnreadable: true });
-    expect(api.reconcile().ok).toBe(true);
-    expect(api.getState().audit.at(-1)?.type).toBe('storage.unreadable');
   });
 
   it('advances the clock: settles scheduled bills, posts payroll and month-end interest', async () => {
@@ -300,7 +295,7 @@ describe('SimulationApi (integration)', () => {
       expect(repository.saves).toBe(2);
 
       const { api: reloaded } = await makeApi(repository);
-      const draft = reloaded.getState().learning.drafts?.[EX];
+      const draft = reloaded.getState().learning.drafts[EX];
       expect(draft).toMatchObject({ step: 2, maxStep: 2, startedAt: '2026-12-14T11:50:00.000Z', exerciseVersion: 1 });
       expect((draft?.submission as FirstPaycheckSubmission | undefined)?.allocations.housing).toBe(dollars(1250));
       expect(selectRecommendations(reloaded.getState())[0]).toMatchObject({ id: 'draft-first-paycheck', to: '/challenges/first-paycheck' });
@@ -323,18 +318,18 @@ describe('SimulationApi (integration)', () => {
       await api.saveExerciseDraft(EX, draftInput({ basedOnAttempt: undefined }));
       const result = await api.submitFirstPaycheck(draftPlan(), '2026-12-14T11:50:00.000Z');
       expect(result.ok).toBe(true);
-      expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+      expect(api.getState().learning.drafts[EX]).toBeUndefined();
       expect(api.getState().learning.attempts).toHaveLength(1);
       expect(selectRecommendations(api.getState()).some((r) => r.id === 'draft-first-paycheck')).toBe(false);
       const { api: reloaded } = await makeApi(repository);
-      expect(reloaded.getState().learning.drafts?.[EX]).toBeUndefined();
+      expect(reloaded.getState().learning.drafts[EX]).toBeUndefined();
     });
 
     it('discards a draft on request and treats a second discard as a no-op', async () => {
       const { api } = await makeApi();
       await api.saveExerciseDraft(EX, draftInput());
       expect((await api.discardExerciseDraft(EX)).ok).toBe(true);
-      expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+      expect(api.getState().learning.drafts[EX]).toBeUndefined();
       expect(api.getState().audit.at(-1)?.type).toBe('exercise.draft-discarded');
       const state = api.getState();
       expect((await api.discardExerciseDraft(EX)).ok).toBe(true);
@@ -345,7 +340,7 @@ describe('SimulationApi (integration)', () => {
       const { api } = await makeApi();
       await api.saveExerciseDraft(EX, draftInput());
       const stored = api.getState();
-      const outdated = { ...stored, learning: { ...stored.learning, drafts: { [EX]: { ...stored.learning.drafts![EX]!, exerciseVersion: 0 } } } };
+      const outdated = { ...stored, learning: { ...stored.learning, drafts: { [EX]: { ...stored.learning.drafts[EX]!, exerciseVersion: 0 } } } };
       const { api: reloaded, repository } = await makeApi(new InMemoryRepository(outdated));
       expect(reloaded.getStatus()).toMatchObject({ kind: 'ready', restored: true });
       expect(reloaded.getState().learning.drafts).toEqual({});
@@ -353,11 +348,12 @@ describe('SimulationApi (integration)', () => {
       expect(repository.saves).toBe(1);
     });
 
-    it('loads data saved before drafts existed', async () => {
+    it('loads version 1 data saved before drafts existed', async () => {
       const { api } = await makeApi();
       const { drafts: _drafts, ...learning } = api.getState().learning;
-      const { api: reloaded } = await makeApi(new InMemoryRepository({ ...api.getState(), learning }));
-      expect(reloaded.getStatus()).toMatchObject({ kind: 'ready', restored: true });
+      const { api: reloaded } = await makeApi(new InMemoryRepository({ ...api.getState(), schemaVersion: 1, learning }));
+      expect(reloaded.getStatus()).toMatchObject({ kind: 'ready', restored: true, upgraded: { from: 1, to: SCHEMA_VERSION } });
+      expect(reloaded.getState().learning.drafts).toEqual({});
       expect((await reloaded.saveExerciseDraft(EX, draftInput())).ok).toBe(true);
     });
 
@@ -365,7 +361,7 @@ describe('SimulationApi (integration)', () => {
       const { api } = await makeApi();
       await api.saveExerciseDraft(EX, draftInput());
       await api.resetSimulation();
-      expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+      expect(api.getState().learning.drafts[EX]).toBeUndefined();
     });
   });
 
@@ -384,7 +380,7 @@ describe('SimulationApi (integration)', () => {
       if (!result.ok) return;
       expect(result.value).toMatchObject({ exerciseId: CARD_PAYDOWN.id, number: 1, challengeId: 'ch-1-pf-card-paydown-exercise', evaluation: { score: 98, level: 'mastered' } });
       const state = api.getState();
-      expect(state.learning.drafts?.[CARD_PAYDOWN.id]).toBeUndefined();
+      expect(state.learning.drafts[CARD_PAYDOWN.id]).toBeUndefined();
       expect(state.ledger.accounts['ch-1-pf-card-paydown-exercise:card']?.scope).toBe('challenge');
       expect(reconcile(state.ledger).ok).toBe(true);
       expect(selectSnapshot(state)).toEqual(before);
@@ -405,6 +401,107 @@ describe('SimulationApi (integration)', () => {
       const result = await api.submitCardPaydown({ ...plan, buffer: -5 }, '2026-12-14T11:50:00.000Z');
       expect(!result.ok && result.error.field).toBe('buffer');
       expect(api.getState().ledger).toBe(before);
+    });
+  });
+
+  describe('saved data from other versions', () => {
+    const fixtureText = JSON.stringify(v1Fixture);
+
+    it('upgrades version 1 data, keeps the original as a backup and saves the result', async () => {
+      const repository = new InMemoryRepository(fixtureText);
+      const { api } = await makeApi(repository);
+      const status = api.getStatus();
+      expect(status).toMatchObject({ kind: 'ready', restored: true, repaired: false, upgraded: { from: 1, to: SCHEMA_VERSION } });
+      expect(status.kind === 'ready' && status.upgraded?.notes).toContain('Late fee of $30.00 posted to Sandbox Rewards Card, dated Dec 26, 2026');
+      expect(api.getState().profile.displayName).toBe('Sam');
+      expect(api.reconcile().ok).toBe(true);
+      expect(api.getState().audit.at(-1)).toMatchObject({ type: 'storage.upgraded' });
+      expect(repository.saves).toBe(1);
+      expect(repository.peek()).toMatchObject({ schemaVersion: SCHEMA_VERSION });
+      expect(api.getBackupInfo()).toMatchObject({ reason: 'upgraded', fromVersion: 1, size: fixtureText.length });
+      expect((await api.exportBackup())?.content).toBe(fixtureText);
+
+      // The next load reads the upgraded data as current: no second upgrade, no extra save.
+      const { api: again } = await makeApi(repository);
+      expect(again.getStatus()).toEqual({ kind: 'ready', restored: true, repaired: false });
+      expect(again.getState().ledger.transactions).toHaveLength(api.getState().ledger.transactions.length);
+      expect(repository.saves).toBe(1);
+    });
+
+    it('does not touch data saved by a newer version and blocks changes until the learner chooses', async () => {
+      const newer = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, ledger: {}, future: true });
+      const repository = new InMemoryRepository(newer);
+      const { api } = await makeApi(repository);
+      expect(api.getStatus()).toMatchObject({ kind: 'error', reason: 'newer-version', blocking: true });
+      expect(repository.saves).toBe(0);
+      expect(await repository.load()).toBe(newer);
+      expect(api.getBackupInfo()).toMatchObject({ reason: 'newer-version', fromVersion: SCHEMA_VERSION + 1 });
+      expect((await api.deposit({ accountId: A.checking, amount: 100 }, 'blocked')).ok).toBe(false);
+
+      // Starting over replaces the saved data but keeps the backup to download.
+      await api.resetSimulation();
+      expect(api.getStatus()).toMatchObject({ kind: 'ready' });
+      expect(repository.peek()).toMatchObject({ schemaVersion: SCHEMA_VERSION });
+      expect((await api.exportBackup())?.content).toBe(newer);
+    });
+
+    it('does not touch data whose upgrade fails', async () => {
+      const repository = new InMemoryRepository(fixtureText);
+      const api = new SimulationApi({ repository, now, migrations: [{ from: 1, to: 2, description: 'broken', migrate: () => { throw new Error('step exploded'); } }] });
+      await api.ready;
+      expect(api.getStatus()).toMatchObject({ kind: 'error', reason: 'upgrade-failed', blocking: true });
+      expect(api.getStatus().kind === 'error' && (api.getStatus() as { message: string }).message).toContain('step exploded');
+      expect(repository.saves).toBe(0);
+      expect(await repository.load()).toBe(fixtureText);
+      expect(api.getBackupInfo()).toMatchObject({ reason: 'upgrade-failed', fromVersion: 1 });
+    });
+
+    it('keeps unreadable data as a backup and starts fresh', async () => {
+      const repository = new InMemoryRepository('{"schemaVersion": 2, "ledger": ');
+      const { api } = await makeApi(repository);
+      expect(api.getStatus()).toMatchObject({ kind: 'ready', restored: false, discardedUnreadable: true });
+      expect(api.reconcile().ok).toBe(true);
+      expect(api.getState().audit.at(-1)?.type).toBe('storage.unreadable');
+      expect(api.getBackupInfo()).toMatchObject({ reason: 'unreadable', fromVersion: null });
+      expect((await api.exportBackup())?.content).toBe('{"schemaVersion": 2, "ledger": ');
+
+      expect((await api.deleteBackup()).ok).toBe(true);
+      expect(api.getBackupInfo()).toBeNull();
+      expect(await repository.loadBackup()).toBeNull();
+    });
+
+    it('treats current-version data with a missing part as unreadable', async () => {
+      const { api: first } = await makeApi();
+      const { drafts: _drafts, ...learning } = first.getState().learning;
+      const { api } = await makeApi(new InMemoryRepository({ ...first.getState(), learning }));
+      expect(api.getStatus()).toMatchObject({ kind: 'ready', discardedUnreadable: true });
+      expect(api.getBackupInfo()).toMatchObject({ reason: 'unreadable', fromVersion: SCHEMA_VERSION });
+    });
+
+    it('does not save upgraded data that fails its integrity checks', async () => {
+      const tampered = structuredClone(v1Fixture) as unknown as AppState;
+      tampered.ledger.transactions[0]!.entries[0]!.amount += 1;
+      const text = JSON.stringify(tampered);
+      const repository = new InMemoryRepository(text);
+      const { api } = await makeApi(repository);
+      expect(api.getStatus()).toMatchObject({ kind: 'error', reason: 'integrity', blocking: false });
+      expect(repository.saves).toBe(0);
+      expect(await repository.load()).toBe(text);
+    });
+
+    it('deleting everything also deletes the backup', async () => {
+      const repository = new InMemoryRepository(fixtureText);
+      const { api } = await makeApi(repository);
+      expect(api.getBackupInfo()).not.toBeNull();
+      await api.resetSimulation({ everything: true });
+      expect(api.getBackupInfo()).toBeNull();
+      expect(await repository.loadBackup()).toBeNull();
+    });
+
+    it('a plain reset keeps the backup', async () => {
+      const { api } = await makeApi(new InMemoryRepository(fixtureText));
+      await api.resetSimulation();
+      expect(api.getBackupInfo()).toMatchObject({ reason: 'upgraded' });
     });
   });
 });

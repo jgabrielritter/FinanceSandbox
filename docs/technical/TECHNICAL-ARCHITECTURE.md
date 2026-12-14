@@ -34,8 +34,9 @@ src/
     lending/     amortization
     learning/    curriculum, explanations, exercise definition/simulation/evaluation, progress
     scenarios/   fictional seed profile and synthetic price data
-  data/        StateRepository implementations (localStorage, in-memory)
-  services/    AppState shape, operations (pure state transitions), SimulationApi, selectors
+  data/        StateRepository implementations (localStorage, in-memory): saved text plus one backup slot
+  services/    AppState shape, operations (pure state transitions), SimulationApi, selectors,
+               migrations/ (versioned upgrades of saved data, with a real old-release fixture)
   app/         Providers, router, application shell
   ui/          Design-system components (no business logic)
   features/    Pages composed from ui/ components and SimulationApi calls
@@ -63,6 +64,8 @@ Component ──calls──▶ SimulationApi.transfer(input, idempotencyKey)
                          ▼
 Component ◀──useAppState(selector)── re-render with derived values
 ```
+
+On start-up, `SimulationApi` reads the saved text, parses it and runs `migrate()` (services/migrations) before verifying the ledger. Saved data is only replaced once a copy is in the backup slot, and is never replaced when it comes from a newer release or an upgrade fails (DATA-MODEL §7).
 
 `SimulationApi` is the backend boundary. Every method is `async` and returns `ApiResult<T>` (`{ ok: true, value } | { ok: false, error }`), so it can be replaced by an HTTP client without changing callers. See `API-SPECIFICATION.md`.
 

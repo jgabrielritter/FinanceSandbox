@@ -36,6 +36,7 @@ Each criterion comes from the supplied documents (doc 06 §3 MVP and §7 "succes
 | Idempotency, reconciliation, pending vs. posted, principal/interest split, compensating reversals | Met | Same |
 | UI never calculates authoritative balances | Met | ESLint `no-restricted-imports` on UI folders; all values come from selectors |
 | Persistent profile vs. isolated challenge accounts | Met | Ledger scope rules; `simulationApi.test.ts` isolation test; UI test confirms profile balance unchanged after a challenge |
+| Saved data survives app updates | Met | Versioned upgrades on load with a backup of the earlier copy; newer-version data is never overwritten (`migrations.test.ts` against real data from an earlier release, `simulationApi.test.ts`, `savedData.test.tsx`, e2e) |
 | No real money, no real bank or brokerage connections, no paid APIs | Met | No network calls in the app; no external data dependencies |
 | Dashboard: balances, net worth, monthly income/expenses, available cash, savings progress, recent activity | Met | |
 | Budgeting: income, allocations, custom categories, savings targets, utilization, cash flow, planned vs. actual | Met | Savings targets are budget savings lines plus the emergency-fund goal |

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 
 /** Waits for the route's content and any entrance animation to settle so measurements reflect the final state. */
 async function settled(page: Page) {
@@ -219,4 +220,45 @@ test('an unsubmitted challenge plan survives a reload and can be continued from 
   await expect(page.getByLabel('Groceries')).toHaveValue('400.00');
   await page.goto('/');
   await expect(page.getByText('Finish your plan: Managing Your First Paycheck').first()).toBeVisible();
+});
+
+test('saved data from the release before card statements is upgraded on load and backed up', async ({ page }) => {
+  // Real data saved by that release (see src/services/migrations/fixtures).
+  const v1 = readFileSync(new URL('../src/services/migrations/fixtures/v1-before-card-statements.json', import.meta.url), 'utf8');
+  await page.evaluate((text) => localStorage.setItem('finance-sandbox:state:v1', text), v1);
+  await page.reload();
+  const notice = page.getByText('Saved data upgraded').locator('..');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByText('Late fee of $30.00 posted to Sandbox Rewards Card, dated Dec 26, 2026')).toBeVisible();
+  await settled(page);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+
+  const stored = await page.evaluate(() => ({
+    version: (JSON.parse(localStorage.getItem('finance-sandbox:state:v1') ?? '{}') as { schemaVersion?: number }).schemaVersion,
+    backup: (JSON.parse(localStorage.getItem('finance-sandbox:state:backup') ?? '{}') as { reason?: string; content?: string }),
+  }));
+  expect(stored.version).toBe(2);
+  expect(stored.backup.reason).toBe('upgraded');
+  expect(stored.backup.content).toBe(v1);
+
+  // The upgrade happens once: after a reload the data is simply restored.
+  await page.reload();
+  await settled(page);
+  await expect(page.getByText('Saved data upgraded')).toHaveCount(0);
+
+  await page.goto('/settings');
+  await settled(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download backup' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^finance-sandbox-backup-v1-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test('saved data from a newer version is left untouched', async ({ page }) => {
+  const newer = JSON.stringify({ schemaVersion: 99, note: 'from the future' });
+  await page.evaluate((text) => localStorage.setItem('finance-sandbox:state:v1', text), newer);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'This saved simulation is from a newer version' })).toBeVisible();
+  await settled(page);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('finance-sandbox:state:v1'))).toBe(newer);
 });
