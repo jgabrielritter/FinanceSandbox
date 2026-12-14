@@ -1,5 +1,38 @@
 # Development Log
 
+## 2026-12-14 — Persistent exercise drafts
+
+### Scope
+
+Resolves KNOWN-ISSUES #12: leaving the "Managing Your First Paycheck" exercise no longer loses an unsubmitted plan.
+
+### Work completed
+
+1. **Domain**: `validateFirstPaycheckSubmission` checks the shape and bounds of a plan and returns a clean copy (plans were not validated before; the API now rejects malformed submissions). `ExerciseDraft`, `buildDraft`, `sameDraftContent` and `sanitizeDrafts` in `learning/drafts.ts`. An unsubmitted draft becomes the first dashboard recommendation.
+2. **Service**: `saveExerciseDraft` and `discardExerciseDraft`; submission deletes the draft in the same state change; saving unchanged content writes nothing; drafts that no longer match the exercise are dropped on load with an audit event. `LearningState.drafts` is optional, so existing saved data loads without a schema change.
+3. **UI**: the exercise page saves 0.6 s after the last change and immediately when the learner leaves the page or closes the tab, shows "Draft saved at …", restores the plan and step on return with a notice, and asks before discarding or replacing a draft ("Start over", "Revise this plan"). Viewing an older attempt keeps the draft, with "Back to your draft". Challenges shows "Continue your plan". Amount fields now stop at $1,000,000 and custom lines at 12, matching the validator.
+4. **Tests**: 25 domain tests, 7 service tests, 5 UI tests (including axe on the notice and dialog) and 1 e2e test on desktop and mobile that reloads immediately after typing.
+
+### Decisions
+
+- Drafts live in `AppState` behind `SimulationApi`, not in a separate storage key, so they move to a backend with everything else and are covered by export and reset.
+- Changing steps alone does not create a draft; the first change to the plan does. This avoids "Finish your plan" prompts for learners who only read the brief.
+- Draft saves are not audited (the audit log is for consequential actions); discards and load-time drops are.
+
+### Problems found and fixed during verification
+
+- The page moved focus to the step heading on first load, which scrolled the restored-draft notice out of view on mobile. Focus now moves only when the step changes (found in the screenshot review).
+- A pending autosave could land after a submission and recreate the draft; saves are now blocked from the moment a submission starts (covered by a UI test that waits past the autosave delay).
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| `npm run check` (typecheck, lint, Vitest, build) | Pass; 13 files, 148 tests passed |
+| `npm run test:e2e` (desktop + Pixel 7) | 40 tests passed |
+
+The restored notice, the confirmation dialog and the Challenges card were reviewed in screenshots at 1440×900 and 390×844.
+
 ## 2026-12-14 — First-run onboarding
 
 ### Scope

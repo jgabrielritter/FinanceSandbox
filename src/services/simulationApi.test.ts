@@ -3,7 +3,7 @@ import { dollars } from '@/domain/core/money';
 import { computeBalances, reconcile } from '@/domain/ledger/ledger';
 import { PROFILE_ACCOUNTS as A } from '@/domain/scenarios/profileSeed';
 import { SPENDING_CATEGORIES } from '@/domain/ledger/systemAccounts';
-import { emptySubmission } from '@/domain/learning/exercises/firstPaycheck';
+import { FIRST_PAYCHECK, emptySubmission } from '@/domain/learning/exercises/firstPaycheck';
 import { InMemoryRepository } from '@/data/repository';
 import { SimulationApi } from './simulationApi';
 import { selectBudgetView, selectGoals, selectSnapshot, selectSkills, selectAchievements, selectRecommendations } from './selectors';
@@ -237,5 +237,95 @@ describe('SimulationApi (integration)', () => {
     const exported = JSON.parse(api.exportData()) as { notice: string; reconciliation: { ok: boolean } };
     expect(exported.notice).toMatch(/simulated/);
     expect(exported.reconciliation.ok).toBe(true);
+  });
+
+  describe('exercise drafts', () => {
+    const EX = FIRST_PAYCHECK.id;
+    const draftPlan = () => ({ ...emptySubmission(), allocations: { ...emptySubmission().allocations, housing: dollars(1250), groceries: dollars(400) }, rationale: 'Half written' });
+    const draftInput = (overrides = {}) => ({ submission: draftPlan(), step: 2, maxStep: 2, startedAt: '2026-12-14T11:50:00.000Z', ...overrides });
+
+    it('saves a draft, restores it after a reload and skips writes when nothing changed', async () => {
+      const { api, repository } = await makeApi();
+      const ledgerBefore = api.getState().ledger;
+      const auditBefore = api.getState().audit.length;
+      const saved = await api.saveExerciseDraft(EX, draftInput());
+      expect(saved.ok).toBe(true);
+      expect(repository.saves).toBe(2);
+      expect(api.getState().ledger).toBe(ledgerBefore);
+      expect(api.getState().audit.length).toBe(auditBefore);
+      // Same content again (autosave firing with no edits): no state change, no storage write.
+      const stateBefore = api.getState();
+      expect((await api.saveExerciseDraft(EX, draftInput())).ok).toBe(true);
+      expect(api.getState()).toBe(stateBefore);
+      expect(repository.saves).toBe(2);
+
+      const { api: reloaded } = await makeApi(repository);
+      const draft = reloaded.getState().learning.drafts?.[EX];
+      expect(draft).toMatchObject({ step: 2, maxStep: 2, startedAt: '2026-12-14T11:50:00.000Z', exerciseVersion: 1 });
+      expect(draft?.submission.allocations.housing).toBe(dollars(1250));
+      expect(selectRecommendations(reloaded.getState())[0]).toMatchObject({ id: 'draft-first-paycheck', to: '/challenges/first-paycheck' });
+    });
+
+    it('rejects an invalid draft or plan without changing state', async () => {
+      const { api } = await makeApi();
+      const state = api.getState();
+      const bad = await api.saveExerciseDraft(EX, draftInput({ submission: { ...draftPlan(), hintsUsed: 99 } }));
+      expect(bad.ok).toBe(false);
+      expect((await api.saveExerciseDraft('unknown', draftInput())).ok).toBe(false);
+      const badSubmit = await api.submitFirstPaycheck({ ...draftPlan(), emergencyTargetMonths: 12 }, now());
+      expect(badSubmit.ok).toBe(false);
+      if (!badSubmit.ok) expect(badSubmit.error.field).toBe('emergencyTargetMonths');
+      expect(api.getState()).toBe(state);
+    });
+
+    it('clears the draft in the same change that records the submitted attempt', async () => {
+      const { api, repository } = await makeApi();
+      await api.saveExerciseDraft(EX, draftInput({ basedOnAttempt: undefined }));
+      const result = await api.submitFirstPaycheck(draftPlan(), '2026-12-14T11:50:00.000Z');
+      expect(result.ok).toBe(true);
+      expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+      expect(api.getState().learning.attempts).toHaveLength(1);
+      expect(selectRecommendations(api.getState()).some((r) => r.id === 'draft-first-paycheck')).toBe(false);
+      const { api: reloaded } = await makeApi(repository);
+      expect(reloaded.getState().learning.drafts?.[EX]).toBeUndefined();
+    });
+
+    it('discards a draft on request and treats a second discard as a no-op', async () => {
+      const { api } = await makeApi();
+      await api.saveExerciseDraft(EX, draftInput());
+      expect((await api.discardExerciseDraft(EX)).ok).toBe(true);
+      expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+      expect(api.getState().audit.at(-1)?.type).toBe('exercise.draft-discarded');
+      const state = api.getState();
+      expect((await api.discardExerciseDraft(EX)).ok).toBe(true);
+      expect(api.getState()).toBe(state);
+    });
+
+    it('drops a stored draft written for another exercise version when data loads', async () => {
+      const { api } = await makeApi();
+      await api.saveExerciseDraft(EX, draftInput());
+      const stored = api.getState();
+      const outdated = { ...stored, learning: { ...stored.learning, drafts: { [EX]: { ...stored.learning.drafts![EX]!, exerciseVersion: 0 } } } };
+      const { api: reloaded, repository } = await makeApi(new InMemoryRepository(outdated));
+      expect(reloaded.getStatus()).toMatchObject({ kind: 'ready', restored: true });
+      expect(reloaded.getState().learning.drafts).toEqual({});
+      expect(reloaded.getState().audit.at(-1)?.type).toBe('exercise.draft-dropped');
+      expect(repository.saves).toBe(1);
+    });
+
+    it('loads data saved before drafts existed', async () => {
+      const { api } = await makeApi();
+      const { drafts: _drafts, ...learning } = api.getState().learning;
+      const { api: reloaded } = await makeApi(new InMemoryRepository({ ...api.getState(), learning }));
+      expect(reloaded.getStatus()).toMatchObject({ kind: 'ready', restored: true });
+      expect((await reloaded.saveExerciseDraft(EX, draftInput())).ok).toBe(true);
+    });
+
+    it('a reset removes drafts along with attempts', async () => {
+      const { api } = await makeApi();
+      await api.saveExerciseDraft(EX, draftInput());
+      await api.resetSimulation();
+      expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+    });
   });
 });

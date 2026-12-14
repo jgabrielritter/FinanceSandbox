@@ -6,6 +6,7 @@ import { ButtonLink } from '@/ui/Button';
 import { Badge, PageHeader, Section } from '@/ui/Layout';
 import { ChallengeTag } from '@/ui/Simulated';
 import { usePageTitle } from '@/features/shared/usePageTitle';
+import { formatSavedAt } from '@/features/shared/formatSavedAt';
 
 const PLANNED = [
   { title: 'Build a Diversified Portfolio', division: 'Investing', phase: 3 },
@@ -19,6 +20,7 @@ export function ChallengesPage() {
   const attempts = useAppState((s) => s.learning.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK.id));
   const best = attempts.reduce<(typeof attempts)[number] | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
   const last = attempts.at(-1);
+  const draft = useAppState((s) => s.learning.drafts?.[FIRST_PAYCHECK.id]);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Challenges" description="Scenario exercises with isolated challenge accounts. They never change your persistent profile, and you can retry as often as you like." />
@@ -38,7 +40,8 @@ export function ChallengesPage() {
                 {attempts.length} attempt{attempts.length === 1 ? '' : 's'}, last on {formatDate(last!.submittedAt.slice(0, 10))}
               </p>
             ) : <p className="text-sm text-muted">About 15 minutes</p>}
-            <ButtonLink to="/challenges/first-paycheck" icon="play">{attempts.length ? 'Open challenge' : 'Start challenge'}</ButtonLink>
+            {draft ? <p className="text-sm text-ink">Unsubmitted plan saved at {formatSavedAt(draft.savedAt)}</p> : null}
+            <ButtonLink to="/challenges/first-paycheck" icon="play">{draft ? 'Continue your plan' : attempts.length ? 'Open challenge' : 'Start challenge'}</ButtonLink>
           </div>
         </div>
       </Section>

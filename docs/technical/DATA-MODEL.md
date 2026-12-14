@@ -15,7 +15,7 @@ The whole simulation is one immutable value. Every successful API call produces 
 | `budget` | `BudgetState` | Categories and monthly plans. |
 | `goals` | `SavingsGoal[]` | Seed: "Emergency fund", $10,000, on high-yield savings. |
 | `recurring` | `RecurringIncomeRule[]` | Seed: biweekly payroll. |
-| `learning` | `LearningState` | Lesson progress, exercise attempts, milestones. |
+| `learning` | `LearningState` | Lesson progress, exercise attempts, milestones, unsubmitted exercise drafts. |
 | `profile` | `Profile` | Display name, experience level, created-at, `focus?` (a `FocusArea`), `onboarding?` (`{ status: 'completed' \| 'skipped', at }`). No `onboarding` record means first-run setup has not run, so the app routes to `/welcome`. |
 | `settings` | `Settings` | Learning mode, theme, motion, text size, transaction confirmation. |
 | `audit` | `AuditEvent[]` | Append-only log of significant actions (postings, resets, clock moves, submissions). |
@@ -70,10 +70,15 @@ Division → LearningModule → Lesson (blocks, knowledge check, practice link)
 LessonProgress   status 'in_progress'|'completed', startedAt, completedAt?, checkAnswer?, checkCorrect?
 ExerciseAttempt  id, exerciseId, exerciseVersion, number, challengeId, startedAt, submittedAt,
                  submission, evaluation, outcome
-LearningState    lessons, attempts, milestones (one-time events with timestamps)
+ExerciseDraft    exerciseId, exerciseVersion, submission, step, maxStep, startedAt, savedAt,
+                 basedOnAttempt?
+LearningState    lessons, attempts, milestones (one-time events with timestamps),
+                 drafts? (by exercise id; at most one per exercise)
 ```
 
 The first answer to a knowledge check is kept as evidence; later answers are practice.
+
+`drafts` is optional so data saved before drafts existed loads unchanged (no schema version change). A draft is replaced as the learner works and deleted when the attempt is submitted, discarded or the simulation is reset; it is never evidence for skills or achievements.
 
 `FocusArea` (`src/domain/learning/focus.ts`) is one of `paycheck`, `budget`, `emergency-fund`, `debt`, `investing`. Each focus option names its first lesson; `computeRecommendations` puts that lesson first until it is completed. Focus is a learning preference only and never changes balances.
 

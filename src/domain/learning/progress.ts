@@ -7,6 +7,7 @@ import type { LedgerState } from '../ledger/types';
 import { DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSONS, getLesson, lessonsForModule } from './curriculum';
 import type { Evaluation, MasteryLevel } from './exercises/evaluateFirstPaycheck';
 import type { FirstPaycheckSubmission } from './exercises/firstPaycheck';
+import type { ExerciseDraft } from './drafts';
 import type { MonthOutcome } from './exercises/simulateMonth';
 import { getFocusOption, type FocusArea } from './focus';
 import type { SkillId } from './types';
@@ -37,10 +38,12 @@ export interface LearningState {
   attempts: ExerciseAttempt[];
   /** One-time learner events used for achievements, e.g. "viewed-ledger-entries". */
   milestones: Record<string, string>;
+  /** Unsubmitted exercise work by exercise id. Optional: data saved before drafts existed has none. */
+  drafts?: Record<string, ExerciseDraft>;
 }
 
 export function emptyLearningState(): LearningState {
-  return { lessons: {}, attempts: [], milestones: {} };
+  return { lessons: {}, attempts: [], milestones: {}, drafts: {} };
 }
 
 export const SKILLS: Record<SkillId, { label: string; description: string }> = {
@@ -146,6 +149,11 @@ export interface Recommendation {
 
 export function computeRecommendations(state: LearningState, context: { hasBudgetThisMonth: boolean; focus?: FocusArea }): Recommendation[] {
   const recs: Recommendation[] = [];
+  // Unfinished work comes first: the learner already chose to do it.
+  const draft = state.drafts?.[FIRST_PAYCHECK_EXERCISE_ID];
+  if (draft) {
+    recs.push({ id: 'draft-first-paycheck', title: 'Finish your plan: Managing Your First Paycheck', description: draft.basedOnAttempt ? `You were revising attempt ${draft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/first-paycheck', kind: 'exercise' });
+  }
   // The learner's chosen focus leads, until its starting lesson is done.
   const focus = getFocusOption(context.focus);
   if (focus?.start.lessonId && state.lessons[focus.start.lessonId]?.status !== 'completed') {
@@ -158,7 +166,9 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
   }
   const attempts = state.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
   const best = attempts.reduce<ExerciseAttempt | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
-  if (!attempts.length) {
+  if (draft) {
+    // Already recommended above.
+  } else if (!attempts.length) {
     recs.push({ id: 'exercise-first-paycheck', title: 'Challenge: Managing Your First Paycheck', description: nextLesson ? 'Available any time — the lessons will make it easier.' : 'Put the lessons into practice with a $65,000 salary scenario.', to: '/challenges/first-paycheck', kind: 'exercise' });
   } else if (best && !best.evaluation.passed) {
     const weakest = [...best.evaluation.criteria].sort((x, y) => x.score / x.max - y.score / y.max)[0]!;

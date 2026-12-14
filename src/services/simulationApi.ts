@@ -18,6 +18,8 @@ import { getLesson } from '@/domain/learning/curriculum';
 import { evaluateFirstPaycheck } from '@/domain/learning/exercises/evaluateFirstPaycheck';
 import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
 import { simulateFirstPaycheckMonth } from '@/domain/learning/exercises/simulateMonth';
+import { validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
+import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
 import type { ExerciseAttempt } from '@/domain/learning/progress';
 import type { StateRepository } from '@/data/repository';
 import type { AppState, Profile, Settings } from './appState';
@@ -36,6 +38,9 @@ import {
   EMERGENCY_GOAL_ID,
   type OnboardingInput,
   verifyOnLoad,
+  saveExerciseDraft,
+  removeExerciseDraft,
+  sanitizeLoadedDrafts,
   type ClockAdvanceSummary,
 } from './operations';
 
@@ -104,8 +109,10 @@ export class SimulationApi {
           this.status = { kind: 'error', message: 'Saved simulation data failed integrity checks. You can export it for inspection or reset the simulation.' };
           this.state = raw;
         } else {
-          this.state = verified.state;
+          const sanitized = sanitizeLoadedDrafts(verified.state, this.now());
+          this.state = sanitized.state;
           this.status = { kind: 'ready', restored: true, repaired: verified.repaired };
+          if (sanitized.changed) await this.persist();
         }
       } else {
         this.status = { kind: 'ready', restored: false, repaired: false, discardedUnreadable: true };
@@ -307,6 +314,9 @@ export class SimulationApi {
       const number = attempts.length + 1;
       const id = `attempt-${FIRST_PAYCHECK.id}-${number}`;
       const challengeId = `ch-${number}-${FIRST_PAYCHECK.id}`;
+      const valid = validateFirstPaycheckSubmission(submission);
+      if (!valid.ok) return valid;
+      submission = valid.value;
       const simulated = simulateFirstPaycheckMonth(state.ledger, submission, { challengeId, recordedAt: now });
       if (!simulated.ok) return simulated;
       const evaluation = evaluateFirstPaycheck(submission, simulated.value.outcome);
@@ -314,9 +324,27 @@ export class SimulationApi {
         id, exerciseId: FIRST_PAYCHECK.id, exerciseVersion: FIRST_PAYCHECK.version, number, challengeId, startedAt, submittedAt: now,
         submission, evaluation, outcome: simulated.value.outcome,
       };
-      let next: AppState = { ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } };
+      // The submitted plan replaces the draft in the same change, so a reload never shows a stale draft.
+      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, FIRST_PAYCHECK.id);
       next = appendAudit(next, now, 'exercise.submitted', `${FIRST_PAYCHECK.title} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
       return ok({ state: next, value: attempt });
+    });
+  }
+
+  /**
+   * Saves unsubmitted exercise work (the plan and the learner's place in the
+   * exercise). Validated like a submission; never posts to the ledger and is
+   * not audited, because it changes nothing financial.
+   */
+  saveExerciseDraft(exerciseId: string, input: DraftInput): Promise<ApiResult<ExerciseDraft>> {
+    return this.run((state, now) => saveExerciseDraft(state, exerciseId, input, now));
+  }
+
+  /** Deletes a saved draft when the learner chooses to start over. No-op if there is none. */
+  discardExerciseDraft(exerciseId: string): Promise<ApiResult<void>> {
+    return this.run((state, now) => {
+      const next = removeExerciseDraft(state, exerciseId);
+      return ok({ state: next === state ? state : appendAudit(next, now, 'exercise.draft-discarded', `Unsubmitted plan for ${exerciseId} discarded`), value: undefined });
     });
   }
 

@@ -34,11 +34,10 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Persist exercise drafts** (#12).
-2. **Credit Cards & Utilization module**: statement cycle, minimum payment, interest charge and utilisation, with a lesson and a short exercise (#5). This also gives the "Pay down debt" setup focus a dedicated lesson instead of the trade-offs lesson.
-3. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2).
-4. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
-5. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
-6. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
+1. **Credit Cards & Utilization module**: statement cycle, minimum payment, interest charge and utilisation, with a lesson and a short exercise (#5). This also gives the "Pay down debt" setup focus a dedicated lesson instead of the trade-offs lesson.
+2. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2).
+3. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
+4. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
+5. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
 
-First-run onboarding (formerly item 1) was completed on 2026-12-14; see DEVELOPMENT-LOG.
+First-run onboarding and persistent exercise drafts were completed on 2026-12-14; see DEVELOPMENT-LOG.

@@ -12,7 +12,7 @@ This repository contains Phase 1 (foundation) and the Personal Finance MVP from 
 - **Simulation clock**: advance time to receive payroll, settle scheduled bills and earn savings interest.
 - **Budgeting simulator**: monthly plans, planned vs. actual from the ledger, utilisation status, custom categories.
 - **Learn**: five lessons with an interactive take-home pay calculator, knowledge checks and "Explain" overlays.
-- **Challenge: Managing Your First Paycheck**: build a plan for a $65,000 salary, run it through a simulated month in isolated challenge accounts, get scored feedback, retry and compare attempts.
+- **Challenge: Managing Your First Paycheck**: build a plan for a $65,000 salary, run it through a simulated month in isolated challenge accounts, get scored feedback, retry and compare attempts. Unfinished plans save automatically as a draft and pick up where you left off.
 - **My Progress** and **Settings** (learning mode, theme, motion, text size, export, reset).
 
 Planned divisions (Investing, Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.

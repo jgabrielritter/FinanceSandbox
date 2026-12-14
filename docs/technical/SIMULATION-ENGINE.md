@@ -55,6 +55,10 @@ Levels: Not yet (< 60), Developing (60–79), Proficient (80–91), Mastered (�
 
 Attempts are stored with submission, evaluation and outcome. The challenge page lists attempts, compares any two side by side, and lets the learner revise a previous plan.
 
+Before a plan is simulated it passes `validateFirstPaycheckSubmission` (`learning/exercises/validateSubmission.ts`): every allocation is whole cents from $0 to $1,000,000, custom lines are at most 12 with unique 2–40 character names in needs or wants, the emergency target is 1–6 months, answers reference real questions and options, the rationale is at most 2,000 characters and hints used never exceed the hints available. It checks shape, not quality: an empty or weak plan is valid and is scored as such.
+
+**Drafts** (`learning/drafts.ts`). Unsubmitted work is saved as an `ExerciseDraft`: the validated plan, the step reached and the attempt's real start time. Drafts never touch the ledger and are not scored. Submitting an attempt deletes its draft in the same state change. A stored draft written for a different exercise version, or one that no longer validates, is dropped when saved data loads (audited as `exercise.draft-dropped`), because a plan built against different rules would be scored unfairly.
+
 ## 6. Learning progress
 
 `learning/progress.ts` derives skill mastery, achievements and recommendations from recorded lesson progress, attempts and milestones (first banking transaction, viewed ledger entries, budget planned). Nothing is stored that could disagree with the history it is derived from.

@@ -65,7 +65,9 @@ Derived values are read through memoised selectors in `src/services/selectors.ts
 | `answerLessonCheck(lessonId, optionId)` | `{ correct, feedback }`; first answer is kept as evidence. |
 | `completeLesson(lessonId)` | Idempotent. |
 | `recordMilestone(id)` | One-time; keeps the first timestamp. |
-| `submitFirstPaycheck(submission, startedAt)` | Simulates the month in new challenge accounts, evaluates it and stores an `ExerciseAttempt`. |
+| `submitFirstPaycheck(submission, startedAt)` | Validates the plan (`VALIDATION` or `INVALID_AMOUNT` with the offending `field`; state unchanged), simulates the month in new challenge accounts, evaluates it, stores an `ExerciseAttempt` and deletes the exercise's draft, all in one change. |
+| `saveExerciseDraft(exerciseId, { submission, step, maxStep, startedAt, basedOnAttempt? })` | Stores unsubmitted work as an `ExerciseDraft` with the server's `savedAt`. The plan is validated like a submission; `step ≤ maxStep ≤ 20`; `startedAt` must be a timestamp. `NOT_FOUND` for an exercise without drafts. Saving identical content is a no-op (no write). Not audited and never posts to the ledger. |
+| `discardExerciseDraft(exerciseId)` | Deletes the draft and records `exercise.draft-discarded`. No-op if there is none. |
 
 ## 7. Settings and data
 
@@ -75,7 +77,7 @@ Derived values are read through memoised selectors in `src/services/selectors.ts
 | `updateProfile({ displayName?, experienceLevel? })` | Display name 1–40 characters. |
 | `completeOnboarding({ displayName, experienceLevel, focus, mode, emergencyFundTarget })` | First-run setup (also used to re-run it). A blank name keeps the current one; over 40 characters is `VALIDATION` on `displayName`. `focus` and `mode` must be known values (`VALIDATION` on that field). `emergencyFundTarget` is cents, $500–$100,000 (`INVALID_AMOUNT` on `emergencyFundTarget`). Sets the profile, `settings.mode` and the emergency-fund goal target in one change, and records `onboarding.completed`. Never posts a transaction. |
 | `skipOnboarding()` | Marks setup as skipped (`onboarding.skipped` audit event) so the learner is not redirected again. No-op if setup was already completed or skipped. |
-| `resetSimulation({ everything? })` | Restores the fictional seed. Without `everything`, the display name, experience level, focus, setup record, settings and the emergency-fund target are kept; with it, stored data is cleared first and the learner sees first-run setup again. |
+| `resetSimulation({ everything? })` | Restores the fictional seed (lesson progress, attempts and drafts are cleared). Without `everything`, the display name, experience level, focus, setup record, settings and the emergency-fund target are kept; with it, stored data is cleared first and the learner sees first-run setup again. |
 
 ## 8. Planned HTTP mapping
 

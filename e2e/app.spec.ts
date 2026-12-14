@@ -167,3 +167,27 @@ test('onboarding: deep links survive the first-run redirect when setup is skippe
   await expect(page).toHaveURL(/\/simulations\/budget$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Budget' })).toBeVisible();
 });
+
+test('an unsubmitted challenge plan survives a reload and can be continued from Challenges', async ({ page }) => {
+  await page.goto('/challenges/first-paycheck');
+  await page.getByRole('button', { name: /continue to take-home pay/i }).click();
+  await page.getByRole('button', { name: /continue to build the budget/i }).click();
+  await page.getByLabel(/shared two-bedroom/i).check();
+  await page.getByLabel('Groceries').fill('400');
+  // Reload straight away: the page saves on leave, not only after the autosave delay.
+  await page.reload();
+  await expect(page.getByText('Your draft is restored')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Build the budget' })).toBeVisible();
+  await expect(page.getByLabel('Groceries')).toHaveValue('400.00');
+  await expect(page.getByLabel(/shared two-bedroom/i)).toBeChecked();
+  await settled(page);
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await page.goto('/challenges');
+  await expect(page.getByText(/unsubmitted plan saved at/i)).toBeVisible();
+  await page.getByRole('link', { name: 'Continue your plan' }).click();
+  await expect(page.getByLabel('Groceries')).toHaveValue('400.00');
+  await page.goto('/');
+  await expect(page.getByText('Finish your plan: Managing Your First Paycheck').first()).toBeVisible();
+});

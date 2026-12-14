@@ -12,7 +12,7 @@ Each criterion comes from the supplied documents (doc 06 §3 MVP and §7 "succes
 | Complete a budget and cash-flow exercise | Met | `/challenges/first-paycheck`; e2e "the first-paycheck challenge runs…" on desktop and mobile. |
 | See account balances and transactions reconcile | Met | Settings → "Ledger verified"; ledger entries dialog shows balanced debits/credits; e2e transfer test checks reconciliation after reload. |
 | Understand why choices produced an outcome | Met | Criterion feedback, month timeline with explanations, consequences. |
-| Review mistakes and successfully retry | Met | Attempt history, "Revise this plan", side-by-side comparison. |
+| Review mistakes and successfully retry | Met | Attempt history, "Revise this plan", side-by-side comparison. Unsubmitted plans are saved as drafts and restored on return (`drafts.test.tsx`, e2e draft reload test). |
 | See progress based on demonstrated learning | Met | My Progress: skills from evidence, achievements earned by actions. |
 
 ## MVP scope (doc 06 §3)

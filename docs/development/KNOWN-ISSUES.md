@@ -27,7 +27,7 @@ Last updated: 2026-12-14. Items are limitations of the current MVP, not regressi
 
 | # | Issue | Impact | Suggested resolution |
 |---|---|---|---|
-| 12 | An in-progress (unsubmitted) challenge plan is kept only in page memory. Leaving the page loses it. | Learners may need to re-enter a plan. | Persist drafts per exercise. |
+| 12 | ~~An in-progress challenge plan is kept only in page memory.~~ **Resolved 2026-12-14**: plans save automatically as a draft (with the step reached) and are restored on return. Limits: one draft per exercise; drafts live in this browser like all other data (#1); if two tabs edit the same exercise, the last save wins. | — | Revisit with the backend (#1) if cross-device drafts are needed. |
 | 13 | The challenge month is fixed (January 2027) and independent of the profile clock. | Intended for comparable attempts; may confuse if not read. | Already labelled; consider stating it on the brief more prominently. |
 | 14 | Only one exercise and five lessons exist. Credit, taxes and all non-personal-finance divisions are listed as planned. | Scope of Phase 2 as delivered. | See IMPLEMENTATION-ROADMAP. |
 | 17 | Two setup focuses have no lesson of their own yet: "Pay down debt" starts with the trade-offs lesson, and "Start investing" starts with gross vs. net pay (the setup screen says investing arrives in a later phase). | The first recommendation is a reasonable stand-in, not a dedicated path. | Point them at the credit module and the Phase 3 investing path when those exist. |

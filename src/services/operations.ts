@@ -16,6 +16,7 @@ import { createProfileSeed, PROFILE_ACCOUNTS, SEED_VERSION } from '@/domain/scen
 import { emptyLearningState } from '@/domain/learning/progress';
 import { estimateTakeHome } from '@/domain/paycheck/takeHome';
 import { isFocusArea, type FocusArea } from '@/domain/learning/focus';
+import { buildDraft, sameDraftContent, sanitizeDrafts, type DraftInput, type ExerciseDraft } from '@/domain/learning/drafts';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent, type ExperienceLevel, type LearningMode } from './appState';
 
 export function createInitialState(now: string): AppState {
@@ -205,4 +206,32 @@ export function isPersistedState(value: unknown): value is AppState {
 
 export function isFutureOrToday(date: SimDate, today: SimDate): boolean {
   return compareDates(date, today) >= 0;
+}
+
+// ----- Exercise drafts ----------------------------------------------------------
+
+/** Stores the learner's unsubmitted work. Unchanged content is a no-op so autosave does not rewrite storage. */
+export function saveExerciseDraft(state: AppState, exerciseId: string, input: DraftInput, now: string): Result<{ state: AppState; value: ExerciseDraft }> {
+  const built = buildDraft(exerciseId, input, now);
+  if (!built.ok) return built;
+  const existing = state.learning.drafts?.[exerciseId];
+  if (existing && sameDraftContent(existing, built.value)) return ok({ state, value: existing });
+  const drafts = { ...state.learning.drafts, [exerciseId]: built.value };
+  return ok({ state: { ...state, learning: { ...state.learning, drafts } }, value: built.value });
+}
+
+/** Removes a draft, e.g. when the learner starts over or submits. Returns the state unchanged if there is none. */
+export function removeExerciseDraft(state: AppState, exerciseId: string): AppState {
+  if (!state.learning.drafts?.[exerciseId]) return state;
+  const { [exerciseId]: _removed, ...drafts } = state.learning.drafts;
+  return { ...state, learning: { ...state.learning, drafts } };
+}
+
+/** Re-validates drafts in loaded data; drops (and audits) any that no longer apply. */
+export function sanitizeLoadedDrafts(state: AppState, now: string): { state: AppState; changed: boolean } {
+  if (state.learning.drafts === undefined) return { state, changed: false };
+  const { drafts, dropped } = sanitizeDrafts(state.learning.drafts);
+  if (!dropped.length) return { state, changed: false };
+  const next = { ...state, learning: { ...state.learning, drafts } };
+  return { state: appendAudit(next, now, 'exercise.draft-dropped', `Saved draft for ${dropped.join(', ')} no longer matched the exercise and was removed`), changed: true };
 }
