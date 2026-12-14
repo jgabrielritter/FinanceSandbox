@@ -7,6 +7,8 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { NotFoundPage } from '@/features/shared/NotFoundPage';
 
 export const routes: RouteObject[] = [
+  // First-run setup sits outside the shell: no navigation until the learner is oriented.
+  { path: '/welcome', lazy: async () => ({ Component: (await import('@/features/onboarding/OnboardingPage')).OnboardingPage }) },
   {
     path: '/',
     element: <AppShell />,

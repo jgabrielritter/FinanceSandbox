@@ -7,7 +7,7 @@ Each criterion comes from the supplied documents (doc 06 §3 MVP and §7 "succes
 | A learner can… | Status | Evidence |
 |---|---|---|
 | Understand what Finance Sandbox is and that all funds are simulated | Met | Simulation notice on every page; specimen stamp on net worth; "Simulated" tags; challenge accounts labelled isolated. `app.test.tsx` checks the notice. |
-| Start a guided learning path without prior knowledge | Met | Learn → Managing Your First Paycheck; guided mode default; dashboard "Current learning path". |
+| Start a guided learning path without prior knowledge | Met | First-run setup ends on a recommended first lesson for the chosen focus; Learn → Managing Your First Paycheck; guided mode default for new learners; dashboard "Current learning path". |
 | Use a realistic personal-finance interface | Met | Banking simulator (`/simulations/banking`) with accounts, posted/available/pending balances, activity, transfers, bills. |
 | Complete a budget and cash-flow exercise | Met | `/challenges/first-paycheck`; e2e "the first-paycheck challenge runs…" on desktop and mobile. |
 | See account balances and transactions reconcile | Met | Settings → "Ledger verified"; ledger entries dialog shows balanced debits/credits; e2e transfer test checks reconciliation after reload. |
@@ -19,7 +19,7 @@ Each criterion comes from the supplied documents (doc 06 §3 MVP and §7 "succes
 
 | Item | Status | Notes |
 |---|---|---|
-| 1. User onboarding and a basic financial profile | Partial | Financial profile exists (seeded); no onboarding flow. |
+| 1. User onboarding and a basic financial profile | Met | First-run setup at `/welcome` (name, experience, focus, emergency-fund target, guided/independent mode) shows the fictional starting accounts; the chosen focus becomes the first dashboard recommendation. `onboarding.test.tsx`, `simulationApi.test.ts`, e2e "onboarding: …" on desktop and mobile. |
 | 2. A virtual cash ledger | Met | |
 | 3. Checking and savings accounts | Met | |
 | 4. Income, expenses, transfers, bill payments | Met | |

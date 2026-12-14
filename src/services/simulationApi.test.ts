@@ -6,7 +6,7 @@ import { SPENDING_CATEGORIES } from '@/domain/ledger/systemAccounts';
 import { emptySubmission } from '@/domain/learning/exercises/firstPaycheck';
 import { InMemoryRepository } from '@/data/repository';
 import { SimulationApi } from './simulationApi';
-import { selectBudgetView, selectSnapshot, selectSkills, selectAchievements, selectRecommendations } from './selectors';
+import { selectBudgetView, selectGoals, selectSnapshot, selectSkills, selectAchievements, selectRecommendations } from './selectors';
 
 let tick = 0;
 const now = () => `2026-12-14T12:00:${String(tick++ % 60).padStart(2, '0')}.000Z`;
@@ -178,6 +178,58 @@ describe('SimulationApi (integration)', () => {
     expect(api.getState().settings.mode).toBe('independent');
     await api.resetSimulation({ everything: true });
     expect(api.getState().settings.mode).toBe('guided');
+  });
+
+  it('starts un-onboarded, then applies all setup choices in one step', async () => {
+    const { api, repository } = await makeApi();
+    expect(api.getState().profile.onboarding).toBeUndefined();
+    const saves = repository.saves;
+    const result = await api.completeOnboarding({ displayName: '  Sam  ', experienceLevel: 'intermediate', focus: 'emergency-fund', mode: 'independent', emergencyFundTarget: dollars(12_500) });
+    expect(result.ok).toBe(true);
+    const state = api.getState();
+    expect(state.profile).toMatchObject({ displayName: 'Sam', experienceLevel: 'intermediate', focus: 'emergency-fund', onboarding: { status: 'completed' } });
+    expect(state.settings.mode).toBe('independent');
+    expect(state.goals.find((g) => g.id === 'goal-emergency')?.target).toBe(dollars(12_500));
+    expect(selectGoals(state)[0]!.remaining).toBe(dollars(12_500) - balance(api, A.savings).posted);
+    expect(state.audit.at(-1)?.type).toBe('onboarding.completed');
+    expect(repository.saves).toBe(saves + 1);
+    // The focus leads the recommendations.
+    expect(selectRecommendations(state)[0]).toMatchObject({ to: '/learn/lesson/pf-emergency-fund' });
+  });
+
+  it('rejects invalid setup input without changing anything', async () => {
+    const { api } = await makeApi();
+    const before = api.getState();
+    const low = await api.completeOnboarding({ displayName: 'Sam', experienceLevel: 'beginner', focus: 'budget', mode: 'guided', emergencyFundTarget: dollars(100) });
+    expect(low).toMatchObject({ ok: false, error: { code: 'INVALID_AMOUNT', field: 'emergencyFundTarget' } });
+    const long = await api.completeOnboarding({ displayName: 'x'.repeat(41), experienceLevel: 'beginner', focus: 'budget', mode: 'guided', emergencyFundTarget: dollars(5000) });
+    expect(long).toMatchObject({ ok: false, error: { field: 'displayName' } });
+    const badFocus = await api.completeOnboarding({ displayName: 'Sam', experienceLevel: 'beginner', focus: 'crypto' as never, mode: 'guided', emergencyFundTarget: dollars(5000) });
+    expect(badFocus).toMatchObject({ ok: false, error: { field: 'focus' } });
+    expect(api.getState()).toBe(before);
+  });
+
+  it('keeps the default name when none is given, and records a skip once', async () => {
+    const { api } = await makeApi();
+    await api.completeOnboarding({ displayName: '   ', experienceLevel: 'beginner', focus: 'paycheck', mode: 'guided', emergencyFundTarget: dollars(10_000) });
+    expect(api.getState().profile.displayName).toBe('Learner');
+    const { api: other } = await makeApi();
+    await other.skipOnboarding();
+    const first = other.getState().profile.onboarding;
+    expect(first?.status).toBe('skipped');
+    await other.skipOnboarding();
+    expect(other.getState().profile.onboarding).toBe(first);
+  });
+
+  it('keeps setup choices across a simulation reset but not across delete-everything', async () => {
+    const { api } = await makeApi();
+    await api.completeOnboarding({ displayName: 'Sam', experienceLevel: 'advanced', focus: 'debt', mode: 'independent', emergencyFundTarget: dollars(8_000) });
+    await api.resetSimulation();
+    expect(api.getState().profile).toMatchObject({ displayName: 'Sam', focus: 'debt', onboarding: { status: 'completed' } });
+    expect(api.getState().goals[0]!.target).toBe(dollars(8_000));
+    await api.resetSimulation({ everything: true });
+    expect(api.getState().profile.onboarding).toBeUndefined();
+    expect(api.getState().goals[0]!.target).toBe(dollars(10_000));
   });
 
   it('exports data with a simulation notice and reconciliation report', async () => {

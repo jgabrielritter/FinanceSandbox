@@ -3,6 +3,7 @@
  * these instead of computing anything financial themselves.
  */
 import { monthKey, type MonthKey } from '@/domain/core/dates';
+import type { Cents } from '@/domain/core/money';
 import { computeBudgetView, type BudgetView } from '@/domain/budget/budget';
 import {
   cashFlowHistory,
@@ -59,7 +60,7 @@ export const selectSkills = (state: AppState): SkillMastery[] => memo(state, 'sk
 export const selectAchievements = (state: AppState): Achievement[] => memo(state, 'achievements', () => computeAchievements(state.learning));
 
 export const selectRecommendations = (state: AppState): Recommendation[] =>
-  memo(state, 'recommendations', () => computeRecommendations(state.learning, { hasBudgetThisMonth: Boolean(state.budget.plans[monthKey(state.clock.today)]?.lines.length) }));
+  memo(state, 'recommendations', () => computeRecommendations(state.learning, { hasBudgetThisMonth: Boolean(state.budget.plans[monthKey(state.clock.today)]?.lines.length), focus: state.profile.focus }));
 
 export const selectDivisionProgress = (state: AppState): DivisionProgress[] => memo(state, 'division-progress', () => divisionProgress(state.learning));
 
@@ -105,3 +106,17 @@ export const selectRunningBalance = (state: AppState, accountId: string) =>
 export const selectAccountTransactions = (state: AppState, accountId: string): LedgerTransaction[] =>
   memo(state, `account-txns:${accountId}`, () =>
     state.ledger.transactions.filter((t) => t.entries.some((e) => e.accountId === accountId)).sort((a, b) => (a.effectiveDate < b.effectiveDate ? 1 : a.effectiveDate > b.effectiveDate ? -1 : b.sequence - a.sequence)));
+
+/**
+ * Planned monthly essentials (needs + debt payments) from the most recent
+ * budget plan up to the current month; null if nothing has been planned.
+ */
+export const selectPlannedEssentials = (state: AppState): { month: MonthKey; amount: Cents } | null =>
+  memo(state, 'planned-essentials', () => {
+    const current = monthKey(state.clock.today);
+    const month = Object.keys(state.budget.plans).filter((m) => m <= current).sort().at(-1);
+    if (!month) return null;
+    const view = selectBudgetView(state, month);
+    const amount = view.groups.filter((g) => g.group === 'needs' || g.group === 'debt').reduce((t, g) => t + g.planned, 0);
+    return amount > 0 ? { month, amount } : null;
+  });

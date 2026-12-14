@@ -16,7 +16,7 @@ The whole simulation is one immutable value. Every successful API call produces 
 | `goals` | `SavingsGoal[]` | Seed: "Emergency fund", $10,000, on high-yield savings. |
 | `recurring` | `RecurringIncomeRule[]` | Seed: biweekly payroll. |
 | `learning` | `LearningState` | Lesson progress, exercise attempts, milestones. |
-| `profile` | `Profile` | Display name, experience level, created-at. |
+| `profile` | `Profile` | Display name, experience level, created-at, `focus?` (a `FocusArea`), `onboarding?` (`{ status: 'completed' \| 'skipped', at }`). No `onboarding` record means first-run setup has not run, so the app routes to `/welcome`. |
 | `settings` | `Settings` | Learning mode, theme, motion, text size, transaction confirmation. |
 | `audit` | `AuditEvent[]` | Append-only log of significant actions (postings, resets, clock moves, submissions). |
 
@@ -74,6 +74,8 @@ LearningState    lessons, attempts, milestones (one-time events with timestamps)
 ```
 
 The first answer to a knowledge check is kept as evidence; later answers are practice.
+
+`FocusArea` (`src/domain/learning/focus.ts`) is one of `paycheck`, `budget`, `emergency-fund`, `debt`, `investing`. Each focus option names its first lesson; `computeRecommendations` puts that lesson first until it is completed. Focus is a learning preference only and never changes balances.
 
 ## 6. Identifiers
 

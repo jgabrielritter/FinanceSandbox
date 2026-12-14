@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useApi, useAppState } from '@/app/SimulationProvider';
 import type { ExperienceLevel, Settings } from '@/services/appState';
 import { selectReconciliation } from '@/services/selectors';
-import { Button } from '@/ui/Button';
+import { Button, ButtonLink } from '@/ui/Button';
+import { getFocusOption } from '@/domain/learning/focus';
 import { Dialog } from '@/ui/Dialog';
 import { RadioGroup, SelectField, TextField } from '@/ui/Field';
 import { Icon } from '@/ui/Icon';
@@ -71,6 +72,12 @@ export function SettingsPage() {
           </SelectField>
           <Button type="submit" className="self-start">Save profile</Button>
         </form>
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-rule pt-5">
+          <p className="text-sm text-ink">
+            Focus: <span className="font-medium">{getFocusOption(profile.focus)?.label ?? 'not chosen'}</span>
+          </p>
+          <ButtonLink to="/welcome" variant="secondary" size="sm">Run setup again</ButtonLink>
+        </div>
         <p className="mt-4 flex items-start gap-2 text-sm text-muted"><Icon name="lock" size={18} className="mt-0.5 shrink-0" />There is no online account yet. Everything stays in this browser’s local storage; nothing is sent to a server.</p>
       </Section>
 

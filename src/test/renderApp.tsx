@@ -10,10 +10,15 @@ import { ToastProvider } from '@/ui/Toast';
 let tick = 0;
 const now = () => `2026-12-14T12:${String(Math.floor(tick / 60) % 60).padStart(2, '0')}:${String(tick++ % 60).padStart(2, '0')}.000Z`;
 
-/** Renders the full app (real routes, real SimulationApi, in-memory persistence) at a path. */
-export async function renderApp(path = '/') {
+/**
+ * Renders the full app (real routes, real SimulationApi, in-memory persistence)
+ * at a path. By default first-run setup is marked skipped so tests land on the
+ * page they ask for; pass `{ firstRun: true }` to start un-onboarded.
+ */
+export async function renderApp(path = '/', options: { firstRun?: boolean } = {}) {
   const api = new SimulationApi({ repository: new InMemoryRepository(), now });
   await api.ready;
+  if (!options.firstRun) await api.skipOnboarding();
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const view = render(
     <SimulationProvider api={api}>

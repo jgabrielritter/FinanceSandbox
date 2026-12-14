@@ -10,7 +10,7 @@ Legend: **Done** = implemented and tested · **Partial** = some items implemente
 |---|---|---|
 | Positioning, audience, learning outcomes | Done | Recorded in TECHNICAL-ARCHITECTURE §7 and the curriculum. |
 | Brand direction, design system, navigation | Done | DESIGN-SYSTEM.md; six-item navigation from doc 02 §3. |
-| Authentication and user profiles | Partial | Local profile (name, experience level, settings). No authentication or server. |
+| Authentication and user profiles | Partial | Local profile (name, experience level, focus, learning mode, settings) set in first-run setup at `/welcome`. No authentication or server. |
 | Virtual financial identity and account model | Done | Profile, challenge and system scopes; net worth and snapshots. |
 | Ledger and transaction processor | Done | LEDGER-SPECIFICATION.md. |
 | Event history, validation, reset/replay | Partial | Append-only transactions, audit log, reconciliation, reset. Replay from an event log is not implemented (state is persisted as a snapshot; entries rebuild balances). |
@@ -34,10 +34,11 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Onboarding flow** (KNOWN-ISSUES #4): name, goal, experience level, guided/independent choice; closes the remaining Phase-2 MVP gap from doc 06 §3 item 1.
-2. **Persist exercise drafts** (#12).
-3. **Credit Cards & Utilization module**: statement cycle, minimum payment, interest charge and utilisation, with a lesson and a short exercise (#5).
-4. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2).
-5. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
-6. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
-7. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
+1. **Persist exercise drafts** (#12).
+2. **Credit Cards & Utilization module**: statement cycle, minimum payment, interest charge and utilisation, with a lesson and a short exercise (#5). This also gives the "Pay down debt" setup focus a dedicated lesson instead of the trade-offs lesson.
+3. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2).
+4. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
+5. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
+6. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
+
+First-run onboarding (formerly item 1) was completed on 2026-12-14; see DEVELOPMENT-LOG.

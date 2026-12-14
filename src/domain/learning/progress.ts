@@ -8,6 +8,7 @@ import { DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSON
 import type { Evaluation, MasteryLevel } from './exercises/evaluateFirstPaycheck';
 import type { FirstPaycheckSubmission } from './exercises/firstPaycheck';
 import type { MonthOutcome } from './exercises/simulateMonth';
+import { getFocusOption, type FocusArea } from './focus';
 import type { SkillId } from './types';
 
 export interface LessonProgress {
@@ -143,12 +144,17 @@ export interface Recommendation {
   kind: 'lesson' | 'exercise' | 'simulation' | 'review';
 }
 
-export function computeRecommendations(state: LearningState, context: { hasBudgetThisMonth: boolean }): Recommendation[] {
+export function computeRecommendations(state: LearningState, context: { hasBudgetThisMonth: boolean; focus?: FocusArea }): Recommendation[] {
   const recs: Recommendation[] = [];
+  // The learner's chosen focus leads, until its starting lesson is done.
+  const focus = getFocusOption(context.focus);
+  if (focus?.start.lessonId && state.lessons[focus.start.lessonId]?.status !== 'completed') {
+    recs.push({ id: `lesson-${focus.start.lessonId}`, title: focus.start.title, description: `Your focus: ${focus.label.toLowerCase()}. ${focus.start.description}`, to: focus.start.to, kind: 'lesson' });
+  }
   const pathLessons = lessonsForModule(FIRST_PAYCHECK_MODULE_ID);
   const nextLesson = pathLessons.find((l) => state.lessons[l.id]?.status !== 'completed');
   if (nextLesson) {
-    recs.push({ id: `lesson-${nextLesson.id}`, title: nextLesson.title, description: nextLesson.summary, to: `/learn/lesson/${nextLesson.id}`, kind: 'lesson' });
+    if (!recs.some((r) => r.id === `lesson-${nextLesson.id}`)) recs.push({ id: `lesson-${nextLesson.id}`, title: nextLesson.title, description: nextLesson.summary, to: `/learn/lesson/${nextLesson.id}`, kind: 'lesson' });
   }
   const attempts = state.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
   const best = attempts.reduce<ExerciseAttempt | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
@@ -160,7 +166,7 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
   } else if (best) {
     recs.push({ id: 'review-first-paycheck', title: 'Compare an alternative plan', description: 'Try a different housing or transportation choice and compare outcomes side by side.', to: '/challenges/first-paycheck', kind: 'review' });
   }
-  if (!state.lessons['pf-accounts-ledger'] || state.lessons['pf-accounts-ledger'].status !== 'completed') {
+  if ((!state.lessons['pf-accounts-ledger'] || state.lessons['pf-accounts-ledger'].status !== 'completed') && !recs.some((r) => r.id === 'lesson-pf-accounts-ledger')) {
     recs.push({ id: 'lesson-pf-accounts-ledger', title: 'Your accounts and the ledger', description: 'Learn how posted and available balances work.', to: '/learn/lesson/pf-accounts-ledger', kind: 'lesson' });
   }
   if (!context.hasBudgetThisMonth) {

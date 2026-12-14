@@ -73,7 +73,9 @@ Derived values are read through memoised selectors in `src/services/selectors.ts
 |---|---|
 | `updateSettings(patch)` | |
 | `updateProfile({ displayName?, experienceLevel? })` | Display name 1–40 characters. |
-| `resetSimulation({ everything? })` | Restores the fictional seed. Without `everything`, the display name and settings are kept; with it, stored data is cleared first. |
+| `completeOnboarding({ displayName, experienceLevel, focus, mode, emergencyFundTarget })` | First-run setup (also used to re-run it). A blank name keeps the current one; over 40 characters is `VALIDATION` on `displayName`. `focus` and `mode` must be known values (`VALIDATION` on that field). `emergencyFundTarget` is cents, $500–$100,000 (`INVALID_AMOUNT` on `emergencyFundTarget`). Sets the profile, `settings.mode` and the emergency-fund goal target in one change, and records `onboarding.completed`. Never posts a transaction. |
+| `skipOnboarding()` | Marks setup as skipped (`onboarding.skipped` audit event) so the learner is not redirected again. No-op if setup was already completed or skipped. |
+| `resetSimulation({ everything? })` | Restores the fictional seed. Without `everything`, the display name, experience level, focus, setup record, settings and the emergency-fund target are kept; with it, stored data is cleared first and the learner sees first-run setup again. |
 
 ## 8. Planned HTTP mapping
 

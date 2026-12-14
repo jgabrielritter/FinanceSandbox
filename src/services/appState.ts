@@ -5,6 +5,8 @@ import type { LearningState } from '@/domain/learning/progress';
 import type { LedgerState } from '@/domain/ledger/types';
 import type { Cents } from '@/domain/core/money';
 
+import type { FocusArea } from '@/domain/learning/focus';
+
 export const SCHEMA_VERSION = 1;
 
 export type LearningMode = 'guided' | 'independent';
@@ -22,10 +24,19 @@ export interface Settings {
   confirmTransactions: boolean;
 }
 
+export interface OnboardingRecord {
+  status: 'completed' | 'skipped';
+  at: string;
+}
+
 export interface Profile {
   displayName: string;
   experienceLevel: ExperienceLevel;
   createdAt: string;
+  /** What the learner wants to work on first; reorders recommendations. */
+  focus?: FocusArea;
+  /** Absent until the learner finishes or skips first-run setup. */
+  onboarding?: OnboardingRecord;
 }
 
 /** A scenario rule that posts automatically as the simulation clock advances. */

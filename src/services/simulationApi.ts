@@ -31,6 +31,10 @@ import {
   setBudgetLine,
   setPlannedIncome,
   startBudgetPlan,
+  completeOnboarding,
+  skipOnboarding,
+  EMERGENCY_GOAL_ID,
+  type OnboardingInput,
   verifyOnLoad,
   type ClockAdvanceSummary,
 } from './operations';
@@ -325,6 +329,19 @@ export class SimulationApi {
     });
   }
 
+  /** First-run setup: profile, focus, learning mode and emergency-fund target, applied together. */
+  completeOnboarding(input: OnboardingInput): Promise<ApiResult<void>> {
+    return this.run((state, now) => {
+      const result = completeOnboarding(state, input, now);
+      return result.ok ? ok({ state: result.value, value: undefined }) : result;
+    });
+  }
+
+  /** Marks setup as skipped so the learner is not redirected again; defaults are kept. */
+  skipOnboarding(): Promise<ApiResult<void>> {
+    return this.run((state, now) => ok({ state: skipOnboarding(state, now), value: undefined }));
+  }
+
   updateProfile(patch: Partial<Pick<Profile, 'displayName' | 'experienceLevel'>>): Promise<ApiResult<Profile>> {
     return this.run((state) => {
       if (patch.displayName !== undefined) {
@@ -350,7 +367,16 @@ export class SimulationApi {
   async resetSimulation(options: { everything?: boolean } = {}): Promise<ApiResult<void>> {
     const now = this.now();
     const fresh = createInitialState(now);
-    const next = options.everything ? fresh : { ...fresh, settings: this.state.settings, profile: { ...fresh.profile, displayName: this.state.profile.displayName, experienceLevel: this.state.profile.experienceLevel } };
+    // A plain reset keeps who the learner is (name, setup choices, settings) and replaces the simulated money.
+    const keptTarget = this.state.goals.find((g) => g.id === EMERGENCY_GOAL_ID)?.target;
+    const next = options.everything
+      ? fresh
+      : {
+          ...fresh,
+          settings: this.state.settings,
+          goals: fresh.goals.map((g) => (g.id === EMERGENCY_GOAL_ID && keptTarget ? { ...g, target: keptTarget } : g)),
+          profile: { ...fresh.profile, displayName: this.state.profile.displayName, experienceLevel: this.state.profile.experienceLevel, focus: this.state.profile.focus, onboarding: this.state.profile.onboarding },
+        };
     if (options.everything) await this.repository.clear();
     this.status = { kind: 'ready', restored: false, repaired: false };
     await this.commit(appendAudit(next, now, 'simulation.reset', options.everything ? 'All local data deleted and simulation restarted' : 'Simulation reset to fictional seed data'));

@@ -18,14 +18,21 @@ async function navigate(page: Page, name: RegExp) {
   }
 }
 
-test.beforeEach(async ({ page }) => {
+async function freshStart(page: Page) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
+  await expect(page).toHaveURL(/\/welcome$/);
+}
+
+test.beforeEach(async ({ page }, testInfo) => {
+  await freshStart(page);
+  if (testInfo.title.startsWith('onboarding')) return;
+  await page.getByRole('button', { name: 'Skip setup' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
 });
 
-const PAGES = ['/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/progress', '/settings'];
+const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/progress', '/settings'];
 
 for (const path of PAGES) {
   test(`axe (WCAG 2.2 A/AA) finds no violations on ${path}`, async ({ page }) => {
@@ -117,4 +124,46 @@ test('layout does not overflow horizontally', async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
   }
+});
+
+test('onboarding: a first-time learner completes setup, passes axe on every step and lands on their first lesson', async ({ page }) => {
+  const scan = async () => {
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+  await expect(page.getByRole('heading', { level: 1, name: /practise real money decisions/i })).toBeVisible();
+  await scan();
+  await page.getByRole('button', { name: 'Get started' }).click();
+  await page.getByLabel(/what should we call you/i).fill('Riley');
+  await scan();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel(/build a budget i can stick to/i).check();
+  await scan();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('table', { name: /simulated starting accounts/i })).toBeVisible();
+  await page.getByRole('button', { name: /use 6 months/i }).click();
+  await scan();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByLabel(/^guided/i)).toBeChecked();
+  await scan();
+  await page.getByRole('button', { name: 'Finish setup' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'You’re set up, Riley' })).toBeVisible();
+  await scan();
+  await page.getByRole('link', { name: 'Start this lesson' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /building a monthly budget/i })).toBeVisible();
+  // Setup persists: reloading does not send the learner back to setup.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
+  await expect(page.getByText('Building a monthly budget').first()).toBeVisible();
+});
+
+test('onboarding: deep links survive the first-run redirect when setup is skipped', async ({ page }) => {
+  await page.goto('/simulations/budget');
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Skip setup' }).click();
+  await expect(page).toHaveURL(/\/simulations\/budget$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Budget' })).toBeVisible();
 });

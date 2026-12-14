@@ -1,5 +1,33 @@
 # Development Log
 
+## 2026-12-14 — First-run onboarding
+
+### Scope
+
+Closes doc 06 §3 MVP item 1 and KNOWN-ISSUES #4. A learner with no setup record is routed to `/welcome` before any app page; the page they asked for is kept and offered afterwards.
+
+### Work completed
+
+1. **Domain**: `FocusArea` and focus options (`src/domain/learning/focus.ts`), each naming a first lesson. `computeRecommendations` puts the focus lesson first until it is completed and no longer repeats a lesson in the list.
+2. **Service**: `completeOnboarding` and `skipOnboarding` on `SimulationApi`, backed by pure operations with validation, one atomic state change and audit events. A plain reset keeps the learner's choices and goal target; "delete everything" clears them. `selectPlannedEssentials` supplies the 3- and 6-month emergency-fund suggestions from the profile's own budget.
+3. **UI**: a five-step setup page outside the app shell (welcome, about you, focus, starting point, learning mode) plus a summary screen with the recommended first lesson. It reuses the existing form, steps, statement and stamp components; focus moves to each step's heading; errors from the API return the learner to the step that caused them. Settings shows the focus and a "Run setup again" link.
+4. **Tests**: 4 service tests, 9 UI tests (4 flows plus axe on each of the 5 steps), 2 e2e tests on desktop and mobile (plus `/welcome` in the axe and overflow sweeps); existing tests skip setup through the API or the "Skip setup" button.
+
+### Problems found and fixed during verification
+
+- The summary heading switched to the re-run wording as soon as setup finished, because "is this a re-run" was read live from the profile. It is now captured once when the page opens (caught by the UI test).
+- Suggested emergency-fund targets showed cents; they are now rounded to whole dollars.
+- The "Your simulated profile" step label was truncated at desktop width; the step is now "Starting point".
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| `npm run check` (typecheck, lint, Vitest, build) | Pass; 11 files, 111 tests passed |
+| `npm run test:e2e` (desktop + Pixel 7) | 38 tests passed |
+
+Every setup step and the summary were reviewed in screenshots at 1440×900 and 390×844.
+
 ## 2026-12-14 — Phase 1 foundation and Personal Finance MVP
 
 ### Scope

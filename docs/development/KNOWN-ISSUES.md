@@ -9,7 +9,7 @@ Last updated: 2026-12-14. Items are limitations of the current MVP, not regressi
 | 1 | No authentication or server. Profile, ledger and progress live in one browser's localStorage. | Clearing site data deletes everything; no cross-device use; no classroom features. | Add a backend behind the existing `SimulationApi` contract (see API-SPECIFICATION §8). |
 | 2 | No schema migrations. Stored data with a different `schemaVersion` (or unreadable data) is replaced by a fresh seed; the learner sees a notice and an audit event is recorded, but the old data is not kept for export. | A future schema change would reset learners. | Add versioned migrations before changing `AppState`. |
 | 3 | localStorage quota (~5 MB). The full state is rewritten on each change. | Very long use could hit the quota; the write error is surfaced, the in-memory state keeps working. | Server persistence, or IndexedDB with incremental writes. |
-| 4 | No first-run onboarding. Learners start with a pre-built fictional profile ("Learner"); the name and experience level can be changed in Settings. | Doc 06 MVP item 1 is only partly met. | Add a short onboarding flow (name, goals, experience, guided/independent mode). |
+| 4 | ~~No first-run onboarding.~~ **Resolved 2026-12-14**: `/welcome` runs once (name, experience, focus, emergency-fund target, learning mode) and can be re-run from Settings. Browsers that already hold saved data from before this change have no setup record, so those learners see setup once; their ledger and progress are untouched. | — | — |
 
 ## Financial simulation
 
@@ -30,6 +30,7 @@ Last updated: 2026-12-14. Items are limitations of the current MVP, not regressi
 | 12 | An in-progress (unsubmitted) challenge plan is kept only in page memory. Leaving the page loses it. | Learners may need to re-enter a plan. | Persist drafts per exercise. |
 | 13 | The challenge month is fixed (January 2027) and independent of the profile clock. | Intended for comparable attempts; may confuse if not read. | Already labelled; consider stating it on the brief more prominently. |
 | 14 | Only one exercise and five lessons exist. Credit, taxes and all non-personal-finance divisions are listed as planned. | Scope of Phase 2 as delivered. | See IMPLEMENTATION-ROADMAP. |
+| 17 | Two setup focuses have no lesson of their own yet: "Pay down debt" starts with the trade-offs lesson, and "Start investing" starts with gross vs. net pay (the setup screen says investing arrives in a later phase). | The first recommendation is a reasonable stand-in, not a dedicated path. | Point them at the credit module and the Phase 3 investing path when those exist. |
 
 ## Quality and tooling
 

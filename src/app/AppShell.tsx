@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { cn } from '@/ui/cn';
 import { Icon, type IconName } from '@/ui/Icon';
 import { SpecimenStamp } from '@/ui/Simulated';
@@ -17,7 +17,7 @@ export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName; end?:
   { to: '/settings', label: 'Settings & Account', icon: 'settings' },
 ];
 
-function Wordmark() {
+export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <img src="/favicon.svg" alt="" className="size-8" />
@@ -58,6 +58,7 @@ export function AppShell() {
   const drawerRef = useRef<HTMLDialogElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const displayName = useAppState((s) => s.profile.displayName);
+  const needsSetup = useAppState((s) => !s.profile.onboarding);
   const status = useLoadStatus();
   const api = useApi();
 
@@ -76,6 +77,11 @@ export function AppShell() {
     if (drawerOpen && !drawer.open) drawer.showModal();
     if (!drawerOpen && drawer.open) drawer.close();
   }, [drawerOpen]);
+
+  // First visit: send the learner through setup, remembering where they were headed.
+  if (status.kind === 'ready' && needsSetup) {
+    return <Navigate to="/welcome" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  }
 
   return (
     <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[16rem_1fr]">

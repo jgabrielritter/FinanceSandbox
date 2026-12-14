@@ -6,6 +6,7 @@ This repository contains Phase 1 (foundation) and the Personal Finance MVP from 
 
 ## What works today
 
+- **First-run setup** (`/welcome`): name, experience, a focus area, the fictional starting accounts, an emergency-fund target and guided or independent mode. Ends on a recommended first lesson; can be skipped, and re-run from Settings.
 - **Dashboard**: net worth, available cash, monthly income and expenses, accounts, cash-flow chart, recent activity, savings goal, learning path, recommendations, skills.
 - **Banking simulator**: deposits, transfers, cash withdrawals, purchases, bill payments (immediate or scheduled), credit-card and loan payments, cancelling scheduled payments, reversals, and the balanced ledger entries behind every transaction.
 - **Simulation clock**: advance time to receive payroll, settle scheduled bills and earn savings interest.

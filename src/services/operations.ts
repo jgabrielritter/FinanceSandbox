@@ -15,7 +15,8 @@ import { planForMonth, setPlanLine, slugify, type BudgetCategory, type BudgetGro
 import { createProfileSeed, PROFILE_ACCOUNTS, SEED_VERSION } from '@/domain/scenarios/profileSeed';
 import { emptyLearningState } from '@/domain/learning/progress';
 import { estimateTakeHome } from '@/domain/paycheck/takeHome';
-import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent } from './appState';
+import { isFocusArea, type FocusArea } from '@/domain/learning/focus';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent, type ExperienceLevel, type LearningMode } from './appState';
 
 export function createInitialState(now: string): AppState {
   const seed = createProfileSeed(now);
@@ -129,6 +130,43 @@ export function setPlannedIncome(state: AppState, month: string, amount: Cents, 
 export function startBudgetPlan(state: AppState, month: string, now: string): Result<AppState> {
   if (state.budget.plans[month]) return ok(state);
   return ok({ ...state, budget: { ...state.budget, plans: { ...state.budget.plans, [month]: planForMonth(state.budget, month, now) } } });
+}
+
+export interface OnboardingInput {
+  displayName: string;
+  experienceLevel: ExperienceLevel;
+  focus: FocusArea;
+  mode: LearningMode;
+  emergencyFundTarget: Cents;
+}
+
+export const EMERGENCY_GOAL_ID = 'goal-emergency';
+export const EMERGENCY_TARGET_MIN: Cents = 500_00;
+export const EMERGENCY_TARGET_MAX: Cents = 100_000_00;
+
+/** Applies first-run choices in one step: profile, learning mode and the emergency-fund goal. */
+export function completeOnboarding(state: AppState, input: OnboardingInput, now: string): Result<AppState> {
+  const name = input.displayName.trim() || state.profile.displayName;
+  if (name.length > 40) return fail('VALIDATION', 'Keep your name to 40 characters or fewer', 'displayName');
+  if (!['beginner', 'intermediate', 'advanced'].includes(input.experienceLevel)) return fail('VALIDATION', 'Choose an experience level', 'experienceLevel');
+  if (!isFocusArea(input.focus)) return fail('VALIDATION', 'Choose what you want to focus on', 'focus');
+  if (input.mode !== 'guided' && input.mode !== 'independent') return fail('VALIDATION', 'Choose how you want to learn', 'mode');
+  if (!Number.isSafeInteger(input.emergencyFundTarget) || input.emergencyFundTarget < EMERGENCY_TARGET_MIN || input.emergencyFundTarget > EMERGENCY_TARGET_MAX) {
+    return fail('INVALID_AMOUNT', 'Enter a target between $500 and $100,000', 'emergencyFundTarget');
+  }
+  const goals = state.goals.map((g) => (g.id === EMERGENCY_GOAL_ID ? { ...g, target: input.emergencyFundTarget } : g));
+  const next: AppState = {
+    ...state,
+    goals,
+    profile: { ...state.profile, displayName: name, experienceLevel: input.experienceLevel, focus: input.focus, onboarding: { status: 'completed', at: now } },
+    settings: { ...state.settings, mode: input.mode },
+  };
+  return ok(appendAudit(next, now, 'onboarding.completed', `Setup completed: focus ${input.focus}, ${input.mode} mode, emergency-fund target ${input.emergencyFundTarget} cents`));
+}
+
+export function skipOnboarding(state: AppState, now: string): AppState {
+  if (state.profile.onboarding) return state;
+  return appendAudit({ ...state, profile: { ...state.profile, onboarding: { status: 'skipped', at: now } } }, now, 'onboarding.skipped', 'Setup skipped; defaults kept');
 }
 
 /** Creates a custom spending category, backed by its own ledger expense account. */
