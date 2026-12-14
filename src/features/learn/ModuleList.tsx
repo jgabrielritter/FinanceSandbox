@@ -5,6 +5,7 @@ import { useAppState } from '@/app/SimulationProvider';
 import { ButtonLink } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Badge } from '@/ui/Layout';
+import { EXERCISE_ROUTES } from '@/features/challenges/exerciseRoutes';
 
 const LEVEL_LABELS = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert' } as const;
 
@@ -19,6 +20,7 @@ export function ModuleList({ division }: { division: Division }) {
         const done = moduleLessons.filter((l) => lessons[l.id]?.status === 'completed').length;
         const exerciseAttempts = module.exerciseId ? attempts.filter((a) => a.exerciseId === module.exerciseId) : [];
         const best = exerciseAttempts.reduce((m, a) => Math.max(m, a.evaluation.score), 0);
+        const exercise = module.exerciseId ? EXERCISE_ROUTES[module.exerciseId] : undefined;
         return (
           <li key={module.id} className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -53,14 +55,14 @@ export function ModuleList({ division }: { division: Division }) {
                 })}
               </ol>
             )}
-            {module.exerciseId ? (
+            {exercise ? (
               <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] bg-sunken px-3 py-3">
                 <Icon name="star" className="text-stamp" />
                 <p className="flex-1 text-sm text-ink">
-                  Module challenge: apply these lessons to a full simulated month.
+                  Module challenge: {exercise.blurb}
                   {exerciseAttempts.length ? <span className="text-muted"> Best score so far: {best}/100.</span> : null}
                 </p>
-                <ButtonLink to="/challenges/first-paycheck" size="sm" variant="secondary">{exerciseAttempts.length ? 'Open challenge' : 'Start challenge'}</ButtonLink>
+                <ButtonLink to={exercise.to} size="sm" variant="secondary" aria-label={`${exerciseAttempts.length ? 'Open challenge' : 'Start challenge'}: ${module.title}`}>{exerciseAttempts.length ? 'Open challenge' : 'Start challenge'}</ButtonLink>
               </div>
             ) : null}
           </li>

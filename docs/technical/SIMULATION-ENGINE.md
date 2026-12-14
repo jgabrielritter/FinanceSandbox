@@ -8,14 +8,15 @@ Status: Personal Finance engine implemented. Investing/trading/real-estate engin
 - `advanceClock(target)` moves forward one day at a time (max 92 days per step, never backwards). For each day it:
   1. posts recurring income (seed rule: biweekly payroll of $2,011.87 into checking, anchored 2026-11-14);
   2. settles scheduled payments that are due, or returns them if funds are insufficient;
-  3. on the last day of a month, posts savings interest for profile deposit accounts (simple monthly interest at the stated APY on the posted balance).
+  3. posts profile credit-card charges due that day (`credit/statements.ts` `dueCardCharges`): interest for a statement cycle that closed yesterday, dated the closing day, and a late fee the day after a missed due date (see §6);
+  4. on the last day of a month, posts savings interest for profile deposit accounts (simple monthly interest at the stated APY on the posted balance).
 - Each automatic posting has a deterministic idempotency key; the result summary lists what posted, settled and returned, and an audit event is recorded.
 
 ## 2. Scenario modes
 
 | Mode (doc 04 §6) | Status |
 |---|---|
-| Controlled hypothetical | **Implemented** — the "Managing Your First Paycheck" exercise. Fixed, documented assumptions so attempts are comparable. |
+| Controlled hypothetical | **Implemented** — the "Managing Your First Paycheck" and "Pay Down a Credit Card" exercises. Fixed, documented assumptions so attempts are comparable. |
 | Synthetic | **Implemented (minimal)** — `scenarios/marketData.ts` provides synthetic prices for two fictional funds (SBXT, SBXB) with provenance text, used to value the seed retirement account. |
 | Historical replay | **Planned** (Phase 3). Requires a data-licensing review first; no market data is fetched today. |
 
@@ -59,6 +60,49 @@ Before a plan is simulated it passes `validateFirstPaycheckSubmission` (`learnin
 
 **Drafts** (`learning/drafts.ts`). Unsubmitted work is saved as an `ExerciseDraft`: the validated plan, the step reached and the attempt's real start time. Drafts never touch the ledger and are not scored. Submitting an attempt deletes its draft in the same state change. A stored draft written for a different exercise version, or one that no longer validates, is dropped when saved data loads (audited as `exercise.draft-dropped`), because a plan built against different rules would be scored unfairly.
 
-## 6. Learning progress
+## 6. Credit card statements
+
+`credit/statements.ts` derives statements from the ledger and the card's terms. Nothing about a statement is stored, so it can never disagree with the transactions. The same code runs the learner's own card and the card in the "Pay Down a Credit Card" exercise.
+
+| Rule | Model |
+|---|---|
+| Cycle | A calendar month. It closes on the last day; payment is due `dueDays` later (25 by default). |
+| Opening balance | Treated as a statement that closed the day before the card opened. |
+| Interest | Σ(end-of-day balance) × APR ÷ 365 over the cycle (average daily balance × daily rate × days), rounded once. Posted as `interest_charged` dated the closing day, with key `card-interest:<card>:<month>`. The cycle's own interest posting is excluded from the balance it is charged on, so re-running is idempotent. |
+| Grace period | No interest for a cycle when the previous statement was paid in full by its due date. One full payment restores it. |
+| Minimum payment | min(balance, max(floor, 1% of the statement balance + the cycle's interest + fees)). Floor and percentage come from the card's terms (`minimumPayment`, `minimumPaymentBps`). |
+| Late fee | min($30, minimum due) when payments between the close and the due date (inclusive) are below the minimum. Posted as `fee` the day after the due date, key `card-late-fee:<card>:<month>`. |
+| Status | `no_balance`, `open` (due date not passed), `paid_in_full`, `minimum_met`, `missed`. A reversed payment no longer counts toward the statement. |
+| Utilization | Balance ÷ limit in basis points, with the common 30% guideline (`UTILIZATION_GUIDELINE_BPS`) labelled as a rule of thumb. No credit score is calculated. |
+
+Worked example (seed card, tested in `simulationApi.test.ts`): the November 2026 statement shows a previous balance of $412.37 paid in full, $180.82 of purchases, a $180.82 closing balance, a $35.00 minimum due Dec 25 and 6% utilization. If the clock passes Dec 25 with no payment, a $30 late fee posts on Dec 26 and the December cycle is charged $3.64 interest.
+
+`projectPayoff(balance, apr, payment)` projects months to payoff and total interest for minimum-only or fixed payments, using monthly interest (APR ÷ 12) and assuming no new purchases (labelled as a simplification). $1,000 at 24% paying $100 a month takes 12 months and $127.04 of interest; minimum payments take 43 months and $497.61. A payment that never covers the interest returns no payoff date.
+
+## 7. Exercise: Pay Down a Credit Card
+
+Definition (`learning/exercises/cardPaydown.ts`): Alex (fictional) owes $1,800 on a $3,000 card at 24.99% APR, earns $3,400 a month after taxes, pays $2,350 of essentials on the 3rd and spends $450 on groceries and fuel (the 7th, 14th and 21st), with $1,200 in checking. The learner chooses:
+
+- a payment plan: the minimum, a fixed amount (at least the minimum) or the statement balance in full;
+- a payment day: 5 days after each statement closes, or the due date;
+- whether groceries and fuel go on the card or come from checking;
+- a cash cushion: payments above the minimum only use money above it (the minimum is always paid if checking can cover it);
+- three reasoning questions and a written rationale.
+
+Run (`simulateCardPaydown.ts`) opens challenge checking and card accounts on 2027-02-01 and processes each day through 2027-05-01 with the processor: issuer charges from `dueCardCharges`, pay, essentials, purchases and the planned payment for any statement whose payment day it is. The outcome lists the timeline (every row with an amount references a real transaction), the four statements, totals, ending balances, the final statement's utilization, the lowest checking balance and missed payments. `previewCardPlan` runs the same simulation on a scratch ledger that is thrown away, so the page can show the opening statement and the first payment without calculating anything itself.
+
+Evaluation (`evaluateCardPaydown.ts`):
+
+| Criterion | Points | Skill |
+|---|---|---|
+| On-time payments (no late fee) | 25 | credit management |
+| Interest cost: $0 → 25, ≤ $15 → 22, ≤ $50 → 16, ≤ $90 → 10, ≤ $130 → 5, else 2 | 25 | credit management |
+| Reported utilization on the final statement: ≤ 10% → 15, ≤ 30% → 13, ≤ 50% → 7, ≤ 90% → 3 | 15 | credit management |
+| Cash cushion (lowest checking balance): ≥ $400 → 15, ≥ $200 → 10, ≥ $50 → 5 | 15 | cash-flow management |
+| Reasoning (3 questions × 5 + rationale ≥ 60 chars) | 20 | financial reasoning |
+
+Same levels as §5; a missed minimum caps the level at Developing. Feedback compares the plan's interest with the minimum-only baseline (minimum on the due date, groceries on the card), simulated on a scratch ledger: $151.37 over the three cycles. Hand-checked: paying $300 on Feb 5 with groceries from checking leaves $1,800 for 4 days and $1,500 for 24, so February interest is $29.58; minimum-only with groceries on the card gives $39.03. Paying the statement in full on the due date with groceries on the card costs no interest and scores 98.
+
+## 8. Learning progress
 
 `learning/progress.ts` derives skill mastery, achievements and recommendations from recorded lesson progress, attempts and milestones (first banking transaction, viewed ledger entries, budget planned). Nothing is stored that could disagree with the history it is derived from.

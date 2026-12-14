@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
 });
 
-const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/progress', '/settings'];
+const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
 
 for (const path of PAGES) {
   test(`axe (WCAG 2.2 A/AA) finds no violations on ${path}`, async ({ page }) => {
@@ -98,6 +98,35 @@ test('the first-paycheck challenge runs and shows evaluated results', async ({ p
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
+});
+
+test('the card paydown challenge runs three statement cycles and shows the statements', async ({ page }) => {
+  await page.goto('/challenges/card-paydown');
+  await page.getByRole('button', { name: /continue to read the statement/i }).click();
+  await page.getByRole('button', { name: /continue to payment plan/i }).click();
+  await page.getByLabel(/a fixed amount/i).check();
+  await page.getByLabel('Monthly payment').fill('600');
+  await page.getByLabel(/soon after the statement arrives/i).check();
+  await page.getByRole('button', { name: /continue to spending & cushion/i }).click();
+  await page.getByLabel(/from checking \(debit\)/i).check();
+  await page.getByRole('button', { name: /continue to reasoning/i }).click();
+  await page.getByLabel(/leaving part of the statement unpaid ends the grace period/i).check();
+  await page.getByLabel(/lower balance for more days of the cycle/i).check();
+  await page.getByLabel('60%').check();
+  await page.getByLabel(/why this plan/i).fill('Paying $600 soon after each statement lowers the average daily balance while keeping a cushion.');
+  // A reload keeps the unsubmitted plan.
+  await page.reload();
+  await expect(page.getByText('Your draft is restored')).toBeVisible();
+  await page.getByRole('button', { name: /continue to review/i }).click();
+  await page.getByRole('button', { name: /run three statement cycles/i }).click();
+  await expect(page.getByRole('heading', { name: /how your plan was evaluated/i })).toBeVisible();
+  const statements = page.getByRole('table', { name: 'Statements during the challenge' });
+  await expect(statements.getByRole('row')).toHaveCount(5);
+  await settled(page);
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await page.goto('/progress');
+  await expect(page.getByText('Card paydown, attempt 1')).toBeVisible();
 });
 
 test('keyboard users can skip to content and operate the transfer dialog', async ({ page, browserName }) => {
@@ -186,7 +215,7 @@ test('an unsubmitted challenge plan survives a reload and can be continued from 
 
   await page.goto('/challenges');
   await expect(page.getByText(/unsubmitted plan saved at/i)).toBeVisible();
-  await page.getByRole('link', { name: 'Continue your plan' }).click();
+  await page.getByRole('link', { name: /^Continue your plan/ }).click();
   await expect(page.getByLabel('Groceries')).toHaveValue('400.00');
   await page.goto('/');
   await expect(page.getByText('Finish your plan: Managing Your First Paycheck').first()).toBeVisible();

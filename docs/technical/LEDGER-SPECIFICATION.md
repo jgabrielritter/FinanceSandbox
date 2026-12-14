@@ -71,7 +71,7 @@ No overdrafts: outflows from asset accounts are checked against the **available*
 
 ## 5. Reversals
 
-Posted transactions are never edited or deleted. `reverse` posts a new `reversal` transaction whose entries mirror the original, linked by `reversalOf`. A transaction can be reversed at most once. Types that cannot be reversed this way (`opening_balance`, `loan_payment`, `investment_buy`, `investment_sell`, `reversal`) are rejected with an explanation, because unwinding them would need to restore side state (loan interest date, cost basis) that a mirror posting cannot express.
+Posted transactions are never edited or deleted. `reverse` posts a new `reversal` transaction whose entries mirror the original, linked by `reversalOf`. A transaction can be reversed at most once. Types that cannot be reversed this way (`opening_balance`, `loan_payment`, `investment_buy`, `investment_sell`, `reversal`) are rejected with an explanation, because unwinding them would need to restore side state (loan interest date, cost basis) that a mirror posting cannot express. Charges posted by the simulated issuer or bank (`interest_charged`, `interest_earned`, `fee`) are also not reversible: they are part of the statement record, and a learner undoing a late fee would make the statement disagree with what was charged.
 
 ## 6. Idempotency
 

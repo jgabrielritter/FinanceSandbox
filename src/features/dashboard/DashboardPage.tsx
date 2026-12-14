@@ -4,6 +4,7 @@ import { formatDate, formatMonth, monthKey, addMonths } from '@/domain/core/date
 import { formatMoney, formatPercentFromBps } from '@/domain/core/money';
 import type { LedgerTransaction } from '@/domain/ledger/types';
 import { FIRST_PAYCHECK_MODULE_ID, lessonsForModule } from '@/domain/learning/curriculum';
+import { isFirstPaycheckAttempt } from '@/domain/learning/progress';
 import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
 import { useAppState } from '@/app/SimulationProvider';
 import {
@@ -47,7 +48,7 @@ export function DashboardPage() {
   const recommendations = useAppState(selectRecommendations);
   const skills = useAppState(selectSkills);
   const lessons = useAppState((s) => s.learning.lessons);
-  const attempts = useAppState((s) => s.learning.attempts);
+  const attempts = useAppState((s) => s.learning.attempts.filter(isFirstPaycheckAttempt));
   const [selected, setSelected] = useState<LedgerTransaction | null>(null);
 
   const pathLessons = lessonsForModule(FIRST_PAYCHECK_MODULE_ID);

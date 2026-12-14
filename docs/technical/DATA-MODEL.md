@@ -36,10 +36,15 @@ LedgerTransaction  id, sequence, type, status, description, effectiveDate, recor
                    postedAt?, postedOn?, voidedReason?, idempotencyKey, entries[], source,
                    details?, reversalOf?
 LedgerEntry        accountId, direction 'debit'|'credit', amount (cents, > 0)
+CreditCardTerms    type 'credit_card', aprBps, creditLimit, minimumPayment (floor),
+                   minimumPaymentBps? (default 100 = 1%), lateFee? (default $30),
+                   dueDays? (default 25)
 TransactionDetails payee, categoryAccountId, debtAccountId, principal, interest, interestDays,
                    instrumentId, quantityUnits, priceCents, fee, costBasisRemoved,
                    realizedGain, reason
 ```
+
+The three optional card terms were added with statements; cards saved before then use the defaults, so no schema change was needed. Statements themselves are derived, never stored (SIMULATION-ENGINE §6).
 
 Balances are never stored on accounts; they are computed from entries (`computeBalances`) and cached per immutable ledger value. See `LEDGER-SPECIFICATION.md`.
 
@@ -68,15 +73,19 @@ Line status: `not_started` (nothing planned or spent), `unplanned` (spent withou
 ```
 Division → LearningModule → Lesson (blocks, knowledge check, practice link)
 LessonProgress   status 'in_progress'|'completed', startedAt, completedAt?, checkAnswer?, checkCorrect?
-ExerciseAttempt  id, exerciseId, exerciseVersion, number, challengeId, startedAt, submittedAt,
-                 submission, evaluation, outcome
-ExerciseDraft    exerciseId, exerciseVersion, submission, step, maxStep, startedAt, savedAt,
+ExerciseAttempt  FirstPaycheckAttempt | CardPaydownAttempt, told apart by exerciseId
+                 (guards isFirstPaycheckAttempt / isCardPaydownAttempt); each has
+                 id, exerciseId, exerciseVersion, number (per exercise), challengeId,
+                 startedAt, submittedAt, and its own submission, evaluation and outcome
+ExerciseDraft    exerciseId, exerciseVersion, submission (either exercise's plan), step, maxStep, startedAt, savedAt,
                  basedOnAttempt?
 LearningState    lessons, attempts, milestones (one-time events with timestamps),
                  drafts? (by exercise id; at most one per exercise)
 ```
 
 The first answer to a knowledge check is kept as evidence; later answers are practice.
+
+Attempts stored before the card exercise existed are first-paycheck attempts and load unchanged.
 
 `drafts` is optional so data saved before drafts existed loads unchanged (no schema version change). A draft is replaced as the learner works and deleted when the attempt is submitted, discarded or the simulation is reset; it is never evidence for skills or achievements.
 

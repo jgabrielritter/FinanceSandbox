@@ -70,6 +70,42 @@ export const EXPLANATIONS: Record<string, Explanation> = {
     how: 'Net worth = cash + investments + other assets − credit card balances − loan balances. Investments are valued at their latest simulated price.',
     risks: 'Investment values move. A single snapshot can mislead; watch the trend.',
   },
+  'statement-balance': {
+    id: 'statement-balance',
+    term: 'Statement balance vs. current balance',
+    what: 'The statement balance is what you owed when the billing cycle closed. The current balance also includes everything charged or paid since then.',
+    why: 'Paying the full statement balance by the due date is what keeps purchases interest-free. You do not need to pay charges made after the statement closed until the next statement.',
+    how: 'In Finance Sandbox a cycle is a calendar month. It closes on the last day, and payment is due 25 days later. The statement lists the previous balance, payments, purchases, interest and fees.',
+    risks: 'Real cards close on different days of the month and due dates vary. Always check your own statement for the exact dates.',
+    tryIt: { label: 'Read about statements', to: '/learn/lesson/pf-card-statements' },
+  },
+  'minimum-payment': {
+    id: 'minimum-payment',
+    term: 'Minimum payment',
+    what: 'The smallest payment that keeps the account in good standing for this statement.',
+    why: 'Missing it brings a late fee and can be reported to credit bureaus. Paying only the minimum avoids those, but the rest of the balance keeps collecting interest.',
+    how: 'Here the minimum is the larger of $35 or 1% of the statement balance plus that cycle’s interest and fees, never more than the balance. Issuers use similar formulas, but each sets its own.',
+    risks: 'Paying only the minimum on a large balance can take years and cost far more in interest than the original purchases.',
+    tryIt: { label: 'See the minimum-payment trap', to: '/learn/lesson/pf-card-interest' },
+  },
+  'grace-period': {
+    id: 'grace-period',
+    term: 'Grace period',
+    what: 'The time between the statement closing and the due date during which new purchases are not charged interest, as long as you paid the previous statement in full.',
+    why: 'It is the reason a credit card can cost nothing to use: pay the statement balance in full every month and purchases never collect interest.',
+    how: 'Leave any part of a statement unpaid and the next cycle is charged interest on its average daily balance, including new purchases. Finance Sandbox restores the grace period as soon as a statement is paid in full.',
+    risks: 'Many real issuers take two full payments to restore the grace period, and cash advances usually have none. Check your card agreement.',
+    tryIt: { label: 'Learn how interest is calculated', to: '/learn/lesson/pf-card-interest' },
+  },
+  'credit-utilization': {
+    id: 'credit-utilization',
+    term: 'Credit utilization',
+    what: 'How much of your available credit you are using: balance ÷ credit limit, per card and across all cards.',
+    why: 'Credit scoring models generally treat high utilization as a sign of risk, so it is one of the factors that can lower a score.',
+    how: 'Issuers usually report your statement balance, so utilization is measured when the statement closes, not on the day you pay. Paying before the statement closes lowers the reported balance.',
+    risks: 'Keeping utilization under about 30% is a common rule of thumb, not a scoring formula. Scoring models are proprietary, and Finance Sandbox does not calculate a credit score.',
+    tryIt: { label: 'Read about utilization', to: '/learn/lesson/pf-credit-utilization' },
+  },
 };
 
 export function getExplanation(id: string): Explanation | undefined {

@@ -35,7 +35,7 @@ export const FOCUS_OPTIONS: FocusOption[] = [
     id: 'debt',
     label: 'Handle debt with a plan',
     description: 'Minimum payments, interest and choosing what to pay first.',
-    start: { title: 'Priorities and trade-offs', description: 'Decide what to pay first when money is limited.', to: '/learn/lesson/pf-tradeoffs', lessonId: 'pf-tradeoffs' },
+    start: { title: 'Interest and the minimum-payment trap', description: 'See what a balance really costs, then practise paying one down.', to: '/learn/lesson/pf-card-interest', lessonId: 'pf-card-interest' },
   },
   {
     id: 'investing',

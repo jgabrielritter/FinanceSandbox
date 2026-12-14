@@ -138,7 +138,7 @@ describe('App (UI integration)', () => {
     await waitFor(() => expect(document.documentElement.dataset.motion).toBe('reduce'));
   });
 
-  it.each(['/', '/learn', '/learn/lesson/pf-monthly-budget', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/progress', '/settings', '/nowhere'])(
+  it.each(['/', '/learn', '/learn/lesson/pf-monthly-budget', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/progress', '/settings', '/nowhere'])(
     'has no detectable accessibility violations at %s',
     async (path) => {
       await renderApp(path);

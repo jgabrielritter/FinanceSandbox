@@ -4,7 +4,7 @@ export type Level = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 
 export type AvailabilityStatus = 'available' | 'planned';
 
-export type SkillId = 'income-literacy' | 'budget-construction' | 'cash-flow' | 'saving' | 'debt-prioritization' | 'financial-reasoning' | 'banking-operations';
+export type SkillId = 'income-literacy' | 'budget-construction' | 'cash-flow' | 'saving' | 'debt-prioritization' | 'financial-reasoning' | 'banking-operations' | 'credit-management';
 
 export interface KnowledgeCheckOption {
   id: string;
@@ -25,6 +25,8 @@ export type LessonBlock =
   | { type: 'example'; title: string; rows: Array<[string, string]>; note?: string }
   | { type: 'callout'; tone: 'info' | 'caution'; title: string; body: string }
   | { type: 'take-home-demo'; grossAnnualCents: number }
+  /** Interactive payoff comparison: minimum payments vs. a fixed payment, computed by domain/credit. */
+  | { type: 'payoff-demo'; balanceCents: number; aprBps: number; minimumFloorCents: number; fixedPaymentCents: number }
   | { type: 'explain'; conceptId: string }
   | { type: 'takeaways'; items: string[] };
 

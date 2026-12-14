@@ -2,7 +2,7 @@
  * Memoised read-only projections of AppState for the UI. Components call
  * these instead of computing anything financial themselves.
  */
-import { monthKey, type MonthKey } from '@/domain/core/dates';
+import { endOfMonth, monthKey, type MonthKey } from '@/domain/core/dates';
 import type { Cents } from '@/domain/core/money';
 import { computeBudgetView, type BudgetView } from '@/domain/budget/budget';
 import {
@@ -18,8 +18,9 @@ import {
   type ScopeFilter,
 } from '@/domain/identity/summary';
 import { computeAchievements, computeRecommendations, computeSkillMastery, divisionProgress, type Achievement, type DivisionProgress, type Recommendation, type SkillMastery } from '@/domain/learning/progress';
-import { canReverse, reconcile, reversalFor, runningBalances, type ReconciliationReport } from '@/domain/ledger/ledger';
+import { canReverse, computeBalances, reconcile, reversalFor, runningBalances, type ReconciliationReport } from '@/domain/ledger/ledger';
 import { accruedLoanInterest } from '@/domain/ledger/processor';
+import { cardPaymentsBetween, cardPolicy, cardStatements, projectPayoff, utilization, type CardPolicy, type CardStatement, type PayoffProjection, type Utilization } from '@/domain/credit/statements';
 import type { Account, LedgerTransaction } from '@/domain/ledger/types';
 import type { AppState } from './appState';
 
@@ -120,3 +121,56 @@ export const selectPlannedEssentials = (state: AppState): { month: MonthKey; amo
     const amount = view.groups.filter((g) => g.group === 'needs' || g.group === 'debt').reduce((t, g) => t + g.planned, 0);
     return amount > 0 ? { month, amount } : null;
   });
+
+// ----- Credit cards ---------------------------------------------------------------
+
+export interface CardSummary {
+  policy: CardPolicy;
+  balance: Cents;
+  availableCredit: Cents;
+  utilization: Utilization;
+  /** Most recent closed statement (the carried-in balance if no cycle has closed yet). */
+  latest: CardStatement;
+  /** Closed statements, newest first. */
+  history: CardStatement[];
+  paidSinceStatement: Cents;
+  /** What is still needed to meet the latest statement's minimum, or 0. */
+  minimumRemaining: Cents;
+  /** What is still needed to pay the latest statement in full, or 0. */
+  statementRemaining: Cents;
+  /** Charges (purchases, interest, fees) since the latest statement closed. */
+  newCharges: Cents;
+  currentCycle: { start: string; close: string };
+  /** Payoff of the latest statement balance with no new purchases, for comparison. */
+  payoff: { minimumOnly: PayoffProjection; inFull: Cents } | null;
+}
+
+/** Everything the card screen shows, derived from the ledger and the card's terms. */
+export function selectCardSummary(state: AppState, cardId: string): CardSummary | null {
+  const account = state.ledger.accounts[cardId];
+  const policy = cardPolicy(account);
+  if (!policy) return null;
+  const today = state.clock.today;
+  const statements = cardStatements(state.ledger, cardId, today);
+  const latest = statements.at(-1)!;
+  const balance = computeBalances(state.ledger)[cardId]?.posted ?? 0;
+  const paidSince = cardPaymentsBetween(state.ledger, cardId, latest.close, today);
+  const month = monthKey(today);
+  return {
+    policy,
+    balance,
+    availableCredit: Math.max(0, policy.creditLimit - balance),
+    utilization: utilization(balance, policy.creditLimit),
+    latest,
+    // A card that opened with nothing owed has no opening statement worth listing.
+    history: statements.filter((st) => !(st.carriedIn && st.closingBalance <= 0)).reverse(),
+    paidSinceStatement: paidSince,
+    minimumRemaining: Math.max(0, latest.minimumDue - latest.paidByDue),
+    statementRemaining: Math.max(0, latest.closingBalance - latest.paidByDue),
+    newCharges: balance - latest.closingBalance + paidSince,
+    currentCycle: { start: `${month}-01`, close: endOfMonth(month) },
+    payoff: latest.closingBalance > 0
+      ? { minimumOnly: projectPayoff(latest.closingBalance, policy.aprBps, { type: 'minimum', policy }), inFull: latest.closingBalance }
+      : null,
+  };
+}

@@ -25,7 +25,7 @@ Legend: **Done** = implemented and tested · **Partial** = some items implemente
 | Deposits, transfers, bill payments | Done | Plus purchases, card and loan payments, scheduled payments, cancellation, reversals. |
 | Budget and cash-flow exercises | Done | Budgeting simulator and the first-paycheck exercise. |
 | Savings goals and emergency-fund scenarios | Done | Emergency-fund goal; emergency-fund step and surprise expense in the exercise. |
-| Credit and debt fundamentals | Partial | Card and loan mechanics, interest split, debt prioritisation scoring. No dedicated credit lesson module or card statement cycle (KNOWN-ISSUES #5). |
+| Credit and debt fundamentals | Done | Card and loan mechanics, interest split, debt prioritisation scoring. "Credit Cards & Utilization" module: statement cycle on the profile card (minimum payment, interest on the average daily balance, grace period, late fee, utilization), three lessons with a payoff projection, and the "Pay Down a Credit Card" exercise. Simplifications: KNOWN-ISSUES #18–#20. |
 | Contextual explanations, scoring, remediation | Done | Explain overlays, criterion feedback, hints, retry, attempt comparison. |
 
 ## Phases 3–6: **Not started**
@@ -34,10 +34,10 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Credit Cards & Utilization module**: statement cycle, minimum payment, interest charge and utilisation, with a lesson and a short exercise (#5). This also gives the "Pay down debt" setup focus a dedicated lesson instead of the trade-offs lesson.
-2. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2).
+1. **Schema migrations** and **randomised property tests** for the ledger before any data-shape change (#2). The first migration can backfill card charges for older saved data (#19).
+2. **Bundle split**: load lesson bodies per module so the main bundle drops back under 500 kB (#16).
 3. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
 4. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
 5. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
 
-First-run onboarding and persistent exercise drafts were completed on 2026-12-14; see DEVELOPMENT-LOG.
+First-run onboarding, persistent exercise drafts and the Credit Cards & Utilization module were completed on 2026-12-14; see DEVELOPMENT-LOG.

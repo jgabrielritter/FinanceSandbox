@@ -15,12 +15,15 @@ Last updated: 2026-12-14. Items are limitations of the current MVP, not regressi
 
 | # | Issue | Impact | Suggested resolution |
 |---|---|---|---|
-| 5 | The profile credit card has no statement cycle: no automatic interest, minimum payment or late fee. | Card behaviour is simplified outside the challenge. | Build with the planned "Credit Cards & Utilization" module. |
+| 5 | ~~The profile credit card has no statement cycle.~~ **Resolved 2026-12-14**: statements, minimum payments, interest on the average daily balance and late fees are derived from the ledger (see SIMULATION-ENGINE §6). Limits are listed in #18–#20. | — | — |
 | 6 | Savings interest posts monthly as simple interest on the month-end posted balance, not daily-balance compounding. | Small differences from real APY accrual; labelled "simplified" in the transaction description. | Accrue daily, post monthly. |
 | 7 | Loan payments and securities trades cannot be reversed (by design; see LEDGER-SPECIFICATION §5). | Learners must post a correcting transaction instead. | Acceptable; revisit if a "correction" flow is needed. |
 | 8 | Retirement fund prices are a fixed synthetic observation (Nov 30, 2026) and do not move with the clock. | Investment value is static. | Phase 3 scenario/price engine. |
 | 9 | The take-home pay estimate is simplified (single filer, standard deduction, hypothetical 4% state tax, no benefits). | Stated in the UI; not tax advice. | Add filing status, pre-tax deductions and state presets if the curriculum needs them. |
 | 10 | The simulation clock only moves forward; the only way back is a reset. | Intended (history is append-only). | — |
+| 18 | Card statements are simplified: every cycle is a calendar month with a fixed 25-day due date; one full payment restores the grace period (many issuers need two); there is no penalty APR, no cash-advance or balance-transfer rate, and no credit score. | Stated in the lessons, the Explain panels and the statement panel. | Add issuer presets if a later module needs them. |
+| 19 | Card charges are posted when the clock moves through a cycle close or a due date. Data saved before this release whose clock had already passed one of those days is not backfilled. | A learner with older saved data could miss one interest charge or late fee; new clocks are unaffected. | Backfill on load as part of the first schema migration (#2). |
+| 20 | Issuer interest and fees cannot be reversed by the learner (they are part of the statement record). | Matches real cards; a wrong fee cannot be disputed in the sandbox. | Add a "dispute" flow only if a lesson needs it. |
 | 11 | The dashboard cash-flow chart shows October 2026 with no activity because the seed starts in November. | Cosmetic. | Start the history at the first month with activity. |
 
 ## Learning experience
@@ -28,13 +31,13 @@ Last updated: 2026-12-14. Items are limitations of the current MVP, not regressi
 | # | Issue | Impact | Suggested resolution |
 |---|---|---|---|
 | 12 | ~~An in-progress challenge plan is kept only in page memory.~~ **Resolved 2026-12-14**: plans save automatically as a draft (with the step reached) and are restored on return. Limits: one draft per exercise; drafts live in this browser like all other data (#1); if two tabs edit the same exercise, the last save wins. | — | Revisit with the backend (#1) if cross-device drafts are needed. |
-| 13 | The challenge month is fixed (January 2027) and independent of the profile clock. | Intended for comparable attempts; may confuse if not read. | Already labelled; consider stating it on the brief more prominently. |
-| 14 | Only one exercise and five lessons exist. Credit, taxes and all non-personal-finance divisions are listed as planned. | Scope of Phase 2 as delivered. | See IMPLEMENTATION-ROADMAP. |
-| 17 | Two setup focuses have no lesson of their own yet: "Pay down debt" starts with the trade-offs lesson, and "Start investing" starts with gross vs. net pay (the setup screen says investing arrives in a later phase). | The first recommendation is a reasonable stand-in, not a dedicated path. | Point them at the credit module and the Phase 3 investing path when those exist. |
+| 13 | Challenge dates are fixed (January 2027 for the first paycheck, February to April 2027 for the card paydown) and independent of the profile clock. | Intended for comparable attempts; may confuse if not read. | Already labelled; consider stating it on the brief more prominently. |
+| 14 | Two exercises and eight lessons exist (first paycheck; credit cards and utilization). Taxes and all non-personal-finance divisions are listed as planned. | Scope of Phase 2 as delivered. | See IMPLEMENTATION-ROADMAP. |
+| 17 | "Start investing" has no lesson of its own yet and starts with gross vs. net pay (the setup screen says investing arrives in a later phase). "Pay down debt" now starts with the credit-card interest lesson. | The first recommendation is a stand-in for investing. | Point it at the Phase 3 investing path when it exists. |
 
 ## Quality and tooling
 
 | # | Issue | Impact | Suggested resolution |
 |---|---|---|---|
 | 15 | Automated tests run in Chromium only; no testing with real screen readers. | Firefox/Safari and assistive-technology issues could be missed. | Add Firefox/WebKit Playwright projects (needs browser install) and a manual NVDA/VoiceOver pass. |
-| 16 | Main JS bundle is about 475 kB (150 kB gzip) because the domain layer ships with the dashboard. | Acceptable on broadband; slower on poor mobile networks. | Split curriculum content and exercise code further. |
+| 16 | Main JS bundle is about 512 kB (162 kB gzip; Vite warns above 500 kB) because the domain layer and all lesson text ship with the dashboard. The card exercise's simulation and scoring already load on first use. | Acceptable on broadband; slower on poor mobile networks. | Load lesson bodies per module, and the first-paycheck simulation on first use. |

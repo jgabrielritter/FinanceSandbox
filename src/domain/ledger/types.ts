@@ -42,7 +42,14 @@ export interface CreditCardTerms {
   type: 'credit_card';
   aprBps: BasisPoints;
   creditLimit: Cents;
+  /** Minimum-payment floor: the minimum is never below this unless the balance is smaller. */
   minimumPayment: Cents;
+  /** Share of the statement balance in the minimum payment (default 1%). See domain/credit/statements. */
+  minimumPaymentBps?: BasisPoints;
+  /** Fee charged when the minimum is not paid by the due date (default $30, never above the minimum due). */
+  lateFee?: Cents;
+  /** Days from statement close to the due date (default 25). */
+  dueDays?: number;
 }
 
 export interface LoanTerms {

@@ -1,5 +1,46 @@
 # Development Log
 
+## 2026-12-14 — Credit Cards & Utilization module
+
+### Scope
+
+Resolves KNOWN-ISSUES #5 (the profile card had no statement cycle) and gives the "Pay down debt" setup focus its own first lesson (#17). Adds the second module and the second exercise of Phase 2.
+
+### Work completed
+
+1. **Statement engine** (`src/domain/credit/statements.ts`): statements derived from the ledger (calendar-month cycles, due 25 days after close), minimum payment, interest on the average daily balance with a grace period, late fee capped at the minimum, utilization, and a payoff projection. Card terms gained three optional fields with defaults, so saved data loads unchanged. Issuer interest and fees are now non-reversible (LEDGER-SPECIFICATION §5).
+2. **Profile card**: advancing the clock posts interest when a cycle closes and a late fee after a missed due date, with deterministic idempotency keys. Banking shows a Statement panel for the card: the latest statement and what it means, utilization against the 30% guideline (with a note that no credit score is calculated), the current cycle, minimum-only vs. paying in full, and the statement history. The payment dialog offers "Minimum due", "Statement balance" and "Current balance" amounts. The utilization metric now reads "Current balance ÷ credit limit".
+3. **Lessons**: "Reading a credit card statement", "Interest and the minimum-payment trap" (with an interactive payoff comparison) and "Credit utilization", each with a knowledge check and practice link; four new Explain entries; a "Credit management" skill.
+4. **Exercise "Pay Down a Credit Card"** (`/challenges/card-paydown`): six steps (brief, read the statement, payment plan, spending and cushion, reasoning, review). The plan runs through three statement cycles in isolated challenge accounts using the same statement engine; results show the criteria, each statement, a day-by-day timeline of real postings, consequences and the minimum-only comparison. Drafts, attempt history, revise and compare work as in the first exercise.
+5. **Shared exercise code**: the draft and attempt logic of the first exercise moved into `useExerciseDraft` and `ExerciseParts` (draft status, restored notice, replace dialog, hints, attempt history, compare table, results sections), and both exercises use them. `ExerciseAttempt` is now a union by exercise id with type guards. Challenges lists both exercises; module cards link to their own challenge.
+6. **Progress**: achievements "Statement reader", "Grace keeper" and "Debt strategist"; recommendations for an unfinished card plan and for the exercise once its lessons are done (or the debt focus lesson is).
+7. **Accessibility**: a `ScrollRegion` component makes wide tables a labelled, focusable region only while they overflow (found by the mobile axe scan).
+8. **Tests**: 10 statement tests and 20 exercise tests in the domain, 5 service tests, 3 UI tests, 1 e2e flow on desktop and mobile, and 3 more routes in the axe sweeps.
+
+### Decisions
+
+- Statements are derived, not stored, so they cannot drift from the ledger; only the charges they cause are postings.
+- The exercise uses the same statement engine as the learner's card instead of its own arithmetic, so the lessons, the exercise and Banking always agree.
+- The page's first-payment preview runs the real simulation on a scratch ledger that is thrown away, rather than repeating the payment rule in the UI.
+- Scoring rewards no fees, low interest, low reported utilization and a cash cushion. The cushion criterion keeps "pay everything now" from being an automatic best answer.
+- The card exercise's simulation and scoring load on first use to limit the main bundle (still 512 kB; KNOWN-ISSUES #16).
+
+### Problems found and fixed during verification
+
+- Re-running a cycle's interest included the cycle's own interest posting in its average daily balance, which tripped the idempotency check; the posting is now excluded (caught by the idempotency test).
+- A scenario with no starting checking balance tried to post a $0 opening balance (caught by the late-fee test).
+- Wide statement and comparison tables were not keyboard-scrollable on mobile (axe `scrollable-region-focusable`).
+- Screenshot review: the results showed a raw date and month key, and the seed card's history listed an empty "Opening balance" row; both fixed.
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| `npm run check` (typecheck, lint, Vitest, build) | Pass; 16 files, 188 tests passed. Build warns that the main chunk is 512 kB (162 kB gzip) |
+| `npm run test:e2e` (desktop + Pixel 7) | 48 tests passed |
+
+The statement panel, the exercise steps, results, Challenges and the interest lesson were reviewed in screenshots at 1440×900 and 390×844.
+
 ## 2026-12-14 — Persistent exercise drafts
 
 ### Scope

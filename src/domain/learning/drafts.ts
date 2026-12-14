@@ -6,12 +6,13 @@
 import { fail, ok, type Result } from '../core/result';
 import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from './exercises/firstPaycheck';
 import { validateFirstPaycheckSubmission } from './exercises/validateSubmission';
+import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission } from './exercises/cardPaydown';
 
 export interface ExerciseDraft {
   exerciseId: string;
   /** Exercise definition version the plan was written against. */
   exerciseVersion: number;
-  submission: FirstPaycheckSubmission;
+  submission: FirstPaycheckSubmission | CardPaydownSubmission;
   /** Step the learner was on, and the furthest step reached. The page clamps both on restore. */
   step: number;
   maxStep: number;
@@ -34,8 +35,9 @@ export interface DraftInput {
 export const MAX_DRAFT_STEP = 20;
 
 /** Exercises that accept drafts, with the definition version a draft must match. */
-const DRAFTABLE: Record<string, { version: number; validate: (submission: unknown) => Result<FirstPaycheckSubmission> }> = {
+const DRAFTABLE: Record<string, { version: number; validate: (submission: unknown) => Result<FirstPaycheckSubmission | CardPaydownSubmission> }> = {
   [FIRST_PAYCHECK.id]: { version: FIRST_PAYCHECK.version, validate: (s) => validateFirstPaycheckSubmission(s) },
+  [CARD_PAYDOWN.id]: { version: CARD_PAYDOWN.version, validate: (s) => validateCardPaydownSubmission(s) },
 };
 
 const isStep = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_DRAFT_STEP;

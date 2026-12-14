@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { dollars } from '@/domain/core/money';
-import { FIRST_PAYCHECK, emptySubmission } from '@/domain/learning/exercises/firstPaycheck';
+import { FIRST_PAYCHECK, emptySubmission, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
+import type { ExerciseDraft } from '@/domain/learning/drafts';
 import { axeViolations, renderApp } from '@/test/renderApp';
 
 const EX = FIRST_PAYCHECK.id;
 const draftOf = (api: Awaited<ReturnType<typeof renderApp>>['api']) => api.getState().learning.drafts?.[EX];
+/** The first-paycheck plan inside a draft (drafts hold any exercise's plan). */
+const plan = (draft: ExerciseDraft | undefined) => draft?.submission as FirstPaycheckSubmission | undefined;
 
 /** Opens the app on Challenges with a saved draft on the budget step, then opens the exercise. */
 async function withSavedDraft(overrides: { basedOnAttempt?: number } = {}) {
@@ -15,7 +18,7 @@ async function withSavedDraft(overrides: { basedOnAttempt?: number } = {}) {
   const submission = { ...emptySubmission(), allocations: { ...emptySubmission().allocations, groceries: dollars(400), utilities: dollars(180) } };
   const saved = await app.api.saveExerciseDraft(EX, { submission, step: 2, maxStep: 3, startedAt: '2026-12-14T11:00:00.000Z', ...overrides });
   expect(saved.ok).toBe(true);
-  await user.click(await screen.findByRole('link', { name: 'Continue your plan' }));
+  await user.click(await screen.findByRole('link', { name: /^Continue your plan/ }));
   await screen.findByRole('heading', { level: 2, name: 'Build the budget' });
   return { ...app, user };
 }
@@ -31,7 +34,7 @@ describe('First-paycheck drafts', () => {
     expect(draftOf(api)).toBeUndefined();
 
     await user.type(screen.getByLabelText('Groceries'), '400');
-    await waitFor(() => expect(draftOf(api)?.submission.allocations.groceries).toBe(dollars(400)));
+    await waitFor(() => expect(plan(draftOf(api))?.allocations.groceries).toBe(dollars(400)));
     expect(draftOf(api)).toMatchObject({ step: 2, maxStep: 2 });
     expect(await screen.findByText(/draft saved at/i)).toBeInTheDocument();
     // Drafts never touch the ledger or the attempt history.
@@ -40,10 +43,10 @@ describe('First-paycheck drafts', () => {
     // Edits made just before leaving are kept, even before the autosave delay passes.
     await user.type(screen.getByLabelText('Utilities & phone'), '180');
     await act(() => router.navigate('/challenges'));
-    expect(draftOf(api)?.submission.allocations.utilities).toBe(dollars(180));
+    expect(plan(draftOf(api))?.allocations.utilities).toBe(dollars(180));
     expect(await screen.findByText(/unsubmitted plan saved at/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Continue your plan' }));
+    await user.click(screen.getByRole('link', { name: /^Continue your plan/ }));
     expect(await screen.findByText('Your draft is restored')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Build the budget' })).toBeInTheDocument();
     expect(screen.getByLabelText('Groceries')).toHaveValue('400.00');
@@ -87,7 +90,7 @@ describe('First-paycheck drafts', () => {
     const first = await api.submitFirstPaycheck({ ...emptySubmission(), allocations: { ...emptySubmission().allocations, housing: dollars(1250) } }, '2026-12-14T10:00:00.000Z');
     expect(first.ok).toBe(true);
     await api.saveExerciseDraft(EX, { submission: { ...emptySubmission(), rationale: 'Second try' }, step: 4, maxStep: 4, startedAt: '2026-12-14T11:00:00.000Z' });
-    await user.click(await screen.findByRole('link', { name: 'Continue your plan' }));
+    await user.click(await screen.findByRole('link', { name: /^Continue your plan/ }));
     await screen.findByRole('heading', { level: 2, name: 'Reasoning' });
 
     await user.click(screen.getByRole('button', { name: 'View results of attempt 1' }));
@@ -98,7 +101,7 @@ describe('First-paycheck drafts', () => {
     const dialog = await screen.findByRole('dialog', { name: /replace your unsubmitted plan with attempt 1/i });
     await user.click(within(dialog).getByRole('button', { name: 'Revise attempt 1' }));
     await waitFor(() => expect(draftOf(api)).toMatchObject({ basedOnAttempt: 1, step: 2 }));
-    expect(draftOf(api)?.submission.allocations.housing).toBe(dollars(1250));
+    expect(plan(draftOf(api))?.allocations.housing).toBe(dollars(1250));
   });
 
   it('restored drafts and the confirmation dialog have no detectable accessibility violations', async () => {

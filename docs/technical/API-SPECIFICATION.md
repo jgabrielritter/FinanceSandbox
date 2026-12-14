@@ -46,7 +46,9 @@ Derived values are read through memoised selectors in `src/services/selectors.ts
 
 ## 4. Clock
 
-`advanceClock(target)` → `ClockAdvanceSummary { from, to, posted[], settled[], returned[] }`. Forward only, at most 92 days.
+`advanceClock(target)` → `ClockAdvanceSummary { from, to, posted[], settled[], returned[] }`. Forward only, at most 92 days. Card interest and late fees posted on the way appear in `posted`.
+
+Card statements are read through `selectCardSummary(state, cardId)` (`services/selectors.ts`): terms, balance, available credit, utilization, latest statement, history (newest first), what remains of the minimum and statement balance, new charges this cycle, the current cycle's dates and a payoff projection. The payment dialog's quick amounts come from it.
 
 ## 5. Budget
 
@@ -66,6 +68,7 @@ Derived values are read through memoised selectors in `src/services/selectors.ts
 | `completeLesson(lessonId)` | Idempotent. |
 | `recordMilestone(id)` | One-time; keeps the first timestamp. |
 | `submitFirstPaycheck(submission, startedAt)` | Validates the plan (`VALIDATION` or `INVALID_AMOUNT` with the offending `field`; state unchanged), simulates the month in new challenge accounts, evaluates it, stores an `ExerciseAttempt` and deletes the exercise's draft, all in one change. |
+| `submitCardPaydown(submission, startedAt)` | Same contract as `submitFirstPaycheck` for "Pay Down a Credit Card": validates (`validateCardPaydownSubmission`), runs three statement cycles in new challenge accounts, evaluates, stores a `CardPaydownAttempt` and deletes the draft in one change. The simulation code is loaded on first use. |
 | `saveExerciseDraft(exerciseId, { submission, step, maxStep, startedAt, basedOnAttempt? })` | Stores unsubmitted work as an `ExerciseDraft` with the server's `savedAt`. The plan is validated like a submission; `step ≤ maxStep ≤ 20`; `startedAt` must be a timestamp. `NOT_FOUND` for an exercise without drafts. Saving identical content is a no-op (no write). Not audited and never posts to the ledger. |
 | `discardExerciseDraft(exerciseId)` | Deletes the draft and records `exercise.draft-discarded`. No-op if there is none. |
 

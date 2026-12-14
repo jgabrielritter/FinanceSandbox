@@ -3,10 +3,11 @@ import { dollars } from '@/domain/core/money';
 import { computeBalances, reconcile } from '@/domain/ledger/ledger';
 import { PROFILE_ACCOUNTS as A } from '@/domain/scenarios/profileSeed';
 import { SPENDING_CATEGORIES } from '@/domain/ledger/systemAccounts';
-import { FIRST_PAYCHECK, emptySubmission } from '@/domain/learning/exercises/firstPaycheck';
+import { FIRST_PAYCHECK, emptySubmission, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
+import { CARD_PAYDOWN, emptyCardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
 import { InMemoryRepository } from '@/data/repository';
 import { SimulationApi } from './simulationApi';
-import { selectBudgetView, selectGoals, selectSnapshot, selectSkills, selectAchievements, selectRecommendations } from './selectors';
+import { selectBudgetView, selectCardSummary, selectGoals, selectSnapshot, selectSkills, selectAchievements, selectRecommendations } from './selectors';
 
 let tick = 0;
 const now = () => `2026-12-14T12:00:${String(tick++ % 60).padStart(2, '0')}.000Z`;
@@ -114,6 +115,45 @@ describe('SimulationApi (integration)', () => {
     expect(balance(api, A.savings).posted).toBe(savingsBefore + interest.entries[0]!.amount);
     expect(api.reconcile().ok).toBe(true);
     expect((await api.advanceClock('2026-12-01')).ok).toBe(false);
+  });
+
+  describe('profile credit card statements', () => {
+    it('derives the seed November statement from the ledger', async () => {
+      const { api } = await makeApi();
+      const card = selectCardSummary(api.getState(), A.card)!;
+      // Opening $412.37 paid Nov 22 (grace kept); November charges $42.18 + $15.99 + $58.40 + $64.25.
+      expect(card.latest).toMatchObject({ month: '2026-11', previousBalance: dollars(412.37), payments: dollars(412.37), purchases: dollars(180.82), interest: 0, closingBalance: dollars(180.82), minimumDue: dollars(35), due: '2026-12-25', status: 'open', utilizationBps: 603, graceApplied: true });
+      expect(card.minimumRemaining).toBe(dollars(35));
+      expect(card.statementRemaining).toBe(dollars(180.82));
+    });
+
+    it('charges a late fee after a missed due date and interest when the cycle closes', async () => {
+      const { api } = await makeApi();
+      const result = await api.advanceClock('2027-01-01');
+      expect(result.ok).toBe(true);
+      const fee = api.getState().ledger.transactions.find((t) => t.type === 'fee' && t.effectiveDate === '2026-12-26');
+      expect(fee?.entries).toEqual(expect.arrayContaining([expect.objectContaining({ accountId: A.card, direction: 'credit', amount: dollars(30) })]));
+      // December daily balances: $180.82 × 25 days + $210.82 × 6 days at 22.99% → $3.64.
+      const card = selectCardSummary(api.getState(), A.card)!;
+      expect(card.history[1]!.status).toBe('missed');
+      expect(card.latest).toMatchObject({ month: '2026-12', fees: dollars(30), interest: 364, closingBalance: dollars(210.82) + 364, graceApplied: false });
+      expect(api.reconcile().ok).toBe(true);
+    });
+
+    it('charges nothing when the statement is paid in full, and interest when only the minimum is paid', async () => {
+      const full = (await makeApi()).api;
+      expect((await full.payCreditCard({ fromAccountId: A.checking, cardAccountId: A.card, amount: dollars(180.82) }, 'pay-full')).ok).toBe(true);
+      await full.advanceClock('2027-01-01');
+      expect(full.getState().ledger.transactions.some((t) => t.type === 'interest_charged' || t.type === 'fee')).toBe(false);
+      expect(selectCardSummary(full.getState(), A.card)!.history[1]!.status).toBe('paid_in_full');
+
+      const minimum = (await makeApi()).api;
+      await minimum.payCreditCard({ fromAccountId: A.checking, cardAccountId: A.card, amount: dollars(35) }, 'pay-min');
+      await minimum.advanceClock('2027-01-01');
+      // $145.82 × 31 days at 22.99% → $2.85; no late fee.
+      expect(selectCardSummary(minimum.getState(), A.card)!.latest).toMatchObject({ interest: 285, fees: 0, closingBalance: dollars(145.82) + 285 });
+      expect(selectCardSummary(minimum.getState(), A.card)!.history[1]!.status).toBe('minimum_met');
+    });
   });
 
   it('runs a budgeting workflow with ledger-derived actuals', async () => {
@@ -262,7 +302,7 @@ describe('SimulationApi (integration)', () => {
       const { api: reloaded } = await makeApi(repository);
       const draft = reloaded.getState().learning.drafts?.[EX];
       expect(draft).toMatchObject({ step: 2, maxStep: 2, startedAt: '2026-12-14T11:50:00.000Z', exerciseVersion: 1 });
-      expect(draft?.submission.allocations.housing).toBe(dollars(1250));
+      expect((draft?.submission as FirstPaycheckSubmission | undefined)?.allocations.housing).toBe(dollars(1250));
       expect(selectRecommendations(reloaded.getState())[0]).toMatchObject({ id: 'draft-first-paycheck', to: '/challenges/first-paycheck' });
     });
 
@@ -326,6 +366,45 @@ describe('SimulationApi (integration)', () => {
       await api.saveExerciseDraft(EX, draftInput());
       await api.resetSimulation();
       expect(api.getState().learning.drafts?.[EX]).toBeUndefined();
+    });
+  });
+
+  describe('card paydown challenge', () => {
+    const plan = { ...emptyCardPaydownSubmission(), plan: 'statement' as const, timing: 'due_date' as const, everyday: 'card' as const, buffer: 0, answers: { grace: 'b', timing: 'a', utilization: 'b' }, rationale: 'Paying the statement in full by the due date keeps the grace period.' };
+
+    it('records an evaluated attempt in challenge accounts, replaces the draft and leaves the profile alone', async () => {
+      const { api } = await makeApi();
+      const before = selectSnapshot(api.getState());
+      const saved = await api.saveExerciseDraft(CARD_PAYDOWN.id, { submission: plan, step: 5, maxStep: 5, startedAt: '2026-12-14T11:50:00.000Z' });
+      expect(saved.ok).toBe(true);
+      expect(selectRecommendations(api.getState())[0]).toMatchObject({ id: 'draft-card-paydown', to: '/challenges/card-paydown' });
+
+      const result = await api.submitCardPaydown(plan, '2026-12-14T11:50:00.000Z');
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value).toMatchObject({ exerciseId: CARD_PAYDOWN.id, number: 1, challengeId: 'ch-1-pf-card-paydown-exercise', evaluation: { score: 98, level: 'mastered' } });
+      const state = api.getState();
+      expect(state.learning.drafts?.[CARD_PAYDOWN.id]).toBeUndefined();
+      expect(state.ledger.accounts['ch-1-pf-card-paydown-exercise:card']?.scope).toBe('challenge');
+      expect(reconcile(state.ledger).ok).toBe(true);
+      expect(selectSnapshot(state)).toEqual(before);
+      expect(state.audit.at(-1)?.summary).toContain('Pay Down a Credit Card attempt 1: 98/100');
+      expect(selectAchievements(state).find((a) => a.id === 'grace-keeper')?.earnedAt).toBe(result.value.submittedAt);
+      expect(selectSkills(state).find((s) => s.skill === 'credit-management')?.percent).toBe(97);
+
+      // Attempts are numbered per exercise and never collide with first-paycheck attempts.
+      const first = await api.submitFirstPaycheck(emptySubmission(), '2026-12-14T11:55:00.000Z');
+      expect(first.ok && first.value.number).toBe(1);
+      const second = await api.submitCardPaydown({ ...plan, plan: 'minimum' }, '2026-12-14T12:00:00.000Z');
+      expect(second.ok && second.value).toMatchObject({ number: 2, evaluation: { level: 'developing' } });
+    });
+
+    it('rejects an invalid plan without touching the ledger', async () => {
+      const { api } = await makeApi();
+      const before = api.getState().ledger;
+      const result = await api.submitCardPaydown({ ...plan, buffer: -5 }, '2026-12-14T11:50:00.000Z');
+      expect(!result.ok && result.error.field).toBe('buffer');
+      expect(api.getState().ledger).toBe(before);
     });
   });
 });

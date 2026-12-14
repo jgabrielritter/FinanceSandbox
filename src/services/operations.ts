@@ -16,6 +16,7 @@ import { createProfileSeed, PROFILE_ACCOUNTS, SEED_VERSION } from '@/domain/scen
 import { emptyLearningState } from '@/domain/learning/progress';
 import { estimateTakeHome } from '@/domain/paycheck/takeHome';
 import { isFocusArea, type FocusArea } from '@/domain/learning/focus';
+import { dueCardCharges } from '@/domain/credit/statements';
 import { buildDraft, sameDraftContent, sanitizeDrafts, type DraftInput, type ExerciseDraft } from '@/domain/learning/drafts';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent, type ExperienceLevel, type LearningMode } from './appState';
 
@@ -98,6 +99,16 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
     ledger = settlement.ledger;
     summary.settled.push(...settlement.settled);
     summary.returned.push(...settlement.returned);
+    // Card issuer charges: interest when a statement cycle closes, a late fee after a missed due date.
+    for (const card of Object.values(ledger.accounts)) {
+      if (card.scope !== 'profile' || card.kind !== 'credit_card') continue;
+      for (const charge of dueCardCharges(ledger, card.id, today)) {
+        const command: FinancialCommand = charge.kind === 'interest'
+          ? { kind: 'interest_charged', accountId: card.id, amount: charge.amount, description: charge.description, date: charge.date, idempotencyKey: charge.idempotencyKey, source: { context: 'system' } }
+          : { kind: 'fee', accountId: card.id, amount: charge.amount, reason: 'Late payment', description: charge.description, date: charge.date, idempotencyKey: charge.idempotencyKey, source: { context: 'system' } };
+        post(command, today);
+      }
+    }
     if (today === endOfMonth(monthKey(today))) {
       const balances = computeBalances(ledger);
       for (const account of Object.values(ledger.accounts)) {

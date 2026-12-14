@@ -1,6 +1,11 @@
 import { Link } from 'react-router';
 import { formatDate } from '@/domain/core/dates';
-import { LESSONS } from '@/domain/learning/curriculum';
+import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, LESSONS } from '@/domain/learning/curriculum';
+
+const EXERCISE_NAMES: Record<string, string> = {
+  [FIRST_PAYCHECK_EXERCISE_ID]: 'First paycheck',
+  [CARD_PAYDOWN_EXERCISE_ID]: 'Card paydown',
+};
 import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
 import { useAppState } from '@/app/SimulationProvider';
 import { selectAchievements, selectDivisionProgress, selectRecommendations, selectSkills } from '@/services/selectors';
@@ -105,13 +110,13 @@ export function ProgressPage() {
             <ul className="divide-y divide-rule">
               {[...learning.attempts].reverse().map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="text-ink">First paycheck, attempt {a.number}<span className="block text-xs text-muted">{day(a.submittedAt)}</span></span>
-                  <span className="num text-right text-ink">{a.evaluation.score}/100<span className="block text-xs text-muted">{MASTERY_LABELS[a.evaluation.level]}</span></span>
+                  <span className="text-ink">{EXERCISE_NAMES[a.exerciseId]}, attempt {a.number}<span className="block text-xs text-muted">{day(a.submittedAt)}</span></span>
+                  <span className="num text-right text-ink">{a.evaluation.score}/{a.evaluation.maxScore}<span className="block text-xs text-muted">{MASTERY_LABELS[a.evaluation.level]}</span></span>
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState title="No attempts yet" body="Run the first-paycheck challenge to get scored feedback." action={<ButtonLink to="/challenges/first-paycheck" size="sm">Start the challenge</ButtonLink>} />
+            <EmptyState title="No attempts yet" body="Run a challenge to get scored feedback." action={<ButtonLink to="/challenges" size="sm">See the challenges</ButtonLink>} />
           )}
         </Section>
       </div>

@@ -4,8 +4,11 @@
  * so they can never disagree with the learner's history.
  */
 import type { LedgerState } from '../ledger/types';
-import { DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSONS, getLesson, lessonsForModule } from './curriculum';
+import { CARD_PAYDOWN_EXERCISE_ID, CREDIT_CARDS_MODULE_ID, DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSONS, getLesson, lessonsForModule } from './curriculum';
 import type { Evaluation, MasteryLevel } from './exercises/evaluateFirstPaycheck';
+import type { CardPaydownEvaluation } from './exercises/evaluateCardPaydown';
+import type { CardPaydownSubmission } from './exercises/cardPaydown';
+import type { CardPaydownOutcome } from './exercises/simulateCardPaydown';
 import type { FirstPaycheckSubmission } from './exercises/firstPaycheck';
 import type { ExerciseDraft } from './drafts';
 import type { MonthOutcome } from './exercises/simulateMonth';
@@ -20,18 +23,35 @@ export interface LessonProgress {
   checkCorrect?: boolean;
 }
 
-export interface ExerciseAttempt {
+interface AttemptBase {
   id: string;
-  exerciseId: string;
   exerciseVersion: number;
+  /** 1-based, counted per exercise. */
   number: number;
   challengeId: string;
   startedAt: string;
   submittedAt: string;
+}
+
+export interface FirstPaycheckAttempt extends AttemptBase {
+  exerciseId: typeof FIRST_PAYCHECK_EXERCISE_ID;
   submission: FirstPaycheckSubmission;
   evaluation: Evaluation;
   outcome: MonthOutcome;
 }
+
+export interface CardPaydownAttempt extends AttemptBase {
+  exerciseId: typeof CARD_PAYDOWN_EXERCISE_ID;
+  submission: CardPaydownSubmission;
+  evaluation: CardPaydownEvaluation;
+  outcome: CardPaydownOutcome;
+}
+
+/** A submitted, evaluated exercise attempt; the exercise id tells which shape it has. */
+export type ExerciseAttempt = FirstPaycheckAttempt | CardPaydownAttempt;
+
+export const isFirstPaycheckAttempt = (a: ExerciseAttempt): a is FirstPaycheckAttempt => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID;
+export const isCardPaydownAttempt = (a: ExerciseAttempt): a is CardPaydownAttempt => a.exerciseId === CARD_PAYDOWN_EXERCISE_ID;
 
 export interface LearningState {
   lessons: Record<string, LessonProgress>;
@@ -54,6 +74,7 @@ export const SKILLS: Record<SkillId, { label: string; description: string }> = {
   'debt-prioritization': { label: 'Debt & prioritization', description: 'Covering obligations first and weighing trade-offs.' },
   'financial-reasoning': { label: 'Financial reasoning', description: 'Explaining the trade-offs behind decisions.' },
   'banking-operations': { label: 'Banking operations', description: 'Using accounts, balances and transactions correctly.' },
+  'credit-management': { label: 'Credit management', description: 'Reading statements, avoiding interest and fees, and keeping utilization low.' },
 };
 
 export interface SkillMastery {
@@ -117,7 +138,8 @@ export interface Achievement {
 }
 
 export function computeAchievements(state: LearningState): Achievement[] {
-  const attempts = state.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
+  const attempts = state.attempts.filter(isFirstPaycheckAttempt);
+  const cardAttempts = state.attempts.filter(isCardPaydownAttempt);
   const moduleLessons = lessonsForModule(FIRST_PAYCHECK_MODULE_ID).map((l) => l.id);
   const lastCompleted = moduleLessons.map((id) => state.lessons[id]).every((p) => p?.status === 'completed')
     ? moduleLessons.map((id) => state.lessons[id]!.completedAt!).sort().at(-1)
@@ -125,7 +147,13 @@ export function computeAchievements(state: LearningState): Achievement[] {
   const balanced = attempts.find((a) => a.evaluation.plan.surplus >= 0 && a.submission.allocations.debt >= 0 && a.evaluation.criteria.find((c) => c.id === 'cash_flow')?.score === 20);
   const resilient = attempts.find((a) => a.outcome.surpriseCoveredBy === 'savings');
   const proficient = attempts.find((a) => a.evaluation.passed);
-  const improved = attempts.find((a, i) => i > 0 && attempts.slice(0, i).every((prev) => prev.evaluation.score < a.evaluation.score));
+  const improved = [attempts, cardAttempts].flatMap((list: ExerciseAttempt[]) => list.filter((a, i) => i > 0 && list.slice(0, i).every((prev) => prev.evaluation.score < a.evaluation.score))).sort((x, y) => x.submittedAt.localeCompare(y.submittedAt))[0];
+  const creditLessons = lessonsForModule(CREDIT_CARDS_MODULE_ID).map((l) => l.id);
+  const creditDone = creditLessons.map((id) => state.lessons[id]).every((p) => p?.status === 'completed')
+    ? creditLessons.map((id) => state.lessons[id]!.completedAt!).sort().at(-1)
+    : undefined;
+  const interestFree = cardAttempts.find((a) => a.outcome.totals.interest === 0 && a.outcome.missedPayments === 0);
+  const cardProficient = cardAttempts.find((a) => a.evaluation.passed);
   const list: Achievement[] = [
     { id: 'first-transaction', title: 'First transaction', description: 'Completed your first simulated banking transaction.', earnedAt: state.milestones['first-banking-transaction'] },
     { id: 'ledger-explorer', title: 'Ledger explorer', description: 'Inspected the balanced debit and credit entries behind a transaction.', earnedAt: state.milestones['viewed-ledger-entries'] },
@@ -135,6 +163,9 @@ export function computeAchievements(state: LearningState): Achievement[] {
     { id: 'resilient', title: 'Shock absorber', description: 'Covered an unexpected expense entirely from emergency savings.', earnedAt: resilient?.submittedAt },
     { id: 'proficient', title: 'Proficient planner', description: 'Demonstrated proficiency in the first-paycheck exercise.', earnedAt: proficient?.submittedAt },
     { id: 'reflective', title: 'Reflect and improve', description: 'Improved on a previous attempt after reviewing feedback.', earnedAt: improved?.submittedAt },
+    { id: 'credit-module-complete', title: 'Statement reader', description: 'Completed every lesson in “Credit Cards & Utilization”.', earnedAt: creditDone },
+    { id: 'grace-keeper', title: 'Grace keeper', description: 'Finished the card paydown challenge without paying any interest or fees.', earnedAt: interestFree?.submittedAt },
+    { id: 'card-proficient', title: 'Debt strategist', description: 'Demonstrated proficiency in the card paydown exercise.', earnedAt: cardProficient?.submittedAt },
   ];
   return list.map((a) => (a.earnedAt ? a : { id: a.id, title: a.title, description: a.description }));
 }
@@ -154,6 +185,10 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
   if (draft) {
     recs.push({ id: 'draft-first-paycheck', title: 'Finish your plan: Managing Your First Paycheck', description: draft.basedOnAttempt ? `You were revising attempt ${draft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/first-paycheck', kind: 'exercise' });
   }
+  const cardDraft = state.drafts?.[CARD_PAYDOWN_EXERCISE_ID];
+  if (cardDraft) {
+    recs.push({ id: 'draft-card-paydown', title: 'Finish your plan: Pay Down a Credit Card', description: cardDraft.basedOnAttempt ? `You were revising attempt ${cardDraft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/card-paydown', kind: 'exercise' });
+  }
   // The learner's chosen focus leads, until its starting lesson is done.
   const focus = getFocusOption(context.focus);
   if (focus?.start.lessonId && state.lessons[focus.start.lessonId]?.status !== 'completed') {
@@ -164,8 +199,8 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
   if (nextLesson) {
     if (!recs.some((r) => r.id === `lesson-${nextLesson.id}`)) recs.push({ id: `lesson-${nextLesson.id}`, title: nextLesson.title, description: nextLesson.summary, to: `/learn/lesson/${nextLesson.id}`, kind: 'lesson' });
   }
-  const attempts = state.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
-  const best = attempts.reduce<ExerciseAttempt | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
+  const attempts = state.attempts.filter(isFirstPaycheckAttempt);
+  const best = attempts.reduce<FirstPaycheckAttempt | undefined>((b, a) => (!b || a.evaluation.score > b.evaluation.score ? a : b), undefined);
   if (draft) {
     // Already recommended above.
   } else if (!attempts.length) {
@@ -175,6 +210,11 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
     recs.push({ id: 'retry-first-paycheck', title: 'Retry: Managing Your First Paycheck', description: `Best score ${best.evaluation.score}/100. Focus on ${weakest.label.toLowerCase()}.`, to: '/challenges/first-paycheck', kind: 'exercise' });
   } else if (best) {
     recs.push({ id: 'review-first-paycheck', title: 'Compare an alternative plan', description: 'Try a different housing or transportation choice and compare outcomes side by side.', to: '/challenges/first-paycheck', kind: 'review' });
+  }
+  // The card exercise follows its lessons, or comes early for learners focused on debt.
+  const creditLessonsDone = lessonsForModule(CREDIT_CARDS_MODULE_ID).every((l) => state.lessons[l.id]?.status === 'completed');
+  if (!cardDraft && !state.attempts.some(isCardPaydownAttempt) && (creditLessonsDone || (context.focus === 'debt' && state.lessons['pf-card-interest']?.status === 'completed'))) {
+    recs.push({ id: 'exercise-card-paydown', title: 'Challenge: Pay Down a Credit Card', description: 'Plan three months of payments on a $1,800 balance and see the interest, fees and utilization that follow.', to: '/challenges/card-paydown', kind: 'exercise' });
   }
   if ((!state.lessons['pf-accounts-ledger'] || state.lessons['pf-accounts-ledger'].status !== 'completed') && !recs.some((r) => r.id === 'lesson-pf-accounts-ledger')) {
     recs.push({ id: 'lesson-pf-accounts-ledger', title: 'Your accounts and the ledger', description: 'Learn how posted and available balances work.', to: '/learn/lesson/pf-accounts-ledger', kind: 'lesson' });

@@ -8,7 +8,10 @@ import type { SkillId } from '../types';
 import { FIRST_PAYCHECK, summarizePlan, type FirstPaycheckDefinition, type FirstPaycheckSubmission, type PlanSummary } from './firstPaycheck';
 import type { MonthOutcome } from './simulateMonth';
 
-export type CriterionId = 'completeness' | 'cash_flow' | 'savings' | 'prioritization' | 'emergency_plan' | 'reasoning';
+export type CriterionId =
+  | 'completeness' | 'cash_flow' | 'savings' | 'prioritization' | 'emergency_plan' | 'reasoning'
+  // Pay Down a Credit Card
+  | 'on_time' | 'interest' | 'utilization' | 'cushion';
 
 export type MasteryLevel = 'not_yet' | 'developing' | 'proficient' | 'mastered';
 

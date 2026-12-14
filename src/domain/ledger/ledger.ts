@@ -248,6 +248,10 @@ export const NON_REVERSIBLE_TYPES: ReadonlySet<TransactionType> = new Set([
   'investment_buy',
   'investment_sell',
   'reversal',
+  // Charges posted by the simulated issuer or bank are part of the statement record; they are not undone by the learner.
+  'interest_charged',
+  'interest_earned',
+  'fee',
 ]);
 
 export function reversalFor(ledger: LedgerState, id: TransactionId): LedgerTransaction | undefined {

@@ -12,6 +12,7 @@ import { useToast } from '@/ui/Toast';
 import { NotFoundPage } from '@/features/shared/NotFoundPage';
 import { usePageTitle } from '@/features/shared/usePageTitle';
 import { TakeHomeDemo } from './TakeHomeDemo';
+import { PayoffDemo } from './PayoffDemo';
 
 function Block({ block }: { block: LessonBlock }) {
   switch (block.type) {
@@ -46,6 +47,8 @@ function Block({ block }: { block: LessonBlock }) {
       return <Callout tone={block.tone} title={block.title}>{block.body}</Callout>;
     case 'take-home-demo':
       return <TakeHomeDemo grossAnnualCents={block.grossAnnualCents} />;
+    case 'payoff-demo':
+      return <PayoffDemo {...block} />;
     case 'explain':
       return <Explain conceptId={block.conceptId} />;
     case 'takeaways':
