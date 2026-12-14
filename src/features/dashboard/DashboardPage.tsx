@@ -5,7 +5,7 @@ import { formatMoney, formatPercentFromBps } from '@/domain/core/money';
 import type { LedgerTransaction } from '@/domain/ledger/types';
 import { FIRST_PAYCHECK_MODULE_ID, lessonsForModule } from '@/domain/learning/curriculum';
 import { isFirstPaycheckAttempt } from '@/domain/learning/progress';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { useAppState } from '@/app/SimulationProvider';
 import {
   selectCashFlow,

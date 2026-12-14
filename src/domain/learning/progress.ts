@@ -5,7 +5,8 @@
  */
 import type { LedgerState } from '../ledger/types';
 import { CARD_PAYDOWN_EXERCISE_ID, CREDIT_CARDS_MODULE_ID, DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSONS, getLesson, lessonsForModule } from './curriculum';
-import type { Evaluation, MasteryLevel } from './exercises/evaluateFirstPaycheck';
+import type { Evaluation } from './exercises/evaluateFirstPaycheck';
+import type { MasteryLevel } from './exercises/mastery';
 import type { CardPaydownEvaluation } from './exercises/evaluateCardPaydown';
 import type { CardPaydownSubmission } from './exercises/cardPaydown';
 import type { CardPaydownOutcome } from './exercises/simulateCardPaydown';
@@ -105,8 +106,8 @@ export function computeSkillMastery(state: LearningState, ledger?: LedgerState):
   };
   for (const [lessonId, progress] of Object.entries(state.lessons)) {
     const lesson = getLesson(lessonId);
-    if (!lesson?.check || progress.checkCorrect === undefined) continue;
-    add(lesson.check.skill, progress.checkCorrect ? 70 : 30, `Knowledge check: ${lesson.title}`);
+    if (!lesson?.checkSkill || progress.checkCorrect === undefined) continue;
+    add(lesson.checkSkill, progress.checkCorrect ? 70 : 30, `Knowledge check: ${lesson.title}`);
   }
   // Skills shared by several criteria (e.g. saving) combine scores within an attempt.
   for (const attempt of state.attempts) {

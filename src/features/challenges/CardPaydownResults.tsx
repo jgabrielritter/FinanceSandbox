@@ -1,7 +1,7 @@
 import { formatDate } from '@/domain/core/dates';
 import { formatMoney, formatPercentFromBps } from '@/domain/core/money';
 import { CARD_PAYDOWN, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import type { CardTimelineOutcome } from '@/domain/learning/exercises/simulateCardPaydown';
 import type { CardPaydownAttempt } from '@/domain/learning/progress';
 import { Badge, Section } from '@/ui/Layout';

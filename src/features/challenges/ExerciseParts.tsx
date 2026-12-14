@@ -1,7 +1,7 @@
 /** Pieces every multi-step exercise page shares: draft status, attempt history and results framing. */
 import { useState, type ReactNode } from 'react';
 import type { ExerciseDraft } from '@/domain/learning/drafts';
-import { MASTERY_LABELS, type CriterionResult, type MasteryLevel, type ReasoningResult } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS, type CriterionResult, type MasteryLevel, type ReasoningResult } from '@/domain/learning/exercises/mastery';
 import type { KnowledgeCheckOption } from '@/domain/learning/types';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';

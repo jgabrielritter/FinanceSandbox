@@ -262,3 +262,16 @@ test('saved data from a newer version is left untouched', async ({ page }) => {
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('finance-sandbox:state:v1'))).toBe(newer);
 });
+
+test('a lesson whose text cannot download shows a recoverable error inside the app', async ({ page }) => {
+  // Lesson text for each module is its own chunk; simulate losing the connection for one.
+  const lessonText = /\/assets\/creditCards-[\w-]+\.js$/;
+  await page.route(lessonText, (route) => route.abort('internetdisconnected'));
+  await page.goto('/learn/lesson/pf-card-interest');
+  await expect(page.getByRole('heading', { level: 1, name: 'This page couldn’t load' })).toBeVisible();
+  await settled(page);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+  await page.unroute(lessonText);
+  await page.getByRole('button', { name: 'Reload page' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Interest and the minimum-payment trap' })).toBeVisible();
+});

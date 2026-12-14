@@ -15,9 +15,8 @@ import { cancelPending, reverse, type CommandInput, type FinancialCommand } from
 import type { LedgerTransaction, SourceContext } from '@/domain/ledger/types';
 import type { BudgetCategory, BudgetGroup } from '@/domain/budget/budget';
 import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, getLesson } from '@/domain/learning/curriculum';
-import { evaluateFirstPaycheck } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { loadLessonContent } from '@/domain/learning/lessonContent';
 import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
-import { simulateFirstPaycheckMonth } from '@/domain/learning/exercises/simulateMonth';
 import { validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
 import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
 import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
@@ -390,11 +389,13 @@ export class SimulationApi {
     });
   }
 
-  answerLessonCheck(lessonId: string, optionId: string): Promise<ApiResult<{ correct: boolean; feedback: string }>> {
+  async answerLessonCheck(lessonId: string, optionId: string): Promise<ApiResult<{ correct: boolean; feedback: string }>> {
+    const loaded = await loadOnDemand(() => loadLessonContent(lessonId), 'The question could not be loaded.');
+    if (!loaded.ok) return loaded;
+    const content = loaded.value;
     return this.run((state, now) => {
-      const lesson = getLesson(lessonId);
-      const option = lesson?.check?.options.find((o) => o.id === optionId);
-      if (!lesson || !option) return fail('NOT_FOUND', 'Question not found');
+      const option = content?.check?.options.find((o) => o.id === optionId);
+      if (!option) return fail('NOT_FOUND', 'Question not found');
       const previous = state.learning.lessons[lessonId] ?? { status: 'in_progress' as const, startedAt: now };
       // Keep the first answer as evidence; later answers are practice.
       const progress = previous.checkAnswer ? previous : { ...previous, checkAnswer: optionId, checkCorrect: option.correct };
@@ -420,7 +421,14 @@ export class SimulationApi {
   }
 
   /** Simulates the month in fresh challenge accounts, evaluates it and records the attempt. */
-  submitFirstPaycheck(submission: FirstPaycheckSubmission, startedAt: string): Promise<ApiResult<FirstPaycheckAttempt>> {
+  async submitFirstPaycheck(submission: FirstPaycheckSubmission, startedAt: string): Promise<ApiResult<FirstPaycheckAttempt>> {
+    // Loaded on first use so the simulation and scoring code stays out of the main bundle.
+    const loaded = await loadOnDemand(() => Promise.all([
+      import('@/domain/learning/exercises/simulateMonth'),
+      import('@/domain/learning/exercises/evaluateFirstPaycheck'),
+    ]), 'The challenge could not be scored.');
+    if (!loaded.ok) return loaded;
+    const [{ simulateFirstPaycheckMonth }, { evaluateFirstPaycheck }] = loaded.value;
     return this.run((state, now) => {
       const attempts = state.learning.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK.id);
       const number = attempts.length + 1;
@@ -446,10 +454,12 @@ export class SimulationApi {
   /** Runs three statement cycles in fresh challenge accounts, evaluates them and records the attempt. */
   async submitCardPaydown(submission: CardPaydownSubmission, startedAt: string): Promise<ApiResult<CardPaydownAttempt>> {
     // Loaded on first use so the simulation and scoring code stays out of the main bundle.
-    const [{ simulateCardPaydown }, { evaluateCardPaydown }] = await Promise.all([
+    const loaded = await loadOnDemand(() => Promise.all([
       import('@/domain/learning/exercises/simulateCardPaydown'),
       import('@/domain/learning/exercises/evaluateCardPaydown'),
-    ]);
+    ]), 'The challenge could not be scored.');
+    if (!loaded.ok) return loaded;
+    const [{ simulateCardPaydown }, { evaluateCardPaydown }] = loaded.value;
     return this.run((state, now) => {
       const number = state.learning.attempts.filter((a) => a.exerciseId === CARD_PAYDOWN.id).length + 1;
       const id = `attempt-${CARD_PAYDOWN.id}-${number}`;
@@ -584,4 +594,17 @@ function isPersistedDocumentVersion(value: unknown): number | null {
 
 export function errorMessage(error: DomainError): string {
   return error.message;
+}
+
+/**
+ * Awaits code or content that is fetched on first use. A failed fetch (offline,
+ * or a chunk removed by a newer release) becomes an UNAVAILABLE result the page
+ * can show, instead of an unhandled rejection; nothing in the simulation changes.
+ */
+async function loadOnDemand<T>(load: () => Promise<T>, what: string): Promise<Result<T>> {
+  try {
+    return ok(await load());
+  } catch {
+    return fail('UNAVAILABLE', `${what} Check your connection and reload the page.`);
+  }
 }

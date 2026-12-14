@@ -6,7 +6,7 @@ const EXERCISE_NAMES: Record<string, string> = {
   [FIRST_PAYCHECK_EXERCISE_ID]: 'First paycheck',
   [CARD_PAYDOWN_EXERCISE_ID]: 'Card paydown',
 };
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { useAppState } from '@/app/SimulationProvider';
 import { selectAchievements, selectDivisionProgress, selectRecommendations, selectSkills } from '@/services/selectors';
 import { ButtonLink } from '@/ui/Button';

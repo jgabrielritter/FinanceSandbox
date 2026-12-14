@@ -11,7 +11,7 @@ Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of
 | UI | React 19 + TypeScript (strict, `noUncheckedIndexedAccess`) | Requested stack; strict typing matters for money code. |
 | Build | Vite 8 | Fast dev server, static output that any host can serve. |
 | Styling | Tailwind CSS v4 with CSS-variable design tokens (`src/index.css`) | Tokens defined once, mapped into Tailwind via `@theme inline`; light/dark flip in one place. |
-| Routing | React Router 7 (data router, lazy routes) | Feature pages are code-split; dashboard is in the main bundle. |
+| Routing | React Router 7 (data router, lazy routes, one route loader) | Feature pages are code-split; the dashboard is in the app chunk. The lesson route's loader fetches that module's lesson text alongside the page code. See §6. |
 | State | A single immutable `AppState` held by `SimulationApi`, read with `useSyncExternalStore` | No state library needed; immutability gives atomic commits for free. |
 | Persistence | `StateRepository` interface; `LocalStorageRepository` in the browser, `InMemoryRepository` in tests | Keeps the MVP serverless while leaving a seam for a real backend. |
 | Fonts | Self-hosted via `@fontsource` (IBM Plex Sans, Source Serif 4) | No third-party font requests; works offline. |
@@ -32,7 +32,8 @@ src/
     budget/      budget plans and planned-vs-actual view
     paycheck/    take-home pay estimate
     lending/     amortization
-    learning/    curriculum, explanations, exercise definition/simulation/evaluation, progress
+    learning/    curriculum (catalogue), lessons/ (text and checks per module, loaded on demand),
+                 explanations, exercise definition/simulation/evaluation, progress
     scenarios/   fictional seed profile and synthetic price data
   data/        StateRepository implementations (localStorage, in-memory): saved text plus one backup slot
   services/    AppState shape, operations (pure state transitions), SimulationApi, selectors,
@@ -42,6 +43,7 @@ src/
   features/    Pages composed from ui/ components and SimulationApi calls
   test/        Test setup and helpers
 e2e/           Playwright specs (desktop + mobile)
+tooling/       Build-time checks (bundle budget)
 ```
 
 Rules enforced by code review and lint:
@@ -84,9 +86,23 @@ Implements the "Virtual money: persistent profile plus isolated challenge accoun
 - If stored data is unreadable, the app starts from the fictional seed and shows an error notice rather than crashing.
 - `Settings & account → Your data` shows a live reconciliation result and offers JSON export, reset, and delete-all.
 
-## 6. Deployment
+## 6. Deployment and bundles
 
 The build output (`dist/`) is a static single-page app. Any static host works; configure a fallback that serves `index.html` for unknown paths so deep links such as `/simulations/budget` load. No environment variables are required (see README).
+
+What loads when (sizes from the 2026-12-14 build):
+
+| Loaded | Contents | Size |
+|---|---|---|
+| First page | `react-*.js`: React, React DOM, scheduler, React Router. Named in `vite.config.ts` so its hash changes only on a dependency upgrade; an app release re-downloads only the app chunk. | 311 kB (98 kB gzip) |
+| First page | `index-*.js`: everything else the first page imports (domain, services, shell, dashboard, curriculum catalogue). Kept as one chunk by a `$initial` group rather than cut into shared chunks. | 182 kB (57 kB gzip) |
+| Opening a page | Each feature page other than the dashboard (route `lazy`). | 1–19 kB each |
+| Opening a lesson | That module's text and knowledge checks (`domain/learning/lessons/*`), fetched by the lesson route's loader in parallel with the page code. | 1–8 kB each |
+| First submission | The exercise's month or statement simulation and its scoring (`SimulationApi` imports them on demand). | 6–8 kB each |
+
+`tooling/bundleBudget.ts` fails the build if any chunk is over 500 kB, the up-front JavaScript is over 170 kB gzip, or a module meant to load on demand (lesson text, exercise simulation and scoring) is reachable from the entry through static imports. Raise the budget deliberately and record why in KNOWN-ISSUES.
+
+When code or content cannot be downloaded (offline, or files replaced by a newer release), a page shows "This page couldn’t load" inside the app shell with Reload and Dashboard actions, and `SimulationApi` returns `UNAVAILABLE` for a check answer or a submission. Nothing in the simulation changes in either case.
 
 ## 7. Decisions on open questions
 

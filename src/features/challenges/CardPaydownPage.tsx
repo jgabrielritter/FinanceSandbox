@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatDate } from '@/domain/core/dates';
 import { formatMoney, formatPercentFromBps } from '@/domain/core/money';
 import { CARD_PAYDOWN, CARD_PAYDOWN_LIMITS, emptyCardPaydownSubmission, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { PAY_AFTER_STATEMENT_DAYS, previewCardPlan } from '@/domain/learning/exercises/simulateCardPaydown';
 import { isCardPaydownAttempt, type CardPaydownAttempt } from '@/domain/learning/progress';
 import { useApi, useAppState } from '@/app/SimulationProvider';

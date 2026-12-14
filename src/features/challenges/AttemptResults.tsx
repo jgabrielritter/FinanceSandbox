@@ -1,6 +1,6 @@
 import { formatDate } from '@/domain/core/dates';
 import { formatMoney } from '@/domain/core/money';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { FIRST_PAYCHECK } from '@/domain/learning/exercises/firstPaycheck';
 import type { TimelineOutcome } from '@/domain/learning/exercises/simulateMonth';
 import type { FirstPaycheckAttempt } from '@/domain/learning/progress';

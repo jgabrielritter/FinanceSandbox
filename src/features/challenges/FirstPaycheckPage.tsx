@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatMoney, formatPercentFromBps, ratioBps } from '@/domain/core/money';
 import { FIRST_PAYCHECK, emptySubmission, firstPaycheckTakeHome, summarizePlan, type AllocationCategoryId, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { isFirstPaycheckAttempt, type FirstPaycheckAttempt } from '@/domain/learning/progress';
 import { CUSTOM_LINE_NAME_MAX, MAX_CUSTOM_LINES, RATIONALE_MAX_LENGTH, validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
 import { useApi, useAppState } from '@/app/SimulationProvider';

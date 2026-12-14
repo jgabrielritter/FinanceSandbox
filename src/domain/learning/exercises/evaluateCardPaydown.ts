@@ -7,7 +7,7 @@ import { formatDate } from '../../core/dates';
 import { formatMoney, formatPercentFromBps, type Cents } from '../../core/money';
 import { UTILIZATION_GUIDELINE_BPS } from '../../credit/statements';
 import { CARD_PAYDOWN, emptyCardPaydownSubmission, type CardPaydownDefinition, type CardPaydownSubmission } from './cardPaydown';
-import type { CriterionResult, MasteryLevel, ReasoningResult } from './evaluateFirstPaycheck';
+import type { CriterionResult, MasteryLevel, ReasoningResult } from './mastery';
 import { scratchLedger, simulateCardPaydown, type CardPaydownOutcome } from './simulateCardPaydown';
 
 export interface CardPaydownEvaluation {

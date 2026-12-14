@@ -40,7 +40,7 @@ Open the URL Vite prints (default http://localhost:5173).
 npm run check
 ```
 
-Runs typecheck, lint, unit/integration/UI tests and the production build. End-to-end tests (desktop and mobile Chromium, with accessibility scans):
+Runs typecheck, lint, unit/integration/UI tests and the production build. The build fails if the JavaScript a learner downloads up front grows past its budget (see docs/technical/TECHNICAL-ARCHITECTURE.md §6). End-to-end tests (desktop and mobile Chromium, with accessibility scans):
 
 ```bash
 npm run test:e2e
@@ -72,6 +72,7 @@ src/ui         Design-system components and charts
 src/features   Pages
 src/app        Shell, routing, providers
 e2e            Playwright tests
+tooling        Build checks (bundle budget)
 docs           Product documents, technical specifications, development notes
 ```
 

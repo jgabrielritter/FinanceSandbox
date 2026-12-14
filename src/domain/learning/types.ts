@@ -16,7 +16,6 @@ export interface KnowledgeCheckOption {
 export interface KnowledgeCheck {
   question: string;
   options: KnowledgeCheckOption[];
-  skill: SkillId;
 }
 
 export type LessonBlock =
@@ -44,9 +43,18 @@ export interface Lesson {
   objectives: string[];
   prerequisites: string[];
   estimatedMinutes: number;
+  /** Skill the lesson's knowledge check gives evidence for; set exactly when the lesson's content has a check. */
+  checkSkill?: SkillId;
+  practice?: PracticeLink;
+}
+
+/**
+ * A lesson's text and knowledge check. Kept apart from the catalogue entry and
+ * loaded per module when a lesson opens (lessonContent.ts).
+ */
+export interface LessonContent {
   blocks: LessonBlock[];
   check?: KnowledgeCheck;
-  practice?: PracticeLink;
 }
 
 export interface LearningModule {

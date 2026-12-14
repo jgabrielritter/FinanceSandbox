@@ -1,5 +1,44 @@
 # Development Log
 
+## 2026-12-14 — Bundle split
+
+### Scope
+
+Resolves KNOWN-ISSUES #16: the main JavaScript bundle was 522 kB (165 kB gzip), over Vite's 500 kB warning, because React, the router, the whole domain layer, every lesson's text and the first-paycheck simulation all shipped with the dashboard. Roadmap item 1.
+
+### Work completed
+
+1. **Measured first.** A source-map breakdown of the old bundle: React DOM 202 kB, React Router 91 kB, React and scheduler 11 kB, app code 201 kB (of which the curriculum file 24 kB, and first-paycheck simulation and scoring 15 kB, pulled in only because the dashboard imported the mastery labels from the scoring file).
+2. **Lesson text per module.** `curriculum.ts` keeps the catalogue (titles, summaries, objectives, order, practice links and, new, `checkSkill`). Each module's text and knowledge checks moved, unchanged, to `domain/learning/lessons/<module>.ts`, loaded through `lessonContent.ts`. A one-off comparison confirmed the recombined lessons equal the originals exactly. The lesson route has a static loader, so the module's text downloads in parallel with the page code and the page renders complete, with no loading flash.
+3. **First-paycheck code on demand.** Mastery labels and the shared result types moved to `exercises/mastery.ts`; `submitFirstPaycheck` now imports the month simulation and scoring on first use, as `submitCardPaydown` already did.
+4. **React in its own chunk.** A named Rolldown group puts React, React DOM, scheduler and React Router in `react-*.js` (311 kB, 98 kB gzip). Its hash did not change when app code changed, so returning learners only fetch the app chunk after a release. A second group (`$initial`) keeps the rest of the first page's code in one app chunk (182 kB, 57 kB gzip); without it, Rolldown cut that code into six shared chunks with misleading names.
+5. **Failed downloads.** A pathless layout route gives every page an error view inside the shell ("This page couldn’t load", with Reload and Dashboard) and a status while a page opened by URL loads. `SimulationApi` returns a new `UNAVAILABLE` error for a check answer or a submission whose code cannot be downloaded. Before, a failed download during a card submission was an unhandled rejection that left the submit button busy.
+6. **Bundle budget.** `tooling/bundleBudget.ts`, a 70-line Vite plugin with no new dependency, fails the build if a chunk passes 500 kB, the up-front JavaScript passes 170 kB gzip, or lesson text or exercise simulation and scoring become reachable from the entry. Each failure mode was triggered once to check the message.
+7. **Tests.** 14 curriculum consistency tests, 3 download-failure tests, a lesson-navigation test and one e2e test that blocks a lesson's text chunk and recovers. 256 unit/integration tests and 54 e2e tests pass.
+
+### Result
+
+| | Before | After |
+|---|---|---|
+| JavaScript before the first page | 522 kB in 1 file (165 kB gzip) | 494 kB in 3 files (156 kB gzip) |
+| Re-downloaded after an app-only release | 165 kB gzip | 57 kB gzip |
+| Largest chunk | 522 kB | 311 kB |
+
+The first-load saving is modest (9 kB gzip), because most of the size is React and the router. The larger gains are caching across releases and the build check that stops the bundle growing back unnoticed.
+
+### Decisions
+
+- The vendor group names React and the router explicitly instead of matching all of `node_modules`, so a future library used on one page is not added to every page load.
+- Lesson content is static content, not simulated state, so the lesson page reads it through the route loader rather than through `SimulationApi`; grading a check answer still happens behind the API.
+- The budget (170 kB gzip) leaves room for Phase 3 to start without a fight, while still catching an accidental static import of a large module.
+- The rest of the domain layer stays in the app chunk: the dashboard needs the ledger, statements and read models on first paint.
+
+### Problems found and fixed during verification
+
+- Turning on a split group changed how Rolldown chunked the remaining app code (six eager shared chunks); fixed with the `$initial` group.
+- Vite warned about an extensionless import in its config; `tooling/` is imported with `.ts`, which the Node tsconfig now allows.
+- A suspected bug (a knowledge-check answer carrying over to the next lesson) turned out not to exist: the shell already remounts the page per path. The test stays as a guard.
+
 ## 2026-12-14 — Randomised property tests
 
 ### Scope

@@ -11,7 +11,7 @@ Status: implemented as an in-process service, `SimulationApi` (`src/services/sim
 - Financial commands take an `idempotencyKey`. Repeating a call with the same key and same input returns the original transaction (`duplicate: true`); the same key with different input returns `IDEMPOTENCY_CONFLICT`.
 - A successful call replaces the state atomically, persists it, then notifies subscribers. A failed call changes nothing.
 
-Error codes: `VALIDATION`, `INVALID_AMOUNT`, `INVALID_DATE`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_CLOSED`, `ACCOUNT_KIND_NOT_ALLOWED`, `INSUFFICIENT_FUNDS`, `CREDIT_LIMIT_EXCEEDED`, `OVERPAYMENT`, `UNBALANCED_TRANSACTION`, `SCOPE_VIOLATION`, `IDEMPOTENCY_CONFLICT`, `TRANSACTION_NOT_FOUND`, `NOT_REVERSIBLE`, `NOT_FOUND`, and others listed in `src/domain/core/result.ts`.
+Error codes: `VALIDATION`, `INVALID_AMOUNT`, `INVALID_DATE`, `ACCOUNT_NOT_FOUND`, `ACCOUNT_CLOSED`, `ACCOUNT_KIND_NOT_ALLOWED`, `INSUFFICIENT_FUNDS`, `CREDIT_LIMIT_EXCEEDED`, `OVERPAYMENT`, `UNBALANCED_TRANSACTION`, `SCOPE_VIOLATION`, `IDEMPOTENCY_CONFLICT`, `TRANSACTION_NOT_FOUND`, `NOT_REVERSIBLE`, `NOT_FOUND`, `UNAVAILABLE` (code or content loaded on first use could not be downloaded; nothing changed), and others listed in `src/domain/core/result.ts`.
 
 ## 2. Reading state
 
@@ -65,11 +65,11 @@ Card statements are read through `selectCardSummary(state, cardId)` (`services/s
 | Method | Notes |
 |---|---|
 | `startLesson(lessonId)` | Idempotent. |
-| `answerLessonCheck(lessonId, optionId)` | `{ correct, feedback }`; first answer is kept as evidence. |
+| `answerLessonCheck(lessonId, optionId)` | `{ correct, feedback }`; first answer is kept as evidence. Loads the module's lesson content if needed (`UNAVAILABLE` if it cannot be downloaded). |
 | `completeLesson(lessonId)` | Idempotent. |
 | `recordMilestone(id)` | One-time; keeps the first timestamp. |
-| `submitFirstPaycheck(submission, startedAt)` | Validates the plan (`VALIDATION` or `INVALID_AMOUNT` with the offending `field`; state unchanged), simulates the month in new challenge accounts, evaluates it, stores an `ExerciseAttempt` and deletes the exercise's draft, all in one change. |
-| `submitCardPaydown(submission, startedAt)` | Same contract as `submitFirstPaycheck` for "Pay Down a Credit Card": validates (`validateCardPaydownSubmission`), runs three statement cycles in new challenge accounts, evaluates, stores a `CardPaydownAttempt` and deletes the draft in one change. The simulation code is loaded on first use. |
+| `submitFirstPaycheck(submission, startedAt)` | Validates the plan (`VALIDATION` or `INVALID_AMOUNT` with the offending `field`; state unchanged), simulates the month in new challenge accounts, evaluates it, stores an `ExerciseAttempt` and deletes the exercise's draft, all in one change. Loads the simulation and scoring on first use: `UNAVAILABLE` if they cannot be downloaded, state unchanged. |
+| `submitCardPaydown(submission, startedAt)` | Same contract as `submitFirstPaycheck` for "Pay Down a Credit Card": validates (`validateCardPaydownSubmission`), runs three statement cycles in new challenge accounts, evaluates, stores a `CardPaydownAttempt` and deletes the draft in one change. The simulation code is loaded on first use. Loads the simulation and scoring on first use: `UNAVAILABLE` if they cannot be downloaded, state unchanged. |
 | `saveExerciseDraft(exerciseId, { submission, step, maxStep, startedAt, basedOnAttempt? })` | Stores unsubmitted work as an `ExerciseDraft` with the server's `savedAt`. The plan is validated like a submission; `step ≤ maxStep ≤ 20`; `startedAt` must be a timestamp. `NOT_FOUND` for an exercise without drafts. Saving identical content is a no-op (no write). Not audited and never posts to the ledger. |
 | `discardExerciseDraft(exerciseId)` | Deletes the draft and records `exercise.draft-discarded`. No-op if there is none. |
 

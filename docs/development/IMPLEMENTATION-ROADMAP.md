@@ -34,9 +34,8 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Bundle split**: load lesson bodies per module so the main bundle drops back under 500 kB (#16).
-2. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
-3. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
-4. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
+1. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
+2. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
+3. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
 
-First-run onboarding, persistent exercise drafts, the Credit Cards & Utilization module, schema migrations and property tests were completed on 2026-12-14; see DEVELOPMENT-LOG.
+First-run onboarding, persistent exercise drafts, the Credit Cards & Utilization module, schema migrations, property tests and the bundle split were completed on 2026-12-14; see DEVELOPMENT-LOG.

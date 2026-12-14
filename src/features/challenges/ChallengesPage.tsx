@@ -1,7 +1,7 @@
 import { formatDate } from '@/domain/core/dates';
 import { FIRST_PAYCHECK } from '@/domain/learning/exercises/firstPaycheck';
 import { CARD_PAYDOWN } from '@/domain/learning/exercises/cardPaydown';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { useAppState } from '@/app/SimulationProvider';
 import { ButtonLink } from '@/ui/Button';
 import { Badge, PageHeader, Section } from '@/ui/Layout';
