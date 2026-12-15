@@ -6,7 +6,7 @@ Resolves:
 - KNOWN-ISSUES #1 (no accounts or server), on the server side;
 - the Phase 1 item "Implement authentication and user profiles" (`docs/finance-sandbox/06-Roadmap-and-Open-Decisions.md` §2), on the server side.
 
-The app does not use the server yet (§11).
+The app's synced client is built (`src/services/sync/`) but not switched on: the app still starts as a guest until the sign-in screens exist (§11).
 
 ## 0. What the product owner decided
 
@@ -94,6 +94,7 @@ Installed apps are opened on planes and in classrooms with poor Wi-Fi, so action
 - Each action is recorded as a command with a random UUID, its name and arguments, and the time it was made.
 - Commands go into an outbox in order.
 - The device applies each command to its local copy straight away, using the same engine. That copy is a preview, not the record.
+- Built as `SyncedSimulation` (`src/services/sync/syncedSimulation.ts`). It offers the same methods as `SimulationApi` (the `SimulationClient` type), so the screens do not change. API-SPECIFICATION.md §8 describes how it behaves.
 
 **Server** (`POST /v1/learner/sync`)
 - Takes up to 100 commands and runs them in order, under the learner's lock.
@@ -200,19 +201,21 @@ Before accounts reach real learners, the product owner must choose:
 
 ## 11. Status and next steps
 
-Done in this change:
+Done:
 - the schema;
 - a migration runner (one transaction per file, advisory lock, checksums);
 - the server: sign-in, sessions, document read, sync, import, export, backup download, account deletion, CORS, rate limits and configuration checks;
-- 38 integration tests against a real Postgres.
+- **the client seam**:
+  - `SimulationClient`, the methods the screens use;
+  - `SimulationApi` as the guest implementation;
+  - `SyncedSimulation` for signed-in learners, with the outbox (§5);
+  - one command table shared with the server, so both sides run a command the same way;
+- 42 integration tests against a real Postgres, 4 of them driving the real client.
 
 Next, each step shippable on its own:
-1. **Client seam.** A `SimulationClient` interface over `SimulationApi`, with:
-   - the in-process implementation, for guest mode and tests;
-   - a remote implementation with the outbox (§5).
-2. **Sign-in and account screens.** Sign in, sign out, save to an account (import), delete account, and download data from the server.
-3. **Tauri 2 shell.** On a Mac with Xcode, plus Playwright WebKit and file-backed guest storage.
-4. **Email provider and hosting.** Choose them after a cost review. Set up TLS and `TRUST_PROXY` behind the host's proxy.
-5. **Privacy policy and retention.** This includes the command-log retention rule.
+1. **Sign-in and account screens.** Sign in and out, then start `SyncedSimulation` for the account. Show sync state and refused changes. Save guest progress to an account (import), delete the account, and download data from the server.
+2. **Tauri 2 shell.** On a Mac with Xcode. Also needs Playwright WebKit, keychain storage for the session token, and file-backed storage for guests and for the synced copy.
+3. **Email provider and hosting.** Choose them after a cost review. Set up TLS and `TRUST_PROXY` behind the host's proxy.
+4. **Privacy policy and retention.** This includes the command-log retention rule.
 
 Open decisions for the product owner: audience (§9), email provider, hosting, retention periods, and whether to offer Sign in with Apple and Google.

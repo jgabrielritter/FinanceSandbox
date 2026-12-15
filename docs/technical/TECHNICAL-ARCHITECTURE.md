@@ -1,6 +1,6 @@
 # Technical Architecture
 
-Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP), plus the API server for the app release (`server/`, not yet called by the app). Sections marked **Planned** describe intended structure that is not built.
+Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP). Also built for the app release: the API server (`server/`) and the app's synced client (`src/services/sync/`). The synced client is not switched on until the sign-in screens exist. Sections marked **Planned** describe intended structure that is not built.
 
 Finance Sandbox ships as **installed apps** (iPhone and iPad, Mac, Windows), with the React UI inside a native shell, and our own Node server with Postgres for accounts and sync. There is no public website. See [BACKEND-DECISION.md](BACKEND-DECISION.md).
 
@@ -16,6 +16,7 @@ Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of
 | Routing | React Router 7 (data router, lazy routes, one route loader) | Feature pages are code-split; the dashboard is in the app chunk. The lesson route's loader fetches that module's lesson text alongside the page code. See §6. |
 | State | A single immutable `AppState` held by `SimulationApi`, read with `useSyncExternalStore` | No state library needed; immutability gives atomic commits for free. |
 | Persistence | `StateRepository` interface; `LocalStorageRepository` on the device, `InMemoryRepository` in tests, `DocumentSession` on the server | One interface, so the server runs the same engine over a Postgres row. |
+| Sync (signed-in learners) | `SyncedSimulation`: a local preview engine plus a command outbox, sent with `fetch` | Our own engine already decides every result, so a sync library would add nothing it needs. See §3 and BACKEND-DECISION.md §5. |
 | Server | Node 20+ on `node:http`, Postgres 16 via `postgres` (porsager; Unlicense, no dependencies of its own) | About ten literal routes did not justify a web framework (non-negotiable 14). The driver gives tagged-template queries that are parameterized by construction. |
 | App shell | Tauri 2 (recommended, not yet set up) | One shell for iOS and iPadOS, macOS and Windows using the system web views. See BACKEND-DECISION.md §8. |
 | Fonts | Self-hosted via `@fontsource` (IBM Plex Sans, Source Serif 4) | No third-party font requests; works offline. |
@@ -39,9 +40,12 @@ src/
     learning/    curriculum (catalogue), lessons/ (text and checks per module, loaded on demand),
                  explanations, exercise definition/simulation/evaluation, progress
     scenarios/   fictional seed profile and synthetic price data
-  data/        StateRepository interface and implementations (localStorage, in-memory): saved text plus one backup slot
+  data/        StateRepository interface and implementations (localStorage, in-memory): saved text plus one backup slot;
+               the device store for a signed-in learner's synced copy
   services/    AppState shape, operations (pure state transitions), SimulationApi, selectors,
-               migrations/ (versioned upgrades of saved data, with a real old-release fixture)
+               migrations/ (versioned upgrades of saved data, with a real old-release fixture),
+               simulationClient.ts (the methods screens may call), sync/ (synced client, outbox,
+               HTTP transport, and the command table shared with the server)
   app/         Providers, router, application shell
   ui/          Design-system components (no business logic)
   features/    Pages composed from ui/ components and SimulationApi calls
@@ -79,6 +83,10 @@ Component ◀──useAppState(selector)── re-render with derived values
 On start-up, `SimulationApi` reads the saved text, parses it and runs `migrate()` (services/migrations) before verifying the ledger. Saved data is only replaced once a copy is in the backup slot, and is never replaced when it comes from a newer release or an upgrade fails (DATA-MODEL §7).
 
 `SimulationApi` is the backend boundary. Every method is `async` and returns `ApiResult<T>` (`{ ok: true, value } | { ok: false, error }`), so it can be replaced by an HTTP client without changing callers. See `API-SPECIFICATION.md`.
+
+Screens depend on `SimulationClient` (`services/simulationClient.ts`), the public methods of `SimulationApi`. There are two implementations:
+- **Guest:** `SimulationApi` itself, saving on the device. This is what the app runs today.
+- **Signed in:** `SyncedSimulation` (`services/sync/`). Each change runs at once on a local `SimulationApi`, which acts as a preview. The change is then queued and sent to the server, which runs it again and keeps the record. The server's reply replaces the preview, and anything still queued is replayed on top. API-SPECIFICATION.md §8 covers retries, refusals and offline use.
 
 ## 4. Persistent profile vs. challenge accounts
 
@@ -129,11 +137,11 @@ When code or content cannot be downloaded (offline, or files replaced by a newer
 | Market data | No external data. A synthetic price file (`scenarios/marketData.ts`) values two fictional funds and is labelled with provenance. Historical replay is **Planned** for Phase 3 after a licensing review. | Evaluate free/redistributable historical sources (licence terms first) before any integration. |
 | Real money | Out of scope; no payment or bank connections exist. | Keep out of scope. |
 | Progression | Mastery levels from process-based criteria; reasoning questions and written trade-offs are scored. | Keep. |
-| Authentication (Phase 1 item) | Server side built: emailed sign-in codes, device sessions, account deletion (`server/`). The app does not call it yet, so progress is still local to the device. | Next: client seam with an offline outbox, then sign-in screens (BACKEND-DECISION.md §11). |
+| Authentication (Phase 1 item) | Server side built: emailed sign-in codes, device sessions, account deletion (`server/`). The app's synced client with its offline outbox is built and tested against the server. Without sign-in screens, the app still starts as a guest, so progress stays on the device. | Next: sign-in and account screens (BACKEND-DECISION.md §11). |
 
 ## 8. Planned (not built)
 
-- The app's side of accounts: a `SimulationClient` seam, the offline command outbox, sign-in and account screens, and file-backed guest storage in the shell. See [BACKEND-DECISION.md](BACKEND-DECISION.md) §11.
+- The rest of the app's side of accounts: sign-in and account screens, the session token in the device keychain, and file-backed storage in the shell for guests and the synced copy. See [BACKEND-DECISION.md](BACKEND-DECISION.md) §11.
 - The Tauri 2 shell, signing and store submission.
 - Brokerage, trading, real-estate, corporate-finance and retirement environments (Phases 3–4). The ledger already supports securities buys/sells, dividends, cost basis and realized gains, which the seed uses for a retirement fund, but there is no trading UI.
 - Historical-replay scenario mode.

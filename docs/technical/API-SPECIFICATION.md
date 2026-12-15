@@ -87,7 +87,7 @@ Card statements are read through `selectCardSummary(state, cardId)` (`services/s
 
 ## 8. HTTP API (server, version 1)
 
-The server (`server/`) exposes the methods above over HTTPS. It runs the same `SimulationApi` code, so validation and results match the device exactly (BACKEND-DECISION.md §3). The app does not call it yet (BACKEND-DECISION.md §11).
+The server (`server/`) exposes the methods above over HTTPS. It runs the same `SimulationApi` code, so validation and results match the device exactly (BACKEND-DECISION.md §3). The app's synced client (`src/services/sync/`, below) calls it. It is switched on once the sign-in screens exist (BACKEND-DECISION.md §11).
 
 **Conventions**
 - JSON in and out (`Content-Type: application/json`).
@@ -119,7 +119,7 @@ The server (`server/`) exposes the methods above over HTTPS. It runs the same `S
 | `GET /v1/me` | none | `{userId, email, createdAt}` |
 | `DELETE /v1/account` | `{confirm: "delete my account"}` | 204. Deletes the account and all its data. |
 | `GET /v1/learner` | none | `{version, schemaVersion, status, state, backup, origin}`. `state` is null unless `status.kind` is `ready`. |
-| `POST /v1/learner/sync` | `{commands: [{id, name, args, clientRecordedAt?}], knownVersion?}` | `{results, version, schemaVersion, status, state?}` (below) |
+| `POST /v1/learner/sync` | `{commands: [{id, name, args, clientRecordedAt?}], knownVersion?}` | `{results, version, schemaVersion, status, backup, state?}` (below) |
 | `GET /v1/learner/export` | none | The same export file the app downloads, with the simulated-data notice |
 | `GET /v1/learner/backup` | none | `{savedAt, reason, fromVersion, content}`, or 404 |
 | `PUT /v1/learner/import` | `{document, replace?, expectedVersion?}`. `document` is an app export file or a bare saved state. | `{version, state}` |
@@ -172,3 +172,23 @@ Error codes are the domain codes in §1. Sync adds two more:
 | `resetSimulation` | `everything?` |
 
 Amounts are integer cents of simulated money. The money commands use the command `id` as their idempotency key.
+
+The command table is one file (`src/services/sync/commands.ts`) that both sides use: the client uses it to replay a queued change, and the server uses it to run one. The server's argument checks (`server/src/commands.ts`) are typed against it, so a command cannot be added to one side only.
+
+**Client behaviour** (`SyncedSimulation`)
+
+| Situation | What the client does |
+|---|---|
+| A change | Runs it on the local preview and shows the result at once. If the engine refuses it, or it changes nothing, it is not queued. Otherwise it goes into the outbox, which is saved on the device, and a sync starts. |
+| Command ids | A money command's id is the form's idempotency key, so a double submit is one change on the device and on the server. Keys that are not UUIDs, and changes without a key, get a new UUID. |
+| Sending | Up to 100 commands per request, oldest first, with `knownVersion`. Changes made during a sync wait for the next request. |
+| The reply | Replaces the preview and the saved copy, drops the commands it answers, and replays the rest on top. |
+| A refused command | Removed from the queue and listed under `rejected` in the sync state (the latest 20), with the server's code and message. The preview corrects itself. Example: two devices reversing the same transaction, `ALREADY_REVERSED`. |
+| `UNKNOWN_COMMAND` | Stays queued, with the message "Some changes need a newer server and are waiting on this device." It is sent again on the next sync. |
+| No connection, timeout, 429 or 5xx | Connection `offline`. Retries after `Retry-After` if the server sent one, otherwise after 1, 2, 5, 15, 30 and then every 60 seconds. A new change, or "Try again", sends at once. A 2xx reply that is not a sync reply (a captive portal's page, for example) counts as no connection. |
+| 401 | Connection `signed-out`. The queue is kept until the learner signs in again. |
+| Any other 4xx | Connection `error`, with the server's message. The queue is kept. |
+| First start on a device, offline | Nothing to show yet, so the app shows "Connect to load your simulation" with "Try again", not the option to start over. |
+| Backup download | Fetched from the server (`GET /v1/learner/backup`). Settings says so if it cannot be reached. |
+
+The sync state (`getSyncState()`) is `{connection, queued, lastSyncedAt, retryAt?, message?, rejected}`, where `connection` is `local` (guest), `synced`, `syncing`, `offline`, `signed-out` or `error`. Screens read it with `useSyncState()`. For a guest it is always `local`.

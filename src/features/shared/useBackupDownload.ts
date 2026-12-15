@@ -1,11 +1,16 @@
 import { useApi } from '@/app/SimulationProvider';
 import { downloadText } from './download';
 
-/** Downloads the kept copy of earlier saved data exactly as it was stored. Resolves false if there is none. */
+/** Downloads the kept copy of earlier saved data exactly as it was stored. Resolves false if there is none, or it could not be fetched. */
 export function useBackupDownload(): () => Promise<boolean> {
   const api = useApi();
   return async () => {
-    const backup = await api.exportBackup();
+    let backup;
+    try {
+      backup = await api.exportBackup();
+    } catch {
+      return false; // a signed-in learner's backup is on the server, which may be unreachable
+    }
     if (!backup) return false;
     const isJson = (() => {
       try {

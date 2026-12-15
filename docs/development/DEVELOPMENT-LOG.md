@@ -1,5 +1,44 @@
 # Development Log
 
+## 2026-12-15 — The app's synced client and offline outbox
+
+### Scope
+
+Roadmap item 1, first half: the app's side of sync. Screens keep calling the same methods. A signed-in learner's changes go through a device outbox to the server, and the app keeps working with no connection. Sign-in screens are the next step. Until then the app still starts as a guest.
+
+### Work completed
+
+1. **`SimulationClient`** (`src/services/simulationClient.ts`): the public methods of `SimulationApi`, which is what screens, `SimulationProvider` and `App` now depend on. `SimulationApi` gained the sync-state methods with guest answers (`local`, nothing queued).
+2. **One command table** (`src/services/sync/commands.ts`): the 29 commands, their argument types, and how each runs on the engine. The server's sync now uses it, and its argument checks are typed against it, so the device and the server cannot disagree about a command. The wire types live in `sync/contract.ts`. The sync reply now includes the backup summary.
+3. **`SyncedSimulation`** (`src/services/sync/syncedSimulation.ts`):
+   - each change runs at once on a local preview engine and, if it changed something, is queued;
+   - the device copy holds the server's document, its version and the outbox, and survives restarts;
+   - commands go in batches of 100 with `knownVersion`;
+   - the reply replaces the preview and queued changes are replayed on top;
+   - refused changes are listed and the preview corrects itself;
+   - unknown commands wait for a newer server;
+   - retries back off from 1 to 60 seconds, or follow `Retry-After`;
+   - an ended session keeps the queue;
+   - a new device with no connection shows a "Connect to load your simulation" screen instead of offering to start over.
+4. **`HttpTransport`** (`sync/transport.ts`): sorts every failure into try later, signed out or refused, so the outbox never reads HTTP. Uses `fetch` with a 20-second timeout. A 2xx reply that is not a sync reply counts as no connection.
+5. **Device store** `LocalStorageSyncStore`, one key per account, until the shell's file store exists.
+6. **Backup download** comes from the server for a signed-in learner. Settings and the saved-data screen now say so when the download fails; before, a failed download did nothing.
+7. **Tests**: 12 new in the app suite (`transport.test.ts`, plus `syncedApp.test.tsx` with 3 tests), 17 for `SyncedSimulation` against an in-process fake server, and 4 in `server/test/client.test.ts` driving the real client against the real server.
+8. **Docs updated**: BACKEND-DECISION §5 and §11, TECHNICAL-ARCHITECTURE, API-SPECIFICATION §8 (client behaviour), DATA-MODEL §8 (the device copy), TESTING-STRATEGY, README, the roadmap, and KNOWN-ISSUES #1, #27 and #28.
+
+### Problems found
+
+- **A repeated money command still saved.** When a form was submitted twice with the same key, the ledger correctly answered `duplicate: true`, but the engine still built a new state with an audit entry and saved it. On its own this only cost a write. With the outbox, the duplicate would have been queued and would have raised the server version for nothing. The engine now returns the unchanged state for a duplicate. Covered by the double-submit test on the device and on the server.
+- **Mutation checks.**
+  - Removing the `large` text size from the server's settings check makes `client.test.ts` fail with a refused change. This shows that the full-session test catches a client and server that disagree.
+  - Disabling the new failed-download message fails its UI test.
+
+### Verification
+
+- `npm run check`: typecheck, lint, 29 files and 289 tests, build. Up-front JavaScript is unchanged at 155.1 kB gzip: the synced client is not in the app bundle until something starts it.
+- `npm run test:server` against Postgres 16: 42 tests.
+- `npm run test:e2e`: 54 tests.
+
 ## 2026-12-15 — App release direction, server schema and API
 
 ### Scope

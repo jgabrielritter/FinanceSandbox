@@ -23,6 +23,7 @@ import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission
 import type { CardPaydownAttempt, FirstPaycheckAttempt } from '@/domain/learning/progress';
 import type { BackupReason, StateRepository, StoredBackup } from '@/data/repository';
 import { migrate, MIGRATIONS, type MigrationStep } from './migrations';
+import { LOCAL_SYNC_STATE, type SyncState } from './sync/syncState';
 import { SCHEMA_VERSION, type AppState, type Profile, type Settings } from './appState';
 import {
   advanceClock,
@@ -55,7 +56,9 @@ export type LoadErrorReason =
   /** Upgrading the saved data failed; it is left untouched. */
   | 'upgrade-failed'
   /** Storage could not be read at all. */
-  | 'storage';
+  | 'storage'
+  /** Signed in on a device with no copy yet, and the server could not be reached. */
+  | 'offline';
 
 export type LoadStatus =
   | { kind: 'loading' }
@@ -135,6 +138,16 @@ export class SimulationApi {
   reconcile(): ReconciliationReport {
     return reconcile(this.state.ledger);
   }
+
+  // ----- Sync (none: this engine saves on the device only) ----------------
+
+  getSyncState = (): SyncState => LOCAL_SYNC_STATE;
+
+  /** Nothing to send: there is no server. */
+  async syncNow(): Promise<void> {}
+
+  /** There are no refused changes to dismiss. */
+  dismissRejected(_id?: string): void {}
 
   // ----- Lifecycle --------------------------------------------------------
 
@@ -268,19 +281,18 @@ export class SimulationApi {
   // ----- Financial actions -------------------------------------------------
 
   private async financial(command: CommandInput, idempotencyKey: string, context: SourceContext = 'banking'): Promise<ApiResult<TransactionResult>> {
-    return this.run((state, now) => {
+    return this.run<TransactionResult>((state, now) => {
       const full = { ...command, idempotencyKey, source: { context } } as FinancialCommand;
       const posted = postCommand(state, full, now);
       if (!posted.ok) return posted;
-      let next = posted.value.state;
-      if (!posted.value.duplicate) {
-        const t = posted.value.transaction;
-        next = appendAudit(next, now, `transaction.${t.status}`, `${t.id} ${t.type}: ${t.description}`);
-        if (context === 'banking' && !next.learning.milestones['first-banking-transaction']) {
-          next = { ...next, learning: { ...next.learning, milestones: { ...next.learning.milestones, 'first-banking-transaction': now } } };
-        }
+      // A retry with the same key returns the original transaction and leaves the state as it was.
+      if (posted.value.duplicate) return ok({ state, value: { transaction: posted.value.transaction, duplicate: true } });
+      const t = posted.value.transaction;
+      let next = appendAudit(posted.value.state, now, `transaction.${t.status}`, `${t.id} ${t.type}: ${t.description}`);
+      if (context === 'banking' && !next.learning.milestones['first-banking-transaction']) {
+        next = { ...next, learning: { ...next.learning, milestones: { ...next.learning.milestones, 'first-banking-transaction': now } } };
       }
-      return ok({ state: next, value: { transaction: posted.value.transaction, duplicate: posted.value.duplicate } });
+      return ok({ state: next, value: { transaction: t, duplicate: false } });
     });
   }
 

@@ -10,14 +10,13 @@
  * the authority; the device replaces its copy with the one it gets back.
  */
 import type { Result } from '@/domain/core/result';
-import { SCHEMA_VERSION, type AppState } from '@/services/appState';
-import type { LoadStatus } from '@/services/simulationApi';
+import { SCHEMA_VERSION } from '@/services/appState';
+import { isCommandName, runCommand, type CommandName } from '@/services/sync/commands';
+import { MAX_COMMANDS_PER_SYNC, type CommandError, type CommandOutcome, type SyncResponse } from '@/services/sync/contract';
 import type { Db } from './db';
-import { COMMANDS } from './commands';
+import { ARGUMENT_CHECKS } from './commands';
 import { track, withLearner, type Engine } from './learner';
 import { anything, array, integer, InvalidInput, object, sameJson, text, timestamp, uuid } from './validate';
-
-export const MAX_COMMANDS_PER_SYNC = 100;
 
 export const SYNC_REQUEST = object(
   {
@@ -29,20 +28,7 @@ export const SYNC_REQUEST = object(
   { knownVersion: integer({ min: 1 }) },
 );
 
-export type CommandOutcome =
-  | { id: string; ok: true; value: unknown; replayed: boolean; version: number }
-  | { id: string; ok: false; error: { code: string; message: string; field?: string }; replayed: boolean; version: number };
-
-export interface SyncResponse {
-  results: CommandOutcome[];
-  version: number;
-  schemaVersion: number;
-  status: LoadStatus;
-  /** Left out when the device already has this version (it sent `knownVersion`) or the document could not be loaded. */
-  state?: AppState;
-}
-
-type StoredResult = { ok: true; value: unknown } | { ok: false; error: { code: string; message: string; field?: string } };
+type StoredResult = { ok: true; value: unknown } | { ok: false; error: CommandError };
 
 export async function sync(
   sql: Db,
@@ -64,14 +50,13 @@ export async function sync(
         continue;
       }
 
-      const spec = Object.hasOwn(COMMANDS, cmd.name) ? COMMANDS[cmd.name] : undefined;
-      if (!spec) {
+      if (!isCommandName(cmd.name)) {
         // Not logged: a newer app may send commands this server does not know yet, and can retry after an upgrade.
         results.push({ id: cmd.id, ok: false, error: { code: 'UNKNOWN_COMMAND', message: `This server does not know the command "${cmd.name}".` }, replayed: false, version: engine.version });
         continue;
       }
 
-      const result = await execute(engine, spec, cmd.id, args);
+      const result = await execute(engine, cmd.name, cmd.id, args);
       await tx`
         insert into commands (user_id, command_id, session_id, name, args, client_recorded_at, ok, result, version_after)
         values (${principal.userId}, ${cmd.id}, ${principal.sessionId}, ${cmd.name}, ${JSON.stringify(args)}::text::jsonb,
@@ -79,21 +64,21 @@ export async function sync(
       results.push({ id: cmd.id, ...result, replayed: false, version: engine.version });
     }
     const status = engine.api.getStatus();
-    const response: SyncResponse = { results, version: engine.version, schemaVersion: SCHEMA_VERSION, status };
+    const response: SyncResponse = { results, version: engine.version, schemaVersion: SCHEMA_VERSION, status, backup: engine.api.getBackupInfo() };
     if (status.kind === 'ready' && request.knownVersion !== engine.version) response.state = engine.api.getState();
     return response;
   });
 }
 
-async function execute(engine: Engine, spec: (typeof COMMANDS)[string], commandId: string, rawArgs: unknown): Promise<StoredResult> {
+async function execute(engine: Engine, name: CommandName, commandId: string, rawArgs: unknown): Promise<StoredResult> {
   let args: unknown;
   try {
-    args = spec.args(rawArgs, 'args');
+    args = (ARGUMENT_CHECKS[name] as (value: unknown, path: string) => unknown)(rawArgs, 'args');
   } catch (error) {
     if (error instanceof InvalidInput) return { ok: false, error: { code: 'VALIDATION', message: error.message, field: error.path } };
     throw error;
   }
-  const { value } = await track(engine, () => spec.run(engine.api, args, { commandId }).catch((error: unknown): Result<never> => {
+  const { value } = await track(engine, () => runCommand(engine.api, name, args, commandId).catch((error: unknown): Result<never> => {
     // The engine changes nothing when a command throws; report it like any refused command.
     console.error('[sync] command threw', error);
     return { ok: false, error: { code: 'VALIDATION', message: 'The command could not be applied.' } };

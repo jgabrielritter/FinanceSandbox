@@ -4,7 +4,7 @@ A financial education and simulation platform. Learners study short lessons, the
 
 This repository contains Phase 1 (foundation) and the Personal Finance MVP from Phase 2. Product documents are in `docs/finance-sandbox/` and remain the source of truth.
 
-Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI will run inside a native shell, and accounts and sync come from our own server (`server/`, Node and Postgres). The server is built and tested; the app does not call it yet and still saves on the device. See [the backend decision](docs/technical/BACKEND-DECISION.md).
+Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI will run inside a native shell, and accounts and sync come from our own server (`server/`, Node and Postgres). The server and the app's synced client are built and tested. Until the sign-in screens exist, the app starts as a guest and saves on the device. See [the backend decision](docs/technical/BACKEND-DECISION.md).
 
 ## What works today
 

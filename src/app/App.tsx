@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider, type RouteObject } from 'react-router';
 import { ToastProvider } from '@/ui/Toast';
-import type { SimulationApi } from '@/services/simulationApi';
+import type { SimulationClient } from '@/services/simulationClient';
 import { AppShell } from './AppShell';
 import { SimulationProvider } from './SimulationProvider';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
@@ -44,7 +44,7 @@ export const routes: RouteObject[] = [
 
 const router = createBrowserRouter(routes);
 
-export function App({ api }: { api?: SimulationApi }) {
+export function App({ api }: { api?: SimulationClient }) {
   return (
     <SimulationProvider api={api}>
       <ToastProvider>

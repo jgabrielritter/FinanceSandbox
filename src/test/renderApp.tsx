@@ -5,6 +5,7 @@ import { routes } from '@/app/App';
 import { SimulationProvider } from '@/app/SimulationProvider';
 import { InMemoryRepository, type StateRepository } from '@/data/repository';
 import { SimulationApi } from '@/services/simulationApi';
+import type { SimulationClient } from '@/services/simulationClient';
 import { ToastProvider } from '@/ui/Toast';
 
 let tick = 0;
@@ -14,12 +15,13 @@ const now = () => `2026-12-14T12:${String(Math.floor(tick / 60) % 60).padStart(2
  * Renders the full app (real routes, real SimulationApi, in-memory persistence)
  * at a path. By default first-run setup is marked skipped so tests land on the
  * page they ask for; pass `{ firstRun: true }` to start un-onboarded, and
- * `repository` to start from particular saved data.
+ * `repository` to start from particular saved data, or `api` to use another
+ * client (such as a SyncedSimulation).
  */
-export async function renderApp(path = '/', options: { firstRun?: boolean; repository?: StateRepository } = {}) {
-  const api = new SimulationApi({ repository: options.repository ?? new InMemoryRepository(), now });
+export async function renderApp(path = '/', options: { firstRun?: boolean; repository?: StateRepository; api?: SimulationClient } = {}) {
+  const api: SimulationClient = options.api ?? new SimulationApi({ repository: options.repository ?? new InMemoryRepository(), now });
   await api.ready;
-  if (!options.firstRun && !api.getState().profile.onboarding) await api.skipOnboarding();
+  if (!options.firstRun && api.getStatus().kind === 'ready' && !api.getState().profile.onboarding) await api.skipOnboarding();
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const view = render(
     <SimulationProvider api={api}>

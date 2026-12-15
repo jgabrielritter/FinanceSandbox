@@ -34,7 +34,7 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Accounts in the app**: a `SimulationClient` seam with an offline command outbox, then sign-in and account screens (sign in, save to an account, delete account). The server is ready ([BACKEND-DECISION.md](../technical/BACKEND-DECISION.md), accepted 2026-12-15: installed apps, own Node server with Postgres).
+1. **Accounts in the app**: sign-in and account screens (sign in, save to an account, delete account, sync status and refused changes). The server and the synced client with its offline outbox are ready ([BACKEND-DECISION.md](../technical/BACKEND-DECISION.md), accepted 2026-12-15: installed apps, own Node server with Postgres).
 2. **Tauri 2 shell** for iPhone and iPad, Mac and Windows, on a Mac with Xcode. Add a WebKit Playwright project, and file-backed guest storage (#15, #26).
 3. **Before real learners**: decide the audience (13+, under 13 or school-managed), an email provider and hosting after a cost review, and a privacy and retention policy (#22, #23).
 4. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.

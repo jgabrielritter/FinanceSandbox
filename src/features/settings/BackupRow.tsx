@@ -37,6 +37,10 @@ export function BackupRow() {
     toast(result.ok ? { tone: 'success', title: 'Backup deleted' } : { tone: 'error', title: 'Could not delete the backup', body: result.error.message });
   };
 
+  const download = async () => {
+    if (!(await downloadBackup())) toast({ tone: 'error', title: 'Could not download the backup', body: 'Check your connection and try again.' });
+  };
+
   return (
     <div className="border-t border-rule pt-5">
       <h3 className="font-semibold text-ink">Backup of earlier data</h3>
@@ -44,7 +48,7 @@ export function BackupRow() {
         A copy of this browser’s earlier saved simulation{backup.fromVersion !== null ? ` (data version ${backup.fromVersion})` : ''}, kept {keptAt(backup.savedAt)} {REASONS[backup.reason]}. About {sizeFormat.format(Math.max(1, backup.size / 1024))} KB. The app does not use it; it stays in this browser until you delete it.
       </p>
       <div className="mt-3 flex flex-wrap gap-3">
-        <Button variant="secondary" icon="receipt" onClick={() => void downloadBackup()}>Download backup</Button>
+        <Button variant="secondary" icon="receipt" onClick={() => void download()}>Download backup</Button>
         <Button variant="secondary" icon="close" onClick={() => setConfirming(true)}>Delete backup</Button>
       </div>
       <Dialog

@@ -18,6 +18,32 @@ type BlockingStatus = Extract<LoadStatus, { kind: 'error' }>;
 
 /** Shown instead of every page when saved data was left untouched and the learner must choose what to do. */
 export function SavedDataBlocked({ status }: { status: BlockingStatus }) {
+  if (status.reason === 'offline') return <WaitingForAccount status={status} />;
+  return <SavedDataChoice status={status} />;
+}
+
+/** Signed in on a device with no copy yet, and the server is out of reach. Nothing local to reset or download. */
+function WaitingForAccount({ status }: { status: BlockingStatus }) {
+  const api = useApi();
+  const [trying, setTrying] = useState(false);
+  usePageTitle('Connect to load your simulation');
+  const retry = async () => {
+    setTrying(true);
+    await api.syncNow();
+    setTrying(false);
+  };
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Connect to load your simulation" description="Your progress is safe in your account." />
+      <Callout tone="info" title="Waiting for a connection">
+        <p>{status.message}</p>
+        <Button className="mt-3" variant="secondary" icon="undo" loading={trying} onClick={() => void retry()}>Try again</Button>
+      </Callout>
+    </div>
+  );
+}
+
+function SavedDataChoice({ status }: { status: BlockingStatus }) {
   const api = useApi();
   const toast = useToast();
   const backup = useBackupInfo();
@@ -29,6 +55,7 @@ export function SavedDataBlocked({ status }: { status: BlockingStatus }) {
 
   const download = async () => {
     if (await downloadBackup()) toast({ tone: 'success', title: 'Saved data downloaded', body: 'The file is exactly what this browser had stored.' });
+    else toast({ tone: 'error', title: 'Could not download the saved data', body: 'Check your connection and try again.' });
   };
   const startFresh = async () => {
     await api.resetSimulation();

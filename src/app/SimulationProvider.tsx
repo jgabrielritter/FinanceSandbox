@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { LocalStorageRepository } from '@/data/localStorageRepository';
 import { SimulationApi } from '@/services/simulationApi';
+import type { SimulationClient } from '@/services/simulationClient';
 import type { AppState } from '@/services/appState';
 
-const ApiContext = createContext<SimulationApi | null>(null);
+const ApiContext = createContext<SimulationClient | null>(null);
 
-export function SimulationProvider({ api, children }: { api?: SimulationApi; children: ReactNode }) {
-  const [instance] = useState(() => api ?? new SimulationApi({ repository: new LocalStorageRepository() }));
+/** Guest use (no account) runs the simulation on this device; a signed-in learner gets a SyncedSimulation. */
+export function SimulationProvider({ api, children }: { api?: SimulationClient; children: ReactNode }) {
+  const [instance] = useState<SimulationClient>(() => api ?? new SimulationApi({ repository: new LocalStorageRepository() }));
   return (
     <ApiContext.Provider value={instance}>
       <SettingsEffect api={instance} />
@@ -15,7 +17,7 @@ export function SimulationProvider({ api, children }: { api?: SimulationApi; chi
   );
 }
 
-export function useApi(): SimulationApi {
+export function useApi(): SimulationClient {
   const api = useContext(ApiContext);
   if (!api) throw new Error('useApi must be used inside SimulationProvider');
   return api;
@@ -45,14 +47,20 @@ export function useBackupInfo() {
   return useSyncExternalStore(api.subscribe, api.getBackupInfo, api.getBackupInfo);
 }
 
-/** A fresh idempotency key per form submission; renew it after a confirmed success. */
+/** How changes stand against the server ('local' for guest use). */
+export function useSyncState() {
+  const api = useApi();
+  return useSyncExternalStore(api.subscribe, api.getSyncState, api.getSyncState);
+}
+
+/** A fresh idempotency key per form submission; renew it after a confirmed success. It doubles as the command id when syncing, so it must be a UUID. */
 export function useIdempotencyKey(): [string, () => void] {
   const [key, setKey] = useState(() => crypto.randomUUID());
   return [key, () => setKey(crypto.randomUUID())];
 }
 
 /** Applies theme, motion and text-size preferences to the document root. */
-function SettingsEffect({ api }: { api: SimulationApi }) {
+function SettingsEffect({ api }: { api: SimulationClient }) {
   const settings = useSyncExternalStore(api.subscribe, () => api.getState().settings, () => api.getState().settings);
   useEffect(() => {
     const root = document.documentElement;

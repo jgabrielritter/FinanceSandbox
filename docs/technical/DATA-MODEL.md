@@ -141,6 +141,21 @@ Postgres 16. Migrations are plain SQL files applied in name order by `server/src
 
 The document inside `learner_documents.state` is exactly §§1–7: the same shape, the same `schemaVersion` and the same upgrades. An upgrade runs when a document is next read, after a server release raises `SCHEMA_VERSION`, and the earlier copy goes to `document_backups`.
 
+**The device's copy for a signed-in learner** (`src/services/sync/syncedSimulation.ts`). One JSON value per account, under the localStorage key `finance-sandbox:sync:v1:<userId>` until the shell's file store replaces it. It is kept apart from the guest key, so signing in never overwrites guest progress.
+
+| Field | Holds |
+|---|---|
+| `format` | `1`, the layout of this value |
+| `userId` | The account it belongs to. A copy for another account is ignored. |
+| `version` | The server's `learner_documents.version` that `state` matches |
+| `state` | The `AppState` as the server last sent it (§§1–7), before the queued changes |
+| `backup` | The server's backup summary, or null |
+| `outbox` | Queued commands, oldest first: `{id, name, args, clientRecordedAt}` |
+| `rejected` | The latest 20 changes the server refused: `{id, name, code, message, at}` |
+| `lastSyncedAt` | When a reply last arrived |
+
+The preview the learner sees is never saved. It is rebuilt from `state` plus `outbox` on start-up and after each reply, so the device has one source of truth: the server's document and the changes not yet sent.
+
 ## 9. Planned
 
 - Reporting tables (attempt summaries, skill evidence) for instructor features, built from the documents in the same transaction as each command (BACKEND-DECISION.md §4).
