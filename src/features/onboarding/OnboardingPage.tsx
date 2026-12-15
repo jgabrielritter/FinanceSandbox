@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { formatMonth } from '@/domain/core/dates';
 import { formatMoney, parseMoney, toDecimalString } from '@/domain/core/money';
 import { FOCUS_OPTIONS, getFocusOption, type FocusArea } from '@/domain/learning/focus';
 import { useApi, useAppState, useLoadStatus } from '@/app/SimulationProvider';
+import { useAccount } from '@/app/AccountProvider';
 import { Wordmark } from '@/app/AppShell';
 import type { ExperienceLevel, LearningMode } from '@/services/appState';
 import { EMERGENCY_GOAL_ID, EMERGENCY_TARGET_MAX, EMERGENCY_TARGET_MIN } from '@/services/operations';
@@ -68,6 +69,7 @@ export function OnboardingPage() {
   const essentials = useAppState(selectPlannedEssentials);
   // Decided once: finishing setup must not flip the page into re-run wording.
   const [rerun] = useState(() => Boolean(profile.onboarding));
+  const { available: accountsAvailable, state: accountState } = useAccount();
   const from = (location.state as { from?: string } | null)?.from;
 
   const [step, setStep] = useState(0);
@@ -196,6 +198,11 @@ export function OnboardingPage() {
               ))}
             </dl>
             <p className="relative text-sm text-muted">Setup takes about a minute. No real accounts, payment details or personal financial information are ever requested.</p>
+            {accountsAvailable && !rerun && accountState.kind === 'guest' ? (
+              <p className="relative text-sm text-ink">
+                Already using Finance Sandbox on another device? <Link to="/sign-in" className="font-medium text-primary underline underline-offset-2">Sign in</Link> to open your simulation.
+              </p>
+            ) : null}
           </div>
         ) : null}
 

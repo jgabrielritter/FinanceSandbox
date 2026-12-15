@@ -4,7 +4,7 @@ A financial education and simulation platform. Learners study short lessons, the
 
 This repository contains Phase 1 (foundation) and the Personal Finance MVP from Phase 2. Product documents are in `docs/finance-sandbox/` and remain the source of truth.
 
-Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI will run inside a native shell, and accounts and sync come from our own server (`server/`, Node and Postgres). The server and the app's synced client are built and tested. Until the sign-in screens exist, the app starts as a guest and saves on the device. See [the backend decision](docs/technical/BACKEND-DECISION.md).
+Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI will run inside a native shell, and accounts and sync come from our own server (`server/`, Node and Postgres). Learners can use the app as a guest, saving on the device, or sign in with an emailed code. Signing in saves their simulation to their account and syncs it across devices, with changes made offline sent later. Accounts are on when the app is built with a server address (`VITE_API_URL`). See [the backend decision](docs/technical/BACKEND-DECISION.md).
 
 ## What works today
 
@@ -87,9 +87,21 @@ TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres npm run test:
 
 `npm run check` does not need Postgres. It typechecks and lints the server, but does not run these tests.
 
+To try accounts in a browser, start the server with `ALLOWED_ORIGINS=http://localhost:5173`, then run the app with the server's address:
+
+```bash
+VITE_API_URL=http://127.0.0.1:8787 npm run dev
+```
+
+Browser tests for accounts build the app with a server address and run it against the real server, on a throwaway database:
+
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres npm run test:e2e:account
+```
+
 ## Environment variables
 
-None for the app. It makes no network requests and has no API keys.
+The app reads one, at build time: `VITE_API_URL`, the API server's address. Without it the build is guest-only and makes no network requests. The app has no API keys.
 
 The server reads:
 
@@ -101,7 +113,7 @@ The server reads:
 | `ALLOWED_ORIGINS` | no | Comma-separated app web-view origins allowed to call the API (for example `tauri://localhost,http://tauri.localhost`) |
 | `TRUST_PROXY` | no | `true` only behind a proxy you run, to take the client address from `X-Forwarded-For` for rate limits |
 | `SESSION_TTL_DAYS` | no | Days a session lasts without use. Default `90`. |
-| `MAILER` | no | Only `log` exists, and it is refused when `NODE_ENV=production` | Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. State is stored in the browser's localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either.
+| `MAILER` | no | Only `log` exists, and it is refused when `NODE_ENV=production` | Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. Guest state is stored in the browser's localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either. A signed-in learner's session and synced copy are under `finance-sandbox:session:v1` and `finance-sandbox:sync:v1:<user id>`; signing out removes both.
 
 ## Project structure
 

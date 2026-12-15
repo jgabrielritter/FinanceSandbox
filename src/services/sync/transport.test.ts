@@ -54,7 +54,7 @@ describe('HttpTransport', () => {
 
   it('gives up on a request that takes too long', async () => {
     const { http } = transport(() => new Promise(() => undefined), 'token-1', 20);
-    expect(await http.sync({ commands: [] })).toEqual({ kind: 'retry', message: 'The server could not be reached.' });
+    expect(await http.sync({ commands: [] })).toEqual({ kind: 'retry', message: 'Finance Sandbox could not be reached. Check your connection and try again.' });
   });
 
   it('waits as long as the server asks when it is busy', async () => {

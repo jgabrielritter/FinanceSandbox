@@ -13,7 +13,13 @@ export default defineConfig({
       initialGzipBytes: 170_000,
       chunkBytes: 500_000,
       // Lesson text and exercise simulation/scoring load when first needed (KNOWN-ISSUES #16).
-      lazyOnly: [/[\\/]src[\\/]domain[\\/]learning[\\/]lessons[\\/]/, /[\\/]exercises[\\/](simulateMonth|evaluateFirstPaycheck|simulateCardPaydown|evaluateCardPaydown)\.ts$/],
+      lazyOnly: [
+        /[\\/]src[\\/]domain[\\/]learning[\\/]lessons[\\/]/,
+        /[\\/]exercises[\\/](simulateMonth|evaluateFirstPaycheck|simulateCardPaydown|evaluateCardPaydown)\.ts$/,
+        // Only signed-in learners need the sync engine; only someone signing in needs the page.
+        /[\\/]src[\\/]services[\\/]sync[\\/]syncedSimulation\.ts$/,
+        /[\\/]src[\\/]features[\\/]account[\\/]/,
+      ],
     }),
   ],
   resolve: {

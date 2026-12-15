@@ -6,13 +6,14 @@
  */
 import { useState } from 'react';
 import type { LoadStatus } from '@/services/simulationApi';
-import { Button } from '@/ui/Button';
+import { Button, ButtonLink } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { Callout, PageHeader } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
 import { useBackupDownload } from '@/features/shared/useBackupDownload';
-import { useApi, useBackupInfo } from './SimulationProvider';
+import { useAccount, useAccountActions } from './AccountProvider';
+import { useApi, useBackupInfo, useSyncState } from './SimulationProvider';
 
 type BlockingStatus = Extract<LoadStatus, { kind: 'error' }>;
 
@@ -25,6 +26,7 @@ export function SavedDataBlocked({ status }: { status: BlockingStatus }) {
 /** Signed in on a device with no copy yet, and the server is out of reach. Nothing local to reset or download. */
 function WaitingForAccount({ status }: { status: BlockingStatus }) {
   const api = useApi();
+  const sync = useSyncState();
   const [trying, setTrying] = useState(false);
   usePageTitle('Connect to load your simulation');
   const retry = async () => {
@@ -37,10 +39,23 @@ function WaitingForAccount({ status }: { status: BlockingStatus }) {
       <PageHeader title="Connect to load your simulation" description="Your progress is safe in your account." />
       <Callout tone="info" title="Waiting for a connection">
         <p>{status.message}</p>
-        <Button className="mt-3" variant="secondary" icon="undo" loading={trying} onClick={() => void retry()}>Try again</Button>
+        <div className="mt-3 flex flex-wrap gap-3">
+          {sync.connection === 'signed-out'
+            ? <ButtonLink to="/sign-in">Sign in again</ButtonLink>
+            : <Button variant="secondary" icon="undo" loading={trying} onClick={() => void retry()}>Try again</Button>}
+          <SignOutButton />
+        </div>
       </Callout>
     </div>
   );
+}
+
+/** Lets a signed-in learner leave an account whose simulation cannot be shown, back to this device's guest simulation. */
+function SignOutButton() {
+  const { state } = useAccount();
+  const account = useAccountActions();
+  if (state.kind !== 'signed-in') return null;
+  return <Button variant="ghost" icon="out" onClick={() => void account.signOut()}>Sign out</Button>;
 }
 
 function SavedDataChoice({ status }: { status: BlockingStatus }) {
@@ -49,6 +64,8 @@ function SavedDataChoice({ status }: { status: BlockingStatus }) {
   const backup = useBackupInfo();
   const downloadBackup = useBackupDownload();
   const [confirming, setConfirming] = useState(false);
+  // Signed in, the document is the account's: starting over is not this device's to decide.
+  const signedIn = useAccount().state.kind === 'signed-in';
   const newer = status.reason === 'newer-version';
   const title = newer ? 'This saved simulation is from a newer version' : 'Your saved simulation could not be upgraded';
   usePageTitle(title);
@@ -71,7 +88,7 @@ function SavedDataChoice({ status }: { status: BlockingStatus }) {
         <div className="mt-3 flex flex-wrap gap-3">
           {backup ? <Button variant="secondary" icon="receipt" onClick={() => void download()}>Download saved data</Button> : null}
           {newer ? <Button variant="secondary" icon="undo" onClick={() => window.location.reload()}>Reload the page</Button> : null}
-          <Button variant="danger" onClick={() => setConfirming(true)}>Start a fresh simulation</Button>
+          {signedIn ? <SignOutButton /> : <Button variant="danger" onClick={() => setConfirming(true)}>Start a fresh simulation</Button>}
         </div>
       </Callout>
       <Dialog

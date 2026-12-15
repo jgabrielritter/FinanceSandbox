@@ -6,7 +6,7 @@ Resolves:
 - KNOWN-ISSUES #1 (no accounts or server), on the server side;
 - the Phase 1 item "Implement authentication and user profiles" (`docs/finance-sandbox/06-Roadmap-and-Open-Decisions.md` §2), on the server side.
 
-The app's synced client is built (`src/services/sync/`) but not switched on: the app still starts as a guest until the sign-in screens exist (§11).
+The app uses the server when it is built with a server address (`VITE_API_URL`): learners can sign in from Settings or first-run setup. Without the address the build is guest-only (§11).
 
 ## 0. What the product owner decided
 
@@ -125,6 +125,15 @@ Time: `recordedAt` comes from the server clock. The device's time is kept in `co
 - An import is allowed only onto an untouched account (version 1), or as a deliberate replacement of a known version (`replace: true` with `expectedVersion`).
 - Imported documents are marked `origin = 'imported'`, with the attempt ids they brought. Future instructor views can show or leave out work the server did not witness.
 
+**In the app** (`src/services/account/account.ts`). After the code is checked, the app looks at the guest simulation. If it has progress, the learner chooses before anything switches:
+
+| The account | Offered first | Other choice |
+|---|---|---|
+| Has no progress yet | **Save it to my account** (an import) | Start fresh in the account. The guest simulation stays on the device. |
+| Already has progress | **Open my account's simulation**. The guest simulation stays on the device. | Replace the account's simulation, after a named confirmation. This sends `replace: true` with the version the learner was shown. If another device changed the account meanwhile, the server refuses with `CONFLICT` and the app asks again. |
+
+After an upload, the guest simulation on the device starts over, keeping the learner's name, setup and display settings. This means the same progress is never uploaded twice. Signing out, or deleting the account, removes the account's copy from the device, and the guest simulation returns. "Progress" means a transaction, lesson, exercise, draft, setup or budget edit since the simulation started or was last reset (`account/progress.ts`).
+
 ## 7. Decision E: sign-in with emailed codes
 
 - **Starting:** `POST /v1/auth/email/start` sends a six-digit code. The answer is the same whether or not an account exists.
@@ -210,12 +219,22 @@ Done:
   - `SimulationApi` as the guest implementation;
   - `SyncedSimulation` for signed-in learners, with the outbox (§5);
   - one command table shared with the server, so both sides run a command the same way;
-- 42 integration tests against a real Postgres, 4 of them driving the real client.
+- **sign-in and account screens**:
+  - `/sign-in` with an emailed code, also reachable from Settings and from first-run setup;
+  - the guest-progress choice (§6);
+  - Settings → Account: where changes stand, Sync now, download account data, sign out (with a warning when unsent changes would be lost), and delete the account;
+  - the account and sync state in the navigation;
+  - notices for an ended session and for refused changes;
+- 48 integration tests against a real Postgres, 10 of them driving the real client and account code;
+- a browser suite against the real server (`npm run test:e2e:account`).
 
 Next, each step shippable on its own:
-1. **Sign-in and account screens.** Sign in and out, then start `SyncedSimulation` for the account. Show sync state and refused changes. Save guest progress to an account (import), delete the account, and download data from the server.
-2. **Tauri 2 shell.** On a Mac with Xcode. Also needs Playwright WebKit, keychain storage for the session token, and file-backed storage for guests and for the synced copy.
-3. **Email provider and hosting.** Choose them after a cost review. Set up TLS and `TRUST_PROXY` behind the host's proxy.
-4. **Privacy policy and retention.** This includes the command-log retention rule.
+1. **Tauri 2 shell.** On a Mac with Xcode. Also needs:
+   - Playwright WebKit;
+   - the session token in the keychain;
+   - file-backed storage for guests and for the synced copy;
+   - the real device platform sent at sign-in.
+2. **Email provider and hosting.** Choose them after a cost review. Set up TLS and `TRUST_PROXY` behind the host's proxy.
+3. **Privacy policy, retention and audience.** This includes the command-log retention rule. The sign-in page says accounts are for people aged 13 and over, following the working assumption in §0; change that line when the audience is decided.
 
 Open decisions for the product owner: audience (§9), email provider, hosting, retention periods, and whether to offer Sign in with Apple and Google.

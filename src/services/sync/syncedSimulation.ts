@@ -163,7 +163,7 @@ export class SyncedSimulation implements SimulationClient {
     this.updateSync({});
   }
 
-  /** Stops retries and listeners. The outbox stays in the store. */
+  /** Stops retries, listeners and saving. Whatever the store already holds stays there until it is cleared. */
   dispose(): void {
     this.disposed = true;
     this.clearRetry();
@@ -213,6 +213,7 @@ export class SyncedSimulation implements SimulationClient {
    */
   private async change<T>(name: CommandName, args: object, key?: string): Promise<ApiResult<T>> {
     await this.ready;
+    if (this.disposed) return fail('INVALID_STATE', 'You signed out, so this change was not made.');
     const status = this.getStatus();
     if (status.kind === 'error' && status.blocking) return fail('INVALID_STATE', status.message);
     // Text with NUL cannot be stored by the server and would block the queue behind it.
@@ -435,7 +436,8 @@ export class SyncedSimulation implements SimulationClient {
   }
 
   private async persist(): Promise<void> {
-    if (!this.snapshot) return;
+    // After dispose (sign-out, account deletion) the store is being cleared; never write it back.
+    if (!this.snapshot || this.disposed) return;
     try {
       await this.options.store.save(JSON.stringify(this.snapshot));
       this.persistError = null;

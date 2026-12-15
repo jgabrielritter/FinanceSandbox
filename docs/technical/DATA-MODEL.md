@@ -154,6 +154,8 @@ The document inside `learner_documents.state` is exactly §§1–7: the same sha
 | `rejected` | The latest 20 changes the server refused: `{id, name, code, message, at}` |
 | `lastSyncedAt` | When a reply last arrived |
 
+The session sits beside it under `finance-sandbox:session:v1`: `{format: 1, token, userId, email}`. The app shell will move it to the OS keychain. Signing out or deleting the account removes the session and the account's copy, leaving the guest simulation.
+
 The preview the learner sees is never saved. It is rebuilt from `state` plus `outbox` on start-up and after each reply, so the device has one source of truth: the server's document and the changes not yet sent.
 
 ## 9. Planned

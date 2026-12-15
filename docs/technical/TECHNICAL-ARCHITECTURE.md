@@ -1,6 +1,6 @@
 # Technical Architecture
 
-Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP). Also built for the app release: the API server (`server/`) and the app's synced client (`src/services/sync/`). The synced client is not switched on until the sign-in screens exist. Sections marked **Planned** describe intended structure that is not built.
+Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP). Also built for the app release: the API server (`server/`), the app's synced client (`src/services/sync/`), and sign-in and account screens. Accounts are on when the build has a server address (`VITE_API_URL`); without one the app is guest-only. Sections marked **Planned** describe intended structure that is not built.
 
 Finance Sandbox ships as **installed apps** (iPhone and iPad, Mac, Windows), with the React UI inside a native shell, and our own Node server with Postgres for accounts and sync. There is no public website. See [BACKEND-DECISION.md](BACKEND-DECISION.md).
 
@@ -45,7 +45,8 @@ src/
   services/    AppState shape, operations (pure state transitions), SimulationApi, selectors,
                migrations/ (versioned upgrades of saved data, with a real old-release fixture),
                simulationClient.ts (the methods screens may call), sync/ (synced client, outbox,
-               HTTP transport, and the command table shared with the server)
+               HTTP transport, and the command table shared with the server), account/ (sign-in,
+               the guest-or-account switch, the server's account routes), http.ts (one JSON request)
   app/         Providers, router, application shell
   ui/          Design-system components (no business logic)
   features/    Pages composed from ui/ components and SimulationApi calls
@@ -88,6 +89,15 @@ Screens depend on `SimulationClient` (`services/simulationClient.ts`), the publi
 - **Guest:** `SimulationApi` itself, saving on the device. This is what the app runs today.
 - **Signed in:** `SyncedSimulation` (`services/sync/`). Each change runs at once on a local `SimulationApi`, which acts as a preview. The change is then queued and sent to the server, which runs it again and keeps the record. The server's reply replaces the preview, and anything still queued is replayed on top. API-SPECIFICATION.md §8 covers retries, refusals and offline use.
 
+`Account` (`services/account/account.ts`) decides which one the screens get. It is plain TypeScript with a subscribe-and-snapshot interface, like `SimulationApi`:
+- it restores a saved session at start-up, before the first page renders (`main.tsx`);
+- it signs in and handles the guest-progress choice (BACKEND-DECISION.md §6);
+- it signs out and deletes the account.
+
+`AccountProvider` hands the current client to `SimulationProvider`. When the client changes, the provider is keyed by a generation number, so every page starts over with the new simulation and none keeps reading the old one. Toasts sit outside it and survive the switch.
+
+The sync engine (`syncedSimulation.ts`) and the sign-in page load on demand. A guest never downloads them, and the bundle check enforces this (§6).
+
 ## 4. Persistent profile vs. challenge accounts
 
 Implements the "Virtual money: persistent profile plus isolated challenge accounts" recommendation from `06-Roadmap-and-Open-Decisions.md`.
@@ -111,17 +121,19 @@ The server builds separately (`npm run server:build` → `dist-server/`). It run
 
 The bundle sizes below matter less inside an installed app, because the files are local. The budget stays, because start-up time on older iPhones still depends on how much JavaScript is parsed.
 
-What loads when (sizes from the 2026-12-14 build):
+What loads when (sizes from the 2026-12-15 build):
 
 | Loaded | Contents | Size |
 |---|---|---|
 | First page | `react-*.js`: React, React DOM, scheduler, React Router. Named in `vite.config.ts` so its hash changes only on a dependency upgrade; an app release re-downloads only the app chunk. | 311 kB (98 kB gzip) |
-| First page | `index-*.js`: everything else the first page imports (domain, services, shell, dashboard, curriculum catalogue). Kept as one chunk by a `$initial` group rather than cut into shared chunks. | 182 kB (57 kB gzip) |
+| First page | `index-*.js`: everything else the first page imports (domain, services, shell, dashboard, curriculum catalogue, the account controller and HTTP client). Kept as one chunk by a `$initial` group rather than cut into shared chunks. | 198 kB (62 kB gzip) |
 | Opening a page | Each feature page other than the dashboard (route `lazy`). | 1–19 kB each |
 | Opening a lesson | That module's text and knowledge checks (`domain/learning/lessons/*`), fetched by the lesson route's loader in parallel with the page code. | 1–8 kB each |
 | First submission | The exercise's month or statement simulation and its scoring (`SimulationApi` imports them on demand). | 6–8 kB each |
+| Signed in | The sync engine (`syncedSimulation.ts`), loaded by `createAccount` when a session starts | 11 kB (3 kB gzip) |
+| Signing in | The sign-in page | 8 kB (3 kB gzip) |
 
-`tooling/bundleBudget.ts` fails the build if any chunk is over 500 kB, the up-front JavaScript is over 170 kB gzip, or a module meant to load on demand (lesson text, exercise simulation and scoring) is reachable from the entry through static imports. Raise the budget deliberately and record why in KNOWN-ISSUES.
+`tooling/bundleBudget.ts` fails the build if any chunk is over 500 kB, the up-front JavaScript is over 170 kB gzip, or a module meant to load on demand (lesson text, exercise simulation and scoring, the sync engine, the sign-in page) is reachable from the entry through static imports. Raise the budget deliberately and record why in KNOWN-ISSUES.
 
 When code or content cannot be downloaded (offline, or files replaced by a newer release), a page shows "This page couldn’t load" inside the app shell with Reload and Dashboard actions, and `SimulationApi` returns `UNAVAILABLE` for a check answer or a submission. Nothing in the simulation changes in either case.
 
@@ -137,11 +149,11 @@ When code or content cannot be downloaded (offline, or files replaced by a newer
 | Market data | No external data. A synthetic price file (`scenarios/marketData.ts`) values two fictional funds and is labelled with provenance. Historical replay is **Planned** for Phase 3 after a licensing review. | Evaluate free/redistributable historical sources (licence terms first) before any integration. |
 | Real money | Out of scope; no payment or bank connections exist. | Keep out of scope. |
 | Progression | Mastery levels from process-based criteria; reasoning questions and written trade-offs are scored. | Keep. |
-| Authentication (Phase 1 item) | Server side built: emailed sign-in codes, device sessions, account deletion (`server/`). The app's synced client with its offline outbox is built and tested against the server. Without sign-in screens, the app still starts as a guest, so progress stays on the device. | Next: sign-in and account screens (BACKEND-DECISION.md §11). |
+| Authentication (Phase 1 item) | Built: emailed sign-in codes, device sessions, sync with an offline outbox, guest import, sign-out and in-app account deletion, from the server to the screens. Guest use remains, and is the only mode when the build has no server address. | Next: the app shell (keychain for the token, file storage), then an email provider and hosting (BACKEND-DECISION.md §11). |
 
 ## 8. Planned (not built)
 
-- The rest of the app's side of accounts: sign-in and account screens, the session token in the device keychain, and file-backed storage in the shell for guests and the synced copy. See [BACKEND-DECISION.md](BACKEND-DECISION.md) §11.
+- The shell's side of accounts: the session token in the device keychain, file-backed storage for guests and the synced copy, and the real platform name at sign-in. See [BACKEND-DECISION.md](BACKEND-DECISION.md) §11.
 - The Tauri 2 shell, signing and store submission.
 - Brokerage, trading, real-estate, corporate-finance and retirement environments (Phases 3–4). The ledger already supports securities buys/sells, dividends, cost basis and realized gains, which the seed uses for a retirement fund, but there is no trading UI.
 - Historical-replay scenario mode.

@@ -1,8 +1,8 @@
 import { createBrowserRouter, RouterProvider, type RouteObject } from 'react-router';
 import { ToastProvider } from '@/ui/Toast';
-import type { SimulationClient } from '@/services/simulationClient';
+import type { Account } from '@/services/account/account';
+import { AccountProvider } from './AccountProvider';
 import { AppShell } from './AppShell';
-import { SimulationProvider } from './SimulationProvider';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { NotFoundPage } from '@/features/shared/NotFoundPage';
 import { PageLoadError, PageLoading } from '@/features/shared/RouteStates';
@@ -35,6 +35,7 @@ export const routes: RouteObject[] = [
           { path: 'challenges/card-paydown', lazy: async () => ({ Component: (await import('@/features/challenges/CardPaydownPage')).CardPaydownPage }) },
           { path: 'progress', lazy: async () => ({ Component: (await import('@/features/progress/ProgressPage')).ProgressPage }) },
           { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/SettingsPage')).SettingsPage }) },
+          { path: 'sign-in', lazy: async () => ({ Component: (await import('@/features/account/SignInPage')).SignInPage }) },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
@@ -44,12 +45,12 @@ export const routes: RouteObject[] = [
 
 const router = createBrowserRouter(routes);
 
-export function App({ api }: { api?: SimulationClient }) {
+export function App({ account }: { account: Account }) {
   return (
-    <SimulationProvider api={api}>
-      <ToastProvider>
+    <ToastProvider>
+      <AccountProvider account={account}>
         <RouterProvider router={router} />
-      </ToastProvider>
-    </SimulationProvider>
+      </AccountProvider>
+    </ToastProvider>
   );
 }

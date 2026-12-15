@@ -87,7 +87,7 @@ Card statements are read through `selectCardSummary(state, cardId)` (`services/s
 
 ## 8. HTTP API (server, version 1)
 
-The server (`server/`) exposes the methods above over HTTPS. It runs the same `SimulationApi` code, so validation and results match the device exactly (BACKEND-DECISION.md §3). The app's synced client (`src/services/sync/`, below) calls it. It is switched on once the sign-in screens exist (BACKEND-DECISION.md §11).
+The server (`server/`) exposes the methods above over HTTPS. It runs the same `SimulationApi` code, so validation and results match the device exactly (BACKEND-DECISION.md §3). The app calls it when built with `VITE_API_URL`: sign-in and account routes through `HttpAccountApi` (`src/services/account/accountApi.ts`), and sync through the synced client (below).
 
 **Conventions**
 - JSON in and out (`Content-Type: application/json`).

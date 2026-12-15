@@ -1,5 +1,57 @@
 # Development Log
 
+## 2026-12-15 — Sign-in and account screens
+
+### Scope
+
+Roadmap item 1, second half: learners can sign in, bring their guest simulation to an account, see where their changes stand, sign out and delete their account. A build turns accounts on when it has a server address (`VITE_API_URL`). Without one it stays guest-only, as before.
+
+### Work completed
+
+1. **`Account`** (`src/services/account/account.ts`): which simulation the screens use.
+   - Guest: `SimulationApi` on the device.
+   - Signed in: `SyncedSimulation`.
+   - It restores a saved session before the first page renders.
+   - It handles the guest-progress choice: move the guest simulation to a new account, keep it on the device, or replace the account's simulation. A replacement carries the version the learner was shown, so a change made on another device meanwhile is never overwritten unseen.
+   - Signing in again as the same account after a session ended keeps the queue and sends it.
+   - Signing out, even offline, removes the account's copy and the session from the device.
+   - Deleting the account happens only when the server confirms it.
+2. **`HttpAccountApi`** (`account/accountApi.ts`): the server's account routes. The request code the sync transport used is now shared (`services/http.ts`), so both sort failures the same way.
+3. **Screens**:
+   - `/sign-in`: email, then a 6-digit code, with a new code on request. Mistakes in what was typed show on the field; connection problems and rate limits show as a problem with the attempt.
+   - the guest-progress choice, with a named confirmation before replacing;
+   - Settings → Account;
+   - the account and sync line in the navigation;
+   - notices above every page for an ended session and for refused changes (a polite live region);
+   - a sign-in link on first-run setup;
+   - sign-out options on the blocked screens for a signed-in learner.
+   - Settings words a reset differently when signed in, because it reaches every device.
+4. **Wiring**:
+   - `main.tsx` builds the account with `createAccount`;
+   - `AccountProvider` keys the simulation provider by a generation number, so every page starts over with the new simulation;
+   - the sync engine and the sign-in page load on demand, which the bundle check now enforces.
+5. **Tests**:
+   - 21 new in the app suite: the controller against an in-process fake account server, and the screens with axe;
+   - 6 in `server/test/account.test.ts` with the real HTTP client;
+   - a new browser suite, `npm run test:e2e:account` (4 tests, desktop and Pixel 7), runs the built app against the real server on a throwaway database. It covers CORS, a reload, a second device, and colour contrast on every account screen.
+6. **Docs updated**: BACKEND-DECISION §6 and §11, TECHNICAL-ARCHITECTURE, API-SPECIFICATION §8, DATA-MODEL §8, TESTING-STRATEGY, README (running with a server, `VITE_API_URL`), the roadmap, and KNOWN-ISSUES #1 and #27 (resolved), plus #29 and #30 (new).
+
+### Problems found
+
+- **Signing out after moving progress led to setup.** The browser suite showed it. After an upload, the guest simulation was reset completely, profile included, so a later sign-out sent the learner through first-run setup again. The guest simulation now starts over with fresh data and keeps the learner's name, setup and display settings. A controller test pins this.
+- **Budget-only progress went unnoticed.** Budget edits are not in the audit history, so a guest who had only planned a budget would not have been asked about their simulation. Plans now count when they were edited after the simulation started.
+- **The real server's reply had an extra field.** The start of sign-in also returns `sent: true`, which the fake did not. The client now returns only the fields it promises.
+- **Test databases were left behind.** Playwright stops its servers with SIGKILL by default, so the helper never dropped its database. It now shuts down gracefully.
+- **Mutation checks.**
+  - Skipping the clearing of the account's copy on sign-out fails 4 tests.
+  - Sending every upload as a plain import, instead of replacing the version the learner saw, fails 1 server test and 2 controller tests.
+
+### Verification
+
+- `npm run check`: typecheck, lint, 31 files and 310 tests, build. Up-front JavaScript is 159.7 kB gzip (budget 170), up from 155.1 kB: the account controller and HTTP client load on every start. The sync engine (3 kB gzip) and the sign-in page (3 kB) load on demand.
+- `npm run test:server` against Postgres 16: 48 tests.
+- `npm run test:e2e`: 54 tests. `npm run test:e2e:account`: 4 tests.
+
 ## 2026-12-15 — The app's synced client and offline outbox
 
 ### Scope

@@ -6,6 +6,7 @@ import { SpecimenStamp } from '@/ui/Simulated';
 import { ClockControl } from './ClockControl';
 import { useAppState, useLoadStatus } from './SimulationProvider';
 import { SavedDataBlocked, SavedDataNotices } from './SavedDataNotices';
+import { AccountStatus, SyncNotices } from './SyncStatus';
 
 export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName; end?: boolean }> = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
@@ -76,8 +77,11 @@ export function AppShell() {
     if (!drawerOpen && drawer.open) drawer.close();
   }, [drawerOpen]);
 
+  // Signing in stays reachable whatever the simulation's state: it may be how the learner gets to theirs.
+  const signingIn = location.pathname === '/sign-in';
+
   // First visit: send the learner through setup, remembering where they were headed.
-  if (status.kind === 'ready' && needsSetup) {
+  if (status.kind === 'ready' && needsSetup && !signingIn) {
     return <Navigate to="/welcome" replace state={{ from: `${location.pathname}${location.search}` }} />;
   }
 
@@ -95,7 +99,7 @@ export function AppShell() {
         </nav>
         <div className="mt-auto flex flex-col gap-3">
           <ClockControl />
-          <p className="text-xs text-muted">Signed in locally as <span className="text-ink">{displayName}</span></p>
+          <AccountStatus displayName={displayName} />
         </div>
       </aside>
 
@@ -126,7 +130,10 @@ export function AppShell() {
             <nav aria-label="Primary">
               <NavList onNavigate={() => setDrawerOpen(false)} />
             </nav>
-            <div className="mt-auto"><ClockControl /></div>
+            <div className="mt-auto flex flex-col gap-3">
+              <ClockControl />
+              <AccountStatus displayName={displayName} />
+            </div>
           </div>
         ) : null}
       </dialog>
@@ -137,9 +144,10 @@ export function AppShell() {
           <p>Every balance and transaction here is simulated with fictional data. No real money, accounts or market data are used.</p>
         </section>
         <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 outline-none md:px-8 md:py-8">
+          {!signingIn ? <SyncNotices /> : null}
           {status.kind === 'error' && status.blocking ? null : <SavedDataNotices status={status} />}
           <div key={location.pathname} className="animate-enter">
-            {status.kind === 'loading' ? null : status.kind === 'error' && status.blocking ? <SavedDataBlocked status={status} /> : <Outlet />}
+            {signingIn ? <Outlet /> : status.kind === 'loading' ? null : status.kind === 'error' && status.blocking ? <SavedDataBlocked status={status} /> : <Outlet />}
           </div>
         </main>
       </div>

@@ -12,5 +12,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "eslint.config.js", "tooling"]
+  "include": ["vite.config.ts", "playwright.config.ts", "playwright.account.config.ts", "e2e", "eslint.config.js", "tooling"]
 }
