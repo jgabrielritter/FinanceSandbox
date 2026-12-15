@@ -1,6 +1,6 @@
 # API Specification
 
-Status: implemented as an in-process service, `SimulationApi` (`src/services/simulationApi.ts`). There is no HTTP server yet. The contract is shaped so it can move behind HTTP unchanged: async methods, serialisable inputs and outputs, explicit idempotency keys, typed errors.
+Status: implemented as an in-process service, `SimulationApi` (`src/services/simulationApi.ts`), which the app uses today. The same service runs on the API server (`server/`), which exposes these methods over HTTP as commands (§8). The contract has async methods, serialisable inputs and outputs, explicit idempotency keys and typed errors.
 
 ## 1. Conventions
 
@@ -85,6 +85,90 @@ Card statements are read through `selectCardSummary(state, cardId)` (`services/s
 | `exportBackup()` | The backup as stored (`{ savedAt, reason, fromVersion, content }`, `content` being the saved text exactly as read), or `null`. |
 | `deleteBackup()` | Removes the backup. |
 
-## 8. Planned HTTP mapping
+## 8. HTTP API (server, version 1)
 
-When a backend is added, each method maps to one endpoint (e.g. `POST /v1/transfers` with an `Idempotency-Key` header), authenticated per user, with the domain layer running server-side. The UI already treats every call as asynchronous and fallible. The proposed design (BACKEND-DECISION.md §3) runs this same service code on the server and returns the new state with each result.
+The server (`server/`) exposes the methods above over HTTPS. It runs the same `SimulationApi` code, so validation and results match the device exactly (BACKEND-DECISION.md §3). The app does not call it yet (BACKEND-DECISION.md §11).
+
+**Conventions**
+- JSON in and out (`Content-Type: application/json`).
+- Every route except sign-in and `/v1/health` needs `Authorization: Bearer <token>`.
+- Replies carry `Cache-Control: no-store`. They are gzipped when the client sends `Accept-Encoding: gzip`.
+- Errors look like `{"error": {"code", "message", "details"?}}`.
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `BAD_REQUEST` | Malformed JSON, a wrong field, an unknown field, a NUL character. `details.field` names the field. |
+| 401 | `UNAUTHORIZED` | Missing, expired or revoked session; wrong or expired sign-in code |
+| 403 | `FORBIDDEN_ORIGIN` | A browser origin not listed in `ALLOWED_ORIGINS` |
+| 404 / 405 | `NOT_FOUND` / `METHOD_NOT_ALLOWED` | Unknown path, or the wrong method for it |
+| 409 | `CONFLICT` | An import over existing progress (`details.version` gives the current version) |
+| 413 | `PAYLOAD_TOO_LARGE` | Body over the route's limit (16 KiB; sync 2 MiB; import 8 MiB), or the document would pass 4 million characters |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | The body is not `application/json` |
+| 422 | `UNPROCESSABLE` | The upload is not a usable simulation. `details.reason` is `unreadable`, `newer-version`, `upgrade-failed` or `integrity`. |
+| 429 | `RATE_LIMITED` | Sign-in limits (BACKEND-DECISION.md §7). `Retry-After` gives the seconds to wait. |
+| 500 | `INTERNAL` | Anything else. Nothing was written. |
+
+**Routes**
+
+| Route | Body | Reply |
+|---|---|---|
+| `GET /v1/health` | none | `{ok: true}` once the database answers |
+| `POST /v1/auth/email/start` | `{email}` | 202 `{sent: true, expiresInMinutes: 10}`. The same answer whether or not an account exists. |
+| `POST /v1/auth/email/verify` | `{email, code, device?: {name?, platform?}}`, where platform is one of `ios`, `ipados`, `macos`, `windows` or `web-dev` | `{token, userId, newAccount, expiresAt}` |
+| `POST /v1/auth/sign-out` | none | 204. Ends this device's session only. |
+| `GET /v1/me` | none | `{userId, email, createdAt}` |
+| `DELETE /v1/account` | `{confirm: "delete my account"}` | 204. Deletes the account and all its data. |
+| `GET /v1/learner` | none | `{version, schemaVersion, status, state, backup, origin}`. `state` is null unless `status.kind` is `ready`. |
+| `POST /v1/learner/sync` | `{commands: [{id, name, args, clientRecordedAt?}], knownVersion?}` | `{results, version, schemaVersion, status, state?}` (below) |
+| `GET /v1/learner/export` | none | The same export file the app downloads, with the simulated-data notice |
+| `GET /v1/learner/backup` | none | `{savedAt, reason, fromVersion, content}`, or 404 |
+| `PUT /v1/learner/import` | `{document, replace?, expectedVersion?}`. `document` is an app export file or a bare saved state. | `{version, state}` |
+
+**Sync**
+
+`commands` holds up to 100 entries, run in order. Each has:
+- `id`: a UUID the device generates once and reuses on every retry;
+- `name`: one of the methods in §§2–7, with the arguments as one object (table below);
+- `args`;
+- optionally `clientRecordedAt`.
+
+Each result is one of:
+- `{id, ok: true, value, replayed, version}`;
+- `{id, ok: false, error: {code, message, field?}, replayed, version}`.
+
+Error codes are the domain codes in §1. Sync adds two more:
+- `IDEMPOTENCY_CONFLICT`: the id was used for a different command;
+- `UNKNOWN_COMMAND`: the server does not know the name. Not recorded, so it can be retried after a server upgrade.
+
+`state` is left out when it equals the `knownVersion` the device sent.
+
+| Command | Arguments |
+|---|---|
+| `deposit` | `accountId, amount, description?` |
+| `withdraw` | `accountId, toAccountId, amount, description?` |
+| `transfer` | `fromAccountId, toAccountId, amount, description?` |
+| `recordIncome` | `accountId, amount, payer?, description?` |
+| `recordExpense` | `fromAccountId, amount, categoryAccountId, payee, description?` |
+| `payBill` | `fromAccountId, amount, categoryAccountId, payee, scheduledDate?` |
+| `payCreditCard` | `fromAccountId, cardAccountId, amount` |
+| `payLoan` | `fromAccountId, loanAccountId, amount` |
+| `reverseTransaction` | `transactionId, reason` |
+| `cancelScheduled` | `transactionId` |
+| `advanceClock` | `target` (YYYY-MM-DD) |
+| `setBudgetLine` | `month` (YYYY-MM), `categoryId, amount` |
+| `setPlannedIncome` | `month, amount` |
+| `startBudgetPlan` | `month` |
+| `createBudgetCategory` | `name, group` (`needs` or `wants`) |
+| `startLesson`, `completeLesson` | `lessonId` |
+| `answerLessonCheck` | `lessonId, optionId` |
+| `recordMilestone` | `id` (only `viewed-ledger-entries`; other milestones are awarded by the engine) |
+| `submitFirstPaycheck`, `submitCardPaydown` | `submission, startedAt` |
+| `saveExerciseDraft` | `exerciseId, draft: {submission, step, maxStep, startedAt, basedOnAttempt?}` |
+| `discardExerciseDraft` | `exerciseId` |
+| `updateSettings` | any of `mode, motion, theme, textSize, confirmTransactions` |
+| `completeOnboarding` | `displayName, experienceLevel, focus, mode, emergencyFundTarget` |
+| `skipOnboarding`, `deleteBackup` | none |
+| `updateProfile` | `displayName?, experienceLevel?` |
+| `resetSimulation` | `everything?` |
+
+Amounts are integer cents of simulated money. The money commands use the command `id` as their idempotency key.

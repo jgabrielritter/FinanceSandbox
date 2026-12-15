@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { LocalStorageRepository } from '@/data/repository';
+import { LocalStorageRepository } from '@/data/localStorageRepository';
 import { SimulationApi } from '@/services/simulationApi';
 import type { AppState } from '@/services/appState';
 

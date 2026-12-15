@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BACKUP_KEY, LocalStorageRepository, STORAGE_KEY } from './repository';
+import { BACKUP_KEY, STORAGE_KEY } from './repository';
+import { LocalStorageRepository } from './localStorageRepository';
 
 describe('LocalStorageRepository', () => {
   beforeEach(() => window.localStorage.clear());

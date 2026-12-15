@@ -1,6 +1,8 @@
 # Technical Architecture
 
-Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP). Sections marked **Planned** describe intended structure that is not built.
+Status: implemented for Phase 1 (foundation) and Phase 2 (Personal Finance MVP), plus the API server for the app release (`server/`, not yet called by the app). Sections marked **Planned** describe intended structure that is not built.
+
+Finance Sandbox ships as **installed apps** (iPhone and iPad, Mac, Windows), with the React UI inside a native shell, and our own Node server with Postgres for accounts and sync. There is no public website. See [BACKEND-DECISION.md](BACKEND-DECISION.md).
 
 Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of the supplied documents). This document records how the current code realises them.
 
@@ -13,12 +15,14 @@ Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of
 | Styling | Tailwind CSS v4 with CSS-variable design tokens (`src/index.css`) | Tokens defined once, mapped into Tailwind via `@theme inline`; light/dark flip in one place. |
 | Routing | React Router 7 (data router, lazy routes, one route loader) | Feature pages are code-split; the dashboard is in the app chunk. The lesson route's loader fetches that module's lesson text alongside the page code. See §6. |
 | State | A single immutable `AppState` held by `SimulationApi`, read with `useSyncExternalStore` | No state library needed; immutability gives atomic commits for free. |
-| Persistence | `StateRepository` interface; `LocalStorageRepository` in the browser, `InMemoryRepository` in tests | Keeps the MVP serverless while leaving a seam for a real backend. |
+| Persistence | `StateRepository` interface; `LocalStorageRepository` on the device, `InMemoryRepository` in tests, `DocumentSession` on the server | One interface, so the server runs the same engine over a Postgres row. |
+| Server | Node 20+ on `node:http`, Postgres 16 via `postgres` (porsager; Unlicense, no dependencies of its own) | About ten literal routes did not justify a web framework (non-negotiable 14). The driver gives tagged-template queries that are parameterized by construction. |
+| App shell | Tauri 2 (recommended, not yet set up) | One shell for iOS and iPadOS, macOS and Windows using the system web views. See BACKEND-DECISION.md §8. |
 | Fonts | Self-hosted via `@fontsource` (IBM Plex Sans, Source Serif 4) | No third-party font requests; works offline. |
 | Tests | Vitest + jsdom + Testing Library + axe-core; fast-check; Playwright + `@axe-core/playwright` | Unit, integration, UI and real-browser accessibility coverage. fast-check (MIT, dev-only, one dependency: `pure-rand`, MIT; nothing ships to the browser) generates random inputs and shrinks failures to minimal counterexamples; writing a generator and shrinker by hand would be more code to trust than the money logic it checks. |
 | Lint | ESLint 9 flat config, typescript-eslint, react-hooks, jsx-a11y | Includes three project rules: no `Math.random` (deterministic simulations), no direct ledger imports from UI code, and no browser globals in `src/domain` or `src/services` (they must also run on a server). |
 
-Dependencies deliberately **not** added: a state-management library, a chart library (charts are small SVG components), a UI kit, a date library, any market-data or banking API. Runtime dependencies are `react`, `react-dom`, `react-router` and the two font packages.
+Dependencies deliberately **not** added: a state-management library, a chart library (charts are small SVG components), a UI kit, a date library, any market-data or banking API. App runtime dependencies are `react`, `react-dom`, `react-router` and the two font packages. The server adds one: `postgres`. It is never bundled into the app (`tooling/bundleBudget.ts` would catch it).
 
 ## 2. Layering
 
@@ -35,7 +39,7 @@ src/
     learning/    curriculum (catalogue), lessons/ (text and checks per module, loaded on demand),
                  explanations, exercise definition/simulation/evaluation, progress
     scenarios/   fictional seed profile and synthetic price data
-  data/        StateRepository implementations (localStorage, in-memory): saved text plus one backup slot
+  data/        StateRepository interface and implementations (localStorage, in-memory): saved text plus one backup slot
   services/    AppState shape, operations (pure state transitions), SimulationApi, selectors,
                migrations/ (versioned upgrades of saved data, with a real old-release fixture)
   app/         Providers, router, application shell
@@ -44,6 +48,11 @@ src/
   test/        Test setup and helpers
 e2e/           Playwright specs (desktop + mobile)
 tooling/       Build-time checks (bundle budget)
+server/
+  migrations/  Postgres schema as numbered SQL files
+  src/         API server: config, auth (email codes, sessions), learner documents,
+               command list and sync, HTTP plumbing. Imports src/domain and src/services.
+  test/        Integration tests against a real Postgres (npm run test:server)
 ```
 
 Rules enforced by code review and lint:
@@ -86,9 +95,13 @@ Implements the "Virtual money: persistent profile plus isolated challenge accoun
 - If stored data is unreadable, the app starts from the fictional seed and shows an error notice rather than crashing.
 - `Settings & account → Your data` shows a live reconciliation result and offers JSON export, reset, and delete-all.
 
-## 6. Deployment and bundles
+## 6. Packaging, server and bundles
 
-The build output (`dist/`) is a static single-page app. Any static host works; configure a fallback that serves `index.html` for unknown paths so deep links such as `/simulations/budget` load. No environment variables are required (see README).
+The app build (`dist/`) is the front end the native shell packages. It is not deployed as a website. Until the shell is set up, `npm run preview` serves it in a browser for testing.
+
+The server builds separately (`npm run server:build` → `dist-server/`). It runs on any Node 20+ host with Postgres 16, configured by environment variables (README). It applies pending migrations on start. A request runs the learner's commands inside one transaction that holds the learner's row lock (BACKEND-DECISION.md §3).
+
+The bundle sizes below matter less inside an installed app, because the files are local. The budget stays, because start-up time on older iPhones still depends on how much JavaScript is parsed.
 
 What loads when (sizes from the 2026-12-14 build):
 
@@ -111,15 +124,16 @@ When code or content cannot be downloaded (offline, or files replaced by a newer
 | Positioning: academy + simulators | Learn and Simulations share one ledger; lessons link to practice and practice links back to explanations. | Keep. |
 | Initial audience | Beginner content; guided mode on by default; independent mode in Settings. | Keep; add intermediate tracks with Phase 3. |
 | Simulation style: realistic + overlays | Banking UI resembles a bank app; "Explain" overlays follow the What / Why / How / What can go wrong / Try it pattern. | Keep. |
-| Initial platform: responsive web | Tested at 1440×900 and Pixel 7. | Keep. |
+| Initial platform | Decided 2026-12-15: installed apps for iPhone and iPad, Mac and Windows, wrapping this UI. Layouts are tested at 1440×900 and a phone viewport. | Add Playwright WebKit runs (iPhone, iPad and Mac render with WebKit). |
 | Virtual money | Persistent profile + isolated challenge accounts, enforced in the ledger. | Keep. |
 | Market data | No external data. A synthetic price file (`scenarios/marketData.ts`) values two fictional funds and is labelled with provenance. Historical replay is **Planned** for Phase 3 after a licensing review. | Evaluate free/redistributable historical sources (licence terms first) before any integration. |
 | Real money | Out of scope; no payment or bank connections exist. | Keep out of scope. |
 | Progression | Mastery levels from process-based criteria; reasoning questions and written trade-offs are scored. | Keep. |
-| Authentication (Phase 1 item) | **Not implemented.** Profile and progress are local to the browser. | Add a backend (auth, server-side ledger, the same `SimulationApi` contract over HTTP) before any multi-device or classroom feature. Recommend a managed auth provider over building one. |
+| Authentication (Phase 1 item) | Server side built: emailed sign-in codes, device sessions, account deletion (`server/`). The app does not call it yet, so progress is still local to the device. | Next: client seam with an offline outbox, then sign-in screens (BACKEND-DECISION.md §11). |
 
 ## 8. Planned (not built)
 
-- Server-side persistence and authentication behind the `SimulationApi` contract. Options, measurements and the proposal: [BACKEND-DECISION.md](BACKEND-DECISION.md) (awaiting decision).
+- The app's side of accounts: a `SimulationClient` seam, the offline command outbox, sign-in and account screens, and file-backed guest storage in the shell. See [BACKEND-DECISION.md](BACKEND-DECISION.md) §11.
+- The Tauri 2 shell, signing and store submission.
 - Brokerage, trading, real-estate, corporate-finance and retirement environments (Phases 3–4). The ledger already supports securities buys/sells, dividends, cost basis and realized gains, which the seed uses for a retirement fund, but there is no trading UI.
 - Historical-replay scenario mode.

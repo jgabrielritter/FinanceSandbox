@@ -1,8 +1,8 @@
 /**
  * Persistence boundary. The simulation engine never touches storage directly;
- * it talks to a StateRepository. The prototype uses browser localStorage; a
- * production backend can implement the same interface (or replace the whole
- * SimulationApi with an HTTP client) without changing domain code.
+ * it talks to a StateRepository. On a device that is localStorage
+ * (./localStorageRepository); on the server it is a DocumentSession over the
+ * learner's Postgres row (server/src/learner.ts). Domain code is the same in both.
  *
  * The repository stores text. Parsing, version checks and upgrades happen in
  * the SimulationApi (see services/migrations), so a repository never has to
@@ -51,49 +51,6 @@ export function isStoredBackup(value: unknown): value is StoredBackup {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Partial<StoredBackup>;
   return typeof v.savedAt === 'string' && typeof v.reason === 'string' && typeof v.content === 'string' && (v.fromVersion === null || typeof v.fromVersion === 'number');
-}
-
-export class LocalStorageRepository implements StateRepository {
-  private readonly key: string;
-  private readonly backupKey: string;
-  private readonly storage: Storage;
-
-  constructor(key: string = STORAGE_KEY, storage: Storage = window.localStorage, backupKey: string = BACKUP_KEY) {
-    this.key = key;
-    this.storage = storage;
-    this.backupKey = backupKey;
-  }
-
-  async load(): Promise<string | null> {
-    return this.storage.getItem(this.key);
-  }
-
-  async save(state: AppState): Promise<void> {
-    this.storage.setItem(this.key, JSON.stringify(state));
-  }
-
-  async clear(): Promise<void> {
-    this.storage.removeItem(this.key);
-  }
-
-  async loadBackup(): Promise<StoredBackup | null> {
-    const raw = this.storage.getItem(this.backupKey);
-    if (raw === null) return null;
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-      return isStoredBackup(parsed) ? parsed : null;
-    } catch {
-      return null;
-    }
-  }
-
-  async saveBackup(backup: StoredBackup): Promise<void> {
-    this.storage.setItem(this.backupKey, JSON.stringify(backup));
-  }
-
-  async clearBackup(): Promise<void> {
-    this.storage.removeItem(this.backupKey);
-  }
 }
 
 export class InMemoryRepository implements StateRepository {

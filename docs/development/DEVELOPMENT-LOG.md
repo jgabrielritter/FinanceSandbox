@@ -1,5 +1,63 @@
 # Development Log
 
+## 2026-12-15 — App release direction, server schema and API
+
+### Scope
+
+The product owner chose:
+- installed apps only (iPhone and iPad, Mac, Windows), with no website;
+- the existing React UI wrapped in a native shell;
+- our own Node server and Postgres;
+- audience not yet decided.
+
+This round turns the Proposed backend record into an accepted architecture, and builds and tests the server side. The app is not connected to it yet.
+
+### Work completed
+
+1. **Decision record accepted** (`docs/technical/BACKEND-DECISION.md`). It covers:
+   - the server running the app's own engine;
+   - one document per learner plus a command log, with reporting tables deferred until instructor features need them;
+   - offline-first sync through a command outbox;
+   - guest import;
+   - email-code sign-in;
+   - Tauri 2 as the recommended shell;
+   - the App Store rules that shaped the server (account deletion, sign-in services);
+   - what stays open for the audience decision.
+2. **Schema** (`server/migrations/0001_initial.sql`): users, identities, sign-in codes, sessions, learner documents, document backups and the command log. The migration runner runs each file once, in a transaction, under an advisory lock, and refuses an applied file that was edited.
+3. **Server** (`server/src/`), on `node:http` with the `postgres` driver, the only new runtime dependency:
+   - sign-in with HMAC-stored codes and several rate limits;
+   - opaque session tokens stored as hashes;
+   - document read with upgrade on read;
+   - sync, with every command result logged for idempotent retries;
+   - import that is checked by the engine's own load path;
+   - export and backup download;
+   - account deletion;
+   - CORS for app origins, gzip, and configuration checked at start-up.
+4. **Shared code**: `LocalStorageRepository` moved to its own file, so the repository interface (imported by the server) has no browser types. The no-browser-globals lint rule now covers it.
+5. **Tests**: 38 integration tests against a real Postgres, run with `npm run test:server` in a throwaway database per file. They cover:
+   - migrations, including concurrent start-up and rollback;
+   - the sign-in flow and every limit;
+   - session expiry and sign-out;
+   - sync retries and conflicts;
+   - offline ordering;
+   - ten concurrent syncs for one learner;
+   - malformed and oversized input;
+   - isolation between learners;
+   - import rules and refusals (unreadable, newer, unbalanced);
+   - upgrade-on-read with a backup;
+   - the deletion cascade;
+   - CORS.
+6. **Docs updated**: BACKEND-DECISION, TECHNICAL-ARCHITECTURE, API-SPECIFICATION §8 (the HTTP contract), DATA-MODEL §8 (server tables), TESTING-STRATEGY, README (server setup and variables), KNOWN-ISSUES #1, #3, #15 and #22–#26, and the roadmap.
+
+### Problems found
+
+- **Double-encoded JSON.** The first smoke run showed every `jsonb` column holding a JSON *string*. postgres.js serializes a parameter it infers as `jsonb`, so pre-serialized text was encoded twice. The server then treated each stored document as unreadable and quietly started a fresh simulation.
+  - Fixed by writing `${text}::text::jsonb`.
+  - The sync tests now check that the stored value is an object. Putting the bug back fails 8 tests.
+- **Calendar dates.** JavaScript accepts `2026-02-30T…` and rolls it over to March, while Postgres refuses it. Timestamps from devices are now checked as real calendar dates, so such a value is a 400 instead of a 500.
+- **Sign-in codes after deletion.** Account deletion left pending sign-in codes (keyed by address, not user) until pruning. They are now deleted with the account.
+- **Lock check.** Removing the row lock makes the concurrent-sync test fail, so the lock is covered.
+
 ## 2026-12-15 — Backend decision started
 
 ### Scope

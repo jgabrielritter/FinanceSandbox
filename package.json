@@ -16,11 +16,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "test:server": "vitest run --config vitest.server.config.ts",
+    "server:build": "vite build --config vite.server.config.ts",
+    "server:start": "node dist-server/main.js",
+    "server:migrate": "node dist-server/migrate.js",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "postgres": "4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7"

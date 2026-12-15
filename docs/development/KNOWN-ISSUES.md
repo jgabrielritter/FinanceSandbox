@@ -1,14 +1,18 @@
 # Known Issues and Limitations
 
-Last updated: 2026-12-14. Items are limitations of the current MVP, not regressions. Each has a suggested resolution.
+Last updated: 2026-12-15. Items are limitations of the current MVP, not regressions. Each has a suggested resolution.
 
 ## Data and accounts
 
 | # | Issue | Impact | Suggested resolution |
 |---|---|---|---|
-| 1 | No authentication or server. Profile, ledger and progress live in one browser's localStorage. | Clearing site data deletes everything; no cross-device use; no classroom features. | Add a backend behind the existing `SimulationApi` contract (see API-SPECIFICATION §8). Options, measurements and a proposal: docs/technical/BACKEND-DECISION.md (awaiting decision). |
+| 1 | The app has no accounts yet. Profile, ledger and progress live in one device's localStorage. **Partly resolved 2026-12-15**: the server side exists: email-code sign-in, sessions, the server running the same engine, offline-safe command sync, import of device progress, and account deletion (`server/`, BACKEND-DECISION.md). | Until the app calls the server, clearing site data deletes everything, and there is no cross-device use or classroom feature. | Client seam with an offline outbox, then sign-in screens (BACKEND-DECISION.md §11). |
 | 2 | ~~No schema migrations.~~ **Resolved 2026-12-14**: saved data is upgraded step by step on load (`services/migrations`, now version 2), the earlier copy is kept in a backup slot that Settings can download or delete, and data from a newer release or a failed upgrade is never opened or overwritten (DATA-MODEL §7). Limits: one backup slot (a newer backup replaces an older one); the backup counts against the same storage quota (#3); there are no downgrades, so opening data in an older release after it was upgraded shows the newer-version screen. | — | — |
-| 3 | localStorage quota (~5 MB). The full state is rewritten on each change. | Very long use could hit the quota; the write error is surfaced, the in-memory state keeps working. | Server persistence, or IndexedDB with incremental writes. |
+| 3 | localStorage quota (~5 MB). The full state is rewritten on each change. | Very long use could hit the quota; the write error is surfaced, the in-memory state keeps working. | Signed-in learners: server storage (up to 4 million characters per document). Guests: a file-backed `StateRepository` in the app shell (BACKEND-DECISION.md §8). |
+| 22 | The server has no email provider. Only the development mailer exists, and it prints sign-in codes to the log. | The server cannot run in production: it refuses to start with `NODE_ENV=production`. | Choose a provider after a cost and licensing review, then add a `Mailer` implementation (`server/src/mail.ts`). |
+| 23 | The server's `commands` log has no retention rule. | It grows with every synced command (a few hundred bytes each). | Decide retention alongside the privacy policy (for example 90 days). Pruning is safe for money commands, because the ledger keeps their ids. A pruned non-money command would run again if a device replayed it that late. |
+| 24 | Sign-in rate limits by network address are kept in memory. | Running several server processes multiplies the limit. The per-address limits (codes per hour, wrong guesses per day) are in Postgres and unaffected. | Move the per-network-address counters to Postgres, or to the host's proxy, before running more than one process. |
+| 25 | Fifteen wrong codes in a day lock an address, even for its owner. | Someone who knows a learner's address can lock them out of signing in for up to a day. They cannot sign in as them. | Accept for now. If abuse appears, lock only the code-guessing path, and offer a link-based fallback. |
 | 4 | ~~No first-run onboarding.~~ **Resolved 2026-12-14**: `/welcome` runs once (name, experience, focus, emergency-fund target, learning mode) and can be re-run from Settings. Browsers that already hold saved data from before this change have no setup record, so those learners see setup once; their ledger and progress are untouched. | — | — |
 
 ## Financial simulation
@@ -40,5 +44,6 @@ Last updated: 2026-12-14. Items are limitations of the current MVP, not regressi
 
 | # | Issue | Impact | Suggested resolution |
 |---|---|---|---|
-| 15 | Automated tests run in Chromium only; no testing with real screen readers. | Firefox/Safari and assistive-technology issues could be missed. | Add Firefox/WebKit Playwright projects (needs browser install) and a manual NVDA/VoiceOver pass. |
+| 15 | Automated tests run in Chromium only; no testing with real screen readers. | iPhone, iPad and Mac render with WebKit, so WebKit-only and assistive-technology issues could be missed. | Add a WebKit Playwright project (most important now that the app ships on Apple platforms), and a manual VoiceOver (iOS, macOS) and Narrator or NVDA (Windows) pass. |
+| 26 | The native app shell is not set up. | There is nothing to install yet; the app runs in a browser for development. | Set up Tauri 2 on a Mac with Xcode, with signing for Apple platforms and Windows (BACKEND-DECISION.md §8). |
 | 16 | ~~Main JS bundle about 522 kB (Vite warned above 500 kB).~~ **Resolved 2026-12-14**: the first page now loads 494 kB in three files (156 kB gzip, down from 165 kB): React and the router in their own chunk, which stays cached across app releases (311 kB), and the app (182 kB). Lesson text loads per module when a lesson opens, and both exercises' simulation and scoring load on first submission. A build check fails `npm run build` if any chunk passes 500 kB, the up-front JavaScript passes 170 kB gzip, or on-demand code is pulled in up front (TECHNICAL-ARCHITECTURE §6). Limit: a learner who goes offline before opening a module sees "This page couldn’t load" for its lessons until the connection returns. | — | — |

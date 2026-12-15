@@ -122,7 +122,27 @@ What happens on load (`SimulationApi.restore`):
 
 **Backup slot.** One copy, under the localStorage key `finance-sandbox:state:backup`: `{ savedAt, reason, fromVersion, content }`, where `content` is the saved text exactly as it was read (so even data that is not valid JSON is kept). A newer backup replaces an older one. Settings → Your data shows it with Download and Delete; a plain reset keeps it; "Delete all local data" removes it. If the browser refuses to store the backup (quota), loading continues and the audit event says no backup was saved.
 
-## 8. Planned
+## 8. Server storage (`server/migrations/`)
 
-- Server-side storage with per-user rows for accounts, transactions and entries, and an append-only event table — the shapes above are designed to map directly onto relational tables.
+Postgres 16. Migrations are plain SQL files applied in name order by `server/src/migrate.ts`:
+- each file runs in one transaction, under an advisory lock;
+- each applied file is recorded with a checksum in `schema_migrations`;
+- a file edited after it was applied is refused, so add a new file instead.
+
+| Table | Holds | Key points |
+|---|---|---|
+| `users` | One row per account | Deleting it cascades to every table below except `sign_in_codes`. Account deletion removes those codes explicitly. |
+| `identities` | How the person signs in: `(provider, subject)`, today only `email` with the lower-cased address | New sign-in providers are new rows, with no change to `users` |
+| `sign_in_codes` | HMAC of each emailed code, its expiry, wrong guesses and use | Pruned a day after expiry |
+| `sessions` | SHA-256 of each device token, device name and platform, last use, expiry, revocation | Pruned once expired, or a day after revocation |
+| `learner_documents` | The learner's `AppState` (`jsonb`), `schema_version`, `version`, `origin` (`server` or `imported`), and the attempt ids that came with an import | One row per user, locked with `FOR UPDATE` for every read and change |
+| `document_backups` | The one kept copy of earlier data, exactly as stored | Mirrors the app's backup slot (§7) |
+| `commands` | Each synced command: id, name, arguments, device time, result, and the document version after it | Primary key `(user_id, command_id)`; answers retries. No retention rule yet. |
+
+The document inside `learner_documents.state` is exactly §§1–7: the same shape, the same `schemaVersion` and the same upgrades. An upgrade runs when a document is next read, after a server release raises `SCHEMA_VERSION`, and the earlier copy goes to `document_backups`.
+
+## 9. Planned
+
+- Reporting tables (attempt summaries, skill evidence) for instructor features, built from the documents in the same transaction as each command (BACKEND-DECISION.md §4).
+- Moving each attempt's simulated detail out of the document if documents approach the 4-million-character cap.
 - Instruments, orders and market-data observations for Phase 3 (only a minimal synthetic price list exists today).
