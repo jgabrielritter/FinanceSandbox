@@ -78,7 +78,7 @@ docs           Product documents, technical specifications, development notes
 
 ## Documentation
 
-- Technical: [architecture](docs/technical/TECHNICAL-ARCHITECTURE.md), [data model](docs/technical/DATA-MODEL.md), [simulation engine](docs/technical/SIMULATION-ENGINE.md), [ledger](docs/technical/LEDGER-SPECIFICATION.md), [API](docs/technical/API-SPECIFICATION.md), [testing](docs/technical/TESTING-STRATEGY.md), [design system](docs/technical/DESIGN-SYSTEM.md)
+- Technical: [architecture](docs/technical/TECHNICAL-ARCHITECTURE.md), [data model](docs/technical/DATA-MODEL.md), [simulation engine](docs/technical/SIMULATION-ENGINE.md), [ledger](docs/technical/LEDGER-SPECIFICATION.md), [API](docs/technical/API-SPECIFICATION.md), [testing](docs/technical/TESTING-STRATEGY.md), [design system](docs/technical/DESIGN-SYSTEM.md), [backend decision (proposed)](docs/technical/BACKEND-DECISION.md)
 - Development: [roadmap](docs/development/IMPLEMENTATION-ROADMAP.md), [log](docs/development/DEVELOPMENT-LOG.md), [known issues](docs/development/KNOWN-ISSUES.md), [MVP acceptance criteria](docs/development/MVP-ACCEPTANCE-CRITERIA.md)
 
 ## Disclaimer

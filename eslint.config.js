@@ -42,4 +42,19 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Domain and service code must also run on a server (docs/technical/BACKEND-DECISION.md):
+    // no browser globals. Storage goes through the StateRepository in src/data.
+    files: ['src/domain/**/*.ts', 'src/services/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location', 'history', 'indexedDB'].map((name) => ({
+          name,
+          message: 'Domain and service code must run on a server too. Pass browser capabilities in from src/app or src/data.',
+        })),
+      ],
+    },
+  },
 );

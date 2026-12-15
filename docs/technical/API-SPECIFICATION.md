@@ -87,4 +87,4 @@ Card statements are read through `selectCardSummary(state, cardId)` (`services/s
 
 ## 8. Planned HTTP mapping
 
-When a backend is added, each method maps to one endpoint (e.g. `POST /v1/transfers` with an `Idempotency-Key` header), authenticated per user, with the domain layer running server-side. The UI already treats every call as asynchronous and fallible.
+When a backend is added, each method maps to one endpoint (e.g. `POST /v1/transfers` with an `Idempotency-Key` header), authenticated per user, with the domain layer running server-side. The UI already treats every call as asynchronous and fallible. The proposed design (BACKEND-DECISION.md §3) runs this same service code on the server and returns the new state with each result.

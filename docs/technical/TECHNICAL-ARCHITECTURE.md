@@ -16,7 +16,7 @@ Source of truth for product intent: `docs/finance-sandbox/` (unchanged copies of
 | Persistence | `StateRepository` interface; `LocalStorageRepository` in the browser, `InMemoryRepository` in tests | Keeps the MVP serverless while leaving a seam for a real backend. |
 | Fonts | Self-hosted via `@fontsource` (IBM Plex Sans, Source Serif 4) | No third-party font requests; works offline. |
 | Tests | Vitest + jsdom + Testing Library + axe-core; fast-check; Playwright + `@axe-core/playwright` | Unit, integration, UI and real-browser accessibility coverage. fast-check (MIT, dev-only, one dependency: `pure-rand`, MIT; nothing ships to the browser) generates random inputs and shrinks failures to minimal counterexamples; writing a generator and shrinker by hand would be more code to trust than the money logic it checks. |
-| Lint | ESLint 9 flat config, typescript-eslint, react-hooks, jsx-a11y | Includes two project rules: no `Math.random` (deterministic simulations) and no direct ledger imports from UI code. |
+| Lint | ESLint 9 flat config, typescript-eslint, react-hooks, jsx-a11y | Includes three project rules: no `Math.random` (deterministic simulations), no direct ledger imports from UI code, and no browser globals in `src/domain` or `src/services` (they must also run on a server). |
 
 Dependencies deliberately **not** added: a state-management library, a chart library (charts are small SVG components), a UI kit, a date library, any market-data or banking API. Runtime dependencies are `react`, `react-dom`, `react-router` and the two font packages.
 
@@ -120,6 +120,6 @@ When code or content cannot be downloaded (offline, or files replaced by a newer
 
 ## 8. Planned (not built)
 
-- Server-side persistence and authentication behind the `SimulationApi` contract.
+- Server-side persistence and authentication behind the `SimulationApi` contract. Options, measurements and the proposal: [BACKEND-DECISION.md](BACKEND-DECISION.md) (awaiting decision).
 - Brokerage, trading, real-estate, corporate-finance and retirement environments (Phases 3–4). The ledger already supports securities buys/sells, dividends, cost basis and realized gains, which the seed uses for a retirement fund, but there is no trading UI.
 - Historical-replay scenario mode.

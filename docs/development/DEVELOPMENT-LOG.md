@@ -1,5 +1,28 @@
 # Development Log
 
+## 2026-12-15 — Backend decision started
+
+### Scope
+
+Roadmap item 1 and KNOWN-ISSUES #1: decide how accounts and a server-side ledger should work. This round produces a proposal and evidence, not a backend; the choices that are the product owner's (platform, guest mode, audience age, budget, retention) are listed in BACKEND-DECISION.md §9.
+
+### Work completed
+
+1. **Requirements traced** from the product documents: auth in Phase 1, server-side validation of every financial action, replay protection, least privilege, reset and deletion, and instructor reporting in Phases 5–6.
+2. **Measured** a learner's saved document: 27 KiB new; 490 KiB (37 KiB gzip) after six attempts and three simulated years. A transfer with save takes about 1 ms; the maximum 92-day clock jump takes about 16 ms; load verification takes under 1 ms. Exercise attempts are the fastest-growing part (about 19 KiB each).
+3. **Checked server portability**: the service layer bundled for Node 22 (148 kB) ran a transfer, an idempotent retry, a clock advance and an exercise submission unchanged.
+4. **Guards**: `serverPortability.test.ts` runs a full session in a Node test environment with no DOM, and an ESLint rule rejects browser globals in `src/domain` and `src/services` (checked by planting a `localStorage` call). The shared test setup now skips its DOM-only parts outside jsdom.
+5. **Decision record** `docs/technical/BACKEND-DECISION.md`: where the rules run, how learner data is stored, guest mode, and a four-platform comparison with prices from the providers' documentation as of this date.
+
+### Proposal in short
+
+The server runs the existing domain and service code; each learner is a versioned document row plus reporting tables written in the same transaction; guest mode stays, with a one-time import that the server re-verifies; Supabase as the platform, subject to a Deno spike and the Pro plan before real learners.
+
+### Problems found
+
+- The official pricing pages for Supabase and Cloudflare could not be fetched from this environment (hosts not allowed); figures come from the providers' documentation via search and are marked for re-checking before sign-up.
+- Firestore's 1 MiB document limit rules out storing a learner as one document there: an active learner would reach it after roughly 50 exercise attempts.
+
 ## 2026-12-14 — Bundle split
 
 ### Scope

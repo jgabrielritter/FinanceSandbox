@@ -2,7 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+// Most tests run in jsdom; a few run in plain Node to prove server code needs no browser.
+const browser = typeof window !== 'undefined';
+
 afterEach(() => {
+  if (!browser) return;
   cleanup();
   window.localStorage.clear();
 });
@@ -18,7 +22,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
   };
 }
 
-if (!window.matchMedia) {
+if (browser && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
@@ -32,6 +36,6 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
-if (!Element.prototype.scrollIntoView) {
+if (browser && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => undefined;
 }

@@ -34,7 +34,7 @@ Listed in the Learn, Simulations and Challenges pages as planned with their phas
 
 ## Recommended next tasks (in order)
 
-1. **Backend decision**: authentication, server-side ledger behind the `SimulationApi` contract; prerequisite for classroom features and cross-device use (#1).
+1. **Backend decision** (started 2026-12-15): proposal in [BACKEND-DECISION.md](../technical/BACKEND-DECISION.md): the server runs the existing domain code, with a per-learner document plus reporting tables, on Supabase. Waiting on the product owner's answers in its §9. Then a 2-day spike, then accounts (#1).
 2. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
 3. Add Firefox/WebKit to Playwright and run a manual screen-reader pass (#15).
 
