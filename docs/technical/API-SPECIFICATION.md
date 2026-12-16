@@ -91,7 +91,7 @@ The server (`server/`) exposes the methods above over HTTPS. It runs the same `S
 
 **Conventions**
 - JSON in and out (`Content-Type: application/json`).
-- Every route except sign-in and `/v1/health` needs `Authorization: Bearer <token>`.
+- Every route except sign-in and the health checks needs `Authorization: Bearer <token>`.
 - Replies carry `Cache-Control: no-store`. They are gzipped when the client sends `Accept-Encoding: gzip`.
 - Errors look like `{"error": {"code", "message", "details"?}}`.
 
@@ -107,12 +107,15 @@ The server (`server/`) exposes the methods above over HTTPS. It runs the same `S
 | 422 | `UNPROCESSABLE` | The upload is not a usable simulation. `details.reason` is `unreadable`, `newer-version`, `upgrade-failed` or `integrity`. |
 | 429 | `RATE_LIMITED` | Sign-in limits (BACKEND-DECISION.md §7). `Retry-After` gives the seconds to wait. |
 | 500 | `INTERNAL` | Anything else. Nothing was written. |
+| 503 | `EMAIL_UNAVAILABLE` | The sign-in email could not be sent. No code was kept; ask again after `Retry-After` (60 s). |
+| 503 | `UNAVAILABLE` | Readiness check only: the server is stopping or the database is not answering. |
 
 **Routes**
 
 | Route | Body | Reply |
 |---|---|---|
-| `GET /v1/health` | none | `{ok: true}` once the database answers |
+| `GET /v1/health` | none | Readiness: `{ok: true}` when the database answers and the server is not stopping; otherwise 503 `UNAVAILABLE` |
+| `GET /v1/health/live` | none | Liveness: `{ok: true}` whenever the process answers; does not touch the database |
 | `POST /v1/auth/email/start` | `{email}` | 202 `{sent: true, expiresInMinutes: 10}`. The same answer whether or not an account exists. |
 | `POST /v1/auth/email/verify` | `{email, code, device?: {name?, platform?}}`, where platform is one of `ios`, `ipados`, `macos`, `windows` or `web-dev` | `{token, userId, newAccount, expiresAt}` |
 | `POST /v1/auth/sign-out` | none | 204. Ends this device's session only. |

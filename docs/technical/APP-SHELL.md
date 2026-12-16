@@ -105,7 +105,8 @@ Then delete the `android` folder and the `Square*Logo.png` and `StoreLogo.png` f
 | `npm run test:app` | Rust unit tests: the file store (atomic writes, refused names, size limit, leftover temporary files, non-UTF-8 bytes) and the session (first-install check, size limit, the Linux file) | Rust |
 | `npm test` | `src/data/shellStores.test.ts`: the app's shell stores over an in-memory shell that can answer out of order, the IPC command names and arguments, and an account signing in, restarting and signing out with every byte in the shell's stores and none in localStorage | Node |
 | `npm run test:e2e:app` | The built app in its real window on Linux (`e2e/app/app.test.mjs`), driven through tauri-driver, against the real server and a throwaway database | Linux with Xvfb, `tauri-driver` (`cargo install tauri-driver`), WebKitWebDriver (`webkit2gtk-driver`), Postgres and `TEST_DATABASE_URL` |
-| The **App shell** workflow | Builds and runs `test:app` on macOS and Windows, and uploads unsigned, guest-only installers to try for 7 days | Started by hand in GitHub Actions |
+| The **App shell** workflow | Builds and runs `test:app` on macOS and Windows, uploads unsigned, guest-only installers to try for 7 days, and compiles the shell's Rust library for iOS (device and simulator; not an app build) | Started by hand in GitHub Actions, or by a push to `main` that changes the shell |
+| The **CI** workflow's app shell job | `test:app` and `test:e2e:app` on Linux | Every pull request into `main` and push to `main` ([CI](../development/ci.md)) |
 
 The end-to-end test covers:
 1. A guest skips setup; their simulation is in `state.json` and localStorage is empty.

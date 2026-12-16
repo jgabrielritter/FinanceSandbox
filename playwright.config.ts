@@ -14,7 +14,8 @@ const webkit = process.env.E2E_WEBKIT === '1';
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['account/**'], // needs the API server: playwright.account.config.ts
+  // account/ needs the API server (playwright.account.config.ts); app/ is the installed-app test (node --test, npm run test:e2e:app).
+  testIgnore: ['account/**', 'app/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

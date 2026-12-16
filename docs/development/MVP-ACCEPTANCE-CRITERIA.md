@@ -37,7 +37,7 @@ Each criterion comes from the supplied documents (doc 06 §3 MVP and §7 "succes
 | UI never calculates authoritative balances | Met | ESLint `no-restricted-imports` on UI folders; all values come from selectors |
 | Persistent profile vs. isolated challenge accounts | Met | Ledger scope rules; `simulationApi.test.ts` isolation test; UI test confirms profile balance unchanged after a challenge |
 | Saved data survives app updates | Met | Versioned upgrades on load with a backup of the earlier copy; newer-version data is never overwritten (`migrations.test.ts` against real data from an earlier release, `simulationApi.test.ts`, `savedData.test.tsx`, e2e) |
-| No real money, no real bank or brokerage connections, no paid APIs | Met | No network calls in the app; no external data dependencies |
+| No real money, no real bank or brokerage connections, no paid APIs | Met | No external data dependencies. A guest-only build makes no network requests. A build with accounts (`VITE_API_URL`) talks only to Finance Sandbox's own server, and its Content Security Policy blocks every other host (APP-SHELL.md). The server's only outside call is the sign-in email provider (not yet chosen). Updated 2026-12-16 (Phase 2.5) |
 | Dashboard: balances, net worth, monthly income/expenses, available cash, savings progress, recent activity | Met | |
 | Budgeting: income, allocations, custom categories, savings targets, utilization, cash flow, planned vs. actual | Met | Savings targets are budget savings lines plus the emergency-fund goal |
 | First-paycheck module ($65,000; gross vs. net; allocations; consequences; no universal lifestyle) | Met | |
