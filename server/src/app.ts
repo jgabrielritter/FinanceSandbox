@@ -10,6 +10,7 @@ import { authenticate, normalizeEmail, signOut, startEmailSignIn, verifyEmailSig
 import { corsHeaders, HttpError, RateLimiter, readJson, sendEmpty, sendError, sendJson } from './http';
 import { checkUpload, discardChanges, MAX_DOCUMENT_CHARS, view, withLearner } from './learner';
 import { sync, SYNC_REQUEST } from './sync';
+import { describeError, logLine } from './log';
 import { boolean, integer, InvalidInput, object, oneOf, text, anything, type Check } from './validate';
 
 export interface AppDeps {
@@ -19,6 +20,8 @@ export interface AppDeps {
   /** Injectable for tests. */
   clock?: () => Date;
   log?: (line: Record<string, unknown>) => void;
+  /** True once the server is stopping: readiness then answers 503 so a load balancer stops sending traffic. */
+  isShuttingDown?: () => boolean;
 }
 
 const KIB = 1024;
@@ -51,7 +54,7 @@ export function createApp(deps: AppDeps): Server {
   const clock = deps.clock ?? (() => new Date());
   const now = () => clock().toISOString();
   const auth: AuthDeps = { sql: deps.sql, mailer: deps.mailer, secret: deps.config.authCodeSecret, sessionTtlDays: deps.config.sessionTtlDays, clock };
-  const log = deps.log ?? ((line) => console.info(JSON.stringify(line)));
+  const log = deps.log ?? ((line) => logLine('info', 'request', line));
   const startLimiter = new RateLimiter(20, 10 * 60_000);
   const verifyLimiter = new RateLimiter(30, 10 * 60_000);
 
@@ -61,8 +64,18 @@ export function createApp(deps: AppDeps): Server {
   }
 
   const routes: Record<string, Handler> = {
+    // Readiness: the process is up, not stopping, and the database answers.
     'GET /v1/health': async (ctx) => {
-      await deps.sql`select 1`;
+      if (deps.isShuttingDown?.()) throw new HttpError('UNAVAILABLE', 'The server is stopping.');
+      try {
+        await deps.sql`select 1`;
+      } catch {
+        throw new HttpError('UNAVAILABLE', 'The database is not answering.');
+      }
+      ctx.json(200, { ok: true });
+    },
+    // Liveness: the process answers HTTP. Does not touch the database, so a database outage does not restart the server.
+    'GET /v1/health/live': async (ctx) => {
       ctx.json(200, { ok: true });
     },
 
@@ -229,7 +242,7 @@ export function createApp(deps: AppDeps): Server {
           sendError(req, res, error, cors);
           return;
         }
-        console.error('[server] request failed', error);
+        logLine('error', 'request.failed', { method: req.method, path, ...describeError(error) });
         sendError(req, res, new HttpError('INTERNAL', 'Something went wrong on the server. Try again.'), cors);
       })
       .finally(() => {

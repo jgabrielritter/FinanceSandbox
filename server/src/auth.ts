@@ -12,7 +12,7 @@
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import type { Db, Tx } from './db';
 import { HttpError } from './http';
-import type { Mailer } from './mail';
+import { MailDeliveryError, type Mailer } from './mail';
 import { createLearnerDocument } from './learner';
 
 export const CODE_TTL_MINUTES = 10;
@@ -59,10 +59,20 @@ export async function startEmailSignIn(deps: AuthDeps, email: string): Promise<v
   }
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
   const expiresAt = new Date(now.getTime() + CODE_TTL_MINUTES * MINUTE);
-  await deps.sql`
+  const [row] = await deps.sql<{ id: string }[]>`
     insert into sign_in_codes (email, code_hash, created_at, expires_at)
-    values (${email}, ${codeHash(deps.secret, email, code)}, ${now}, ${expiresAt})`;
-  await deps.mailer.sendSignInCode(email, code, CODE_TTL_MINUTES);
+    values (${email}, ${codeHash(deps.secret, email, code)}, ${now}, ${expiresAt})
+    returning id`;
+  try {
+    await deps.mailer.sendSignInCode(email, code, CODE_TTL_MINUTES);
+  } catch (error) {
+    // A code nobody received must not count against the hourly limit or be guessable.
+    await deps.sql`delete from sign_in_codes where id = ${row!.id}`;
+    if (error instanceof MailDeliveryError) {
+      throw new HttpError('EMAIL_UNAVAILABLE', 'The sign-in email could not be sent just now. Try again in a few minutes.', { retryAfterSeconds: 60 });
+    }
+    throw error;
+  }
 }
 
 export interface SignedIn {

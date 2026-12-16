@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { useMeasuredWidth } from './useMeasuredWidth';
+import { CHART_CONTAINER_CLASS, useMeasuredWidth } from './useMeasuredWidth';
 import { ChartFrame, DataTable } from './ChartFrame';
 
 export interface LinePoint {
@@ -48,7 +48,7 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
       {points.length < 2 ? (
         <p className="text-sm text-muted">Not enough activity to chart yet.</p>
       ) : (
-        <div ref={containerRef} className="relative">
+        <div ref={containerRef} className={`relative ${CHART_CONTAINER_CLASS}`}>
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block touch-none" tabIndex={0} role="img" aria-label={`${title}. Use left and right arrow keys to read values.`} onKeyDown={onKey} onBlur={() => setActive(null)}>
             {[min, (min + max) / 2, max].map((t) => (
               <g key={t}>

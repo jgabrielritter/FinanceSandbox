@@ -9,7 +9,7 @@ import { RadioGroup, SelectField, TextField } from '@/ui/Field';
 import { Callout, PageHeader, Section } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
-import { downloadText } from '@/features/shared/download';
+import { saveTextFile } from '@/features/shared/download';
 import { useAccount } from '@/app/AccountProvider';
 import { AccountSection } from './AccountSection';
 import { BackupRow } from './BackupRow';
@@ -43,9 +43,10 @@ export function SettingsPage() {
     toast({ tone: 'success', title: 'Profile saved' });
   };
 
-  const download = () => {
-    downloadText(api.exportData(), 'finance-sandbox-export.json');
-    toast({ tone: 'success', title: 'Export downloaded', body: 'The file contains only simulated data.' });
+  const download = async () => {
+    const outcome = await saveTextFile(api.exportData(), 'finance-sandbox-export.json');
+    if (outcome === 'cancelled') return;
+    toast({ tone: 'success', title: outcome === 'shared' ? 'Export ready' : 'Export downloaded', body: 'The file contains only simulated data.' });
   };
 
   const confirmWord = pending === 'delete' ? 'DELETE' : 'RESET';
@@ -119,7 +120,7 @@ export function SettingsPage() {
               : `${reconciliation.issues.length} problem(s) found. Export your data, then reset the simulation.`}
           </Callout>
           <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" icon="receipt" onClick={download}>Export data (JSON)</Button>
+            <Button variant="secondary" icon="receipt" onClick={() => void download()}>Export data (JSON)</Button>
             <Button variant="danger" icon="undo" onClick={() => setPending('reset')}>Reset simulation</Button>
             <Button variant="danger" icon="close" onClick={() => setPending('delete')}>{signedIn ? 'Reset everything' : 'Delete all local data'}</Button>
           </div>

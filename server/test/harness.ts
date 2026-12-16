@@ -8,7 +8,7 @@ import type { AddressInfo } from 'node:net';
 import postgres from 'postgres';
 import { createApp } from '../src/app';
 import { connect, type Db } from '../src/db';
-import type { Mailer } from '../src/mail';
+import { MailDeliveryError, type Mailer } from '../src/mail';
 import { runMigrations } from '../src/migrate';
 
 export const SECRET = 'test-secret-test-secret-test-secret-00';
@@ -24,7 +24,13 @@ export function testDatabaseUrl(): string {
 
 export class MemoryMailer implements Mailer {
   sent: { to: string; code: string }[] = [];
+  /** Sends that should fail as if the provider were down. */
+  failures = 0;
   async sendSignInCode(to: string, code: string): Promise<void> {
+    if (this.failures > 0) {
+      this.failures -= 1;
+      throw new MailDeliveryError('provider down (test)', 'temporary');
+    }
     this.sent.push({ to, code });
   }
   lastCode(to: string): string {
@@ -61,7 +67,7 @@ export interface TestServer {
   close(): Promise<void>;
 }
 
-export async function startServer(options: { trustProxy?: boolean } = {}): Promise<TestServer> {
+export async function startServer(options: { trustProxy?: boolean; isShuttingDown?: () => boolean } = {}): Promise<TestServer> {
   const db = await scratchDatabase();
   const sql = connect(db.url, { max: 10 });
   await runMigrations(sql);
@@ -73,6 +79,7 @@ export async function startServer(options: { trustProxy?: boolean } = {}): Promi
     config: { authCodeSecret: SECRET, allowedOrigins: [APP_ORIGIN], trustProxy: options.trustProxy ?? true, sessionTtlDays: 90 },
     clock: () => new Date(Date.now() + offset),
     log: () => {},
+    ...(options.isShuttingDown ? { isShuttingDown: options.isShuttingDown } : {}),
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
