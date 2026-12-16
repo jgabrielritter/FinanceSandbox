@@ -1,7 +1,9 @@
 /**
  * Server settings, read once from the environment and checked before the
  * server listens, so a missing secret stops start-up instead of failing later.
+ * Every variable is described in docs/release/production-configuration.md.
  */
+import type { MailSettings } from './mail';
 
 export interface ServerConfig {
   databaseUrl: string;
@@ -12,7 +14,7 @@ export interface ServerConfig {
   authCodeSecret: string;
   /** Origins whose requests get CORS headers, e.g. tauri://localhost. */
   allowedOrigins: string[];
-  mailer: 'log';
+  mailer: MailSettings;
   /** Use X-Forwarded-For for the client address (only behind a proxy you run). */
   trustProxy: boolean;
   sessionTtlDays: number;
@@ -36,15 +38,18 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   const sessionTtlDays = env.SESSION_TTL_DAYS === undefined ? 90 : Number(env.SESSION_TTL_DAYS);
   if (!Number.isInteger(sessionTtlDays) || sessionTtlDays < 1 || sessionTtlDays > 365) problems.push('SESSION_TTL_DAYS must be a whole number from 1 to 365.');
 
-  const mailer = env.MAILER ?? 'log';
-  if (mailer !== 'log') problems.push(`MAILER "${mailer}" is not available. Only "log" exists until an email provider is chosen.`);
-  // The log mailer prints sign-in codes to the server log: fine on a laptop, never for real people.
-  if (production && mailer === 'log') problems.push('MAILER=log prints sign-in codes to the log and cannot run with NODE_ENV=production. Choose an email provider first (docs/technical/BACKEND-DECISION.md).');
+  const mailer = readMailSettings(env, production, problems);
 
   const allowedOrigins = (env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
   for (const origin of allowedOrigins) {
     if (origin === '*') problems.push('ALLOWED_ORIGINS cannot be "*": list each app origin.');
   }
+  if (production && allowedOrigins.length === 0) {
+    problems.push('ALLOWED_ORIGINS is required with NODE_ENV=production: list the installed apps\' origins (for example tauri://localhost,http://tauri.localhost).');
+  }
+
+  const trustProxy = env.TRUST_PROXY ?? 'false';
+  if (trustProxy !== 'true' && trustProxy !== 'false') problems.push('TRUST_PROXY must be "true" or "false".');
 
   if (problems.length) throw new ConfigError(`Server configuration is incomplete:\n- ${problems.join('\n- ')}`);
   return {
@@ -54,8 +59,41 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     production,
     authCodeSecret,
     allowedOrigins,
-    mailer: 'log',
-    trustProxy: env.TRUST_PROXY === 'true',
+    mailer,
+    trustProxy: trustProxy === 'true',
     sessionTtlDays,
   };
+}
+
+const MAILERS = ['log', 'resend', 'postmark'] as const;
+
+function readMailSettings(env: Record<string, string | undefined>, production: boolean, problems: string[]): MailSettings {
+  const kind = env.MAILER ?? (production ? '' : 'log');
+  if (!kind) {
+    problems.push(`MAILER is required with NODE_ENV=production: one of ${MAILERS.filter((m) => m !== 'log').join(', ')}. See docs/development/hosting-and-email-options.md.`);
+    return { kind: 'log' };
+  }
+  if (!(MAILERS as readonly string[]).includes(kind)) {
+    problems.push(`MAILER "${kind}" is not known. Use one of: ${MAILERS.join(', ')}.`);
+    return { kind: 'log' };
+  }
+  if (kind === 'log') {
+    // The log mailer prints sign-in codes to the server log: fine on a laptop, never for real people.
+    if (production) problems.push('MAILER=log prints sign-in codes to the log and cannot run with NODE_ENV=production. Choose an email provider (docs/development/hosting-and-email-options.md).');
+    return { kind: 'log' };
+  }
+
+  const from = env.MAIL_FROM ?? '';
+  // "Name <address@domain>" or a bare address.
+  if (!/^(?:[^<>]+ <[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>|[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+)$/.test(from)) {
+    problems.push('MAIL_FROM is required for a real mailer, as an address on a domain verified with the provider, e.g. "Finance Sandbox <sign-in@example.org>".');
+  }
+  if (kind === 'resend') {
+    const apiKey = env.RESEND_API_KEY ?? '';
+    if (!apiKey) problems.push('RESEND_API_KEY is required with MAILER=resend.');
+    return { kind, from, apiKey };
+  }
+  const serverToken = env.POSTMARK_SERVER_TOKEN ?? '';
+  if (!serverToken) problems.push('POSTMARK_SERVER_TOKEN is required with MAILER=postmark.');
+  return { kind: 'postmark', from, serverToken, messageStream: env.POSTMARK_MESSAGE_STREAM || 'outbound' };
 }

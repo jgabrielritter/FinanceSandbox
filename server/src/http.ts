@@ -18,7 +18,9 @@ export type ErrorCode =
   | 'UNPROCESSABLE'
   | 'RATE_LIMITED'
   | 'FORBIDDEN_ORIGIN'
-  | 'INTERNAL';
+  | 'INTERNAL'
+  | 'EMAIL_UNAVAILABLE'
+  | 'UNAVAILABLE';
 
 const STATUS: Record<ErrorCode, number> = {
   BAD_REQUEST: 400,
@@ -32,6 +34,8 @@ const STATUS: Record<ErrorCode, number> = {
   UNPROCESSABLE: 422,
   RATE_LIMITED: 429,
   INTERNAL: 500,
+  EMAIL_UNAVAILABLE: 503,
+  UNAVAILABLE: 503,
 };
 
 export class HttpError extends Error {
@@ -118,7 +122,11 @@ export function corsHeaders(origin: string | undefined, allowed: readonly string
   };
 }
 
-/** Fixed-window counter per key (client address). In memory: one server process. */
+/**
+ * Fixed-window counter per key (client address). In memory: one server process.
+ * Running several processes multiplies the limit; see
+ * docs/development/security-review-phase-2-5.md for the shared design.
+ */
 export class RateLimiter {
   private readonly hits = new Map<string, { windowStart: number; count: number }>();
   private readonly limit: number;
