@@ -287,7 +287,7 @@ function buildDraft(ledger: LedgerState, command: FinancialCommand, today: SimDa
   }
 }
 
-/** Domain rule: cash accounts cannot overdraw and cards cannot exceed their limit (posted plus pending). */
+/** Domain rule: cash accounts cannot overdraw and card purchases cannot exceed the limit (posted plus pending); issuer interest and fees can. */
 function checkFunds(ledger: LedgerState, draft: TransactionDraft): Result<true> {
   const balances = computeBalances(ledger);
   const outflows = new Map<AccountId, number>();
@@ -301,6 +301,9 @@ function checkFunds(ledger: LedgerState, draft: TransactionDraft): Result<true> 
     const account = ledger.accounts[accountId]!;
     const balance = balances[accountId]!;
     if (account.kind === 'credit_card') {
+      // Interest and fees from the issuer are charged even past the limit (as real issuers do);
+      // refusing them would let a maxed-out card escape its charges. Purchases stay limited.
+      if (draft.type === 'interest_charged' || draft.type === 'fee') continue;
       const limit = account.terms?.type === 'credit_card' ? account.terms.creditLimit : 0;
       const projected = balance.posted + Math.max(0, balance.pending) + amount;
       if (projected > limit) {
@@ -358,7 +361,11 @@ export function reverse(ledger: LedgerState, transactionId: TransactionId, optio
   const draft = buildReversalDraft(ledger, transactionId, { ...options, today: ctx.today });
   if (!draft.ok) return draft;
   const funds = checkFunds(ledger, draft.value);
-  if (!funds.ok) return fail('INSUFFICIENT_FUNDS', `Reversal would overdraw the account. ${funds.error.message}.`);
+  if (!funds.ok) {
+    return funds.error.code === 'CREDIT_LIMIT_EXCEEDED'
+      ? fail('CREDIT_LIMIT_EXCEEDED', `Reversal would take the card past its credit limit. ${funds.error.message}.`)
+      : fail('INSUFFICIENT_FUNDS', `Reversal would overdraw the account. ${funds.error.message}.`);
+  }
   return recordTransaction(ledger, draft.value, ctx, requestFingerprint);
 }
 

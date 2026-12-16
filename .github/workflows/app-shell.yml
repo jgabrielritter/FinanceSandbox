@@ -1,0 +1,46 @@
+# Builds and tests the app shell on real macOS and Windows machines, which this
+# project cannot do from Linux. Runs only when started by hand (Actions tab →
+# "App shell" → Run workflow), because macOS minutes cost more.
+#
+# The installers it uploads are unsigned and guest-only (no VITE_API_URL), for
+# trying the app, never for release. See docs/technical/APP-SHELL.md.
+name: App shell
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundles: app,dmg
+          - os: windows-latest
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - name: Shell unit tests (file store, session)
+        run: npm run test:app
+      - name: Build the app and its installer
+        run: node tooling/tauri.mjs build --bundles ${{ matrix.bundles }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finance-sandbox-${{ matrix.os }}-unsigned
+          path: |
+            src-tauri/target/release/bundle/dmg/*.dmg
+            src-tauri/target/release/bundle/nsis/*.exe
+          retention-days: 7
+          if-no-files-found: error

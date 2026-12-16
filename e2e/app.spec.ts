@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 
 /** Waits for the route's content and any entrance animation to settle so measurements reflect the final state. */
 async function settled(page: Page) {
@@ -18,14 +19,21 @@ async function navigate(page: Page, name: RegExp) {
   }
 }
 
-test.beforeEach(async ({ page }) => {
+async function freshStart(page: Page) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
+  await expect(page).toHaveURL(/\/welcome$/);
+}
+
+test.beforeEach(async ({ page }, testInfo) => {
+  await freshStart(page);
+  if (testInfo.title.startsWith('onboarding')) return;
+  await page.getByRole('button', { name: 'Skip setup' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
 });
 
-const PAGES = ['/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/progress', '/settings'];
+const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
 
 for (const path of PAGES) {
   test(`axe (WCAG 2.2 A/AA) finds no violations on ${path}`, async ({ page }) => {
@@ -93,6 +101,35 @@ test('the first-paycheck challenge runs and shows evaluated results', async ({ p
   expect(results.violations.map((v) => v.id)).toEqual([]);
 });
 
+test('the card paydown challenge runs three statement cycles and shows the statements', async ({ page }) => {
+  await page.goto('/challenges/card-paydown');
+  await page.getByRole('button', { name: /continue to read the statement/i }).click();
+  await page.getByRole('button', { name: /continue to payment plan/i }).click();
+  await page.getByLabel(/a fixed amount/i).check();
+  await page.getByLabel('Monthly payment').fill('600');
+  await page.getByLabel(/soon after the statement arrives/i).check();
+  await page.getByRole('button', { name: /continue to spending & cushion/i }).click();
+  await page.getByLabel(/from checking \(debit\)/i).check();
+  await page.getByRole('button', { name: /continue to reasoning/i }).click();
+  await page.getByLabel(/leaving part of the statement unpaid ends the grace period/i).check();
+  await page.getByLabel(/lower balance for more days of the cycle/i).check();
+  await page.getByLabel('60%').check();
+  await page.getByLabel(/why this plan/i).fill('Paying $600 soon after each statement lowers the average daily balance while keeping a cushion.');
+  // A reload keeps the unsubmitted plan.
+  await page.reload();
+  await expect(page.getByText('Your draft is restored')).toBeVisible();
+  await page.getByRole('button', { name: /continue to review/i }).click();
+  await page.getByRole('button', { name: /run three statement cycles/i }).click();
+  await expect(page.getByRole('heading', { name: /how your plan was evaluated/i })).toBeVisible();
+  const statements = page.getByRole('table', { name: 'Statements during the challenge' });
+  await expect(statements.getByRole('row')).toHaveCount(5);
+  await settled(page);
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await page.goto('/progress');
+  await expect(page.getByText('Card paydown, attempt 1')).toBeVisible();
+});
+
 test('keyboard users can skip to content and operate the transfer dialog', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium');
   await page.goto('/simulations/banking');
@@ -117,4 +154,124 @@ test('layout does not overflow horizontally', async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
   }
+});
+
+test('onboarding: a first-time learner completes setup, passes axe on every step and lands on their first lesson', async ({ page }) => {
+  const scan = async () => {
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+  await expect(page.getByRole('heading', { level: 1, name: /practise real money decisions/i })).toBeVisible();
+  await scan();
+  await page.getByRole('button', { name: 'Get started' }).click();
+  await page.getByLabel(/what should we call you/i).fill('Riley');
+  await scan();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel(/build a budget i can stick to/i).check();
+  await scan();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('table', { name: /simulated starting accounts/i })).toBeVisible();
+  await page.getByRole('button', { name: /use 6 months/i }).click();
+  await scan();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByLabel(/^guided/i)).toBeChecked();
+  await scan();
+  await page.getByRole('button', { name: 'Finish setup' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'You’re set up, Riley' })).toBeVisible();
+  await scan();
+  await page.getByRole('link', { name: 'Start this lesson' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /building a monthly budget/i })).toBeVisible();
+  // Setup persists: reloading does not send the learner back to setup.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
+  await expect(page.getByText('Building a monthly budget').first()).toBeVisible();
+});
+
+test('onboarding: deep links survive the first-run redirect when setup is skipped', async ({ page }) => {
+  await page.goto('/simulations/budget');
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Skip setup' }).click();
+  await expect(page).toHaveURL(/\/simulations\/budget$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Budget' })).toBeVisible();
+});
+
+test('an unsubmitted challenge plan survives a reload and can be continued from Challenges', async ({ page }) => {
+  await page.goto('/challenges/first-paycheck');
+  await page.getByRole('button', { name: /continue to take-home pay/i }).click();
+  await page.getByRole('button', { name: /continue to build the budget/i }).click();
+  await page.getByLabel(/shared two-bedroom/i).check();
+  await page.getByLabel('Groceries').fill('400');
+  // Reload straight away: the page saves on leave, not only after the autosave delay.
+  await page.reload();
+  await expect(page.getByText('Your draft is restored')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Build the budget' })).toBeVisible();
+  await expect(page.getByLabel('Groceries')).toHaveValue('400.00');
+  await expect(page.getByLabel(/shared two-bedroom/i)).toBeChecked();
+  await settled(page);
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await page.goto('/challenges');
+  await expect(page.getByText(/unsubmitted plan saved at/i)).toBeVisible();
+  await page.getByRole('link', { name: /^Continue your plan/ }).click();
+  await expect(page.getByLabel('Groceries')).toHaveValue('400.00');
+  await page.goto('/');
+  await expect(page.getByText('Finish your plan: Managing Your First Paycheck').first()).toBeVisible();
+});
+
+test('saved data from the release before card statements is upgraded on load and backed up', async ({ page }) => {
+  // Real data saved by that release (see src/services/migrations/fixtures).
+  const v1 = readFileSync(new URL('../src/services/migrations/fixtures/v1-before-card-statements.json', import.meta.url), 'utf8');
+  await page.evaluate((text) => localStorage.setItem('finance-sandbox:state:v1', text), v1);
+  await page.reload();
+  const notice = page.getByText('Saved data upgraded').locator('..');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByText('Late fee of $30.00 posted to Sandbox Rewards Card, dated Dec 26, 2026')).toBeVisible();
+  await settled(page);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+
+  const stored = await page.evaluate(() => ({
+    version: (JSON.parse(localStorage.getItem('finance-sandbox:state:v1') ?? '{}') as { schemaVersion?: number }).schemaVersion,
+    backup: (JSON.parse(localStorage.getItem('finance-sandbox:state:backup') ?? '{}') as { reason?: string; content?: string }),
+  }));
+  expect(stored.version).toBe(2);
+  expect(stored.backup.reason).toBe('upgraded');
+  expect(stored.backup.content).toBe(v1);
+
+  // The upgrade happens once: after a reload the data is simply restored.
+  await page.reload();
+  await settled(page);
+  await expect(page.getByText('Saved data upgraded')).toHaveCount(0);
+
+  await page.goto('/settings');
+  await settled(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download backup' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^finance-sandbox-backup-v1-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test('saved data from a newer version is left untouched', async ({ page }) => {
+  const newer = JSON.stringify({ schemaVersion: 99, note: 'from the future' });
+  await page.evaluate((text) => localStorage.setItem('finance-sandbox:state:v1', text), newer);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'This saved simulation is from a newer version' })).toBeVisible();
+  await settled(page);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('finance-sandbox:state:v1'))).toBe(newer);
+});
+
+test('a lesson whose text cannot download shows a recoverable error inside the app', async ({ page }) => {
+  // Lesson text for each module is its own chunk; simulate losing the connection for one.
+  const lessonText = /\/assets\/creditCards-[\w-]+\.js$/;
+  await page.route(lessonText, (route) => route.abort('internetdisconnected'));
+  await page.goto('/learn/lesson/pf-card-interest');
+  await expect(page.getByRole('heading', { level: 1, name: 'This page couldn’t load' })).toBeVisible();
+  await settled(page);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+  await page.unroute(lessonText);
+  await page.getByRole('button', { name: 'Reload page' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Interest and the minimum-payment trap' })).toBeVisible();
 });

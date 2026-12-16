@@ -21,6 +21,7 @@ import { TransactionList, transactionTypeLabel } from '@/ui/finance/TransactionL
 import { TransactionDetailDialog } from '@/features/shared/TransactionDetailDialog';
 import { usePageTitle } from '@/features/shared/usePageTitle';
 import { TransactionFormDialog, type TransactionMode } from './TransactionFormDialog';
+import { CardStatementSection } from './CardStatement';
 
 const BANKING_KINDS = ['checking', 'savings', 'cash', 'credit_card', 'loan'];
 
@@ -144,8 +145,8 @@ function AccountDetail({ view, onAction, onSelectTransaction, highlightId, guide
               <Metric emphasis label="Amount owed" value={<Money amount={balance.posted} owed />} />
               {account.terms?.type === 'credit_card' ? (
                 <>
-                  <Metric label="Credit limit" value={<Money amount={account.terms.creditLimit} />} detail={`${formatMoney(account.terms.creditLimit - balance.posted)} available`} />
-                  <Metric label="Utilization" value={formatPercentFromBps(ratioBps(balance.posted, account.terms.creditLimit))} detail={`Minimum payment ${formatMoney(Math.min(account.terms.minimumPayment, balance.posted))}`} />
+                  <Metric label="Credit limit" value={<Money amount={account.terms.creditLimit} />} detail={`${formatMoney(Math.max(0, account.terms.creditLimit - balance.posted))} available`} />
+                  <Metric label="Utilization" value={formatPercentFromBps(Math.max(0, ratioBps(balance.posted, account.terms.creditLimit)))} detail="Current balance ÷ credit limit" />
                 </>
               ) : null}
               {account.terms?.type === 'loan' ? (
@@ -172,6 +173,8 @@ function AccountDetail({ view, onAction, onSelectTransaction, highlightId, guide
           </div>
         ))}
       </Section>
+
+      {account.kind === 'credit_card' && !isChallenge ? <CardStatementSection cardId={account.id} guided={guided} /> : null}
 
       <Section id="balance-history" title="Balance history">
         <BalanceLineChart

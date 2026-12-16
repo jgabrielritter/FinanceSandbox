@@ -4,30 +4,9 @@
  * criterion returns an explanation of *why* it scored the way it did.
  */
 import { formatMoney, ratioBps, type Cents } from '../../core/money';
-import type { SkillId } from '../types';
 import { FIRST_PAYCHECK, summarizePlan, type FirstPaycheckDefinition, type FirstPaycheckSubmission, type PlanSummary } from './firstPaycheck';
 import type { MonthOutcome } from './simulateMonth';
-
-export type CriterionId = 'completeness' | 'cash_flow' | 'savings' | 'prioritization' | 'emergency_plan' | 'reasoning';
-
-export type MasteryLevel = 'not_yet' | 'developing' | 'proficient' | 'mastered';
-
-export interface CriterionResult {
-  id: CriterionId;
-  label: string;
-  skill: SkillId;
-  score: number;
-  max: number;
-  verdict: 'strong' | 'partial' | 'needs_work';
-  feedback: string[];
-}
-
-export interface ReasoningResult {
-  questionId: string;
-  selected?: string;
-  correct: boolean;
-  feedback: string;
-}
+import type { CriterionResult, MasteryLevel, ReasoningResult } from './mastery';
 
 export interface Evaluation {
   exerciseId: string;
@@ -43,13 +22,6 @@ export interface Evaluation {
   consequences: string[];
   nextSteps: string[];
 }
-
-export const MASTERY_LABELS: Record<MasteryLevel, string> = {
-  not_yet: 'Not yet demonstrated',
-  developing: 'Developing',
-  proficient: 'Proficient',
-  mastered: 'Mastered',
-};
 
 const verdict = (score: number, max: number): CriterionResult['verdict'] => (score >= max * 0.85 ? 'strong' : score >= max * 0.4 ? 'partial' : 'needs_work');
 const money = (c: Cents) => formatMoney(c, { compact: true });

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLoaderData, useParams } from 'react-router';
 import { getLesson, getModule, lessonsForModule } from '@/domain/learning/curriculum';
-import type { Lesson, LessonBlock } from '@/domain/learning/types';
+import type { KnowledgeCheck as Check, Lesson, LessonBlock } from '@/domain/learning/types';
 import { useApi, useAppState } from '@/app/SimulationProvider';
 import { Button, ButtonLink } from '@/ui/Button';
 import { Explain } from '@/ui/Explain';
@@ -12,6 +12,8 @@ import { useToast } from '@/ui/Toast';
 import { NotFoundPage } from '@/features/shared/NotFoundPage';
 import { usePageTitle } from '@/features/shared/usePageTitle';
 import { TakeHomeDemo } from './TakeHomeDemo';
+import { PayoffDemo } from './PayoffDemo';
+import type { lessonLoader } from './lessonLoader';
 
 function Block({ block }: { block: LessonBlock }) {
   switch (block.type) {
@@ -46,6 +48,8 @@ function Block({ block }: { block: LessonBlock }) {
       return <Callout tone={block.tone} title={block.title}>{block.body}</Callout>;
     case 'take-home-demo':
       return <TakeHomeDemo grossAnnualCents={block.grossAnnualCents} />;
+    case 'payoff-demo':
+      return <PayoffDemo {...block} />;
     case 'explain':
       return <Explain conceptId={block.conceptId} />;
     case 'takeaways':
@@ -62,9 +66,8 @@ function Block({ block }: { block: LessonBlock }) {
   }
 }
 
-function KnowledgeCheck({ lesson }: { lesson: Lesson }) {
+function KnowledgeCheck({ lesson, check }: { lesson: Lesson; check: Check }) {
   const api = useApi();
-  const check = lesson.check!;
   const firstAnswer = useAppState((s) => s.learning.lessons[lesson.id]?.checkAnswer);
   const [choice, setChoice] = useState<string | undefined>(firstAnswer);
   const [result, setResult] = useState<{ correct: boolean; feedback: string }>();
@@ -104,6 +107,8 @@ function KnowledgeCheck({ lesson }: { lesson: Lesson }) {
 export function LessonPage() {
   const { lessonId = '' } = useParams();
   const lesson = getLesson(lessonId);
+  // Text and knowledge check, fetched per module by the route loader.
+  const content = useLoaderData<typeof lessonLoader>();
   const api = useApi();
   const toast = useToast();
   const progress = useAppState((s) => s.learning.lessons[lessonId]);
@@ -113,7 +118,7 @@ export function LessonPage() {
     if (lesson) void api.startLesson(lesson.id);
   }, [api, lesson]);
 
-  if (!lesson) return <NotFoundPage />;
+  if (!lesson || !content) return <NotFoundPage />;
   const module = getModule(lesson.moduleId);
   const siblings = lessonsForModule(lesson.moduleId);
   const index = siblings.findIndex((l) => l.id === lesson.id);
@@ -153,10 +158,10 @@ export function LessonPage() {
       </Section>
 
       <div className="flex flex-col gap-5">
-        {lesson.blocks.map((block, i) => <Block key={i} block={block} />)}
+        {content.blocks.map((block, i) => <Block key={i} block={block} />)}
       </div>
 
-      {lesson.check ? <KnowledgeCheck lesson={lesson} /> : null}
+      {content.check ? <KnowledgeCheck lesson={lesson} check={content.check} /> : null}
 
       {lesson.practice ? (
         <Section id="practice" title="Practice it">

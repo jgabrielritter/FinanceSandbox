@@ -2,13 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { useApi, useAppState } from '@/app/SimulationProvider';
 import type { ExperienceLevel, Settings } from '@/services/appState';
 import { selectReconciliation } from '@/services/selectors';
-import { Button } from '@/ui/Button';
+import { Button, ButtonLink } from '@/ui/Button';
+import { getFocusOption } from '@/domain/learning/focus';
 import { Dialog } from '@/ui/Dialog';
 import { RadioGroup, SelectField, TextField } from '@/ui/Field';
-import { Icon } from '@/ui/Icon';
 import { Callout, PageHeader, Section } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
+import { downloadText } from '@/features/shared/download';
+import { useAccount } from '@/app/AccountProvider';
+import { AccountSection } from './AccountSection';
+import { BackupRow } from './BackupRow';
 
 type Pending = 'reset' | 'delete' | null;
 
@@ -24,6 +28,8 @@ export function SettingsPage() {
   const [nameError, setNameError] = useState<string>();
   const [pending, setPending] = useState<Pending>(null);
   const [confirmText, setConfirmText] = useState('');
+  // Signed in, a reset reaches the account (every device), so the wording says so.
+  const signedIn = useAccount().state.kind === 'signed-in';
 
   const update = async (patch: Partial<Settings>) => {
     await api.updateSettings(patch);
@@ -38,28 +44,25 @@ export function SettingsPage() {
   };
 
   const download = () => {
-    const blob = new Blob([api.exportData()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'finance-sandbox-export.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(api.exportData(), 'finance-sandbox-export.json');
     toast({ tone: 'success', title: 'Export downloaded', body: 'The file contains only simulated data.' });
   };
 
   const confirmWord = pending === 'delete' ? 'DELETE' : 'RESET';
   const runDestructive = async () => {
     if (confirmText.trim().toUpperCase() !== confirmWord) return;
-    await api.resetSimulation({ everything: pending === 'delete' });
-    toast({ tone: 'success', title: pending === 'delete' ? 'All local data deleted' : 'Simulation reset', body: 'Fictional seed data has been restored.' });
+    const result = await api.resetSimulation({ everything: pending === 'delete' });
+    if (!result.ok) return toast({ tone: 'error', title: 'Nothing was reset', body: result.error.message });
+    toast({ tone: 'success', title: pending === 'delete' ? (signedIn ? 'Everything reset' : 'All local data deleted') : 'Simulation reset', body: 'Fictional seed data has been restored.' });
     setPending(null);
     setConfirmText('');
   };
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Settings & account" description="Preferences are stored in this browser along with your simulated data." />
+      <PageHeader title="Settings & account" description={signedIn ? 'Preferences and your simulation are saved to your account.' : 'Preferences are saved on this device along with your simulated data.'} />
+
+      <AccountSection />
 
       <Section id="profile" title="Profile">
         <form onSubmit={saveProfile} noValidate className="grid max-w-xl gap-4">
@@ -71,7 +74,12 @@ export function SettingsPage() {
           </SelectField>
           <Button type="submit" className="self-start">Save profile</Button>
         </form>
-        <p className="mt-4 flex items-start gap-2 text-sm text-muted"><Icon name="lock" size={18} className="mt-0.5 shrink-0" />There is no online account yet. Everything stays in this browser’s local storage; nothing is sent to a server.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-rule pt-5">
+          <p className="text-sm text-ink">
+            Focus: <span className="font-medium">{getFocusOption(profile.focus)?.label ?? 'not chosen'}</span>
+          </p>
+          <ButtonLink to="/welcome" variant="secondary" size="sm">Run setup again</ButtonLink>
+        </div>
       </Section>
 
       <Section id="learning" title="Learning">
@@ -113,23 +121,25 @@ export function SettingsPage() {
           <div className="flex flex-wrap gap-3">
             <Button variant="secondary" icon="receipt" onClick={download}>Export data (JSON)</Button>
             <Button variant="danger" icon="undo" onClick={() => setPending('reset')}>Reset simulation</Button>
-            <Button variant="danger" icon="close" onClick={() => setPending('delete')}>Delete all local data</Button>
+            <Button variant="danger" icon="close" onClick={() => setPending('delete')}>{signedIn ? 'Reset everything' : 'Delete all local data'}</Button>
           </div>
+          <BackupRow />
         </div>
       </Section>
 
       <Dialog
         open={pending !== null}
         onClose={() => { setPending(null); setConfirmText(''); }}
-        title={pending === 'delete' ? 'Delete all local data?' : 'Reset the simulation?'}
-        description={pending === 'delete'
-          ? 'This removes your simulated accounts, transactions, lesson progress, exercise attempts, profile and settings from this browser, then starts over with fictional seed data.'
-          : 'This replaces your simulated accounts, transactions, budgets, lesson progress and exercise attempts with fresh fictional seed data. Your name and display settings are kept.'}
+        title={pending === 'delete' ? (signedIn ? 'Reset everything?' : 'Delete all local data?') : 'Reset the simulation?'}
+        description={(pending === 'delete'
+          ? `This removes your simulated accounts, transactions, lesson progress, exercise attempts, profile, settings and any backup of earlier data ${signedIn ? 'from your account' : 'from this device'}, then starts over with fictional seed data.`
+          : 'This replaces your simulated accounts, transactions, budgets, lesson progress and exercise attempts with fresh fictional seed data. Your name and display settings are kept.')
+          + (signedIn ? ' It applies on every device signed in to your account. Your account itself stays.' : '')}
         footer={
           <>
             <Button variant="secondary" onClick={() => { setPending(null); setConfirmText(''); }}>Cancel</Button>
             <Button variant="danger" disabled={confirmText.trim().toUpperCase() !== confirmWord} onClick={() => void runDestructive()}>
-              {pending === 'delete' ? 'Delete all local data' : 'Reset simulation'}
+              {pending === 'delete' ? (signedIn ? 'Reset everything' : 'Delete all local data') : 'Reset simulation'}
             </Button>
           </>
         }

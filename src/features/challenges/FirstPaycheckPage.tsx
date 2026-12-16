@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatMoney, formatPercentFromBps, ratioBps } from '@/domain/core/money';
 import { FIRST_PAYCHECK, emptySubmission, firstPaycheckTakeHome, summarizePlan, type AllocationCategoryId, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
-import { MASTERY_LABELS } from '@/domain/learning/exercises/evaluateFirstPaycheck';
-import type { ExerciseAttempt } from '@/domain/learning/progress';
+import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
+import { isFirstPaycheckAttempt, type FirstPaycheckAttempt } from '@/domain/learning/progress';
+import { CUSTOM_LINE_NAME_MAX, MAX_CUSTOM_LINES, RATIONALE_MAX_LENGTH, validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
 import { useApi, useAppState } from '@/app/SimulationProvider';
 import { Button } from '@/ui/Button';
 import { Explain } from '@/ui/Explain';
@@ -14,10 +15,15 @@ import { Steps } from '@/ui/Steps';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
 import { AttemptResults, CompareAttempts } from './AttemptResults';
+import { AttemptHistory, DraftStatus, Hints, ReplaceDraftDialog, RestoredDraftCallout } from './ExerciseParts';
 import { CentsInput, OptionPicker } from './PlanFields';
+import { useExerciseDraft } from './useExerciseDraft';
 
 const STEPS = ['Brief', 'Take-home pay', 'Build the budget', 'Emergency fund', 'Reasoning', 'Review & run'];
+const LAST_STEP = STEPS.length - 1;
 const def = FIRST_PAYCHECK;
+const clampStep = (n: number) => Math.min(Math.max(n, 0), LAST_STEP);
+const restoreSubmission = (s: unknown) => { const v = validateFirstPaycheckSubmission(s); return v.ok ? v.value : null; };
 
 function PlanTotals({ submission }: { submission: FirstPaycheckSubmission }) {
   const plan = summarizePlan(submission);
@@ -43,40 +49,29 @@ function PlanTotals({ submission }: { submission: FirstPaycheckSubmission }) {
   );
 }
 
-function Hints({ used, onReveal }: { used: number; onReveal: () => void }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {def.hints.slice(0, used).map((h, i) => <Callout key={h} tone="info" title={`Hint ${i + 1}`}>{h}</Callout>)}
-      {used < def.hints.length ? <Button variant="ghost" size="sm" icon="lightbulb" className="self-start" onClick={onReveal}>Show a hint ({def.hints.length - used} left)</Button> : null}
-    </div>
-  );
-}
-
 export function FirstPaycheckPage() {
   usePageTitle(def.title);
   const api = useApi();
   const toast = useToast();
-  const attempts = useAppState((s) => s.learning.attempts.filter((a) => a.exerciseId === def.id));
-  const [step, setStep] = useState(0);
-  const [maxStep, setMaxStep] = useState(0);
-  const [submission, setSubmission] = useState<FirstPaycheckSubmission>(() => emptySubmission());
-  const [startedAt, setStartedAt] = useState(() => new Date().toISOString());
-  const [viewing, setViewing] = useState<ExerciseAttempt | null>(null);
+  const attempts = useAppState((s) => s.learning.attempts.filter(isFirstPaycheckAttempt));
+  const draft = useExerciseDraft<FirstPaycheckSubmission, FirstPaycheckAttempt>({ exerciseId: def.id, lastStep: LAST_STEP, reviseStep: 2, empty: emptySubmission, restore: restoreSubmission });
+  const { restored, storedDraft, step, maxStep, go, submission, setSubmission, editing, showRestored, setShowRestored, viewing, setViewing, viewAttempt, revise, startOver } = draft;
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
-  const [compare, setCompare] = useState<[string, string] | null>(null);
   const [newLine, setNewLine] = useState({ name: '', group: 'wants' as 'needs' | 'wants' });
   const [newLineError, setNewLineError] = useState<string>();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const takeHome = firstPaycheckTakeHome();
   const plan = summarizePlan(submission);
 
-  useEffect(() => { headingRef.current?.focus(); }, [step, viewing]);
+  // Move focus to the new heading when the step or view changes, but not on first load:
+  // the page opens at the top so the learner sees the brief, or the restored-draft notice.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) headingRef.current?.focus();
+    opened.current = true;
+  }, [step, viewing]);
 
-  const go = (target: number) => {
-    setStep(target);
-    setMaxStep((m) => Math.max(m, target));
-  };
   const setAllocation = (id: AllocationCategoryId, amount: number) => setSubmission((s) => ({ ...s, allocations: { ...s.allocations, [id]: amount } }));
 
   const unanswered = def.reasoning.filter((q) => !submission.answers[q.id]);
@@ -86,75 +81,32 @@ export function FirstPaycheckPage() {
   const run = async () => {
     setSubmitting(true);
     setSubmitError(undefined);
-    const result = await api.submitFirstPaycheck(submission, startedAt);
+    const result = await draft.submit((plan, startedAt) => api.submitFirstPaycheck(plan, startedAt));
     setSubmitting(false);
     if (!result.ok) return setSubmitError(result.error.message);
-    setViewing(result.value);
     toast({ tone: result.value.evaluation.passed ? 'success' : 'info', title: `Attempt ${result.value.number} scored ${result.value.evaluation.score}/100`, body: MASTERY_LABELS[result.value.evaluation.level] });
-  };
-
-  const retry = (from?: ExerciseAttempt) => {
-    setSubmission(from ? structuredClone(from.submission) : emptySubmission());
-    setStartedAt(new Date().toISOString());
-    setViewing(null);
-    setStep(from ? 2 : 0);
-    setMaxStep(from ? STEPS.length - 1 : 0);
   };
 
   const addCustomLine = () => {
     const name = newLine.name.trim();
-    if (name.length < 2) return setNewLineError('Enter a name of at least 2 characters');
+    if (name.length < 2 || name.length > CUSTOM_LINE_NAME_MAX) return setNewLineError(`Enter a name of 2–${CUSTOM_LINE_NAME_MAX} characters`);
+    if (submission.customLines.length >= MAX_CUSTOM_LINES) return setNewLineError(`You can add up to ${MAX_CUSTOM_LINES} other lines`);
     if (submission.customLines.some((l) => l.name.toLowerCase() === name.toLowerCase())) return setNewLineError('You already have a line with this name');
     setNewLineError(undefined);
     setSubmission((s) => ({ ...s, customLines: [...s.customLines, { id: `custom-${s.customLines.length + 1}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name, group: newLine.group, amount: 0 }] }));
     setNewLine({ name: '', group: newLine.group });
   };
 
-  const history = attempts.length ? (
-    <Section id="attempts" title="Your attempts" description="Every attempt is saved with its plan, its simulated month and its feedback.">
-      <ul className="divide-y divide-rule">
-        {[...attempts].reverse().map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <span>
-              <span className="font-medium text-ink">Attempt {a.number}</span>{' '}
-              <span className="num text-sm text-muted">{a.evaluation.score}/100, {MASTERY_LABELS[a.evaluation.level]}</span>
-            </span>
-            <span className="flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setViewing(a)} aria-label={`View results of attempt ${a.number}`}>View results</Button>
-              <Button size="sm" variant="ghost" onClick={() => retry(a)} aria-label={`Start a new attempt based on attempt ${a.number}`}>Revise this plan</Button>
-            </span>
-          </li>
-        ))}
-      </ul>
-      {attempts.length >= 2 ? (
-        <div className="mt-5 flex flex-col gap-4 border-t border-rule pt-5">
-          <div className="flex flex-wrap items-end gap-3">
-            {[0, 1].map((slot) => (
-              <SelectField
-                key={slot}
-                label={slot === 0 ? 'Compare attempt' : 'With attempt'}
-                value={(compare ?? [attempts.at(-2)!.id, attempts.at(-1)!.id])[slot]}
-                onChange={(e) => {
-                  const current = compare ?? [attempts.at(-2)!.id, attempts.at(-1)!.id];
-                  const next: [string, string] = slot === 0 ? [e.target.value, current[1]] : [current[0], e.target.value];
-                  setCompare(next);
-                }}
-                className="w-40"
-              >
-                {attempts.map((a) => <option key={a.id} value={a.id}>Attempt {a.number}</option>)}
-              </SelectField>
-            ))}
-          </div>
-          {(() => {
-            const [ia, ib] = compare ?? [attempts.at(-2)!.id, attempts.at(-1)!.id];
-            const a = attempts.find((x) => x.id === ia);
-            const b = attempts.find((x) => x.id === ib);
-            return a && b ? <CompareAttempts a={a} b={b} /> : null;
-          })()}
-        </div>
-      ) : null}
-    </Section>
-  ) : null;
+  const history = (
+    <AttemptHistory
+      attempts={attempts}
+      description="Every attempt is saved with its plan, its simulated month and its feedback."
+      onView={viewAttempt}
+      onRevise={revise}
+      compare={(a, b) => <CompareAttempts a={a} b={b} />}
+    />
+  );
+  const confirmDialog = <ReplaceDraftDialog request={draft.confirmReplace} stored={storedDraft} onClose={() => draft.setConfirmReplace(null)} />;
 
   if (viewing) {
     return (
@@ -165,14 +117,16 @@ export function FirstPaycheckPage() {
           description="Results are calculated from real postings in this attempt’s isolated challenge accounts."
           actions={
             <>
-              <Button variant="secondary" onClick={() => retry(viewing)} icon="undo">Revise this plan</Button>
-              <Button onClick={() => retry()} icon="play">Start over</Button>
+              {editing ? <Button variant="secondary" onClick={() => setViewing(null)} icon="undo">Back to your draft</Button> : null}
+              <Button variant="secondary" onClick={() => revise(viewing)} icon="undo">Revise this plan</Button>
+              <Button onClick={startOver} icon="play">Start over</Button>
             </>
           }
         />
         <h2 ref={headingRef} tabIndex={-1} className="sr-only">Results for attempt {viewing.number}</h2>
         <AttemptResults attempt={viewing} />
         {history}
+        {confirmDialog}
       </div>
     );
   }
@@ -187,7 +141,13 @@ export function FirstPaycheckPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={def.title} meta={<><ChallengeTag /><Badge>Beginner</Badge></>} description="A controlled hypothetical scenario. Your plan runs through one simulated month in isolated challenge accounts." />
-      <Steps steps={STEPS} current={step} maxReachable={maxStep} onSelect={go} />
+      {showRestored && restored ? (
+        <RestoredDraftCallout draft={restored} stepName={STEPS[clampStep(restored.step)]!} onContinue={() => { setShowRestored(false); headingRef.current?.focus(); }} onStartOver={startOver} />
+      ) : null}
+      <div className="flex flex-col gap-2">
+        <Steps steps={STEPS} current={step} maxReachable={maxStep} onSelect={go} />
+        <DraftStatus error={draft.draftError} stored={storedDraft} unsaved={draft.unsaved} />
+      </div>
 
       <div className={step >= 2 && step <= 3 ? 'grid gap-6 lg:grid-cols-[1fr_18rem]' : ''}>
         <Section className="flex flex-col gap-5">
@@ -266,7 +226,7 @@ export function FirstPaycheckPage() {
                   <Button variant="secondary" icon="plus" className="sm:mt-7" onClick={addCustomLine}>Add line</Button>
                 </div>
               </fieldset>
-              <Hints used={submission.hintsUsed} onReveal={() => setSubmission((s) => ({ ...s, hintsUsed: s.hintsUsed + 1 }))} />
+              <Hints hints={def.hints} used={submission.hintsUsed} onReveal={() => setSubmission((s) => ({ ...s, hintsUsed: s.hintsUsed + 1 }))} />
             </div>
           ) : null}
 
@@ -301,6 +261,7 @@ export function FirstPaycheckPage() {
                 value={submission.rationale}
                 onChange={(e) => setSubmission((s) => ({ ...s, rationale: e.target.value }))}
                 rows={5}
+                maxLength={RATIONALE_MAX_LENGTH}
               />
             </div>
           ) : null}
@@ -342,6 +303,7 @@ export function FirstPaycheckPage() {
         {step >= 2 && step <= 3 ? <PlanTotals submission={submission} /> : null}
       </div>
       {history}
+      {confirmDialog}
     </div>
   );
 }

@@ -2,9 +2,9 @@ import { cn } from './cn';
 import { Icon } from './Icon';
 
 /** Ordered progress through a multi-step exercise. */
-export function Steps({ steps, current, onSelect, maxReachable }: { steps: string[]; current: number; onSelect?: (index: number) => void; maxReachable: number }) {
+export function Steps({ steps, current, onSelect, maxReachable, label = 'Exercise steps' }: { steps: string[]; current: number; onSelect?: (index: number) => void; maxReachable: number; label?: string }) {
   return (
-    <nav aria-label="Exercise steps">
+    <nav aria-label={label}>
       <p className="mb-1 text-sm text-ink sm:hidden" aria-hidden="true">Step {current + 1} of {steps.length}: <span className="font-semibold">{steps[current]}</span></p>
       <ol className="flex gap-1 pb-1">
         {steps.map((label, i) => {

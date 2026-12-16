@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { cn } from '@/ui/cn';
 import { Icon, type IconName } from '@/ui/Icon';
 import { SpecimenStamp } from '@/ui/Simulated';
 import { ClockControl } from './ClockControl';
-import { useApi, useAppState, useLoadStatus } from './SimulationProvider';
-import { Callout } from '@/ui/Layout';
-import { Button } from '@/ui/Button';
+import { useAppState, useLoadStatus } from './SimulationProvider';
+import { SavedDataBlocked, SavedDataNotices } from './SavedDataNotices';
+import { AccountStatus, SyncNotices } from './SyncStatus';
 
 export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName; end?: boolean }> = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
@@ -17,7 +17,7 @@ export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName; end?:
   { to: '/settings', label: 'Settings & Account', icon: 'settings' },
 ];
 
-function Wordmark() {
+export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <img src="/favicon.svg" alt="" className="size-8" />
@@ -58,8 +58,8 @@ export function AppShell() {
   const drawerRef = useRef<HTMLDialogElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const displayName = useAppState((s) => s.profile.displayName);
+  const needsSetup = useAppState((s) => !s.profile.onboarding);
   const status = useLoadStatus();
-  const api = useApi();
 
   useEffect(() => {
     if (firstRender.current) {
@@ -77,6 +77,14 @@ export function AppShell() {
     if (!drawerOpen && drawer.open) drawer.close();
   }, [drawerOpen]);
 
+  // Signing in stays reachable whatever the simulation's state: it may be how the learner gets to theirs.
+  const signingIn = location.pathname === '/sign-in';
+
+  // First visit: send the learner through setup, remembering where they were headed.
+  if (status.kind === 'ready' && needsSetup && !signingIn) {
+    return <Navigate to="/welcome" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  }
+
   return (
     <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[16rem_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-control)] focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
@@ -91,7 +99,7 @@ export function AppShell() {
         </nav>
         <div className="mt-auto flex flex-col gap-3">
           <ClockControl />
-          <p className="text-xs text-muted">Signed in locally as <span className="text-ink">{displayName}</span></p>
+          <AccountStatus displayName={displayName} />
         </div>
       </aside>
 
@@ -122,7 +130,10 @@ export function AppShell() {
             <nav aria-label="Primary">
               <NavList onNavigate={() => setDrawerOpen(false)} />
             </nav>
-            <div className="mt-auto"><ClockControl /></div>
+            <div className="mt-auto flex flex-col gap-3">
+              <ClockControl />
+              <AccountStatus displayName={displayName} />
+            </div>
           </div>
         ) : null}
       </dialog>
@@ -133,22 +144,10 @@ export function AppShell() {
           <p>Every balance and transaction here is simulated with fictional data. No real money, accounts or market data are used.</p>
         </section>
         <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 outline-none md:px-8 md:py-8">
-          {status.kind === 'error' ? (
-            <div className="mb-6">
-              <Callout tone="danger" title="Saved data needs attention">
-                <p>{status.message}</p>
-                <Button className="mt-3" variant="danger" onClick={() => void api.resetSimulation()}>Reset the simulation</Button>
-              </Callout>
-            </div>
-          ) : null}
-          {status.kind === 'ready' && status.repaired ? (
-            <div className="mb-6"><Callout tone="caution" title="Balances were recalculated">Your saved balance summary did not match the ledger, so it was rebuilt from the transaction history. No transactions were changed.</Callout></div>
-          ) : null}
-          {status.kind === 'ready' && status.discardedUnreadable ? (
-            <div className="mb-6"><Callout tone="caution" title="Started a fresh simulation">Saved data in this browser could not be read (it may be from an older version), so a new simulation with fictional data was started.</Callout></div>
-          ) : null}
+          {!signingIn ? <SyncNotices /> : null}
+          {status.kind === 'error' && status.blocking ? null : <SavedDataNotices status={status} />}
           <div key={location.pathname} className="animate-enter">
-            {status.kind === 'loading' ? null : <Outlet />}
+            {signingIn ? <Outlet /> : status.kind === 'loading' ? null : status.kind === 'error' && status.blocking ? <SavedDataBlocked status={status} /> : <Outlet />}
           </div>
         </main>
       </div>

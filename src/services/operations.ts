@@ -10,12 +10,15 @@ import { fail, ok, type Result } from '@/domain/core/result';
 import { classForKind } from '@/domain/ledger/accounts';
 import { computeBalances, openAccount, rebuildProjection, reconcile, type PostingContext } from '@/domain/ledger/ledger';
 import { processCommand, settleDuePending, type FinancialCommand } from '@/domain/ledger/processor';
-import type { LedgerTransaction } from '@/domain/ledger/types';
+import type { LedgerState, LedgerTransaction } from '@/domain/ledger/types';
 import { planForMonth, setPlanLine, slugify, type BudgetCategory, type BudgetGroup } from '@/domain/budget/budget';
 import { createProfileSeed, PROFILE_ACCOUNTS, SEED_VERSION } from '@/domain/scenarios/profileSeed';
 import { emptyLearningState } from '@/domain/learning/progress';
 import { estimateTakeHome } from '@/domain/paycheck/takeHome';
-import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent } from './appState';
+import { isFocusArea, type FocusArea } from '@/domain/learning/focus';
+import { dueCardCharges } from '@/domain/credit/statements';
+import { buildDraft, sameDraftContent, sanitizeDrafts, type DraftInput, type ExerciseDraft } from '@/domain/learning/drafts';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent, type ExperienceLevel, type LearningMode } from './appState';
 
 export function createInitialState(now: string): AppState {
   const seed = createProfileSeed(now);
@@ -96,6 +99,10 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
     ledger = settlement.ledger;
     summary.settled.push(...settlement.settled);
     summary.returned.push(...settlement.returned);
+    // Card issuer charges: interest when a statement cycle closes, a late fee after a missed due date.
+    const charges = postDueCardCharges(ledger, today, now);
+    ledger = charges.ledger;
+    summary.posted.push(...charges.posted);
     if (today === endOfMonth(monthKey(today))) {
       const balances = computeBalances(ledger);
       for (const account of Object.values(ledger.accounts)) {
@@ -110,6 +117,31 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
   let next: AppState = { ...state, ledger, clock: { today: target } };
   next = appendAudit(next, now, 'clock.advanced', `Simulation advanced from ${from} to ${target}: ${summary.posted.length} automatic postings, ${summary.settled.length} scheduled payments settled, ${summary.returned.length} returned`);
   return ok({ state: next, summary });
+}
+
+/**
+ * Posts the issuer charges due on `today` for every open profile card (see
+ * `dueCardCharges`). Used by the clock and by the v1→v2 migration so both post
+ * exactly the same transactions. Duplicates and failures are skipped, as with
+ * every automatic posting.
+ */
+export function postDueCardCharges(ledger: LedgerState, today: SimDate, now: string): { ledger: LedgerState; posted: LedgerTransaction[] } {
+  let next = ledger;
+  const posted: LedgerTransaction[] = [];
+  for (const card of Object.values(ledger.accounts)) {
+    if (card.scope !== 'profile' || card.kind !== 'credit_card') continue;
+    for (const charge of dueCardCharges(next, card.id, today)) {
+      const command: FinancialCommand = charge.kind === 'interest'
+        ? { kind: 'interest_charged', accountId: card.id, amount: charge.amount, description: charge.description, date: charge.date, idempotencyKey: charge.idempotencyKey, source: { context: 'system' } }
+        : { kind: 'fee', accountId: card.id, amount: charge.amount, reason: 'Late payment', description: charge.description, date: charge.date, idempotencyKey: charge.idempotencyKey, source: { context: 'system' } };
+      const result = processCommand(next, command, { recordedAt: now, today });
+      if (result.ok && !result.value.duplicate) {
+        next = result.value.ledger;
+        posted.push(result.value.transaction);
+      }
+    }
+  }
+  return { ledger: next, posted };
 }
 
 export function setBudgetLine(state: AppState, month: string, categoryId: string, amount: Cents, now: string): Result<AppState> {
@@ -129,6 +161,43 @@ export function setPlannedIncome(state: AppState, month: string, amount: Cents, 
 export function startBudgetPlan(state: AppState, month: string, now: string): Result<AppState> {
   if (state.budget.plans[month]) return ok(state);
   return ok({ ...state, budget: { ...state.budget, plans: { ...state.budget.plans, [month]: planForMonth(state.budget, month, now) } } });
+}
+
+export interface OnboardingInput {
+  displayName: string;
+  experienceLevel: ExperienceLevel;
+  focus: FocusArea;
+  mode: LearningMode;
+  emergencyFundTarget: Cents;
+}
+
+export const EMERGENCY_GOAL_ID = 'goal-emergency';
+export const EMERGENCY_TARGET_MIN: Cents = 500_00;
+export const EMERGENCY_TARGET_MAX: Cents = 100_000_00;
+
+/** Applies first-run choices in one step: profile, learning mode and the emergency-fund goal. */
+export function completeOnboarding(state: AppState, input: OnboardingInput, now: string): Result<AppState> {
+  const name = input.displayName.trim() || state.profile.displayName;
+  if (name.length > 40) return fail('VALIDATION', 'Keep your name to 40 characters or fewer', 'displayName');
+  if (!['beginner', 'intermediate', 'advanced'].includes(input.experienceLevel)) return fail('VALIDATION', 'Choose an experience level', 'experienceLevel');
+  if (!isFocusArea(input.focus)) return fail('VALIDATION', 'Choose what you want to focus on', 'focus');
+  if (input.mode !== 'guided' && input.mode !== 'independent') return fail('VALIDATION', 'Choose how you want to learn', 'mode');
+  if (!Number.isSafeInteger(input.emergencyFundTarget) || input.emergencyFundTarget < EMERGENCY_TARGET_MIN || input.emergencyFundTarget > EMERGENCY_TARGET_MAX) {
+    return fail('INVALID_AMOUNT', 'Enter a target between $500 and $100,000', 'emergencyFundTarget');
+  }
+  const goals = state.goals.map((g) => (g.id === EMERGENCY_GOAL_ID ? { ...g, target: input.emergencyFundTarget } : g));
+  const next: AppState = {
+    ...state,
+    goals,
+    profile: { ...state.profile, displayName: name, experienceLevel: input.experienceLevel, focus: input.focus, onboarding: { status: 'completed', at: now } },
+    settings: { ...state.settings, mode: input.mode },
+  };
+  return ok(appendAudit(next, now, 'onboarding.completed', `Setup completed: focus ${input.focus}, ${input.mode} mode, emergency-fund target ${input.emergencyFundTarget} cents`));
+}
+
+export function skipOnboarding(state: AppState, now: string): AppState {
+  if (state.profile.onboarding) return state;
+  return appendAudit({ ...state, profile: { ...state.profile, onboarding: { status: 'skipped', at: now } } }, now, 'onboarding.skipped', 'Setup skipped; defaults kept');
 }
 
 /** Creates a custom spending category, backed by its own ledger expense account. */
@@ -162,9 +231,37 @@ export function verifyOnLoad(state: AppState): { state: AppState; repaired: bool
 export function isPersistedState(value: unknown): value is AppState {
   if (!value || typeof value !== 'object') return false;
   const v = value as Partial<AppState>;
-  return v.schemaVersion === SCHEMA_VERSION && !!v.ledger && !!v.clock && isSimDate(v.clock.today) && !!v.budget && !!v.learning && !!v.settings && !!v.profile;
+  return v.schemaVersion === SCHEMA_VERSION && !!v.ledger && !!v.clock && isSimDate(v.clock.today) && !!v.budget
+    && !!v.learning && typeof v.learning.drafts === 'object' && v.learning.drafts !== null && !!v.settings && !!v.profile;
 }
 
 export function isFutureOrToday(date: SimDate, today: SimDate): boolean {
   return compareDates(date, today) >= 0;
+}
+
+// ----- Exercise drafts ----------------------------------------------------------
+
+/** Stores the learner's unsubmitted work. Unchanged content is a no-op so autosave does not rewrite storage. */
+export function saveExerciseDraft(state: AppState, exerciseId: string, input: DraftInput, now: string): Result<{ state: AppState; value: ExerciseDraft }> {
+  const built = buildDraft(exerciseId, input, now);
+  if (!built.ok) return built;
+  const existing = state.learning.drafts[exerciseId];
+  if (existing && sameDraftContent(existing, built.value)) return ok({ state, value: existing });
+  const drafts = { ...state.learning.drafts, [exerciseId]: built.value };
+  return ok({ state: { ...state, learning: { ...state.learning, drafts } }, value: built.value });
+}
+
+/** Removes a draft, e.g. when the learner starts over or submits. Returns the state unchanged if there is none. */
+export function removeExerciseDraft(state: AppState, exerciseId: string): AppState {
+  if (!state.learning.drafts[exerciseId]) return state;
+  const { [exerciseId]: _removed, ...drafts } = state.learning.drafts;
+  return { ...state, learning: { ...state.learning, drafts } };
+}
+
+/** Re-validates drafts in loaded data; drops (and audits) any that no longer apply. */
+export function sanitizeLoadedDrafts(state: AppState, now: string): { state: AppState; changed: boolean } {
+  const { drafts, dropped } = sanitizeDrafts(state.learning.drafts);
+  if (!dropped.length) return { state, changed: false };
+  const next = { ...state, learning: { ...state.learning, drafts } };
+  return { state: appendAudit(next, now, 'exercise.draft-dropped', `Saved draft for ${dropped.join(', ')} no longer matched the exercise and was removed`), changed: true };
 }

@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from './cn';
 import { Icon } from './Icon';
 
@@ -38,7 +38,7 @@ export function FieldShell({ label, hint, error, children, className, optional }
   );
 }
 
-type TextFieldProps = { label: string; hint?: ReactNode; error?: string; optional?: boolean; className?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
+type TextFieldProps = { label: string; hint?: ReactNode; error?: string; optional?: boolean; className?: string; ref?: Ref<HTMLInputElement> } & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
 
 export function TextField({ label, hint, error, optional, className, ...props }: TextFieldProps) {
   return (

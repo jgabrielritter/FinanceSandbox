@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-server
+dist-e2e-account
 coverage
 test-results
 playwright-report

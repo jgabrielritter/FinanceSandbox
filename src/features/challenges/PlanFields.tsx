@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { formatMoney, parseMoney, toDecimalString, type Cents } from '@/domain/core/money';
 import type { AllocationCategory } from '@/domain/learning/exercises/firstPaycheck';
+import { MAX_PLAN_LINE } from '@/domain/learning/exercises/validateSubmission';
 import { cn } from '@/ui/cn';
 
 /** Money input bound to a cents value; invalid text is reported, never coerced silently. */
@@ -18,6 +19,7 @@ export function CentsInput({ label, value, onChange, hint, className }: { label:
     setText(next);
     const parsed = parseMoney(next === '' ? '0' : next);
     if (parsed === null || parsed < 0) return setError('Enter an amount of $0.00 or more');
+    if (parsed > MAX_PLAN_LINE) return setError(`Enter an amount up to ${formatMoney(MAX_PLAN_LINE)}`);
     setError(undefined);
     onChange(parsed);
   };

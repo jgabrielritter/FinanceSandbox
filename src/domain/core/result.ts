@@ -18,7 +18,10 @@ export type DomainErrorCode =
   | 'INVALID_STATE'
   | 'INVALID_DATE'
   | 'INSUFFICIENT_HOLDINGS'
-  | 'NOT_FOUND';
+  | 'NOT_FOUND'
+  | 'UNREADABLE'
+  /** Code or content loaded on first use could not be fetched (for example, offline). */
+  | 'UNAVAILABLE';
 
 export interface DomainError {
   code: DomainErrorCode;

@@ -5,7 +5,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dist-server', 'coverage', 'playwright-report', 'test-results', 'dist-e2e-account', 'src-tauri/target', 'src-tauri/gen'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
@@ -41,5 +41,25 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // Domain and service code must also run on a server (docs/technical/BACKEND-DECISION.md):
+    // no browser globals. Storage goes through the StateRepository in src/data.
+    files: ['src/domain/**/*.ts', 'src/services/**/*.ts', 'src/data/repository.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location', 'history', 'indexedDB'].map((name) => ({
+          name,
+          message: 'Domain and service code must run on a server too. Pass browser capabilities in from src/app or src/data.',
+        })),
+      ],
+    },
+  },
+  {
+    // The API server runs on Node, not in a browser.
+    files: ['server/**/*.ts', 'vite.server.config.ts', 'vitest.server.config.ts'],
+    languageOptions: { globals: globals.node },
   },
 );

@@ -5,7 +5,13 @@ import type { LearningState } from '@/domain/learning/progress';
 import type { LedgerState } from '@/domain/ledger/types';
 import type { Cents } from '@/domain/core/money';
 
-export const SCHEMA_VERSION = 1;
+import type { FocusArea } from '@/domain/learning/focus';
+
+/**
+ * Version of the saved `AppState` shape. Bump it together with a new step in
+ * services/migrations whenever the shape or meaning of saved data changes.
+ */
+export const SCHEMA_VERSION = 2;
 
 export type LearningMode = 'guided' | 'independent';
 export type MotionPreference = 'system' | 'reduce' | 'full';
@@ -22,10 +28,19 @@ export interface Settings {
   confirmTransactions: boolean;
 }
 
+export interface OnboardingRecord {
+  status: 'completed' | 'skipped';
+  at: string;
+}
+
 export interface Profile {
   displayName: string;
   experienceLevel: ExperienceLevel;
   createdAt: string;
+  /** What the learner wants to work on first; reorders recommendations. */
+  focus?: FocusArea;
+  /** Absent until the learner finishes or skips first-run setup. */
+  onboarding?: OnboardingRecord;
 }
 
 /** A scenario rule that posts automatically as the simulation clock advances. */

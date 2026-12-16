@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { formatDate, isSimDate, compareDates } from '@/domain/core/dates';
-import { formatMoney, parseMoney } from '@/domain/core/money';
+import { formatMoney, parseMoney, toDecimalString } from '@/domain/core/money';
 import { PAYEES } from '@/domain/scenarios/profileSeed';
 import type { Account } from '@/domain/ledger/types';
 import { useApi, useAppState, useIdempotencyKey } from '@/app/SimulationProvider';
-import { selectAccruedInterest, selectBankingAccounts, selectSpendingCategories } from '@/services/selectors';
+import { selectAccruedInterest, selectBankingAccounts, selectCardSummary, selectSpendingCategories } from '@/services/selectors';
 import type { ApiResult, TransactionResult } from '@/services/simulationApi';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
@@ -71,6 +71,10 @@ export function TransactionFormDialog({ mode, defaultAccountId, onClose, onPoste
   const [reviewing, setReviewing] = useState(false);
   const [busy, setBusy] = useState(false);
   const accrued = useAppState((s) => (to && mode === 'loan_payment' ? selectAccruedInterest(s, to) : 0));
+  const card = useAppState((s) => (to && mode === 'card_payment' ? selectCardSummary(s, to) : null));
+  const cardAmounts: Array<[string, number]> = card
+    ? ([['Minimum due', card.minimumRemaining], ['Statement balance', card.statementRemaining], ['Current balance', card.balance]] as Array<[string, number]>).filter(([, v]) => v > 0)
+    : [];
 
   // Reset the form whenever the dialog opens for a (new) mode — adjusted during render, not in an effect.
   const [initializedFor, setInitializedFor] = useState<Props['mode']>(null);
@@ -230,6 +234,16 @@ export function TransactionFormDialog({ mode, defaultAccountId, onClose, onPoste
             <SelectField label={mode === 'deposit' ? 'Deposit into' : mode === 'transfer' ? 'To' : mode === 'card_payment' ? 'Credit card' : 'Loan'} value={to} onChange={(e) => setTo(e.target.value)} error={errors.to}>
               {accountOptions(mode === 'card_payment' ? cards : mode === 'loan_payment' ? loans : transferable)}
             </SelectField>
+          ) : null}
+          {mode === 'card_payment' && cardAmounts.length ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-muted">Fill in an amount from your latest statement, due {formatDate(card!.latest.due)}:</p>
+              <div className="flex flex-wrap gap-2">
+                {cardAmounts.map(([label, value]) => (
+                  <Button key={label} size="sm" variant="secondary" onClick={() => { setAmount(toDecimalString(value)); setErrors({}); }}>{label}: {formatMoney(value)}</Button>
+                ))}
+              </div>
+            </div>
           ) : null}
           {mode === 'bill' ? (
             <TextField type="date" label="Payment date" value={date} min={today} onChange={(e) => setDate(e.target.value)} error={errors.date} hint="Choose a future date to schedule it. Scheduled payments reduce your available balance until they post." />

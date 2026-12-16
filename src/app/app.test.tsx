@@ -99,6 +99,18 @@ describe('App (UI integration)', () => {
     expect(api.getState().learning.lessons['pf-gross-vs-net']?.checkCorrect).toBe(true);
   });
 
+  it('starts the next lesson’s knowledge check fresh', async () => {
+    const user = userEvent.setup();
+    await renderApp('/learn/lesson/pf-gross-vs-net');
+    await user.click(await screen.findByLabelText(/about \$4,359/i));
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(await screen.findByText('Correct')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /next lesson: building a monthly budget/i }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Building a monthly budget' })).toBeInTheDocument();
+    expect(screen.queryByText('Correct')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
+  });
+
   it('runs the first-paycheck challenge end to end and shows evaluated results', async () => {
     const user = userEvent.setup();
     const { api } = await renderApp('/challenges/first-paycheck');
@@ -138,7 +150,7 @@ describe('App (UI integration)', () => {
     await waitFor(() => expect(document.documentElement.dataset.motion).toBe('reduce'));
   });
 
-  it.each(['/', '/learn', '/learn/lesson/pf-monthly-budget', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/progress', '/settings', '/nowhere'])(
+  it.each(['/', '/learn', '/learn/lesson/pf-monthly-budget', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/progress', '/settings', '/nowhere'])(
     'has no detectable accessibility violations at %s',
     async (path) => {
       await renderApp(path);

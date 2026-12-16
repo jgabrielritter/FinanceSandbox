@@ -14,13 +14,17 @@ import { reconcile, type ReconciliationReport } from '@/domain/ledger/ledger';
 import { cancelPending, reverse, type CommandInput, type FinancialCommand } from '@/domain/ledger/processor';
 import type { LedgerTransaction, SourceContext } from '@/domain/ledger/types';
 import type { BudgetCategory, BudgetGroup } from '@/domain/budget/budget';
-import { getLesson } from '@/domain/learning/curriculum';
-import { evaluateFirstPaycheck } from '@/domain/learning/exercises/evaluateFirstPaycheck';
+import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, getLesson } from '@/domain/learning/curriculum';
+import { loadLessonContent } from '@/domain/learning/lessonContent';
 import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
-import { simulateFirstPaycheckMonth } from '@/domain/learning/exercises/simulateMonth';
-import type { ExerciseAttempt } from '@/domain/learning/progress';
-import type { StateRepository } from '@/data/repository';
-import type { AppState, Profile, Settings } from './appState';
+import { validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
+import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
+import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
+import type { CardPaydownAttempt, FirstPaycheckAttempt } from '@/domain/learning/progress';
+import type { BackupReason, StateRepository, StoredBackup } from '@/data/repository';
+import { migrate, MIGRATIONS, type MigrationStep } from './migrations';
+import { LOCAL_SYNC_STATE, type SyncState } from './sync/syncState';
+import { SCHEMA_VERSION, type AppState, type Profile, type Settings } from './appState';
 import {
   advanceClock,
   appendAudit,
@@ -31,16 +35,58 @@ import {
   setBudgetLine,
   setPlannedIncome,
   startBudgetPlan,
+  completeOnboarding,
+  skipOnboarding,
+  EMERGENCY_GOAL_ID,
+  type OnboardingInput,
   verifyOnLoad,
+  saveExerciseDraft,
+  removeExerciseDraft,
+  sanitizeLoadedDrafts,
   type ClockAdvanceSummary,
 } from './operations';
 
 export type ApiResult<T> = Result<T>;
 
+export type LoadErrorReason =
+  /** The saved ledger failed its integrity checks. */
+  | 'integrity'
+  /** The saved data comes from a newer release of the app; it is left untouched. */
+  | 'newer-version'
+  /** Upgrading the saved data failed; it is left untouched. */
+  | 'upgrade-failed'
+  /** Storage could not be read at all. */
+  | 'storage'
+  /** Signed in on a device with no copy yet, and the server could not be reached. */
+  | 'offline';
+
 export type LoadStatus =
   | { kind: 'loading' }
-  | { kind: 'ready'; restored: boolean; repaired: boolean; discardedUnreadable?: boolean }
-  | { kind: 'error'; message: string };
+  | {
+      kind: 'ready';
+      restored: boolean;
+      repaired: boolean;
+      /** Saved data could not be read; a fresh simulation started and the old data was kept as a backup. */
+      discardedUnreadable?: boolean;
+      /** Saved data was upgraded from an earlier schema version on this load. */
+      upgraded?: { from: number; to: number; notes: string[] };
+    }
+  | {
+      kind: 'error';
+      reason: LoadErrorReason;
+      message: string;
+      /** True when nothing can be shown until the learner chooses what to do (the saved data was not loaded). */
+      blocking: boolean;
+    };
+
+/** What the backup slot holds, without its content. */
+export interface BackupInfo {
+  savedAt: string;
+  reason: BackupReason;
+  fromVersion: number | null;
+  /** Size of the backed-up text in characters. */
+  size: number;
+}
 
 export interface TransactionResult {
   transaction: LedgerTransaction;
@@ -53,6 +99,8 @@ export interface SimulationApiOptions {
   repository: StateRepository;
   /** Injectable clock for deterministic tests. */
   now?: () => string;
+  /** Upgrade steps for saved data; tests inject failing steps. Defaults to the app's migrations. */
+  migrations?: readonly MigrationStep[];
 }
 
 export class SimulationApi {
@@ -60,13 +108,16 @@ export class SimulationApi {
   private listeners = new Set<Listener>();
   private readonly repository: StateRepository;
   private readonly now: () => string;
+  private readonly migrations: readonly MigrationStep[];
   private status: LoadStatus = { kind: 'loading' };
   private persistError: string | null = null;
+  private backup: BackupInfo | null = null;
   readonly ready: Promise<void>;
 
   constructor(options: SimulationApiOptions) {
     this.repository = options.repository;
     this.now = options.now ?? (() => new Date().toISOString());
+    this.migrations = options.migrations ?? MIGRATIONS;
     this.state = createInitialState(this.now());
     this.ready = this.load();
   }
@@ -76,6 +127,8 @@ export class SimulationApi {
   getState = (): AppState => this.state;
   getStatus = (): LoadStatus => this.status;
   getPersistError = (): string | null => this.persistError;
+  /** The kept copy of earlier saved data, if any (see `exportBackup`). */
+  getBackupInfo = (): BackupInfo | null => this.backup;
 
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener);
@@ -86,32 +139,114 @@ export class SimulationApi {
     return reconcile(this.state.ledger);
   }
 
+  // ----- Sync (none: this engine saves on the device only) ----------------
+
+  getSyncState = (): SyncState => LOCAL_SYNC_STATE;
+
+  /** Nothing to send: there is no server. */
+  async syncNow(): Promise<void> {}
+
+  /** There are no refused changes to dismiss. */
+  dismissRejected(_id?: string): void {}
+
   // ----- Lifecycle --------------------------------------------------------
 
   private async load(): Promise<void> {
     try {
-      const raw = await this.repository.load();
-      if (raw === null) {
+      this.backup = toBackupInfo(await this.repository.loadBackup());
+      const text = await this.repository.load();
+      if (text === null) {
         this.status = { kind: 'ready', restored: false, repaired: false };
         await this.persist();
-      } else if (isPersistedState(raw)) {
-        const verified = verifyOnLoad(raw);
-        if (!verified.ok) {
-          this.status = { kind: 'error', message: 'Saved simulation data failed integrity checks. You can export it for inspection or reset the simulation.' };
-          this.state = raw;
-        } else {
-          this.state = verified.state;
-          this.status = { kind: 'ready', restored: true, repaired: verified.repaired };
-        }
       } else {
-        this.status = { kind: 'ready', restored: false, repaired: false, discardedUnreadable: true };
-        this.state = appendAudit(this.state, this.now(), 'storage.unreadable', 'Saved data was missing or from an unsupported version; started a fresh simulation');
-        await this.persist();
+        await this.restore(text);
       }
     } catch (error) {
-      this.status = { kind: 'error', message: error instanceof Error ? error.message : 'Could not load saved data' };
+      this.status = { kind: 'error', reason: 'storage', blocking: false, message: error instanceof Error ? error.message : 'Could not load saved data' };
     }
     this.emit();
+  }
+
+  /**
+   * Reads saved data, upgrading it if it was saved by an earlier version.
+   * Saved data is only ever overwritten once a copy is in the backup slot,
+   * and never when it comes from a newer release or an upgrade failed.
+   */
+  private async restore(text: string): Promise<void> {
+    const now = this.now();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text) as unknown;
+    } catch {
+      parsed = undefined;
+    }
+    const outcome = migrate(parsed, { now }, this.migrations);
+    const fromVersion = outcome.kind === 'migrated' ? outcome.from : outcome.kind === 'failed' ? outcome.from : outcome.kind === 'newer' ? outcome.version : null;
+
+    if (outcome.kind === 'newer') {
+      await this.keepBackup(text, 'newer-version', fromVersion, now);
+      this.status = {
+        kind: 'error', reason: 'newer-version', blocking: true,
+        message: `Your saved simulation was created by a newer version of Finance Sandbox (data version ${outcome.version}; this version reads up to ${SCHEMA_VERSION}). It has not been changed. Reload to pick up the newer version, or download a copy before starting over.`,
+      };
+      return;
+    }
+    if (outcome.kind === 'failed') {
+      await this.keepBackup(text, 'upgrade-failed', fromVersion, now);
+      this.status = {
+        kind: 'error', reason: 'upgrade-failed', blocking: true,
+        message: `Your saved simulation (data version ${outcome.from}) could not be upgraded: ${outcome.message}. It has not been changed. Download a copy to keep it, or start a fresh simulation.`,
+      };
+      return;
+    }
+    const doc = outcome.kind === 'current' || outcome.kind === 'migrated' ? outcome.doc : null;
+    if (!doc || !isPersistedState(doc)) {
+      const kept = await this.keepBackup(text, 'unreadable', isPersistedDocumentVersion(parsed), now);
+      this.status = { kind: 'ready', restored: false, repaired: false, discardedUnreadable: true };
+      this.state = appendAudit(this.state, now, 'storage.unreadable', kept
+        ? 'Saved data could not be read; a copy was kept as a backup and a fresh simulation started'
+        : 'Saved data could not be read and no backup could be saved; a fresh simulation started');
+      await this.persist();
+      return;
+    }
+
+    let state: AppState = doc;
+    let upgraded: { from: number; to: number; notes: string[] } | undefined;
+    if (outcome.kind === 'migrated') {
+      const kept = await this.keepBackup(text, 'upgraded', outcome.from, now);
+      const notes = outcome.steps.flatMap((step) => step.notes);
+      upgraded = { from: outcome.from, to: SCHEMA_VERSION, notes };
+      state = appendAudit(state, now, 'storage.upgraded', [
+        `Saved data upgraded from version ${outcome.from} to ${SCHEMA_VERSION}${kept ? ' (the earlier data was kept as a backup)' : ' (no backup could be saved)'}`,
+        ...notes,
+      ].join('. '));
+    }
+
+    const verified = verifyOnLoad(state);
+    if (!verified.ok) {
+      // Nothing is saved, so the data in storage stays exactly as it was.
+      this.status = { kind: 'error', reason: 'integrity', blocking: false, message: 'Saved simulation data failed integrity checks. You can export it for inspection or reset the simulation.' };
+      this.state = state;
+      return;
+    }
+    const sanitized = sanitizeLoadedDrafts(verified.state, now);
+    this.state = sanitized.state;
+    this.status = upgraded
+      ? { kind: 'ready', restored: true, repaired: verified.repaired, upgraded }
+      : { kind: 'ready', restored: true, repaired: verified.repaired };
+    if (upgraded || sanitized.changed) await this.persist();
+  }
+
+  /** Copies saved text into the backup slot. Returns false (and keeps going) if storage refuses it. */
+  private async keepBackup(content: string, reason: BackupReason, fromVersion: number | null, now: string): Promise<boolean> {
+    const backup: StoredBackup = { savedAt: now, reason, fromVersion, content };
+    try {
+      await this.repository.saveBackup(backup);
+      this.backup = toBackupInfo(backup);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private emit(): void {
@@ -146,19 +281,18 @@ export class SimulationApi {
   // ----- Financial actions -------------------------------------------------
 
   private async financial(command: CommandInput, idempotencyKey: string, context: SourceContext = 'banking'): Promise<ApiResult<TransactionResult>> {
-    return this.run((state, now) => {
+    return this.run<TransactionResult>((state, now) => {
       const full = { ...command, idempotencyKey, source: { context } } as FinancialCommand;
       const posted = postCommand(state, full, now);
       if (!posted.ok) return posted;
-      let next = posted.value.state;
-      if (!posted.value.duplicate) {
-        const t = posted.value.transaction;
-        next = appendAudit(next, now, `transaction.${t.status}`, `${t.id} ${t.type}: ${t.description}`);
-        if (context === 'banking' && !next.learning.milestones['first-banking-transaction']) {
-          next = { ...next, learning: { ...next.learning, milestones: { ...next.learning.milestones, 'first-banking-transaction': now } } };
-        }
+      // A retry with the same key returns the original transaction and leaves the state as it was.
+      if (posted.value.duplicate) return ok({ state, value: { transaction: posted.value.transaction, duplicate: true } });
+      const t = posted.value.transaction;
+      let next = appendAudit(posted.value.state, now, `transaction.${t.status}`, `${t.id} ${t.type}: ${t.description}`);
+      if (context === 'banking' && !next.learning.milestones['first-banking-transaction']) {
+        next = { ...next, learning: { ...next.learning, milestones: { ...next.learning.milestones, 'first-banking-transaction': now } } };
       }
-      return ok({ state: next, value: { transaction: posted.value.transaction, duplicate: posted.value.duplicate } });
+      return ok({ state: next, value: { transaction: t, duplicate: false } });
     });
   }
 
@@ -267,11 +401,13 @@ export class SimulationApi {
     });
   }
 
-  answerLessonCheck(lessonId: string, optionId: string): Promise<ApiResult<{ correct: boolean; feedback: string }>> {
+  async answerLessonCheck(lessonId: string, optionId: string): Promise<ApiResult<{ correct: boolean; feedback: string }>> {
+    const loaded = await loadOnDemand(() => loadLessonContent(lessonId), 'The question could not be loaded.');
+    if (!loaded.ok) return loaded;
+    const content = loaded.value;
     return this.run((state, now) => {
-      const lesson = getLesson(lessonId);
-      const option = lesson?.check?.options.find((o) => o.id === optionId);
-      if (!lesson || !option) return fail('NOT_FOUND', 'Question not found');
+      const option = content?.check?.options.find((o) => o.id === optionId);
+      if (!option) return fail('NOT_FOUND', 'Question not found');
       const previous = state.learning.lessons[lessonId] ?? { status: 'in_progress' as const, startedAt: now };
       // Keep the first answer as evidence; later answers are practice.
       const progress = previous.checkAnswer ? previous : { ...previous, checkAnswer: optionId, checkCorrect: option.correct };
@@ -297,22 +433,78 @@ export class SimulationApi {
   }
 
   /** Simulates the month in fresh challenge accounts, evaluates it and records the attempt. */
-  submitFirstPaycheck(submission: FirstPaycheckSubmission, startedAt: string): Promise<ApiResult<ExerciseAttempt>> {
+  async submitFirstPaycheck(submission: FirstPaycheckSubmission, startedAt: string): Promise<ApiResult<FirstPaycheckAttempt>> {
+    // Loaded on first use so the simulation and scoring code stays out of the main bundle.
+    const loaded = await loadOnDemand(() => Promise.all([
+      import('@/domain/learning/exercises/simulateMonth'),
+      import('@/domain/learning/exercises/evaluateFirstPaycheck'),
+    ]), 'The challenge could not be scored.');
+    if (!loaded.ok) return loaded;
+    const [{ simulateFirstPaycheckMonth }, { evaluateFirstPaycheck }] = loaded.value;
     return this.run((state, now) => {
       const attempts = state.learning.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK.id);
       const number = attempts.length + 1;
       const id = `attempt-${FIRST_PAYCHECK.id}-${number}`;
       const challengeId = `ch-${number}-${FIRST_PAYCHECK.id}`;
+      const valid = validateFirstPaycheckSubmission(submission);
+      if (!valid.ok) return valid;
+      submission = valid.value;
       const simulated = simulateFirstPaycheckMonth(state.ledger, submission, { challengeId, recordedAt: now });
       if (!simulated.ok) return simulated;
       const evaluation = evaluateFirstPaycheck(submission, simulated.value.outcome);
-      const attempt: ExerciseAttempt = {
-        id, exerciseId: FIRST_PAYCHECK.id, exerciseVersion: FIRST_PAYCHECK.version, number, challengeId, startedAt, submittedAt: now,
+      const attempt: FirstPaycheckAttempt = {
+        id, exerciseId: FIRST_PAYCHECK_EXERCISE_ID, exerciseVersion: FIRST_PAYCHECK.version, number, challengeId, startedAt, submittedAt: now,
         submission, evaluation, outcome: simulated.value.outcome,
       };
-      let next: AppState = { ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } };
+      // The submitted plan replaces the draft in the same change, so a reload never shows a stale draft.
+      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, FIRST_PAYCHECK.id);
       next = appendAudit(next, now, 'exercise.submitted', `${FIRST_PAYCHECK.title} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
       return ok({ state: next, value: attempt });
+    });
+  }
+
+  /** Runs three statement cycles in fresh challenge accounts, evaluates them and records the attempt. */
+  async submitCardPaydown(submission: CardPaydownSubmission, startedAt: string): Promise<ApiResult<CardPaydownAttempt>> {
+    // Loaded on first use so the simulation and scoring code stays out of the main bundle.
+    const loaded = await loadOnDemand(() => Promise.all([
+      import('@/domain/learning/exercises/simulateCardPaydown'),
+      import('@/domain/learning/exercises/evaluateCardPaydown'),
+    ]), 'The challenge could not be scored.');
+    if (!loaded.ok) return loaded;
+    const [{ simulateCardPaydown }, { evaluateCardPaydown }] = loaded.value;
+    return this.run((state, now) => {
+      const number = state.learning.attempts.filter((a) => a.exerciseId === CARD_PAYDOWN.id).length + 1;
+      const id = `attempt-${CARD_PAYDOWN.id}-${number}`;
+      const challengeId = `ch-${number}-${CARD_PAYDOWN.id}`;
+      const valid = validateCardPaydownSubmission(submission);
+      if (!valid.ok) return valid;
+      const simulated = simulateCardPaydown(state.ledger, valid.value, { challengeId, recordedAt: now });
+      if (!simulated.ok) return simulated;
+      const evaluation = evaluateCardPaydown(valid.value, simulated.value.outcome);
+      const attempt: CardPaydownAttempt = {
+        id, exerciseId: CARD_PAYDOWN_EXERCISE_ID, exerciseVersion: CARD_PAYDOWN.version, number, challengeId, startedAt, submittedAt: now,
+        submission: valid.value, evaluation, outcome: simulated.value.outcome,
+      };
+      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, CARD_PAYDOWN.id);
+      next = appendAudit(next, now, 'exercise.submitted', `${CARD_PAYDOWN.title} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
+      return ok({ state: next, value: attempt });
+    });
+  }
+
+  /**
+   * Saves unsubmitted exercise work (the plan and the learner's place in the
+   * exercise). Validated like a submission; never posts to the ledger and is
+   * not audited, because it changes nothing financial.
+   */
+  saveExerciseDraft(exerciseId: string, input: DraftInput): Promise<ApiResult<ExerciseDraft>> {
+    return this.run((state, now) => saveExerciseDraft(state, exerciseId, input, now));
+  }
+
+  /** Deletes a saved draft when the learner chooses to start over. No-op if there is none. */
+  discardExerciseDraft(exerciseId: string): Promise<ApiResult<void>> {
+    return this.run((state, now) => {
+      const next = removeExerciseDraft(state, exerciseId);
+      return ok({ state: next === state ? state : appendAudit(next, now, 'exercise.draft-discarded', `Unsubmitted plan for ${exerciseId} discarded`), value: undefined });
     });
   }
 
@@ -323,6 +515,19 @@ export class SimulationApi {
       const settings = { ...state.settings, ...patch };
       return ok({ state: { ...state, settings }, value: settings });
     });
+  }
+
+  /** First-run setup: profile, focus, learning mode and emergency-fund target, applied together. */
+  completeOnboarding(input: OnboardingInput): Promise<ApiResult<void>> {
+    return this.run((state, now) => {
+      const result = completeOnboarding(state, input, now);
+      return result.ok ? ok({ state: result.value, value: undefined }) : result;
+    });
+  }
+
+  /** Marks setup as skipped so the learner is not redirected again; defaults are kept. */
+  skipOnboarding(): Promise<ApiResult<void>> {
+    return this.run((state, now) => ok({ state: skipOnboarding(state, now), value: undefined }));
   }
 
   updateProfile(patch: Partial<Pick<Profile, 'displayName' | 'experienceLevel'>>): Promise<ApiResult<Profile>> {
@@ -346,18 +551,72 @@ export class SimulationApi {
     }, null, 2);
   }
 
+  /** The kept copy of earlier saved data, exactly as it was stored. */
+  async exportBackup(): Promise<StoredBackup | null> {
+    await this.ready;
+    return this.repository.loadBackup();
+  }
+
+  /** Deletes the kept copy of earlier saved data. */
+  async deleteBackup(): Promise<ApiResult<void>> {
+    await this.ready;
+    try {
+      await this.repository.clearBackup();
+    } catch (error) {
+      return fail('INVALID_STATE', error instanceof Error ? error.message : 'Could not delete the backup');
+    }
+    this.backup = null;
+    this.emit();
+    return ok(undefined);
+  }
+
   /** Starts a fresh simulation. Settings and profile preferences are kept unless `everything` is true. */
   async resetSimulation(options: { everything?: boolean } = {}): Promise<ApiResult<void>> {
     const now = this.now();
     const fresh = createInitialState(now);
-    const next = options.everything ? fresh : { ...fresh, settings: this.state.settings, profile: { ...fresh.profile, displayName: this.state.profile.displayName, experienceLevel: this.state.profile.experienceLevel } };
-    if (options.everything) await this.repository.clear();
+    // A plain reset keeps who the learner is (name, setup choices, settings) and replaces the simulated money.
+    const keptTarget = this.state.goals.find((g) => g.id === EMERGENCY_GOAL_ID)?.target;
+    const next = options.everything
+      ? fresh
+      : {
+          ...fresh,
+          settings: this.state.settings,
+          goals: fresh.goals.map((g) => (g.id === EMERGENCY_GOAL_ID && keptTarget ? { ...g, target: keptTarget } : g)),
+          profile: { ...fresh.profile, displayName: this.state.profile.displayName, experienceLevel: this.state.profile.experienceLevel, focus: this.state.profile.focus, onboarding: this.state.profile.onboarding },
+        };
+    if (options.everything) {
+      await this.repository.clear();
+      await this.repository.clearBackup();
+      this.backup = null;
+    }
     this.status = { kind: 'ready', restored: false, repaired: false };
     await this.commit(appendAudit(next, now, 'simulation.reset', options.everything ? 'All local data deleted and simulation restarted' : 'Simulation reset to fictional seed data'));
     return ok(undefined);
   }
 }
 
+function toBackupInfo(backup: StoredBackup | null): BackupInfo | null {
+  return backup ? { savedAt: backup.savedAt, reason: backup.reason, fromVersion: backup.fromVersion, size: backup.content.length } : null;
+}
+
+function isPersistedDocumentVersion(value: unknown): number | null {
+  const version = typeof value === 'object' && value !== null ? (value as { schemaVersion?: unknown }).schemaVersion : undefined;
+  return typeof version === 'number' && Number.isSafeInteger(version) ? version : null;
+}
+
 export function errorMessage(error: DomainError): string {
   return error.message;
+}
+
+/**
+ * Awaits code or content that is fetched on first use. A failed fetch (offline,
+ * or a chunk removed by a newer release) becomes an UNAVAILABLE result the page
+ * can show, instead of an unhandled rejection; nothing in the simulation changes.
+ */
+async function loadOnDemand<T>(load: () => Promise<T>, what: string): Promise<Result<T>> {
+  try {
+    return ok(await load());
+  } catch {
+    return fail('UNAVAILABLE', `${what} Check your connection and reload the page.`);
+  }
 }

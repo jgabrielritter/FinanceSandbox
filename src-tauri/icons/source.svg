@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The app's mark on the macOS icon grid: an 824-pixel tile centred on a 1024 canvas. iOS fills the margin with the same blue, see docs/technical/APP-SHELL.md. -->
+  <g transform="translate(100 100) scale(25.75)">
+    <rect width="32" height="32" rx="7.2" fill="#1b4f72"/>
+    <path d="M8 21.5c2.5 2 9.5 2.4 12.5.2 2.7-2-0.6-4.8-5-5.4s-7-3.2-4.3-5.2 9-1.6 11 .4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>
