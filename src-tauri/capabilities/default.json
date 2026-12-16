@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The app's window may use only the shell's own commands: its file store, the session in the OS credential store, and the platform name. No file system, shell or network plugins.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-store-read",
+    "allow-store-write",
+    "allow-store-remove",
+    "allow-session-read",
+    "allow-session-write",
+    "allow-session-clear",
+    "allow-device-platform"
+  ]
+}

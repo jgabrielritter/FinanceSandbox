@@ -141,7 +141,7 @@ Postgres 16. Migrations are plain SQL files applied in name order by `server/src
 
 The document inside `learner_documents.state` is exactly §§1–7: the same shape, the same `schemaVersion` and the same upgrades. An upgrade runs when a document is next read, after a server release raises `SCHEMA_VERSION`, and the earlier copy goes to `document_backups`.
 
-**The device's copy for a signed-in learner** (`src/services/sync/syncedSimulation.ts`). One JSON value per account, under the localStorage key `finance-sandbox:sync:v1:<userId>` until the shell's file store replaces it. It is kept apart from the guest key, so signing in never overwrites guest progress.
+**The device's copy for a signed-in learner** (`src/services/sync/syncedSimulation.ts`). One JSON value per account: in the installed app the file `sync-<userId>.json` in the app's data folder, in a browser the localStorage key `finance-sandbox:sync:v1:<userId>`. It is kept apart from the guest key, so signing in never overwrites guest progress.
 
 | Field | Holds |
 |---|---|
@@ -154,7 +154,7 @@ The document inside `learner_documents.state` is exactly §§1–7: the same sha
 | `rejected` | The latest 20 changes the server refused: `{id, name, code, message, at}` |
 | `lastSyncedAt` | When a reply last arrived |
 
-The session sits beside it under `finance-sandbox:session:v1`: `{format: 1, token, userId, email}`. The app shell will move it to the OS keychain. Signing out or deleting the account removes the session and the account's copy, leaving the guest simulation.
+The session is `{format: 1, token, userId, email}`: in the installed app one item in the OS keychain, in a browser the localStorage key `finance-sandbox:session:v1`. The guest simulation and its backup are the files `state.json` and `state-backup.json` in the app, and `finance-sandbox:state:v1` and `finance-sandbox:state:backup` in a browser ([APP-SHELL.md](APP-SHELL.md)). Signing out or deleting the account removes the session and the account's copy, leaving the guest simulation.
 
 The preview the learner sees is never saved. It is rebuilt from `state` plus `outbox` on start-up and after each reply, so the device has one source of truth: the server's document and the changes not yet sent.
 

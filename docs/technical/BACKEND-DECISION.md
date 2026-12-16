@@ -167,18 +167,16 @@ Not done yet:
 
 Alternative: Capacitor for iOS and iPadOS, plus Electron for desktop. That means two shells to maintain, and Electron bundles its own Chromium in every installer.
 
-**The shell is not set up in this change.**
-- Setting it up needs the Rust toolchain.
+**Set up 2026-12-16** in `src-tauri/`; see [APP-SHELL.md](APP-SHELL.md). It is built and tested on Linux, and the workflow in `.github/workflows/app-shell.yml` builds it on macOS and Windows when started by hand. Still to do:
 - iOS builds need Xcode on a Mac, and an Apple Developer account to ship.
 - Windows installers need a code-signing certificate.
-- None of these can be verified from this environment.
 
 What the shell decision means for the code:
 - **No website.** The Vite build becomes the shell's front end. Development still uses the browser (`npm run dev`).
 - **WebKit testing.** iPhone, iPad and Mac all render with WebKit, so add a Playwright WebKit project next to Chromium.
-- **Durable device storage.** A web view's localStorage is not designed to be an app's durable store. Guest data should move to a `StateRepository` over the shell's file storage. The interface already exists; only a new implementation is needed.
-- **Tokens in the keychain.** Session tokens go in the OS keychain, through a shell plugin, never in localStorage.
-- **CORS.** Requests from the web view carry the shell's origin. `ALLOWED_ORIGINS` must list it: for Tauri 2, `tauri://localhost` on Apple platforms and `http://tauri.localhost` on Windows. Confirm these when setting up the shell. The server refuses any other browser origin.
+- **Durable device storage.** A web view's localStorage is not designed to be an app's durable store. In the shell, the guest simulation, its backup and each account's synced copy are files, written whole or not at all (`ShellRepository`, `ShellSyncStore`).
+- **Tokens in the keychain.** In the shell, the session is in the OS keychain (Keychain, Credential Manager), never in the web view's storage (`KeychainSessionStore`). Seven small app commands do this; no shell plugin was needed.
+- **CORS.** Requests from the web view carry the shell's origin. `ALLOWED_ORIGINS` must list it: for Tauri 2, `tauri://localhost` on Apple platforms and `http://tauri.localhost` on Windows. The shell's end-to-end test confirms `tauri://localhost` on Linux, which uses the same scheme as Apple platforms; confirm `http://tauri.localhost` on a Windows machine. The server refuses any other browser origin.
 
 App Store rules that shaped the server:
 - **5.1.1(v), account deletion.** Apps with sign-up must let people delete their account in the app. `DELETE /v1/account` removes the account and everything tied to it.
@@ -226,15 +224,16 @@ Done:
   - the account and sync state in the navigation;
   - notices for an ended session and for refused changes;
 - 48 integration tests against a real Postgres, 10 of them driving the real client and account code;
-- a browser suite against the real server (`npm run test:e2e:account`).
+- a browser suite against the real server (`npm run test:e2e:account`);
+- **the Tauri 2 shell** ([APP-SHELL.md](APP-SHELL.md)):
+  - simulations in files written whole or not at all, the session in the OS keychain, the real platform at sign-in;
+  - a Content Security Policy that allows only the build's server, and seven commands with no plugins;
+  - Rust unit tests, and an end-to-end test of the built app on Linux against the real server (`npm run test:e2e:app`);
+  - a hand-started workflow that builds and tests it on macOS and Windows.
 
 Next, each step shippable on its own:
-1. **Tauri 2 shell.** On a Mac with Xcode. Also needs:
-   - Playwright WebKit;
-   - the session token in the keychain;
-   - file-backed storage for guests and for the synced copy;
-   - the real device platform sent at sign-in.
+1. **The shell on Apple devices and Windows.** On a Mac with Xcode: `tauri ios init`, a run on an iPhone and an iPad, Playwright WebKit, and signing. Confirm the bundle identifier before the first release (APP-SHELL.md, "Not done yet").
 2. **Email provider and hosting.** Choose them after a cost review. Set up TLS and `TRUST_PROXY` behind the host's proxy.
 3. **Privacy policy, retention and audience.** This includes the command-log retention rule. The sign-in page says accounts are for people aged 13 and over, following the working assumption in §0; change that line when the audience is decided.
 
-Open decisions for the product owner: audience (§9), email provider, hosting, retention periods, and whether to offer Sign in with Apple and Google.
+Open decisions for the product owner: audience (§9), email provider, hosting, retention periods, whether to offer Sign in with Apple and Google, the bundle identifier, and signing certificates (Apple Developer Program, Windows code signing).

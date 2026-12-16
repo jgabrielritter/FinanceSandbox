@@ -7,12 +7,15 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium select-none transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium select-none transition-[background-color,border-color,color] duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap';
+// Pressed buttons change colour only (the `active:` classes; touch screens have no hover). A pressed effect that
+// puts the button on its own compositing layer, such as shrinking it or a filter, made WebKit (the app's web
+// view on Apple platforms and Linux) lose clicks: the release landed on the page behind the button.
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-primary-hover',
-  secondary: 'border border-rule-strong bg-surface text-ink hover:border-primary hover:text-primary',
-  ghost: 'text-primary hover:bg-primary-soft',
-  danger: 'border border-negative text-negative bg-surface hover:bg-negative-soft',
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-hover',
+  secondary: 'border border-rule-strong bg-surface text-ink hover:border-primary hover:text-primary active:bg-primary-soft',
+  ghost: 'text-primary hover:bg-primary-soft active:bg-primary-soft',
+  danger: 'border border-negative text-negative bg-surface hover:bg-negative-soft active:bg-negative-soft',
 };
 const sizes: Record<Size, string> = {
   sm: 'min-h-9 px-3 text-sm',

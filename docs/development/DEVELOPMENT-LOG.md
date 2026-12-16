@@ -1,5 +1,50 @@
 # Development Log
 
+## 2026-12-16 — The Tauri 2 app shell
+
+### Scope
+
+Roadmap item 1: the native shell that turns the Vite build into installed apps (BACKEND-DECISION.md §8), with the shell's side of accounts: the session in the OS keychain, simulations in files, and the real platform at sign-in. Full guide: [APP-SHELL.md](../technical/APP-SHELL.md).
+
+### Work completed
+
+1. **`src-tauri/`** (Tauri 2.13, Rust):
+   - `store.rs`: one JSON file per document in the app's data folder, written to a temporary file, flushed and renamed, so a save is whole or absent. Names are checked (no way out of the folder) and documents over 16 MB are refused.
+   - `session.rs`: the session in Keychain (macOS, iOS) or Credential Manager (Windows) through `keyring` 3. The first session call of an install removes a session left by an earlier install, because iOS keeps keychain items after an app is deleted. Linux development builds use a file only its owner can read.
+   - `lib.rs`: seven commands and nothing else. The capability grants only those; there are no plugins.
+   - `tauri.conf.json`: a Content Security Policy with no inline code and no other hosts, `freezePrototype`, minimum iOS 16.4 and macOS 13.3 (Tailwind CSS v4 needs WebKit 16.4), and icons generated from `icons/source.svg`.
+2. **The app's side** (`src/data/shellStores.ts`, `src/data/tauriBridge.ts`):
+   - `ShellRepository`, `ShellSyncStore` and `KeychainSessionStore` implement the existing interfaces.
+   - `ShellFiles` queues each file's calls, so saves land in the order they were made.
+   - `devicePlatform` tells iPad from iPhone by screen size.
+   - `deviceStores()` picks the shell's stores inside the app and localStorage in a browser. The bridge loads only inside the app (0.5 kB), which the bundle check enforces.
+3. **`tooling/tauri.mjs`** (`npm run app:dev`, `app:build`): adds the build's `VITE_API_URL` origin to the policy, refusing plain http other than this computer.
+4. **Account changes for a keychain that can refuse**:
+   - Sign-in saves the session before anything else, so a refusal uploads nothing and leaves the learner a guest.
+   - Sign-out always completes on the device.
+   - A fresh sign-in removes a synced copy left by a sign-out that could not finish.
+5. **Tests**:
+   - 11 Rust unit tests (`npm run test:app`).
+   - 11 app tests for the shell stores, and 2 more in the account controller.
+   - `npm run test:e2e:app`: the built app in its real window on Linux, driven through tauri-driver with a small WebDriver client of our own, against the real server and a throwaway database.
+6. **`.github/workflows/app-shell.yml`**: builds and unit-tests the shell on macOS and Windows and uploads unsigned, guest-only installers. It runs only when started by hand.
+7. **Docs**: APP-SHELL.md (new), README, TECHNICAL-ARCHITECTURE, BACKEND-DECISION §8 and §11, DATA-MODEL, TESTING-STRATEGY, the roadmap, and KNOWN-ISSUES. Resolved #28 and #29; #26 partly resolved; new #31 to #33.
+
+### Problems found
+
+- **Buttons lost clicks in WebKit.** The end-to-end test stalled on the guest-progress choice: Continue did nothing. Logging the events showed the press landing on the button and the release on the page behind it. The cause was the pressed state: shrinking the button (and, when tried, a filter) puts it on its own compositing layer, and WebKit then missed it on release. Chromium never showed this, so every Playwright test had passed. Pressed buttons now change colour only (`src/ui/Button.tsx`). Confirm on Safari and an iPhone.
+- **A removed session came back on Linux.** The startup hook and the commands saw different kernel keyrings, and the persistent keyring kept a key the app had removed. The first-install check moved into the session commands, and Linux development builds now keep the session in a private file. Linux is not a release platform.
+- **The keychain can refuse**, unlike localStorage. Without the account changes above, a refused save after an upload would have left the simulation in the account and the learner signed out.
+
+### Verification
+
+- `npm run check`: typecheck, lint, 32 files and 323 tests, build. Up-front JavaScript is 160.6 kB gzip (budget 170).
+- `npm run test:app`: 11 Rust tests. `cargo clippy --all-targets`: no warnings.
+- `cargo check` for `x86_64-pc-windows-msvc` and `aarch64-apple-darwin` passes, so the keychain code compiles for Windows and macOS. iOS needs Xcode (`xcrun`).
+- `npm run test:e2e:app`: passes on Linux (WebKitGTK).
+- `npm run test:server` (48), `npm run test:e2e` (54) and `npm run test:e2e:account` (4).
+- Mutation checks: skipping the session save before an upload fails the refused-keychain test, and skipping the clear on a fresh sign-in fails the refused-sign-out test.
+
 ## 2026-12-15 — Sign-in and account screens
 
 ### Scope

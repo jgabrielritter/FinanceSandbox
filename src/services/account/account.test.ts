@@ -183,6 +183,52 @@ describe('Account', () => {
     expect(restarted.getSnapshot().state.kind).toBe('guest');
   });
 
+  it('uploads nothing when the device will not keep the session, and the learner stays a guest with their simulation', async () => {
+    const server = new FakeAccountServer();
+    const d = device(server);
+    const account = d.start();
+    await account.ready;
+    const guest = account.getSnapshot().client;
+    await guestTransfer(account);
+    expect(await signIn(account, server)).toEqual({ ok: true, value: { next: 'choose' } });
+
+    d.sessions.save = async () => { throw new Error('User canceled the operation.'); };
+    const result = await account.chooseGuestProgress('upload');
+    expect(result).toMatchObject({ ok: false, code: 'DEVICE_STORAGE', retry: true });
+    expect(server.serverFor(EMAIL).version).toBe(1); // nothing was imported
+    expect(account.getSnapshot()).toMatchObject({ state: { kind: 'guest' }, client: guest });
+    expect(hasLearnerProgress(guest.getState())).toBe(true);
+    expect(await account.chooseGuestProgress('upload')).toMatchObject({ ok: false, code: 'INVALID_STATE' });
+    await vi.waitFor(() => expect(server.sessions.size).toBe(0));
+  });
+
+  it('signs out on the device even when its stores refuse, and a fresh sign-in starts from the server', async () => {
+    const server = new FakeAccountServer();
+    const d = device(server);
+    const account = d.start();
+    await account.ready;
+    await signIn(account, server);
+    const { userId } = account.getSnapshot().state as { userId: string };
+    server.online = false;
+    await guestTransfer(account); // queued, never sent
+    const store = d.stores.get(userId)!;
+    const clear = store.clear.bind(store);
+    store.clear = async () => { throw new Error('The disk is not available.'); };
+    d.sessions.clear = async () => { throw new Error('The keychain is locked.'); };
+
+    await account.signOut();
+    expect(account.getSnapshot().state.kind).toBe('guest');
+    expect(store.text).not.toBeNull(); // left behind by the failed clear
+
+    store.clear = clear;
+    server.online = true;
+    expect(await signIn(account, server)).toEqual({ ok: true, value: { next: 'done' } });
+    const client = account.getSnapshot().client;
+    expect(client.getSyncState().queued).toBe(0); // the change the learner discarded is not sent
+    await client.syncNow();
+    expect(server.serverFor(EMAIL).version).toBe(1);
+  });
+
   it('after the session ends, signing in as the same account keeps and sends the queued changes', async () => {
     const server = new FakeAccountServer();
     const account = device(server).start();

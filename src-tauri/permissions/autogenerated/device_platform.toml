@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-device-platform"
+description = "Enables the device_platform command without any pre-configured scope."
+commands.allow = ["device_platform"]
+
+[[permission]]
+identifier = "deny-device-platform"
+description = "Denies the device_platform command without any pre-configured scope."
+commands.deny = ["device_platform"]

@@ -4,7 +4,7 @@ A financial education and simulation platform. Learners study short lessons, the
 
 This repository contains Phase 1 (foundation) and the Personal Finance MVP from Phase 2. Product documents are in `docs/finance-sandbox/` and remain the source of truth.
 
-Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI will run inside a native shell, and accounts and sync come from our own server (`server/`, Node and Postgres). Learners can use the app as a guest, saving on the device, or sign in with an emailed code. Signing in saves their simulation to their account and syncs it across devices, with changes made offline sent later. Accounts are on when the app is built with a server address (`VITE_API_URL`). See [the backend decision](docs/technical/BACKEND-DECISION.md).
+Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI runs inside a native shell (Tauri 2, `src-tauri/`), and accounts and sync come from our own server (`server/`, Node and Postgres). Learners can use the app as a guest, saving on the device, or sign in with an emailed code. Signing in saves their simulation to their account and syncs it across devices, with changes made offline sent later. Accounts are on when the app is built with a server address (`VITE_API_URL`). See [the backend decision](docs/technical/BACKEND-DECISION.md).
 
 ## What works today
 
@@ -24,6 +24,7 @@ Planned divisions (Investing, Trading, Real Estate, Corporate Finance, Credit & 
 
 - Node.js 22 (see `.nvmrc`) and npm.
 - PostgreSQL 16, only for the API server and its tests.
+- Rust (stable) and the platform's build tools, only for the app shell (see [the app shell](docs/technical/APP-SHELL.md)).
 
 ## Local development
 
@@ -59,7 +60,35 @@ The unit suite includes property-based tests (fast-check) for the ledger, money,
 npm run build
 ```
 
-The output in `dist/` is the app's front end. It will be packaged by the native shell (not set up yet: docs/technical/BACKEND-DECISION.md §8), not deployed as a website. Until then, `npm run preview` serves it in a browser.
+The output in `dist/` is the app's front end. The native shell packages it; it is not deployed as a website. `npm run preview` serves it in a browser.
+
+## App shell
+
+The installed app is the same front end in a Tauri 2 window, which keeps the simulation in files and the session in the OS keychain ([the app shell](docs/technical/APP-SHELL.md)). Open it on the dev server:
+
+```bash
+npm run app:dev
+```
+
+Build the app and its installer for this computer (`src-tauri/target/release/bundle/`):
+
+```bash
+npm run app:build
+```
+
+Both read `VITE_API_URL` and allow the app to connect to that server only. The shell's own tests:
+
+```bash
+npm run test:app
+```
+
+On Linux with Xvfb, tauri-driver and WebKitWebDriver, the built app can be driven against the real server:
+
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres npm run test:e2e:app
+```
+
+The **App shell** workflow in GitHub Actions builds and tests it on macOS and Windows when started by hand. iPhone and iPad builds need a Mac with Xcode, and are not set up yet.
 
 ## API server
 
@@ -110,10 +139,10 @@ The server reads:
 | `DATABASE_URL` | yes | Postgres connection string |
 | `AUTH_CODE_SECRET` | yes | At least 32 characters; key for hashing sign-in codes. Changing it invalidates codes in flight. |
 | `PORT`, `HOST` | no | Default `8787` and `127.0.0.1` |
-| `ALLOWED_ORIGINS` | no | Comma-separated app web-view origins allowed to call the API (for example `tauri://localhost,http://tauri.localhost`) |
+| `ALLOWED_ORIGINS` | no | Comma-separated app web-view origins allowed to call the API: `tauri://localhost` (Mac, iPhone, iPad) and `http://tauri.localhost` (Windows) for the installed app, `http://localhost:5173` for development |
 | `TRUST_PROXY` | no | `true` only behind a proxy you run, to take the client address from `X-Forwarded-For` for rate limits |
 | `SESSION_TTL_DAYS` | no | Days a session lasts without use. Default `90`. |
-| `MAILER` | no | Only `log` exists, and it is refused when `NODE_ENV=production` | Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. Guest state is stored in the browser's localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either. A signed-in learner's session and synced copy are under `finance-sandbox:session:v1` and `finance-sandbox:sync:v1:<user id>`; signing out removes both.
+| `MAILER` | no | Only `log` exists, and it is refused when `NODE_ENV=production` | Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. In the installed app, guest state, its backup and each account's synced copy are files in the app's data folder, and the session is in the OS keychain (see [the app shell](docs/technical/APP-SHELL.md)). In a browser, guest state is stored in localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either. A signed-in learner's session and synced copy are under `finance-sandbox:session:v1` and `finance-sandbox:sync:v1:<user id>`; signing out removes both.
 
 ## Project structure
 
@@ -123,16 +152,17 @@ src/services   AppState, operations, SimulationApi (the backend boundary), selec
 src/data       Storage repositories
 src/ui         Design-system components and charts
 src/features   Pages
-src/app        Shell, routing, providers
+src/app        App frame, routing, providers
 server         API server (Node, Postgres): migrations, source, integration tests
-e2e            Playwright tests
-tooling        Build checks (bundle budget)
+src-tauri      The installed app's native shell (Tauri 2, Rust): file store, keychain, configuration, icons
+e2e            Playwright tests, and the installed-app test (e2e/app)
+tooling        Build checks (bundle budget), the Tauri wrapper that sets the server address
 docs           Product documents, technical specifications, development notes
 ```
 
 ## Documentation
 
-- Technical: [architecture](docs/technical/TECHNICAL-ARCHITECTURE.md), [data model](docs/technical/DATA-MODEL.md), [simulation engine](docs/technical/SIMULATION-ENGINE.md), [ledger](docs/technical/LEDGER-SPECIFICATION.md), [API](docs/technical/API-SPECIFICATION.md), [testing](docs/technical/TESTING-STRATEGY.md), [design system](docs/technical/DESIGN-SYSTEM.md), [backend and app release decision](docs/technical/BACKEND-DECISION.md)
+- Technical: [architecture](docs/technical/TECHNICAL-ARCHITECTURE.md), [data model](docs/technical/DATA-MODEL.md), [simulation engine](docs/technical/SIMULATION-ENGINE.md), [ledger](docs/technical/LEDGER-SPECIFICATION.md), [API](docs/technical/API-SPECIFICATION.md), [testing](docs/technical/TESTING-STRATEGY.md), [design system](docs/technical/DESIGN-SYSTEM.md), [backend and app release decision](docs/technical/BACKEND-DECISION.md), [app shell](docs/technical/APP-SHELL.md)
 - Development: [roadmap](docs/development/IMPLEMENTATION-ROADMAP.md), [log](docs/development/DEVELOPMENT-LOG.md), [known issues](docs/development/KNOWN-ISSUES.md), [MVP acceptance criteria](docs/development/MVP-ACCEPTANCE-CRITERIA.md)
 
 ## Disclaimer

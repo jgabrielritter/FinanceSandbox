@@ -19,6 +19,9 @@ export default defineConfig({
         // Only signed-in learners need the sync engine; only someone signing in needs the page.
         /[\\/]src[\\/]services[\\/]sync[\\/]syncedSimulation\.ts$/,
         /[\\/]src[\\/]features[\\/]account[\\/]/,
+        // The installed app's IPC bridge: a browser never loads it.
+        /[\\/]src[\\/]data[\\/]tauriBridge\.ts$/,
+        /[\\/]node_modules[\\/]@tauri-apps[\\/]/,
       ],
     }),
   ],
