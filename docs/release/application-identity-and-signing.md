@@ -47,7 +47,7 @@ iOS and iPadOS status, exactly:
 
 | Step | Status |
 |---|---|
-| Rust shell compiles for iOS (device and simulator) | Checked by the `ios-compile` job in `app-shell.yml` (runs on a macOS runner by hand or on shell changes to `main`). **Has not run yet.** |
+| Rust shell compiles for iOS (device and simulator) | **Passed** 2026-12-16 ([run 49879145551](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/49879145551), `ios-compile` job: `aarch64-apple-ios` and `aarch64-apple-ios-sim`). This is the library only, not an app |
 | Xcode project (`tauri ios init`, creates `src-tauri/gen/apple`) | **Not done.** Needs a Mac with Xcode, and the final identifier and team (the project embeds both). |
 | Simulator run | Not done |
 | Device run | Not done |

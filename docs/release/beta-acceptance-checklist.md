@@ -47,9 +47,9 @@ Evidence keys: *unit* = `npm test`; *server* = `npm run test:server` (PostgreSQL
 | Browser tests passing | Passed | 54 e2e + 4 account, CI |
 | WebKit tests passing where supported | Passed | CI `webkit` job (Mac, iPad, iPhone viewports). It found a chart overflow on iPhone, fixed in this phase (implementation log §4). 3 tests skipped by design (Chromium-only keyboard test). Playwright WebKit is not Safari or WKWebView |
 | PostgreSQL migrations validated | Passed | server (`migrate.test.ts`); CI applies them twice to a fresh database with the release build |
-| macOS build validated | **Not Tested** | `app-shell.yml` exists and has never been run. Run it by hand (uses metered macOS minutes) |
-| Windows build validated | **Not Tested** | Same workflow; never run. `http://tauri.localhost` origin unconfirmed on Windows |
-| iOS/iPadOS build validated | **Blocked** | No Xcode project; needs a Mac, the final identifier and an Apple team. Not supported until a device build runs |
+| macOS build validated | Passed (build) / **Not Tested** (use) | App shell [run 49879145551](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/49879145551), 2026-12-16, macOS 15 runner: 11 shell tests passed; unsigned `Finance Sandbox_0.1.0_aarch64.dmg` (2.2 MB) built. Apple Silicon only (no universal build yet). Nobody has opened it on a Mac and tested it |
+| Windows build validated | Passed (build) / **Not Tested** (use) | Same run, Windows Server 2025 runner: 11 shell tests passed; unsigned `Finance Sandbox_0.1.0_x64-setup.exe` (1.9 MB) built. Not yet installed and tested on a Windows PC; the `http://tauri.localhost` origin for sign-in is unconfirmed |
+| iOS/iPadOS build validated | **Blocked** | The shell's Rust library compiles for iOS device and simulator (same run). No Xcode project or app build yet; needs a Mac, the final identifier and an Apple team. Not supported until a device build runs |
 
 ## Security and privacy
 
@@ -74,4 +74,4 @@ Evidence keys: *unit* = `npm test`; *server* = `npm run test:server` (PostgreSQL
 
 ## Readiness
 
-The Personal Finance MVP is functionally complete and well tested in Chromium and on Linux, and now runs its checks automatically. It is **not yet ready for a beta on the intended platforms**: no Apple or Windows build has been run, there is no email provider or hosting, the identifier and signing are open, and the audience and privacy decisions are pending.
+The Personal Finance MVP is functionally complete and well tested in Chromium and on Linux, and now runs its checks automatically. It is **not yet ready for a beta on the intended platforms**: unsigned macOS and Windows builds now succeed, but nobody has tested them on a Mac or PC, there is no iPhone or iPad build, there is no email provider or hosting, the identifier and signing are open, and the audience and privacy decisions are pending.

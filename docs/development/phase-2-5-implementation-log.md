@@ -33,7 +33,7 @@ Re-ran every check this environment supports on `main` at `e190f16`: typecheck, 
 - New `.github/workflows/release-desktop.yml`: signed and notarized macOS build with placeholder secrets; stops with a clear message until secrets and a final identifier exist; Windows is a placeholder pending a signing route. Never publishes.
 - CI on PR #2 (first run, commit `cad96a2`): all six jobs passed. Checks 1 m 48 s; server 40 s; Chromium 2 m 57 s; WebKit 6 m 7 s (77 passed, 3 skipped by design (Chromium-only keyboard test), 1 flaky: `webkit-iphone` overflow on `/simulations/banking` by 204 px, passed on retry; not reproducible in Chromium at the same viewport); account browser 1 m 37 s; app shell on Linux 6 m 41 s.
 - **Defect fixed (found by the new WebKit job)**: on the second CI run the `webkit-iphone` overflow test failed twice. The improved message named the cause: the banking page's balance chart (`svg.block.touch-none`, right edge 597 px on a 393 px screen). Charts drew at a 560 px fallback width until the first ResizeObserver report, which WebKit can deliver after the page is shown, and the wide SVG could also inflate the container it is measured from. `useMeasuredWidth` now reads the container width before the first paint, and chart containers use `contain: inline-size`. New `useMeasuredWidth.test.tsx` (2) fails on the old hook (draws at 560) and passes on the new one. Files: `src/ui/charts/useMeasuredWidth.ts`, `LineChart.tsx`, `BarChart.tsx`.
-- Not run: `app-shell.yml` (macOS, Windows, iOS compile). It uses metered macOS minutes and has never been started; running it needs the owner's go-ahead.
+- First App shell run, 2026-12-16, after the owner made the repository public ([run 49879145551](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/49879145551), on this branch, all jobs passed): macOS 15 — 11 shell tests, unsigned `Finance Sandbox_0.1.0_aarch64.dmg` (2.2 MB) in 6 m 28 s; Windows Server 2025 — 11 shell tests, unsigned `Finance Sandbox_0.1.0_x64-setup.exe` (1.9 MB) in 7 m 42 s; iOS — shell library compiled for `aarch64-apple-ios` and `aarch64-apple-ios-sim` in 5 m 26 s. Installers kept 7 days as workflow artifacts. Not yet opened and tested on a Mac or PC.
 
 ## 5. Documentation (Workstreams D–H)
 
@@ -43,7 +43,7 @@ Corrected: `MVP-ACCEPTANCE-CRITERIA.md` ("No network calls in the app" was no lo
 
 ## Remaining limitations
 
-- No macOS, Windows or iOS build has run in this phase; iOS has no Xcode project.
+- macOS and Windows builds succeed but are untested in use, and the macOS build is Apple Silicon only; iOS has no Xcode project or app build.
 - Email adapters are untested against the live providers.
 - The share-sheet path is untested on devices.
 - Decisions pending: default branch, hosting, email provider and domain, bundle identifier, signing, audience and age, retention.
