@@ -32,6 +32,7 @@ Re-ran every check this environment supports on `main` at `e190f16`: typecheck, 
 - `.github/workflows/app-shell.yml`: pinned actions, Rust cache, named runner images, runs also on pushes to `main` that change the shell, and a new `ios-compile` job (Rust library for `aarch64-apple-ios` and `aarch64-apple-ios-sim`; not an app build).
 - New `.github/workflows/release-desktop.yml`: signed and notarized macOS build with placeholder secrets; stops with a clear message until secrets and a final identifier exist; Windows is a placeholder pending a signing route. Never publishes.
 - CI on PR #2 (first run, commit `cad96a2`): all six jobs passed. Checks 1 m 48 s; server 40 s; Chromium 2 m 57 s; WebKit 6 m 7 s (77 passed, 3 skipped by design (Chromium-only keyboard test), 1 flaky: `webkit-iphone` overflow on `/simulations/banking` by 204 px, passed on retry; not reproducible in Chromium at the same viewport); account browser 1 m 37 s; app shell on Linux 6 m 41 s.
+- **Defect fixed (found by the new WebKit job)**: on the second CI run the `webkit-iphone` overflow test failed twice. The improved message named the cause: the banking page's balance chart (`svg.block.touch-none`, right edge 597 px on a 393 px screen). Charts drew at a 560 px fallback width until the first ResizeObserver report, which WebKit can deliver after the page is shown, and the wide SVG could also inflate the container it is measured from. `useMeasuredWidth` now reads the container width before the first paint, and chart containers use `contain: inline-size`. New `useMeasuredWidth.test.tsx` (2) fails on the old hook (draws at 560) and passes on the new one. Files: `src/ui/charts/useMeasuredWidth.ts`, `LineChart.tsx`, `BarChart.tsx`.
 - Not run: `app-shell.yml` (macOS, Windows, iOS compile). It uses metered macOS minutes and has never been started; running it needs the owner's go-ahead.
 
 ## 5. Documentation (Workstreams D–H)
@@ -45,5 +46,4 @@ Corrected: `MVP-ACCEPTANCE-CRITERIA.md` ("No network calls in the app" was no lo
 - No macOS, Windows or iOS build has run in this phase; iOS has no Xcode project.
 - Email adapters are untested against the live providers.
 - The share-sheet path is untested on devices.
-- One WebKit iPhone overflow flake to watch; the improved message will identify the element next time.
 - Decisions pending: default branch, hosting, email provider and domain, bundle identifier, signing, audience and age, retention.

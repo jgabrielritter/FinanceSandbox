@@ -45,7 +45,7 @@ Evidence keys: *unit* = `npm test`; *server* = `npm run test:server` (PostgreSQL
 | Production build passing | Passed | `npm run build`, CI; 161.5 kB gzip up front (budget 170 kB) |
 | Server tests passing | Passed | 69 server tests, CI |
 | Browser tests passing | Passed | 54 e2e + 4 account, CI |
-| WebKit tests passing where supported | Passed (with one flaky test to watch) | CI `webkit` job: 77 passed, 3 skipped (Chromium-only keyboard test), 1 flaky (iPhone overflow, passed on retry). Playwright WebKit is not Safari or WKWebView |
+| WebKit tests passing where supported | Passed | CI `webkit` job (Mac, iPad, iPhone viewports). It found a chart overflow on iPhone, fixed in this phase (implementation log §4). 3 tests skipped by design (Chromium-only keyboard test). Playwright WebKit is not Safari or WKWebView |
 | PostgreSQL migrations validated | Passed | server (`migrate.test.ts`); CI applies them twice to a fresh database with the release build |
 | macOS build validated | **Not Tested** | `app-shell.yml` exists and has never been run. Run it by hand (uses metered macOS minutes) |
 | Windows build validated | **Not Tested** | Same workflow; never run. `http://tauri.localhost` origin unconfirmed on Windows |

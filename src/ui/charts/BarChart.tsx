@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMeasuredWidth } from './useMeasuredWidth';
+import { CHART_CONTAINER_CLASS, useMeasuredWidth } from './useMeasuredWidth';
 import { ChartFrame, DataTable } from './ChartFrame';
 
 export interface BarSeries {
@@ -58,7 +58,7 @@ export function GroupedBarChart({ title, summary, categories, series, format, no
       note={note}
       table={<DataTable caption={title} columns={['Month', ...series.map((s) => s.label)]} rows={categories.map((c, i) => [c, ...series.map((s) => format(s.values[i] ?? 0))])} />}
     >
-      <div ref={containerRef} className="relative">
+      <div ref={containerRef} className={`relative ${CHART_CONTAINER_CLASS}`}>
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block" role="presentation">
           {ticks.map((t) => (
             <g key={t}>
