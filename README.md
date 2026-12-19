@@ -97,7 +97,17 @@ On Linux with Xvfb, tauri-driver and WebKitWebDriver, the built app can be drive
 TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres npm run test:e2e:app
 ```
 
-The **App shell** workflow in GitHub Actions builds and tests it on macOS and Windows when started by hand. iPhone and iPad builds need a Mac with Xcode, and are not set up yet.
+The **App shell** workflow in GitHub Actions builds and tests it on macOS and Windows when started by hand. It also builds the iPhone and iPad app for the iOS Simulator.
+
+### iPhone and iPad in Xcode
+
+The Xcode project is in `src-tauri/gen/apple`. On a Mac with Xcode, add the iOS Rust targets once (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`), then:
+
+```bash
+npm run ios:dev
+```
+
+Xcode opens on the project. Pick an iPhone or iPad simulator and press Run, and keep the terminal open while you work. Details, including running on your own device, are in [the app shell](docs/technical/APP-SHELL.md).
 
 ## API server
 

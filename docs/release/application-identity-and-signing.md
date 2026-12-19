@@ -48,20 +48,19 @@ iOS and iPadOS status, exactly:
 | Step | Status |
 |---|---|
 | Rust shell compiles for iOS (device and simulator) | **Passed** 2026-12-16 ([run 49879145551](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/49879145551), `ios-compile` job: `aarch64-apple-ios` and `aarch64-apple-ios-sim`). This is the library only, not an app |
-| Xcode project (`tauri ios init`, creates `src-tauri/gen/apple`) | **Not done.** Needs a Mac with Xcode, and the final identifier and team (the project embeds both). |
-| Simulator run | Not done |
+| Xcode project (`tauri ios init`, creates `src-tauri/gen/apple`) | **Done** 2026-12-19, generated on a macOS runner with the current identifier `com.financesandbox.FinanceSandbox` and no team. Regenerate (`npm run tauri -- ios init`) if the identifier changes; the team can be picked in Xcode or set in `tauri.conf.json`. |
+| Simulator build | **Passed** 2026-12-19 (unsigned `Finance Sandbox.app` for `aarch64-sim`, Xcode 16.4, iOS 18.5 SDK; App shell workflow `ios-simulator` job). Launching it in a simulator and using it is not yet confirmed |
 | Device run | Not done |
 | File export on device | Code ready (share sheet when the web view can share files, download otherwise); **unverified**. If WKWebView does not offer file sharing, add a small native share command to the shell (Swift, `UIActivityViewController`) |
 | Signing, TestFlight | Not done |
 
-**iOS and iPadOS are not supported until a build has run on a device.** Steps on a Mac, once the identifier and team exist:
+**iOS and iPadOS are not supported until a build has run on a device.** Steps on a Mac (see the app shell doc for details):
 
 ```bash
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 npm ci
-npx tauri ios init            # once; commit src-tauri/gen/apple
-node tooling/tauri.mjs ios dev   # simulator or a connected device
-node tooling/tauri.mjs ios build # with VITE_API_URL set for accounts
+npm run ios:dev                  # opens Xcode; pick a simulator or device and press Run
+npm run ios:build                # with VITE_API_URL set for accounts
 ```
 
 Then check on an iPhone and an iPad: guest use, sign-in, sync, sign-out, export (share sheet), backup download, VoiceOver, Dynamic Type, rotation, and keyboard on iPad.
