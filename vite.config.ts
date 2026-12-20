@@ -25,6 +25,11 @@ export default defineConfig({
       ],
     }),
   ],
+  server: {
+    // `tauri ios dev` on an iPhone or iPad sets TAURI_DEV_HOST to this computer's network
+    // address, so the device can reach the dev server. Otherwise Vite stays on localhost.
+    host: process.env.TAURI_DEV_HOST || false,
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

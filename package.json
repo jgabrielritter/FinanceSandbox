@@ -25,6 +25,9 @@
     "server:migrate": "node dist-server/migrate.js",
     "app:dev": "node tooling/tauri.mjs dev",
     "app:build": "node tooling/tauri.mjs build",
+    "ios:dev": "node tooling/tauri.mjs ios dev --open",
+    "ios:build": "node tooling/tauri.mjs ios build",
+    "tauri": "tauri",
     "test:app": "cargo test --manifest-path src-tauri/Cargo.toml",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },

@@ -1,7 +1,6 @@
 # Builds and tests the app shell on real macOS and Windows machines, which this
-# project cannot do from Linux, and checks that the shell's Rust code compiles
-# for iPhone and iPad (the library only: there is no Xcode project yet, so
-# this is not an iOS app build).
+# project cannot do from Linux, and builds the iPhone and iPad app for the iOS
+# Simulator from the committed Xcode project (src-tauri/gen/apple).
 #
 # Runs by hand (Actions tab → "App shell" → Run workflow), and on pushes to
 # main that touch the shell, because macOS minutes cost more than Linux ones.
@@ -18,6 +17,7 @@ on:
     paths:
       - 'src-tauri/**'
       - 'tooling/tauri.mjs'
+      - 'package.json'
       - '.github/workflows/app-shell.yml'
 
 permissions:
@@ -65,10 +65,10 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  ios-compile:
-    name: iOS shell library compiles (no app build)
+  ios-simulator:
+    name: iOS app builds for the Simulator (unsigned)
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -83,11 +83,12 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
-      - run: npm run build
-      # Compiles the shell (including the Keychain session store) for devices and the simulator.
-      # Proves the Rust side builds for iOS; it does not produce, sign or run an app.
-      - name: cargo build for iOS targets
+      # The device library compiles too (including the Keychain session store); no signing here.
+      - name: cargo build for an iPhone or iPad
         working-directory: src-tauri
-        run: |
-          cargo build --lib --target aarch64-apple-ios-sim
-          cargo build --lib --target aarch64-apple-ios
+        run: cargo build --lib --target aarch64-apple-ios
+      # Runs the committed Xcode project through xcodebuild, as Xcode's Run button does.
+      - name: Build the app for the iOS Simulator
+        run: npm run ios:build -- --target aarch64-sim --debug
+      - name: The app bundle exists
+        run: test -d "src-tauri/gen/apple/build/arm64-sim/Finance Sandbox.app"
