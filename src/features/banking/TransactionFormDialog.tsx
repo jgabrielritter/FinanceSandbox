@@ -192,13 +192,14 @@ export function TransactionFormDialog({ mode, defaultAccountId, onClose, onPoste
       footer={
         reviewing ? (
           <>
-            <Button variant="ghost" onClick={() => setReviewing(false)}>Edit details</Button>
-            <Button onClick={() => void execute()} loading={busy}>Confirm and post</Button>
+            {/* Keys keep React from reusing the confirm button as the submit button when a refusal returns to the form; the reused node was submitting the form a second time. */}
+            <Button key="edit" variant="ghost" onClick={() => setReviewing(false)}>Edit details</Button>
+            <Button key="confirm" onClick={() => void execute()} loading={busy}>Confirm and post</Button>
           </>
         ) : (
           <>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button type="submit" form={formId} loading={busy}>{confirm ? 'Review' : MODE_TITLES[mode]}</Button>
+            <Button key="cancel" variant="ghost" onClick={onClose}>Cancel</Button>
+            <Button key="submit" type="submit" form={formId} loading={busy}>{confirm ? 'Review' : MODE_TITLES[mode]}</Button>
           </>
         )
       }

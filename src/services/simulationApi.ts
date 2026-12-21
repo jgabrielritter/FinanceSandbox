@@ -45,6 +45,8 @@ import {
   sanitizeLoadedDrafts,
   type ClockAdvanceSummary,
 } from './operations';
+import { cancelOrder, openBrokerage, placeOrder, setWatching, summarizeOrder } from './investing';
+import type { Order, OrderRequest } from '@/domain/markets/orders';
 
 export type ApiResult<T> = Result<T>;
 
@@ -352,6 +354,48 @@ export class SimulationApi {
       const result = advanceClock(state, target, now);
       if (!result.ok) return result;
       return ok({ state: result.value.state, value: result.value.summary });
+    });
+  }
+
+  // ----- Investing --------------------------------------------------------------
+
+  /** Opens the learner's simulated brokerage account (no money moves). Opening again changes nothing. */
+  openBrokerageAccount(): Promise<ApiResult<void>> {
+    return this.run((state, now) => {
+      const result = openBrokerage(state);
+      if (!result.ok) return result;
+      if (!result.value.opened) return ok({ state, value: undefined });
+      return ok({ state: appendAudit(result.value.state, now, 'brokerage.opened', 'Simulated brokerage account opened'), value: undefined });
+    });
+  }
+
+  /** Places a market or limit order; it fills at once when the market allows. The key makes a retry return the same order. */
+  placeOrder(request: OrderRequest, key: string): Promise<ApiResult<Order>> {
+    return this.run((state, now) => {
+      const result = placeOrder(state, request, key, now);
+      if (!result.ok) return result;
+      if (result.value.duplicate) return ok({ state, value: result.value.order });
+      let next = appendAudit(result.value.state, now, `order.${result.value.order.status}`, summarizeOrder(result.value.order));
+      if (!next.learning.milestones['first-investment-order']) {
+        next = { ...next, learning: { ...next.learning, milestones: { ...next.learning.milestones, 'first-investment-order': now } } };
+      }
+      return ok({ state: next, value: result.value.order });
+    });
+  }
+
+  cancelOrder(orderId: string): Promise<ApiResult<Order>> {
+    return this.run((state, now) => {
+      const result = cancelOrder(state, orderId);
+      if (!result.ok) return result;
+      return ok({ state: appendAudit(result.value.state, now, 'order.cancelled', summarizeOrder(result.value.order)), value: result.value.order });
+    });
+  }
+
+  /** Adds an investment to the watchlist, or removes it. */
+  setWatching(instrumentId: string, watching: boolean): Promise<ApiResult<void>> {
+    return this.run((state) => {
+      const result = setWatching(state, instrumentId, watching);
+      return result.ok ? ok({ state: result.value, value: undefined }) : result;
     });
   }
 

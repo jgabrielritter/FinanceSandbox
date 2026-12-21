@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
 });
 
-const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
+const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/simulations/investing', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
 
 for (const path of PAGES) {
   test(`axe (WCAG 2.2 A/AA) finds no violations on ${path}`, async ({ page }) => {
@@ -151,8 +151,16 @@ test('layout does not overflow horizontally', async ({ page }) => {
   for (const path of PAGES) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
+    const { overflow, culprits } = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      // Names the elements that stick out, so a failure says where to look.
+      const culprits = [...document.querySelectorAll('body *')]
+        .filter((el) => el.getBoundingClientRect().right > width + 1)
+        .slice(0, 5)
+        .map((el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}[${String(el.getAttribute('class') ?? '').slice(0, 60)}] right=${Math.round(el.getBoundingClientRect().right)}`);
+      return { overflow: document.documentElement.scrollWidth - width, culprits };
+    });
+    expect(overflow, `horizontal overflow on ${path}: ${culprits.join('; ')}`).toBeLessThanOrEqual(0);
   }
 });
 
@@ -237,7 +245,7 @@ test('saved data from the release before card statements is upgraded on load and
     version: (JSON.parse(localStorage.getItem('finance-sandbox:state:v1') ?? '{}') as { schemaVersion?: number }).schemaVersion,
     backup: (JSON.parse(localStorage.getItem('finance-sandbox:state:backup') ?? '{}') as { reason?: string; content?: string }),
   }));
-  expect(stored.version).toBe(2);
+  expect(stored.version).toBe(3);
   expect(stored.backup.reason).toBe('upgraded');
   expect(stored.backup.content).toBe(v1);
 

@@ -71,7 +71,9 @@ function SavedDataChoice({ status }: { status: BlockingStatus }) {
   usePageTitle(title);
 
   const download = async () => {
-    if (await downloadBackup()) toast({ tone: 'success', title: 'Saved data downloaded', body: 'The file is exactly what this browser had stored.' });
+    const outcome = await downloadBackup();
+    if (outcome === 'cancelled') return;
+    if (outcome) toast({ tone: 'success', title: outcome === 'shared' ? 'Saved data ready' : 'Saved data downloaded', body: 'The file is exactly what this browser had stored.' });
     else toast({ tone: 'error', title: 'Could not download the saved data', body: 'Check your connection and try again.' });
   };
   const startFresh = async () => {

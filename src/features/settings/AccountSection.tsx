@@ -4,7 +4,7 @@ import { useAccount, useAccountActions } from '@/app/AccountProvider';
 import { useApi, useSyncState } from '@/app/SimulationProvider';
 import { changes, syncSummary } from '@/app/SyncStatus';
 import { formatSavedAt } from '@/features/shared/formatSavedAt';
-import { downloadText } from '@/features/shared/download';
+import { saveTextFile } from '@/features/shared/download';
 import { Button, ButtonLink } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { TextField } from '@/ui/Field';
@@ -54,8 +54,9 @@ function SignedIn({ email }: { email: string }) {
     const result = await account.exportAccountData();
     setBusy(null);
     if (!result.ok) return toast({ tone: 'error', title: 'Could not download your account data', body: result.message });
-    downloadText(result.value, 'finance-sandbox-account-export.json');
-    toast({ tone: 'success', title: 'Account data downloaded', body: 'The file contains only simulated data, as your account holds it.' });
+    const outcome = await saveTextFile(result.value, 'finance-sandbox-account-export.json');
+    if (outcome === 'cancelled') return;
+    toast({ tone: 'success', title: outcome === 'shared' ? 'Account data ready' : 'Account data downloaded', body: 'The file contains only simulated data, as your account holds it.' });
   };
   const signOut = async () => {
     close();

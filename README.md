@@ -12,13 +12,14 @@ Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows
 - **Dashboard**: net worth, available cash, monthly income and expenses, accounts, cash-flow chart, recent activity, savings goal, learning path, recommendations, skills.
 - **Banking simulator**: deposits, transfers, cash withdrawals, purchases, bill payments (immediate or scheduled), credit-card and loan payments, cancelling scheduled payments, reversals, and the balanced ledger entries behind every transaction. The credit card has monthly statements with a minimum payment, due date, utilization and history.
 - **Simulation clock**: advance time to receive payroll, settle scheduled bills, earn savings interest and be charged card interest or a late fee when a statement isn't paid.
+- **Investing simulator** (`/simulations/investing`): a brokerage account funded from checking, seven fictional funds and companies with synthetic daily prices, market and limit orders that fill as the clock advances, holdings, gains, allocation and plain-language observations. See [INVESTING.md](docs/technical/INVESTING.md).
 - **Budgeting simulator**: monthly plans, planned vs. actual from the ledger, utilisation status, custom categories.
 - **Learn**: two modules, eight lessons (managing a first paycheck; credit cards and utilization) with an interactive take-home pay calculator, a payoff comparison, knowledge checks and "Explain" overlays.
 - **Challenge: Managing Your First Paycheck**: build a plan for a $65,000 salary, run it through a simulated month in isolated challenge accounts, get scored feedback, retry and compare attempts. Unfinished plans save automatically as a draft and pick up where you left off.
 - **Challenge: Pay Down a Credit Card**: choose how much and when to pay on an $1,800 balance, run three statement cycles, and see the interest, fees, utilization and cash cushion that result.
 - **My Progress** and **Settings** (learning mode, theme, motion, text size, export, reset).
 
-Planned divisions (Investing, Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.
+Planned divisions (Investing lessons, Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.
 
 ## Requirements
 
@@ -51,6 +52,15 @@ npm run test:e2e
 ```
 
 If Playwright's Chromium is not installed on your machine, install it once with `npx playwright install chromium`.
+
+The same tests in WebKit, the engine on iPhone, iPad and Mac (Mac, iPad and iPhone viewports):
+
+```bash
+npx playwright install --with-deps webkit
+npm run test:e2e:webkit
+```
+
+CI runs all of these, the server tests against PostgreSQL 16 and the app shell tests on every pull request into `main` and every push to `main` ([CI](docs/development/ci.md)).
 
 The unit suite includes property-based tests (fast-check) for the ledger, money, card statements and the data upgrade. They use a new random seed each run; a failure prints a seed to replay it (see docs/technical/TESTING-STRATEGY.md §1).
 
@@ -88,7 +98,17 @@ On Linux with Xvfb, tauri-driver and WebKitWebDriver, the built app can be drive
 TEST_DATABASE_URL=postgres://user:password@localhost:5432/postgres npm run test:e2e:app
 ```
 
-The **App shell** workflow in GitHub Actions builds and tests it on macOS and Windows when started by hand. iPhone and iPad builds need a Mac with Xcode, and are not set up yet.
+The **App shell** workflow in GitHub Actions builds and tests it on macOS and Windows when started by hand. It also builds the iPhone and iPad app for the iOS Simulator.
+
+### iPhone and iPad in Xcode
+
+The Xcode project is in `src-tauri/gen/apple`. On a Mac with Xcode, add the iOS Rust targets once (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`), then:
+
+```bash
+npm run ios:dev
+```
+
+Xcode opens on the project. Pick an iPhone or iPad simulator and press Run, and keep the terminal open while you work. Details, including running on your own device, are in [the app shell](docs/technical/APP-SHELL.md).
 
 ## API server
 
@@ -142,7 +162,12 @@ The server reads:
 | `ALLOWED_ORIGINS` | no | Comma-separated app web-view origins allowed to call the API: `tauri://localhost` (Mac, iPhone, iPad) and `http://tauri.localhost` (Windows) for the installed app, `http://localhost:5173` for development |
 | `TRUST_PROXY` | no | `true` only behind a proxy you run, to take the client address from `X-Forwarded-For` for rate limits |
 | `SESSION_TTL_DAYS` | no | Days a session lasts without use. Default `90`. |
-| `MAILER` | no | Only `log` exists, and it is refused when `NODE_ENV=production` | Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. In the installed app, guest state, its backup and each account's synced copy are files in the app's data folder, and the session is in the OS keychain (see [the app shell](docs/technical/APP-SHELL.md)). In a browser, guest state is stored in localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either. A signed-in learner's session and synced copy are under `finance-sandbox:session:v1` and `finance-sandbox:sync:v1:<user id>`; signing out removes both.
+| `MAILER` | in production | `log` (development: prints codes to the log; refused in production), `resend` or `postmark` |
+| `MAIL_FROM`, `RESEND_API_KEY`, `POSTMARK_SERVER_TOKEN` | with a real mailer | Sender address and provider key |
+
+With `NODE_ENV=production` the server also requires `ALLOWED_ORIGINS` and a real mailer. The full list, start-up checks, health endpoints and logging are in [production configuration](docs/release/production-configuration.md).
+
+Tests read optional `FC_SEED`, `FC_PATH` and `FC_RUNS` to replay or lengthen property tests. In the installed app, guest state, its backup and each account's synced copy are files in the app's data folder, and the session is in the OS keychain (see [the app shell](docs/technical/APP-SHELL.md)). In a browser, guest state is stored in localStorage under `finance-sandbox:state:v1` (data saved by an earlier version is upgraded on load, and the earlier copy is kept under `finance-sandbox:state:backup`); use **Settings → Your data** to export or delete either. A signed-in learner's session and synced copy are under `finance-sandbox:session:v1` and `finance-sandbox:sync:v1:<user id>`; signing out removes both.
 
 ## Project structure
 
@@ -163,7 +188,9 @@ docs           Product documents, technical specifications, development notes
 ## Documentation
 
 - Technical: [architecture](docs/technical/TECHNICAL-ARCHITECTURE.md), [data model](docs/technical/DATA-MODEL.md), [simulation engine](docs/technical/SIMULATION-ENGINE.md), [ledger](docs/technical/LEDGER-SPECIFICATION.md), [API](docs/technical/API-SPECIFICATION.md), [testing](docs/technical/TESTING-STRATEGY.md), [design system](docs/technical/DESIGN-SYSTEM.md), [backend and app release decision](docs/technical/BACKEND-DECISION.md), [app shell](docs/technical/APP-SHELL.md)
-- Development: [roadmap](docs/development/IMPLEMENTATION-ROADMAP.md), [log](docs/development/DEVELOPMENT-LOG.md), [known issues](docs/development/KNOWN-ISSUES.md), [MVP acceptance criteria](docs/development/MVP-ACCEPTANCE-CRITERIA.md)
+- Development: [roadmap](docs/development/IMPLEMENTATION-ROADMAP.md), [log](docs/development/DEVELOPMENT-LOG.md), [known issues](docs/development/KNOWN-ISSUES.md), [MVP acceptance criteria](docs/development/MVP-ACCEPTANCE-CRITERIA.md), [CI](docs/development/ci.md), [Phase 2.5 baseline](docs/development/phase-2-5-baseline.md) and [log](docs/development/phase-2-5-implementation-log.md), [hosting and email options](docs/development/hosting-and-email-options.md), [security review](docs/development/security-review-phase-2-5.md)
+- Release: [beta acceptance checklist](docs/release/beta-acceptance-checklist.md), [application identity and signing](docs/release/application-identity-and-signing.md), [production configuration](docs/release/production-configuration.md)
+- Product: [audience and age policy decision](docs/product/audience-and-age-policy-decision.md)
 
 ## Disclaimer
 

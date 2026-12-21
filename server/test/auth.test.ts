@@ -34,6 +34,20 @@ describe('email-code sign-in and sessions', () => {
     expect(known.body).toEqual(unknown.body);
   });
 
+  it('answers 503 and keeps no code when the email cannot be sent, then works on the next try', async () => {
+    const email = 'mail-down@example.com';
+    t.mailer.failures = 1;
+    const down = await call(t, 'POST', '/v1/auth/email/start', { body: { email }, headers: ip() });
+    expect(down.status).toBe(503);
+    expect(down.body.error.code).toBe('EMAIL_UNAVAILABLE');
+    expect(down.headers.get('retry-after')).toBe('60');
+    const [row] = await t.sql<{ count: number }[]>`select count(*)::int as count from sign_in_codes where email = ${email}`;
+    expect(row?.count).toBe(0);
+
+    const { newAccount } = await signIn(t, email);
+    expect(newAccount).toBe(true);
+  });
+
   it('stores only hashes of codes and session tokens', async () => {
     const { token } = await signIn(t, 'hashes@example.com');
     const code = t.mailer.lastCode('hashes@example.com');

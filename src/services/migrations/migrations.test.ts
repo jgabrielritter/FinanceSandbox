@@ -91,7 +91,8 @@ describe('version 1 → 2', () => {
     if (result.kind !== 'migrated') throw new Error(`expected migrated, got ${result.kind}`);
     const state = result.doc as unknown as AppState;
     expect(result.from).toBe(1);
-    expect(state.schemaVersion).toBe(2);
+    expect(result.steps[0]!.to).toBe(2);
+    expect(state.schemaVersion).toBe(SCHEMA_VERSION);
     expect(reconcile(state.ledger)).toMatchObject({ ok: true });
     // Learner data comes through untouched.
     const before = v1Fixture as unknown as AppState;
@@ -148,5 +149,39 @@ describe('version 1 → 2', () => {
 
   it('treats a version 1 document without a ledger as unreadable', () => {
     expect(migrate({ schemaVersion: 1, ledger: null, clock: { today: '2026-12-01' } }, context)).toEqual({ kind: 'unrecognized' });
+  });
+});
+
+describe('version 2 → 3', () => {
+  it('adds an empty order list and the default watchlist, and changes nothing else', async () => {
+    const api = new SimulationApi({ repository: new InMemoryRepository(), now: () => '2026-12-14T10:00:00.000Z' });
+    await api.ready;
+    const { investing: _investing, ...rest } = structuredClone(api.getState());
+    const v2 = { ...rest, schemaVersion: 2 } as unknown as PersistedDocument;
+    const result = migrate(v2, context);
+    if (result.kind !== 'migrated') throw new Error(`expected migrated, got ${result.kind}`);
+    const state = result.doc as unknown as AppState;
+    expect(result.steps.map((s) => [s.from, s.to])).toEqual([[2, 3]]);
+    expect(state.investing).toEqual({ orders: [], watchlist: ['SBXT', 'SBXB'] });
+    expect(state.ledger).toEqual(api.getState().ledger);
+    expect(result.steps[0]!.notes).toEqual(['Added the investing simulator (no orders yet)']);
+  });
+
+  it('refuses a document that is not a version 2 save', () => {
+    expect(migrate({ schemaVersion: 2, hello: 'world' }, context)).toEqual({ kind: 'unrecognized' });
+  });
+
+  it('loads version 2 data through the app and keeps a backup of it', async () => {
+    const seed = new SimulationApi({ repository: new InMemoryRepository(), now: () => '2026-12-14T10:00:00.000Z' });
+    await seed.ready;
+    await seed.transfer({ fromAccountId: A.checking, toAccountId: A.savings, amount: 50_00 }, 'v2-transfer');
+    const { investing: _investing, ...rest } = structuredClone(seed.getState());
+    const repository = new InMemoryRepository();
+    await repository.save({ ...rest, schemaVersion: 2 } as unknown as AppState);
+    const api = new SimulationApi({ repository, now: () => '2026-12-15T10:00:00.000Z' });
+    await api.ready;
+    expect(api.getStatus()).toMatchObject({ kind: 'ready', restored: true, upgraded: { from: 2, to: SCHEMA_VERSION } });
+    expect(api.getState().investing.orders).toEqual([]);
+    expect(api.getBackupInfo()).toMatchObject({ reason: 'upgraded', fromVersion: 2 });
   });
 });

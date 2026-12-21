@@ -5,7 +5,7 @@ import { InMemoryRepository } from '@/data/repository';
 import { PROFILE_ACCOUNTS as A } from '@/domain/scenarios/profileSeed';
 import { emptySubmission } from '@/domain/learning/exercises/firstPaycheck';
 import { SimulationApi } from '@/services/simulationApi';
-import type { AppState } from '@/services/appState';
+import { SCHEMA_VERSION, type AppState } from '@/services/appState';
 import v1Fixture from '@/services/migrations/fixtures/v1-before-card-statements.json';
 import { APP_ORIGIN, call, command, signIn, startServer, syncAs, type TestServer } from './harness';
 
@@ -88,11 +88,11 @@ describe('learner document: read, export, import, delete', () => {
 
     const read = await call(t, 'GET', '/v1/learner', { token });
     expect(read.status).toBe(200);
-    expect(read.body).toMatchObject({ version: 2, schemaVersion: 2, status: { kind: 'ready', upgraded: { from: 1, to: 2 } } });
+    expect(read.body).toMatchObject({ version: 2, schemaVersion: SCHEMA_VERSION, status: { kind: 'ready', upgraded: { from: 1, to: SCHEMA_VERSION } } });
     expect(read.body.backup).toMatchObject({ reason: 'upgraded', fromVersion: 1 });
 
     const [row] = await t.sql<{ schema_version: number; version: number }[]>`select schema_version, version from learner_documents where user_id = ${userId}`;
-    expect(row).toEqual({ schema_version: 2, version: 2 });
+    expect(row).toEqual({ schema_version: SCHEMA_VERSION, version: 2 });
     const backup = await call(t, 'GET', '/v1/learner/backup', { token });
     expect(JSON.parse(backup.body.content)).toMatchObject({ schemaVersion: 1 });
 

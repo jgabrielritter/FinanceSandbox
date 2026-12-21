@@ -122,6 +122,8 @@ What happens on load (`SimulationApi.restore`):
 
 **Backup slot.** One copy, under the localStorage key `finance-sandbox:state:backup`: `{ savedAt, reason, fromVersion, content }`, where `content` is the saved text exactly as it was read (so even data that is not valid JSON is kept). A newer backup replaces an older one. Settings → Your data shows it with Download and Delete; a plain reset keeps it; "Delete all local data" removes it. If the browser refuses to store the backup (quota), loading continues and the audit event says no backup was saved.
 
+**Version 3** (2026-12-21) adds `investing: { orders, watchlist }` for the investing simulator ([INVESTING.md](INVESTING.md) §4). The 2 → 3 step adds an empty order list and the default watchlist and changes nothing in the ledger.
+
 ## 8. Server storage (`server/migrations/`)
 
 Postgres 16. Migrations are plain SQL files applied in name order by `server/src/migrate.ts`:

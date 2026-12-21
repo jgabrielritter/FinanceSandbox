@@ -56,3 +56,16 @@ export function costBasisForSale(position: Position, quantityUnits: number): Cen
   if (quantityUnits === position.quantityUnits) return position.costBasis;
   return applyRatio(position.costBasis, quantityUnits, position.quantityUnits);
 }
+
+/**
+ * Parses a share quantity typed by a learner ("2", "1.5", "0.0001") into share
+ * units without floating-point arithmetic. Returns null for anything else,
+ * including more than four decimal places.
+ */
+export function parseShares(input: string): number | null {
+  const match = /^(\d{1,7})?(?:\.(\d{1,4}))?$/.exec(input.trim().replace(/,/g, ''));
+  if (!match || (match[1] === undefined && match[2] === undefined)) return null;
+  const whole = Number(match[1] ?? '0');
+  const fraction = Number((match[2] ?? '').padEnd(4, '0'));
+  return whole * SHARE_SCALE + fraction;
+}

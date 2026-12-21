@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { useMeasuredWidth } from './useMeasuredWidth';
+import { CHART_CONTAINER_CLASS, useMeasuredWidth } from './useMeasuredWidth';
 import { ChartFrame, DataTable } from './ChartFrame';
 
 export interface LinePoint {
@@ -8,16 +8,20 @@ export interface LinePoint {
 }
 
 /**
- * Single-series step line for running balances. Pointer or arrow keys move a
- * crosshair; the full series is available as a table.
+ * Single-series line: a step line from zero for running balances, or (with
+ * `shape="line"`) a straight-segment line scaled to its own range, for prices.
+ * Pointer or arrow keys move a crosshair; the full series is available as a
+ * table.
  */
-export function BalanceLineChart({ title, summary, points, format, color = 'var(--series-1)', note }: {
+export function BalanceLineChart({ title, summary, points, format, color = 'var(--series-1)', note, shape = 'step', columns = ['Transaction', 'Balance after'] }: {
   title: string;
   summary: string;
   points: LinePoint[];
   format: (v: number) => string;
   color?: string;
   note?: string;
+  shape?: 'step' | 'line';
+  columns?: [string, string];
 }) {
   const [active, setActive] = useState<number | null>(null);
   const [containerRef, width] = useMeasuredWidth<HTMLDivElement>();
@@ -26,11 +30,16 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
   const values = points.map((p) => p.value);
-  const min = Math.min(0, ...values);
-  const max = Math.max(1, ...values);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const margin = Math.max(1, Math.round((high - low) * 0.08));
+  const min = shape === 'line' ? Math.max(0, low - margin) : Math.min(0, low);
+  const max = shape === 'line' ? high + margin : Math.max(1, high);
   const x = (i: number) => pad.left + (points.length <= 1 ? plotW : (i / (points.length - 1)) * plotW);
   const y = (v: number) => pad.top + plotH - ((v - min) / (max - min)) * plotH;
-  const path = points.map((p, i) => `${i === 0 ? 'M' : 'H'}${x(i).toFixed(1)}${i === 0 ? `,${y(p.value).toFixed(1)}` : `V${y(p.value).toFixed(1)}`}`).join('');
+  const path = shape === 'line'
+    ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('')
+    : points.map((p, i) => `${i === 0 ? 'M' : 'H'}${x(i).toFixed(1)}${i === 0 ? `,${y(p.value).toFixed(1)}` : `V${y(p.value).toFixed(1)}`}`).join('');
 
   const onPointer = (event: PointerEvent<SVGRectElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -44,11 +53,11 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
   const current = active !== null ? points[active] : undefined;
 
   return (
-    <ChartFrame title={title} summary={summary} note={note} table={<DataTable caption={title} columns={['Transaction', 'Balance after']} rows={points.map((p) => [p.label, format(p.value)])} />}>
+    <ChartFrame title={title} summary={summary} note={note} table={<DataTable caption={title} columns={columns} rows={points.map((p) => [p.label, format(p.value)])} />}>
       {points.length < 2 ? (
         <p className="text-sm text-muted">Not enough activity to chart yet.</p>
       ) : (
-        <div ref={containerRef} className="relative">
+        <div ref={containerRef} className={`relative ${CHART_CONTAINER_CLASS}`}>
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block touch-none" tabIndex={0} role="img" aria-label={`${title}. Use left and right arrow keys to read values.`} onKeyDown={onKey} onBlur={() => setActive(null)}>
             {[min, (min + max) / 2, max].map((t) => (
               <g key={t}>

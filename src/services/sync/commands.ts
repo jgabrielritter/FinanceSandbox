@@ -16,6 +16,7 @@ import type { CardPaydownSubmission } from '@/domain/learning/exercises/cardPayd
 import type { OnboardingInput } from '../operations';
 import type { Profile, Settings } from '../appState';
 import type { ApiResult, SimulationApi } from '../simulationApi';
+import type { OrderRequest } from '@/domain/markets/orders';
 
 type NoArgs = Record<never, never>;
 
@@ -31,6 +32,10 @@ export interface CommandArgs {
   reverseTransaction: { transactionId: string; reason: string };
   cancelScheduled: { transactionId: string };
   advanceClock: { target: SimDate };
+  openBrokerageAccount: NoArgs;
+  placeOrder: OrderRequest;
+  cancelOrder: { orderId: string };
+  setWatching: { instrumentId: string; watching: boolean };
   setBudgetLine: { month: string; categoryId: string; amount: Cents };
   setPlannedIncome: { month: string; amount: Cents };
   startBudgetPlan: { month: string };
@@ -68,6 +73,10 @@ export const COMMAND_RUNNERS: { readonly [K in CommandName]: Runner<K> } = {
   reverseTransaction: (api, a, id) => api.reverseTransaction(a, id),
   cancelScheduled: (api, a) => api.cancelScheduled(a.transactionId),
   advanceClock: (api, a) => api.advanceClock(a.target),
+  openBrokerageAccount: (api) => api.openBrokerageAccount(),
+  placeOrder: (api, a, id) => api.placeOrder(a, id),
+  cancelOrder: (api, a) => api.cancelOrder(a.orderId),
+  setWatching: (api, a) => api.setWatching(a.instrumentId, a.watching),
   setBudgetLine: (api, a) => api.setBudgetLine(a.month, a.categoryId, a.amount),
   setPlannedIncome: (api, a) => api.setPlannedIncome(a.month, a.amount),
   startBudgetPlan: (api, a) => api.startBudgetPlan(a.month),

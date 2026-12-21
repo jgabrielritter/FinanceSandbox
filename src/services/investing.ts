@@ -1,0 +1,141 @@
+/**
+ * State transitions for the brokerage: opening the account, placing and
+ * cancelling orders, filling open orders as the clock moves, and the
+ * watchlist. Pure functions over AppState, like ./operations.
+ */
+import type { SimDate } from '@/domain/core/dates';
+import { fail, ok, type Result } from '@/domain/core/result';
+import { classForKind } from '@/domain/ledger/accounts';
+import { openAccount } from '@/domain/ledger/ledger';
+import { processCommand, type FinancialCommand } from '@/domain/ledger/processor';
+import type { LedgerState, LedgerTransaction } from '@/domain/ledger/types';
+import { formatShares } from '@/domain/holdings/positions';
+import { formatMoney } from '@/domain/core/money';
+import { findInstrument, type PriceObservation } from '@/domain/scenarios/marketData';
+import {
+  BROKERAGE_ACCOUNTS,
+  checkOrder,
+  decideFill,
+  describeOrder,
+  hasBrokerage,
+  newOrder,
+  type InvestingState,
+  type Order,
+  type OrderRequest,
+} from '@/domain/markets/orders';
+import type { AppState } from './appState';
+
+export const BROKERAGE_INSTITUTION = 'Sandbox Brokerage';
+
+/** Opens the learner's brokerage cash account and its holdings sub-account. Opening again is a no-op. */
+export function openBrokerage(state: AppState): Result<{ state: AppState; opened: boolean }> {
+  if (hasBrokerage(state.ledger)) return ok({ state, opened: false });
+  const openedOn = state.clock.today;
+  const cash = openAccount(state.ledger, {
+    id: BROKERAGE_ACCOUNTS.cash, name: 'Sandbox Brokerage Account', class: classForKind('brokerage_cash'), kind: 'brokerage_cash',
+    scope: 'profile', status: 'open', currency: 'USD', openedOn, institution: BROKERAGE_INSTITUTION, mask: '7720',
+  });
+  if (!cash.ok) return cash;
+  const holdings = openAccount(cash.value, {
+    id: BROKERAGE_ACCOUNTS.holdings, name: 'Sandbox Brokerage Account — holdings', class: classForKind('securities'), kind: 'securities',
+    scope: 'profile', status: 'open', currency: 'USD', openedOn, institution: BROKERAGE_INSTITUTION, parentAccountId: BROKERAGE_ACCOUNTS.cash,
+  });
+  if (!holdings.ok) return holdings;
+  return ok({ state: { ...state, ledger: holdings.value }, opened: true });
+}
+
+function fillCommand(order: Order, price: PriceObservation): FinancialCommand {
+  const symbol = findInstrument(order.instrumentId)?.symbol ?? order.instrumentId;
+  const base = {
+    cashAccountId: BROKERAGE_ACCOUNTS.cash,
+    securitiesAccountId: BROKERAGE_ACCOUNTS.holdings,
+    instrumentId: order.instrumentId,
+    quantityUnits: order.quantityUnits,
+    priceCents: price.priceCents,
+    fee: 0,
+    date: price.asOf > order.placedOn ? price.asOf : order.placedOn,
+    idempotencyKey: `order:${order.id}:fill`,
+    source: { context: 'brokerage' as const },
+    description: `${order.side === 'buy' ? 'Buy' : 'Sell'} ${formatShares(order.quantityUnits)} ${symbol} at ${formatMoney(price.priceCents)} (${order.type} order ${order.id})`,
+  };
+  return order.side === 'buy' ? { kind: 'investment_buy', ...base } : { kind: 'investment_sell', ...base };
+}
+
+export interface OrderEvent {
+  order: Order;
+  transaction?: LedgerTransaction;
+}
+
+/**
+ * Applies a fill decision to one order. A fill that the ledger refuses (the
+ * cash or shares are gone) rejects the order with the ledger's reason.
+ */
+function settleOrder(ledger: LedgerState, order: Order, today: SimDate, placing: boolean, now: string): { ledger: LedgerState; order: Order; transaction?: LedgerTransaction } {
+  const decision = decideFill(order, today, placing);
+  if (decision.kind === 'wait') return { ledger, order };
+  if (decision.kind === 'expire') return { ledger, order: { ...order, status: 'expired', closedOn: today } };
+  const posted = processCommand(ledger, fillCommand(order, decision.price), { recordedAt: now, today });
+  if (!posted.ok) return { ledger, order: { ...order, status: 'rejected', closedOn: today, reason: posted.error.message } };
+  return {
+    ledger: posted.value.ledger,
+    order: { ...order, status: 'filled', closedOn: today, fillPriceCents: decision.price.priceCents, transactionId: posted.value.transaction.id },
+    transaction: posted.value.transaction,
+  };
+}
+
+/** Places an order and fills it at once when the market allows. A retry with the same key returns the first order unchanged. */
+export function placeOrder(state: AppState, request: OrderRequest, requestKey: string, now: string): Result<{ state: AppState; order: Order; duplicate: boolean }> {
+  const existing = state.investing.orders.find((o) => o.requestKey === requestKey);
+  if (existing) return ok({ state, order: existing, duplicate: true });
+  const today = state.clock.today;
+  const checked = checkOrder(state.ledger, state.investing.orders, request, today);
+  if (!checked.ok) return checked;
+  const order = newOrder(`ord-${state.investing.orders.length + 1}`, requestKey, request, today);
+  const settled = settleOrder(state.ledger, order, today, true, now);
+  const investing: InvestingState = { ...state.investing, orders: [...state.investing.orders, settled.order] };
+  return ok({ state: { ...state, ledger: settled.ledger, investing }, order: settled.order, duplicate: false });
+}
+
+export function cancelOrder(state: AppState, orderId: string): Result<{ state: AppState; order: Order }> {
+  const order = state.investing.orders.find((o) => o.id === orderId);
+  if (!order) return fail('NOT_FOUND', 'Order not found');
+  if (order.status !== 'open') return fail('INVALID_STATE', `This order is already ${order.status}`);
+  const cancelled: Order = { ...order, status: 'cancelled', closedOn: state.clock.today };
+  const orders = state.investing.orders.map((o) => (o.id === orderId ? cancelled : o));
+  return ok({ state: { ...state, investing: { ...state.investing, orders } }, order: cancelled });
+}
+
+/** Fills or expires open orders on one simulated day, oldest order first. Used by the clock. */
+export function processOpenOrders(ledger: LedgerState, investing: InvestingState, today: SimDate, now: string): { ledger: LedgerState; investing: InvestingState; events: OrderEvent[] } {
+  if (!investing.orders.some((o) => o.status === 'open')) return { ledger, investing, events: [] };
+  let next = ledger;
+  const events: OrderEvent[] = [];
+  const orders = investing.orders.map((order) => {
+    if (order.status !== 'open') return order;
+    const settled = settleOrder(next, order, today, false, now);
+    next = settled.ledger;
+    if (settled.order !== order) events.push(settled.transaction ? { order: settled.order, transaction: settled.transaction } : { order: settled.order });
+    return settled.order;
+  });
+  return { ledger: next, investing: { ...investing, orders }, events };
+}
+
+export function setWatching(state: AppState, instrumentId: string, watching: boolean): Result<AppState> {
+  if (!findInstrument(instrumentId)) return fail('NOT_FOUND', 'Choose an investment from the list', 'instrumentId');
+  const has = state.investing.watchlist.includes(instrumentId);
+  if (has === watching) return ok(state);
+  const watchlist = watching ? [...state.investing.watchlist, instrumentId] : state.investing.watchlist.filter((id) => id !== instrumentId);
+  return ok({ ...state, investing: { ...state.investing, watchlist } });
+}
+
+/** One line for the audit log. */
+export function summarizeOrder(order: Order): string {
+  const what = describeOrder(order);
+  switch (order.status) {
+    case 'open': return `${order.id} placed: ${what}`;
+    case 'filled': return `${order.id} filled: ${what} at ${formatMoney(order.fillPriceCents ?? 0)}`;
+    case 'cancelled': return `${order.id} cancelled: ${what}`;
+    case 'expired': return `${order.id} expired unfilled: ${what}`;
+    case 'rejected': return `${order.id} rejected: ${what}. ${order.reason ?? ''}`.trim();
+  }
+}

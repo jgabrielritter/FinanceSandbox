@@ -1,0 +1,99 @@
+# Signed desktop builds for beta distribution. NOT ACTIVE YET.
+#
+# This is the shape of the release pipeline with placeholders for secrets the
+# product owner has not created. It runs only by hand, and its first step stops
+# with a clear message until every secret it needs is set. Nothing here creates
+# certificates, accounts or releases, and it never publishes: the signed files
+# are uploaded as workflow artifacts for a person to distribute.
+#
+# Before turning it on (docs/release/application-identity-and-signing.md):
+#   1. Approve the final bundle identifier in src-tauri/tauri.conf.json.
+#   2. macOS: join the Apple Developer Program, create a "Developer ID
+#      Application" certificate, and add these repository secrets:
+#        APPLE_CERTIFICATE           base64 of the exported .p12
+#        APPLE_CERTIFICATE_PASSWORD  password of that .p12
+#        APPLE_SIGNING_IDENTITY      e.g. "Developer ID Application: Name (TEAMID)"
+#        APPLE_ID, APPLE_PASSWORD    Apple ID and an app-specific password, for notarization
+#        APPLE_TEAM_ID               the 10-character team id
+#   3. Windows: choose a signing route (see the doc) and fill in the Windows job.
+#   4. Set PRODUCTION_API_URL (a repository variable, not a secret) to the
+#      approved API address, so the build includes accounts.
+name: Release desktop (signed, inactive)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "build signed" to confirm the secrets and identifier are approved
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS (signed and notarized)
+    if: inputs.confirm == 'build signed'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      VITE_API_URL: ${{ vars.PRODUCTION_API_URL }}
+    steps:
+      - name: Stop unless every secret and the API address are set
+        shell: bash
+        run: |
+          missing=()
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID VITE_API_URL; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Signing is not configured. Missing: ${missing[*]}. See docs/release/application-identity-and-signing.md."
+            exit 1
+          fi
+          if grep -q '"com.financesandbox.FinanceSandbox"' src-tauri/tauri.conf.json 2>/dev/null; then
+            echo "::error::The bundle identifier is still the placeholder. Approve the final one first."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the identifier again on the checked-out code
+        run: |
+          if grep -q '"com.financesandbox.FinanceSandbox"' src-tauri/tauri.conf.json; then
+            echo "::error::The bundle identifier is still the placeholder. Approve the final one first."
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: npm ci
+      # Tauri imports APPLE_CERTIFICATE into a temporary keychain, signs with
+      # APPLE_SIGNING_IDENTITY and notarizes with APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID.
+      - name: Build, sign and notarize (universal)
+        run: node tooling/tauri.mjs build --target universal-apple-darwin --bundles app,dmg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: finance-sandbox-macos-signed
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          retention-days: 14
+          if-no-files-found: error
+
+  windows:
+    name: Windows (signing route not chosen)
+    if: inputs.confirm == 'build signed'
+    runs-on: windows-2025
+    steps:
+      - name: Stop until a Windows signing route is approved
+        shell: bash
+        run: |
+          echo "::error::No Windows signing route is configured. Choose one (docs/release/application-identity-and-signing.md, Windows), then replace this step with the build and sign steps."
+          exit 1

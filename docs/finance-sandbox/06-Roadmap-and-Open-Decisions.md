@@ -92,7 +92,7 @@ This proves the core learning loop and the integrity of the shared financial fou
 | Positioning | Hybrid academy + realistic simulators | Combines structure with hands-on practice |
 | Initial audience | Beginners and intermediate learners; expandable to professionals | Keeps MVP approachable |
 | Simulation style | Realistic interfaces with optional learning overlays | Balances authenticity and usability |
-| Initial platform | Responsive web application | Fastest way to validate the experience across devices |
+| Initial platform | Responsive web application. **Decided 2026-12-15: installed apps for iPhone, iPad, Mac and Windows from one web front end in a native shell, with accounts on our own server** (docs/technical/BACKEND-DECISION.md §0) | Fastest way to validate the experience across devices |
 | Virtual money | Persistent profile plus isolated challenge accounts | Supports continuity without making every exercise risky |
 | Market data | Historical data plus controlled hypothetical scenarios | Supports both real-world context and repeatable assessment |
 | Real-money activity | Out of scope initially | Keeps the product focused on education and simulation |

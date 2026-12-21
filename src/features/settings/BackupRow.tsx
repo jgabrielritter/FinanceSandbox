@@ -38,7 +38,7 @@ export function BackupRow() {
   };
 
   const download = async () => {
-    if (!(await downloadBackup())) toast({ tone: 'error', title: 'Could not download the backup', body: 'Check your connection and try again.' });
+    if ((await downloadBackup()) === null) toast({ tone: 'error', title: 'Could not download the backup', body: 'Check your connection and try again.' });
   };
 
   return (

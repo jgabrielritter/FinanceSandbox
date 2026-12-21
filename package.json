@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "test:e2e:webkit": "E2E_WEBKIT=1 playwright test --trace off",
     "test:e2e:account": "playwright test --config playwright.account.config.ts --trace off",
     "test:e2e:app": "node --test e2e/app/app.test.mjs",
     "test:server": "vitest run --config vitest.server.config.ts",
@@ -24,6 +25,9 @@
     "server:migrate": "node dist-server/migrate.js",
     "app:dev": "node tooling/tauri.mjs dev",
     "app:build": "node tooling/tauri.mjs build",
+    "ios:dev": "node tooling/tauri.mjs ios dev --open",
+    "ios:build": "node tooling/tauri.mjs ios build",
+    "tauri": "tauri",
     "test:app": "cargo test --manifest-path src-tauri/Cargo.toml",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
