@@ -15,6 +15,9 @@ export const EVERYDAY_BANKING_MODULE_ID = 'pf-everyday-banking';
 export const FIRST_PAYCHECK_EXERCISE_ID = 'pf-first-paycheck-exercise';
 export const CREDIT_CARDS_MODULE_ID = 'pf-credit-cards';
 export const CARD_PAYDOWN_EXERCISE_ID = 'pf-card-paydown-exercise';
+export const INVESTING_FOUNDATIONS_MODULE_ID = 'inv-foundations';
+export const PORTFOLIO_MODULE_ID = 'inv-portfolio';
+export const PORTFOLIO_EXERCISE_ID = 'inv-portfolio-exercise';
 
 export const LESSONS: Lesson[] = [
   {
@@ -104,6 +107,78 @@ export const LESSONS: Lesson[] = [
     checkSkill: 'credit-management',
     practice: { label: 'Check your card’s utilization', to: '/simulations/banking?account=pf:card', description: 'Compare current and statement utilization on your simulated card.' },
   },
+  {
+    id: 'inv-stocks-bonds',
+    moduleId: INVESTING_FOUNDATIONS_MODULE_ID,
+    title: 'Stocks, bonds and cash',
+    summary: 'What you own with each, and why higher growth comes with bigger swings.',
+    objectives: ['Explain what a share of stock represents', 'Describe a bond as a loan that pays interest', 'Match investments to how soon the money is needed'],
+    prerequisites: [],
+    estimatedMinutes: 6,
+    checkSkill: 'investing-fundamentals',
+  },
+  {
+    id: 'inv-funds-fees',
+    moduleId: INVESTING_FOUNDATIONS_MODULE_ID,
+    title: 'Funds, index funds and expense ratios',
+    summary: 'How one fund share holds thousands of companies, and what it costs.',
+    objectives: ['Distinguish mutual funds, ETFs and index funds', 'Calculate a fund’s yearly cost from its expense ratio', 'Explain how fees compound over time'],
+    prerequisites: ['inv-stocks-bonds'],
+    estimatedMinutes: 6,
+    checkSkill: 'investing-fundamentals',
+    practice: { label: 'Open the investing simulator', to: '/simulations/investing', description: 'Compare fictional funds and companies, then place orders with simulated money.' },
+  },
+  {
+    id: 'inv-returns',
+    moduleId: INVESTING_FOUNDATIONS_MODULE_ID,
+    title: 'Returns, dividends and time',
+    summary: 'Price changes plus dividends make total return; time does the compounding.',
+    objectives: ['Calculate total return from price change and dividends', 'Distinguish realized from unrealized gains', 'Describe compounding'],
+    prerequisites: ['inv-funds-fees'],
+    estimatedMinutes: 6,
+    checkSkill: 'investing-fundamentals',
+  },
+  {
+    id: 'inv-orders',
+    moduleId: INVESTING_FOUNDATIONS_MODULE_ID,
+    title: 'Placing an order',
+    summary: 'Brokerage accounts, market and limit orders, and fractional shares.',
+    objectives: ['Explain how a brokerage account holds cash and investments', 'Choose between a market and a limit order', 'Predict when a limit order fills'],
+    prerequisites: ['inv-returns'],
+    estimatedMinutes: 5,
+    checkSkill: 'investing-fundamentals',
+    practice: { label: 'Place an order in the investing simulator', to: '/simulations/investing', description: 'Open a simulated brokerage account, add money and try a limit order.' },
+  },
+  {
+    id: 'inv-diversification',
+    moduleId: PORTFOLIO_MODULE_ID,
+    title: 'Diversification and concentration risk',
+    summary: 'Why owning many companies protects you from any one of them.',
+    objectives: ['Explain what diversification can and cannot protect against', 'Spot concentration risk in a portfolio', 'Diversify across asset classes'],
+    prerequisites: [],
+    estimatedMinutes: 5,
+    checkSkill: 'portfolio-construction',
+  },
+  {
+    id: 'inv-allocation',
+    moduleId: PORTFOLIO_MODULE_ID,
+    title: 'Asset allocation and risk tolerance',
+    summary: 'Choosing a stock and bond split you can hold through a bad year.',
+    objectives: ['Define asset allocation', 'Match an allocation to a time horizon and risk tolerance', 'Explain why emergency savings come before investing'],
+    prerequisites: ['inv-diversification'],
+    estimatedMinutes: 6,
+    checkSkill: 'portfolio-construction',
+  },
+  {
+    id: 'inv-rebalancing',
+    moduleId: PORTFOLIO_MODULE_ID,
+    title: 'Rebalancing and riding out a drop',
+    summary: 'Getting back to your target, and why panic selling locks in losses.',
+    objectives: ['Calculate the trades that restore a target allocation', 'Explain the cost of selling after a drop', 'Set a simple rebalancing rule'],
+    prerequisites: ['inv-allocation'],
+    estimatedMinutes: 6,
+    checkSkill: 'portfolio-construction',
+  },
 ];
 
 const planned = (divisionId: Division['id'], id: string, title: string, summary: string, plannedPhase: number, topics: string[], level: LearningModule['level'] = 'beginner'): LearningModule => ({
@@ -156,11 +231,28 @@ export const DIVISIONS: Division[] = [
     title: 'Investing',
     description: 'Stocks, ETFs, mutual funds, bonds, dividends, diversification and portfolio management.',
     environment: 'Brokerage account with portfolio, research, watchlist and order ticket',
-    status: 'planned',
+    status: 'available',
     plannedPhase: 3,
     modules: [
-      planned('investing', 'inv-foundations', 'What You Own When You Invest', 'Stocks, ETFs, index funds and expense ratios.', 3, ['What stocks represent', 'ETFs and index funds', 'Mutual funds and expense ratios']),
-      planned('investing', 'inv-portfolio', 'Build a Diversified Portfolio', 'Allocate $25,000 of virtual capital to a stated risk profile.', 3, ['Diversification and concentration risk', 'Asset allocation and rebalancing'], 'intermediate'),
+      {
+        id: INVESTING_FOUNDATIONS_MODULE_ID,
+        divisionId: 'investing',
+        title: 'What You Own When You Invest',
+        summary: 'Stocks, bonds, funds, expense ratios, dividends and orders.',
+        level: 'beginner',
+        status: 'available',
+        lessonIds: ['inv-stocks-bonds', 'inv-funds-fees', 'inv-returns', 'inv-orders'],
+      },
+      {
+        id: PORTFOLIO_MODULE_ID,
+        divisionId: 'investing',
+        title: 'Build a Diversified Portfolio',
+        summary: 'Allocate $25,000 of virtual capital to a stated risk profile, then ride out a market drop.',
+        level: 'intermediate',
+        status: 'available',
+        lessonIds: ['inv-diversification', 'inv-allocation', 'inv-rebalancing'],
+        exerciseId: PORTFOLIO_EXERCISE_ID,
+      },
     ],
   },
   {

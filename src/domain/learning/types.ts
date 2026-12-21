@@ -4,7 +4,7 @@ export type Level = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 
 export type AvailabilityStatus = 'available' | 'planned';
 
-export type SkillId = 'income-literacy' | 'budget-construction' | 'cash-flow' | 'saving' | 'debt-prioritization' | 'financial-reasoning' | 'banking-operations' | 'credit-management';
+export type SkillId = 'income-literacy' | 'budget-construction' | 'cash-flow' | 'saving' | 'debt-prioritization' | 'financial-reasoning' | 'banking-operations' | 'credit-management' | 'investing-fundamentals' | 'portfolio-construction';
 
 export interface KnowledgeCheckOption {
   id: string;

@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
 });
 
-const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/simulations/investing', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
+const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/simulations/investing', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/challenges/portfolio', '/learn/lesson/inv-funds-fees', '/learn/lesson/inv-rebalancing', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
 
 for (const path of PAGES) {
   test(`axe (WCAG 2.2 A/AA) finds no violations on ${path}`, async ({ page }) => {
@@ -128,6 +128,47 @@ test('the card paydown challenge runs three statement cycles and shows the state
   expect(results.violations.map((v) => v.id)).toEqual([]);
   await page.goto('/progress');
   await expect(page.getByText('Card paydown, attempt 1')).toBeVisible();
+});
+
+test('the portfolio challenge invests $25,000, rides out the drop and compares responses', async ({ page }) => {
+  await page.goto('/challenges/portfolio');
+  await page.getByRole('button', { name: /continue to choose investments/i }).click();
+  await page.getByLabel('Amount in SBXT').fill('10000');
+  await page.getByLabel('Amount in SBXI').fill('5000');
+  await page.getByLabel('Amount in SBXB').fill('9000');
+  await page.getByLabel('Amount in SBXM').fill('1000');
+  await expect(page.getByText('$25,000.00 invested · $0.00 left')).toBeVisible();
+  await page.getByRole('button', { name: /continue to plan for a drop/i }).click();
+  await expect(page.getByText(/with your mix, the portfolio would be worth/i)).toBeVisible();
+  await page.getByLabel(/rebalance back to the starting mix/i).check();
+  await page.getByRole('button', { name: /continue to reasoning/i }).click();
+  await page.getByLabel(/each company is a tiny slice of the fund/i).check();
+  await page.getByLabel(/locks in the loss and risks missing a recovery/i).check();
+  await page.getByLabel(/sells some bonds and buys stocks/i).check();
+  await page.getByLabel(/why this portfolio/i).fill('A 60/40 mix of index funds fits a moderate profile, and rebalancing keeps the risk level Jordan chose.');
+  await page.reload();
+  await expect(page.getByText('Your draft is restored')).toBeVisible();
+  await page.getByRole('button', { name: /continue to review/i }).click();
+  await page.getByRole('button', { name: /run the year/i }).click();
+  await expect(page.getByRole('heading', { name: /how your plan was evaluated/i })).toBeVisible();
+  await expect(page.getByText('100', { exact: true })).toBeVisible();
+  const responses = page.getByRole('table', { name: /under each response to the drop/i });
+  await expect(responses.getByRole('row')).toHaveCount(4);
+  await settled(page);
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await page.goto('/progress');
+  await expect(page.getByText('Diversified portfolio, attempt 1')).toBeVisible();
+});
+
+test('investing lessons open with a knowledge check', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(page.getByRole('heading', { name: 'What You Own When You Invest' })).toBeVisible();
+  await page.goto('/learn/lesson/inv-funds-fees');
+  await expect(page.getByRole('heading', { level: 1, name: 'Funds, index funds and expense ratios' })).toBeVisible();
+  await page.getByRole('radio', { name: '$80', exact: true }).check();
+  await page.getByRole('button', { name: /check answer/i }).click();
+  await expect(page.getByText(/\$20,000 × 0.004 = \$80 a year/)).toBeVisible();
 });
 
 test('keyboard users can skip to content and operate the transfer dialog', async ({ page, browserName }) => {

@@ -47,4 +47,25 @@ describe('investing commands on the server', () => {
       expect(reply.body.results[0]).toMatchObject({ ok: false, error: { code: 'VALIDATION' } });
     }
   });
+
+  it('pays dividends as the clock moves and scores a portfolio challenge on the server', async () => {
+    const { token } = await signIn(t, 'portfolio@example.com');
+    const reply = await syncAs(t, token, [
+      command('openBrokerageAccount'),
+      command('transfer', { fromAccountId: A.checking, toAccountId: B.cash, amount: 1_000_00 }),
+      command('placeOrder', { instrumentId: 'SBXM', side: 'buy', type: 'market', quantityUnits: 5_000_000 }),
+      command('advanceClock', { target: '2026-12-16' }),
+      command('submitPortfolio', {
+        submission: { allocations: { SBXT: 10_000_00, SBXI: 5_000_00, SBXB: 9_000_00, SBXM: 1_000_00 }, dropResponse: 'hold', answers: {}, rationale: '', hintsUsed: 0 },
+        startedAt: '2026-12-16T10:00:00.000Z',
+      }),
+    ]);
+    expect(reply.body.results.map((r: { ok: boolean }) => r.ok)).toEqual([true, true, true, true, true]);
+    expect(reply.body.results[3].value.payouts).toHaveLength(1);
+    expect(reply.body.results[3].value.payouts[0]).toMatchObject({ instrumentId: 'SBXM', amount: 1_62 });
+    expect(reply.body.results[4].value).toMatchObject({ exerciseId: 'inv-portfolio-exercise', number: 1 });
+    const state = reply.body.state as AppState;
+    expect(state.ledger.accounts['ch-1-inv-portfolio-exercise:brokerage']?.scope).toBe('challenge');
+    expect(reconcile(state.ledger).ok).toBe(true);
+  });
 });

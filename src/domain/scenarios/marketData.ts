@@ -57,6 +57,18 @@ export interface Instrument {
   /** What a fund holds, or what a company does. */
   holdingsSummary: string;
   priceModel: PriceModel;
+  /** Cash the instrument pays out to holders (dividends; interest for a money market fund). None when absent. */
+  distribution?: Distribution;
+}
+
+/**
+ * A fictional, steady payout. Each payment is the yield's share for one period
+ * applied to the holding's value at the previous close.
+ */
+export interface Distribution {
+  /** Annual payout as a share of the price, in basis points. */
+  yieldBps: BasisPoints;
+  frequency: 'monthly' | 'quarterly';
 }
 
 export interface PriceObservation {
@@ -90,6 +102,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     description: 'A fictional broad stock-market index fund used in Finance Sandbox scenarios.',
     holdingsSummary: 'About 3,500 fictional U.S. companies of every size, weighted by company value.',
     priceModel: { anchors: [{ asOf: '2026-11-02', priceCents: 112_40 }, { asOf: '2026-11-30', priceCents: 114_85 }], driftBpsPerDay: 3, volatilityBpsPerDay: 95, seed: 7 },
+    distribution: { yieldBps: 130, frequency: 'quarterly' },
   },
   {
     id: 'SBXB',
@@ -103,6 +116,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     description: 'A fictional diversified bond fund used in Finance Sandbox scenarios.',
     holdingsSummary: 'Fictional government and high-grade company bonds maturing over 1 to 30 years.',
     priceModel: { anchors: [{ asOf: '2026-11-02', priceCents: 48_10 }, { asOf: '2026-11-30', priceCents: 47_92 }], driftBpsPerDay: 1, volatilityBpsPerDay: 28, seed: 5 },
+    distribution: { yieldBps: 380, frequency: 'monthly' },
   },
   {
     id: 'SBXL',
@@ -116,6 +130,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     description: 'A fictional exchange-traded fund that follows the 500 largest companies in the simulation.',
     holdingsSummary: 'The 500 largest fictional U.S. companies, weighted by company value.',
     priceModel: { anchors: [{ asOf: '2026-11-30', priceCents: 243_50 }], driftBpsPerDay: 3, volatilityBpsPerDay: 100, seed: 7 },
+    distribution: { yieldBps: 120, frequency: 'quarterly' },
   },
   {
     id: 'SBXI',
@@ -129,6 +144,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     description: 'A fictional exchange-traded fund holding companies outside the United States.',
     holdingsSummary: 'About 4,000 fictional companies in developed and emerging markets outside the U.S.',
     priceModel: { anchors: [{ asOf: '2026-11-30', priceCents: 61_20 }], driftBpsPerDay: 2, volatilityBpsPerDay: 105, seed: 32 },
+    distribution: { yieldBps: 290, frequency: 'quarterly' },
   },
   {
     id: 'SBXM',
@@ -140,8 +156,9 @@ export const INSTRUMENTS: readonly Instrument[] = [
     risk: 'lower',
     fictional: true,
     description: 'A fictional money market fund that aims to hold its price at $1.00 a share.',
-    holdingsSummary: 'Very short-term fictional government debt. In real life such funds pay interest as dividends; the simulation does not pay them yet.',
+    holdingsSummary: 'Very short-term fictional government debt. Like real money market funds, it pays the interest it earns to holders as monthly dividends.',
     priceModel: { anchors: [{ asOf: '2026-11-30', priceCents: 1_00 }], driftBpsPerDay: 0, volatilityBpsPerDay: 0, seed: 505 },
+    distribution: { yieldBps: 390, frequency: 'monthly' },
   },
   {
     id: 'LRKS',
@@ -166,6 +183,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     description: 'A fictional regional grocery chain. A steadier single company, but still one company.',
     holdingsSummary: 'A single fictional company: mature and profitable, with slow growth.',
     priceModel: { anchors: [{ asOf: '2026-11-30', priceCents: 72_10 }], driftBpsPerDay: 2, volatilityBpsPerDay: 140, seed: 80 },
+    distribution: { yieldBps: 240, frequency: 'quarterly' },
   },
 ];
 

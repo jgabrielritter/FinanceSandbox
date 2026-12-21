@@ -39,9 +39,9 @@ export const FOCUS_OPTIONS: FocusOption[] = [
   },
   {
     id: 'investing',
-    label: 'Get ready to invest',
-    description: 'The Investing division arrives in a later phase. Investing starts with steady cash flow, so you will begin there.',
-    start: { title: 'Gross pay vs. take-home pay', description: 'Investing depends on knowing what you can set aside each month.', to: '/learn/lesson/pf-gross-vs-net', lessonId: 'pf-gross-vs-net' },
+    label: 'Start investing',
+    description: 'Stocks, bonds and funds, what they cost, and how to build a diversified portfolio.',
+    start: { title: 'Stocks, bonds and cash', description: 'What you own with each, and why higher growth comes with bigger swings.', to: '/learn/lesson/inv-stocks-bonds', lessonId: 'inv-stocks-bonds' },
   },
 ];
 

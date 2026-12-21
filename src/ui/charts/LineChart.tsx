@@ -13,7 +13,7 @@ export interface LinePoint {
  * Pointer or arrow keys move a crosshair; the full series is available as a
  * table.
  */
-export function BalanceLineChart({ title, summary, points, format, color = 'var(--series-1)', note, shape = 'step', columns = ['Transaction', 'Balance after'] }: {
+export function BalanceLineChart({ title, summary, points, format, color = 'var(--series-1)', note, shape = 'step', columns = ['Transaction', 'Balance after'], reference }: {
   title: string;
   summary: string;
   points: LinePoint[];
@@ -22,6 +22,8 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
   note?: string;
   shape?: 'step' | 'line';
   columns?: [string, string];
+  /** A second, dashed series on the same scale (for example, money added), one value per point. */
+  reference?: { name: string; values: number[]; color?: string };
 }) {
   const [active, setActive] = useState<number | null>(null);
   const [containerRef, width] = useMeasuredWidth<HTMLDivElement>();
@@ -29,7 +31,8 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
   const pad = { top: 12, right: 12, bottom: 24, left: 64 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
-  const values = points.map((p) => p.value);
+  const values = [...points.map((p) => p.value), ...(reference?.values ?? [])];
+  const refColor = reference?.color ?? 'var(--ink-muted)';
   const low = Math.min(...values);
   const high = Math.max(...values);
   const margin = Math.max(1, Math.round((high - low) * 0.08));
@@ -40,6 +43,9 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
   const path = shape === 'line'
     ? points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('')
     : points.map((p, i) => `${i === 0 ? 'M' : 'H'}${x(i).toFixed(1)}${i === 0 ? `,${y(p.value).toFixed(1)}` : `V${y(p.value).toFixed(1)}`}`).join('');
+  const refPath = reference ? reference.values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('') : '';
+  const tableColumns = reference ? [...columns, reference.name] : columns;
+  const tableRows = points.map((p, i) => (reference ? [p.label, format(p.value), format(reference.values[i] ?? 0)] : [p.label, format(p.value)]));
 
   const onPointer = (event: PointerEvent<SVGRectElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -53,7 +59,7 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
   const current = active !== null ? points[active] : undefined;
 
   return (
-    <ChartFrame title={title} summary={summary} note={note} table={<DataTable caption={title} columns={columns} rows={points.map((p) => [p.label, format(p.value)])} />}>
+    <ChartFrame title={title} summary={summary} note={note} table={<DataTable caption={title} columns={tableColumns} rows={tableRows} />}>
       {points.length < 2 ? (
         <p className="text-sm text-muted">Not enough activity to chart yet.</p>
       ) : (
@@ -65,6 +71,7 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
                 <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--ink-muted)">{format(t)}</text>
               </g>
             ))}
+            {reference ? <path d={refPath} fill="none" stroke={refColor} strokeWidth={1.5} strokeDasharray="5 4" strokeLinejoin="round" /> : null}
             <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {current && active !== null ? (
               <g>
@@ -78,10 +85,17 @@ export function BalanceLineChart({ title, summary, points, format, color = 'var(
             <div aria-live="polite" className="pointer-events-none absolute top-0 rounded-[var(--radius-control)] border border-rule bg-raised px-3 py-2 text-xs shadow-[var(--shadow-raised)]" style={{ left: `${Math.min(65, (x(active) / width) * 100)}%` }}>
               <p className="max-w-48 truncate text-muted">{current.label}</p>
               <p className="num font-medium text-ink">{format(current.value)}</p>
+              {reference ? <p className="num text-muted">{reference.name}: {format(reference.values[active] ?? 0)}</p> : null}
             </div>
           ) : null}
         </div>
       )}
+      {reference && points.length >= 2 ? (
+        <p className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
+          <span className="flex items-center gap-1.5"><svg width="18" height="6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" stroke={color} strokeWidth="2" /></svg>{columns[1]}</span>
+          <span className="flex items-center gap-1.5"><svg width="18" height="6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" stroke={refColor} strokeWidth="1.5" strokeDasharray="5 4" /></svg>{reference.name}</span>
+        </p>
+      ) : null}
     </ChartFrame>
   );
 }

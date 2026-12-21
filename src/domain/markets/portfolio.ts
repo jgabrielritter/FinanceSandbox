@@ -9,6 +9,7 @@ import { applyRatio, formatMoney, ratioBps, type BasisPoints, type Cents } from 
 import { computePositions, extendedValue } from '../holdings/positions';
 import type { LedgerState } from '../ledger/types';
 import { ASSET_CLASS_LABELS, findInstrument, latestPrice, priceChange, type AssetClass, type Instrument, type PriceObservation } from '../scenarios/marketData';
+import { estimatedAnnualIncome } from './distributions';
 import { BROKERAGE_ACCOUNTS, buyingPower, hasBrokerage, type BuyingPower, type Order } from './orders';
 
 export interface Holding {
@@ -48,6 +49,10 @@ export interface PortfolioView {
   unrealizedGain: Cents;
   /** Sum of gains and losses locked in by sales. */
   realizedGain: Cents;
+  /** Dividends and money market interest paid into the account so far. */
+  dividendsReceived: Cents;
+  /** A year of payouts at today's values and the funds' stated yields. */
+  estimatedAnnualIncome: Cents;
   /** Cash plus holdings. */
   totalValue: Cents;
   allocation: AllocationSlice[];
@@ -96,10 +101,11 @@ export function portfolioView(ledger: LedgerState, orders: readonly Order[], tod
   allocation.sort((a, b) => b.value - a.value);
 
   let realizedGain = 0;
+  let dividendsReceived = 0;
   for (const t of ledger.transactions) {
-    if (t.status !== 'posted' || t.type !== 'investment_sell') continue;
-    if (!t.entries.some((e) => e.accountId === BROKERAGE_ACCOUNTS.holdings)) continue;
-    realizedGain += t.details?.realizedGain ?? 0;
+    if (t.status !== 'posted') continue;
+    if (t.type === 'investment_sell' && t.entries.some((e) => e.accountId === BROKERAGE_ACCOUNTS.holdings)) realizedGain += t.details?.realizedGain ?? 0;
+    if (t.type === 'dividend') dividendsReceived += t.entries.find((e) => e.accountId === BROKERAGE_ACCOUNTS.cash && e.direction === 'debit')?.amount ?? 0;
   }
 
   const funds = holdings.filter((h) => h.instrument.expenseRatioBps !== undefined);
@@ -116,6 +122,8 @@ export function portfolioView(ledger: LedgerState, orders: readonly Order[], tod
     costBasis,
     unrealizedGain: holdingsValue - costBasis,
     realizedGain,
+    dividendsReceived,
+    estimatedAnnualIncome: holdings.reduce((t, h) => t + estimatedAnnualIncome(h.instrument, h.marketValue), 0),
     totalValue,
     allocation,
     weightedExpenseRatioBps,

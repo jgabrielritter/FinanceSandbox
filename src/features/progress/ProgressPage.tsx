@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { formatDate } from '@/domain/core/dates';
-import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, LESSONS } from '@/domain/learning/curriculum';
+import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, LESSONS, PORTFOLIO_EXERCISE_ID } from '@/domain/learning/curriculum';
 
 const EXERCISE_NAMES: Record<string, string> = {
   [FIRST_PAYCHECK_EXERCISE_ID]: 'First paycheck',
   [CARD_PAYDOWN_EXERCISE_ID]: 'Card paydown',
+  [PORTFOLIO_EXERCISE_ID]: 'Diversified portfolio',
 };
 import { MASTERY_LABELS } from '@/domain/learning/exercises/mastery';
 import { useAppState } from '@/app/SimulationProvider';

@@ -1,6 +1,6 @@
-# Investing simulator (Phase 3, first slice)
+# Investing simulator (Phase 3)
 
-Status as of 2026-12-21. Code: `src/domain/scenarios/marketData.ts`, `src/domain/markets/`, `src/services/investing.ts`, `src/features/investing/`.
+Status as of 2026-12-21. Code: `src/domain/scenarios/marketData.ts`, `src/domain/markets/`, `src/services/investing.ts`, `src/features/investing/`, and for the lessons and challenge `src/domain/learning/lessons/investingFoundations.ts`, `src/domain/learning/lessons/portfolio.ts`, `src/domain/learning/exercises/portfolio*.ts`, `src/features/challenges/Portfolio*.tsx`.
 
 ## 1. What a learner can do
 
@@ -11,6 +11,9 @@ Status as of 2026-12-21. Code: `src/domain/scenarios/marketData.ts`, `src/domain
 - See holdings at the latest close, unrealized and realized gains, allocation by asset class and the account's value. The dashboard's net worth already includes them.
 - Get plain observations, not advice: concentration in one company, a single asset class, no bonds, mostly idle cash, and the funds' yearly cost in dollars.
 - Keep a watchlist. Starred investments are listed first.
+- Receive **dividends and money market interest** in brokerage cash as the clock moves (§4), and see dividends received and a year's expected payouts.
+- Follow the **account's value over time** on a chart, next to the money put in (deposits less withdrawals). The gap is what market moves and dividends have done.
+- Take two lesson modules and the **Build a Diversified Portfolio** challenge (§6, §7).
 
 Each of these runs through the same engine on the device and on the server, like every other change (`src/services/sync/commands.ts`): `openBrokerageAccount`, `placeOrder`, `cancelOrder`, `setWatching`.
 
@@ -46,16 +49,68 @@ No real market data is used. Every instrument is fictional (`fictional: true`), 
 
 Fills post `investment_buy` and `investment_sell` through the existing transaction processor. The processor already handled cost basis (average cost), realized gains and losses, and the holdings sub-ledger. The clock processes orders each day after payroll, scheduled payments and card charges, so a payday's cash is there before that day's close.
 
-## 4. Saved data
+## 4. Dividends and money market interest
+
+| Instrument | Yield (a year) | Paid |
+|---|---|---|
+| SBXT total market fund | 1.30% | Quarterly |
+| SBXL large-cap ETF | 1.20% | Quarterly |
+| SBXI international ETF | 2.90% | Quarterly |
+| SBXB bond fund | 3.80% | Monthly |
+| SBXM money market fund | 3.90% | Monthly |
+| MDWB Meadowbrook Grocers | 2.40% | Quarterly |
+| LRKS Larkspur Robotics | None | — |
+
+- Payment day: the first weekday on or after the 15th of a payment month. Quarterly payers pay in March, June, September and December.
+- Who is paid: shares held as the payment day starts, before that day's orders fill. There is no separate ex-dividend or record date.
+- Amount: the period's share of the yearly yield, applied to the holding's value at the previous close, rounded half to even to the cent. For example, $500 of SBXM pays $500 × 3.90% ÷ 12 = $1.625, so $1.62.
+- Posting: the ledger's `dividend` command, into brokerage cash, crediting the dividends income account. Key `payout:<instrument>:<date>`, so a payment can never post twice. The clock pays before it fills orders.
+- Simplifications, shown in the explanation: payouts are never reinvested automatically, and prices are not marked down on the payment day as a real fund's would be, so total return is slightly flattering. Taxes are not simulated.
+
+Code: `src/domain/markets/distributions.ts`, `payDistributions` in `src/services/investing.ts`. The value chart is `src/domain/markets/valueHistory.ts`: it replays the ledger day by day from the account's opening, values holdings at each weekday close, and samples evenly past 260 points.
+
+## 5. Saved data
 
 Schema version 3 adds `investing: { orders, watchlist }` to `AppState`. The 2 → 3 upgrade adds an empty order list and the default watchlist (SBXT, SBXB) and changes nothing in the ledger. The brokerage accounts (`pf:brokerage`, `pf:brokerage:holdings`) are opened only when the learner asks.
 
-## 5. Not built yet (next slices)
+## 6. Lessons
 
-- Lessons and a challenge for the Investing division: build a diversified portfolio, compare costs, and a market-drop scenario.
-- Dividends and money market interest. The ledger already has a `dividend` posting.
+The Investing division is now available in Learn, with two modules (lesson text in `src/domain/learning/lessons/`, one file per module):
+
+| Module | Lessons | Skill |
+|---|---|---|
+| What You Own When You Invest | Stocks, bonds and cash · Funds, index funds and expense ratios · Returns, dividends and time · Placing an order | Investing fundamentals |
+| Build a Diversified Portfolio | Diversification and concentration risk · Asset allocation and risk tolerance · Rebalancing and riding out a drop | Portfolio construction |
+
+Each lesson has a worked example with fictional figures and a knowledge check. Two explanations were added: dividends and yield, and asset allocation and rebalancing. The "Start investing" focus on the setup screen now starts with the first investing lesson.
+
+## 7. Challenge: Build a Diversified Portfolio
+
+A controlled hypothetical. Jordan (fictional) has $25,000, an emergency fund already in savings, a 12-year goal and a moderate risk profile (about 50% to 70% in stocks). The learner:
+
+1. Splits the money across the seven fictional instruments, with a live summary of the stock, bond and cash shares, asset classes, the largest single company and the yearly fund cost.
+2. Decides in advance what Jordan will do at the low point of a market drop: hold, rebalance back to the starting mix, or sell the stocks into the money market fund. The page shows how far their own mix would have fallen by then, but not what follows.
+3. Answers three reasoning questions and explains the plan.
+
+The plan is bought on 2027-01-04 in isolated challenge accounts (`ch-N-inv-portfolio-exercise:brokerage` and `:holdings`) with real `investment_buy` and `investment_sell` postings, then valued at each month-end close of 2027 using scripted scenario prices (`PORTFOLIO_CHALLENGE.instruments`): stocks fall about 24% from February to May, bonds rise a little, and markets recover by December. The drop response is carried out at the May 31 close. Fund and company prices are total-return values; the money market fund stays at $1.00 and pays its interest monthly in cash.
+
+| Criterion | Points | Measured on |
+|---|---|---|
+| Diversification | 20 | Asset classes with at least 5% (3 for full marks); the largest single company (10% guideline, 20% limit). |
+| Fit to the risk profile | 20 | Stock share within 50–70%; partial credit within 10 and 20 points of it. |
+| Money put to work | 10 | Uninvested cash at most 5% (full) or 20% (half). Fund cost is reported here. |
+| Response to the drop | 25 | Rebalance 25, hold 20, sell 0. Feedback compares all three, run on scratch ledgers. |
+| Reasoning | 25 | Three questions (5 each) and an explanation of at least 60 characters (10). |
+
+Selling stocks at the low point, or putting more than half the money in one company, caps the level at Developing. A 60/40 index-fund plan ends the year at about $26,800 if held, $27,400 if rebalanced and $22,500 if sold at the low point.
+
+Plans save as drafts. A draft may add up to more than $25,000 while the learner is still adjusting; a submission may not. The plan's rules (`portfolioRules.ts`) are kept apart from the scenario text so saving a draft does not load the exercise; a test checks they agree. The card paydown exercise got the same split (`cardPaydownRules.ts`) to keep the up-front JavaScript under budget.
+
+## 8. Not built yet (next slices)
+
 - Trading inside the retirement plan, and contributions to it.
-- Rebalancing tools and a target allocation.
-- Performance over time (time-weighted return) and a value chart for the account.
+- Rebalancing tools and a target allocation for the learner's own account (the challenge teaches rebalancing; the simulator does not automate it).
+- Time-weighted return. The value chart shows value against money added, not a return percentage.
+- Dividend reinvestment.
 - Taxes on realized gains (out of scope for now; the explanation says so).
 - Intraday prices, bid and ask spreads, and stop orders (Phase 4, trading workstation).

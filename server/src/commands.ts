@@ -68,6 +68,7 @@ export const ARGUMENT_CHECKS: { readonly [K in CommandName]: Check<CommandArgs[K
   recordMilestone: object({ id: oneOf(CLIENT_MILESTONES) }),
   submitFirstPaycheck: object({ submission: anything, startedAt: timestamp }),
   submitCardPaydown: object({ submission: anything, startedAt: timestamp }),
+  submitPortfolio: object({ submission: anything, startedAt: timestamp }),
   saveExerciseDraft: object({ exerciseId: id, draft: DRAFT }),
   discardExerciseDraft: object({ exerciseId: id }),
 

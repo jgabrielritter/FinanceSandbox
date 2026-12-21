@@ -1,5 +1,37 @@
 # Development Log
 
+## 2026-12-21 — Phase 3: dividends, account value, investing lessons and the portfolio challenge
+
+### Scope
+
+The rest of Phase 3 after the first slice: the parts INVESTING.md listed as next (lessons, a portfolio challenge with a market drop, dividends and money market interest, performance over time). Full description: [INVESTING.md](../technical/INVESTING.md) §4, §6 and §7.
+
+### Work completed
+
+1. **Dividends and money market interest** (`src/domain/markets/distributions.ts`, `payDistributions` in `src/services/investing.ts`): six of the seven instruments pay a fictional yield, monthly or quarterly, on the first weekday on or after the 15th, into brokerage cash through the ledger's `dividend` command. The clock pays them before filling orders, and its message says how much was paid. The Investing page shows dividends received and a year's expected payouts; each investment's page shows its yield, schedule and next payment.
+2. **Account value over time** (`src/domain/markets/valueHistory.ts`): a chart of cash plus holdings at each weekday close since the account opened, with money added as a dashed second line. `BalanceLineChart` gained an optional reference series, which also appears in its data table and tooltip.
+3. **Lessons**: the Investing division is available, with "What You Own When You Invest" (four lessons) and "Build a Diversified Portfolio" (three lessons), each with a worked example and a knowledge check, and two new skills. Two explanations: dividends and yield, and asset allocation and rebalancing. The "Start investing" focus now starts with the first investing lesson.
+4. **Challenge: Build a Diversified Portfolio** (`src/domain/learning/exercises/portfolio*.ts`, `simulatePortfolio.ts`, `evaluatePortfolio.ts`, `src/features/challenges/Portfolio*.tsx`): allocate $25,000 with a live mix summary, choose a drop response, answer reasoning questions; the plan runs through a scripted 2027 with a 24% stock drop in isolated challenge accounts. Five criteria, two gates (selling at the low point, more than half in one company), a comparison of all three responses on scratch ledgers, drafts, attempt history and comparison, five achievements, and a recommendation once the module's lessons are done. Synced as `submitPortfolio`, with a server argument check.
+5. **Bundle**: the new exercise's rules (`portfolioRules.ts`) are separate from its scenario text, so saving a draft does not load the exercise. The card paydown exercise got the same split (`cardPaydownRules.ts`), with tests that the rules match each definition.
+
+### Problems found and fixed
+
+- The money market fund's interest, written as a monthly price change of 0.32%, rounded away at a $1.00 price. In the challenge the fund now stays at $1.00 and pays its interest in cash at each month-end, as real money market funds do.
+- With the first recovery path the year ended with stocks nearly flat, so all cash beat a 60/40 mix. The recovery is now stronger (stocks end about 8% up), so the scenario does not teach that cash wins over 12 years.
+- The up-front JavaScript reached 171.6 kB gzip, over the 170 kB budget, mostly from exercise definitions that draft validation pulled in. Splitting rules from scenario text for both newer exercises brought it to 168.9 kB.
+- On a phone, the navigation drawer stays open after advancing time from it. Left as is; the browser test closes it.
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| `npm run check` | Pass; 37 files, 395 tests; up-front JavaScript 168.9 kB gzip (budget 170 kB) |
+| `npm run test:server` (Postgres 16) | 72 passed |
+| `npm run test:e2e` (desktop + Pixel 7) | 84 passed |
+| `npm run test:e2e:account` | 4 passed |
+
+Screenshots of the portfolio challenge (plan and results) and the Investing page after two months of dividends were reviewed at 1280 wide. Two wording fixes followed: asset class names kept their capitals, and the results no longer say the portfolio "peaked and then fell" when its high came after its low.
+
 ## 2026-12-21 — Phase 3: investing simulator, first slice
 
 ### Scope

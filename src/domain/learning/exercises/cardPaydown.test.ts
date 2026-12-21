@@ -5,6 +5,7 @@ import { financialSnapshot, PROFILE_SCOPE } from '../../identity/summary';
 import { buildDraft } from '../drafts';
 import { CARD_PAYDOWN, emptyCardPaydownSubmission, validateCardPaydownSubmission, type CardPaydownSubmission } from './cardPaydown';
 import { evaluateCardPaydown } from './evaluateCardPaydown';
+import { CARD_PAYDOWN_HINT_COUNT, CARD_PAYDOWN_QUESTIONS } from './cardPaydownRules';
 import { previewCardPlan, simulateCardPaydown } from './simulateCardPaydown';
 
 const recordedAt = '2026-12-14T00:00:00.000Z';
@@ -20,6 +21,13 @@ const run = (s: CardPaydownSubmission, id = 'ch-card-1', definition = CARD_PAYDO
   if (!result.ok) throw new Error(result.error.message);
   return { seed, ...result.value };
 };
+
+describe('card paydown: rules', () => {
+  it('match the scenario definition', () => {
+    expect(CARD_PAYDOWN_QUESTIONS).toEqual(Object.fromEntries(CARD_PAYDOWN.reasoning.map((q) => [q.id, q.options.map((o) => o.id)])));
+    expect(CARD_PAYDOWN_HINT_COUNT).toBe(CARD_PAYDOWN.hints.length);
+  });
+});
 
 describe('card paydown: validation', () => {
   it('accepts a blank plan and returns a clean copy', () => {

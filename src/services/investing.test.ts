@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SimDate } from '@/domain/core/dates';
-import { dollars } from '@/domain/core/money';
+import { applyRatio, dollars } from '@/domain/core/money';
 import { computeBalances, reconcile } from '@/domain/ledger/ledger';
 import { computePositions, extendedValue, sharesToUnits } from '@/domain/holdings/positions';
 import { BROKERAGE_ACCOUNTS as B, buyingPower, LIMIT_ORDER_DAYS, type Order } from '@/domain/markets/orders';
@@ -249,5 +249,48 @@ describe('watchlist', () => {
     await api.setWatching('SBXB', false);
     expect(api.getState().investing.watchlist).toEqual(['SBXT', 'LRKS']);
     expect(await api.setWatching('NOPE', true)).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
+  });
+});
+
+describe('dividends and money market interest', () => {
+  it('pays monthly and quarterly payouts on the shares held, once, into brokerage cash', async () => {
+    const { api } = await funded(dollars(1_500));
+    await api.placeOrder({ instrumentId: 'SBXM', side: 'buy', type: 'market', quantityUnits: sharesToUnits(500) }, 'mm');
+    await api.placeOrder({ instrumentId: 'SBXT', side: 'buy', type: 'market', quantityUnits: sharesToUnits(4) }, 'fund');
+    await api.placeOrder({ instrumentId: 'LRKS', side: 'buy', type: 'market', quantityUnits: sharesToUnits(2) }, 'stock');
+    const before = cash(api);
+    // December 15, 2026 is a Tuesday: a monthly and a quarterly payment month.
+    const advanced = await api.advanceClock('2026-12-16');
+    expect(advanced.ok).toBe(true);
+    if (!advanced.ok) return;
+    const payouts = advanced.value.payouts;
+    expect(payouts.map((p) => p.instrumentId).sort()).toEqual(['SBXM', 'SBXT']);
+    // $500 of the money market fund at 3.90% a year: one month is $1.625, rounded half to even to $1.62.
+    expect(payouts.find((p) => p.instrumentId === 'SBXM')?.amount).toBe(1_62);
+    const sbxt = latestPrice('SBXT', '2026-12-14')!;
+    const expected = applyRatio(extendedValue(sharesToUnits(4), sbxt.priceCents), 130, 40_000);
+    expect(payouts.find((p) => p.instrumentId === 'SBXT')?.amount).toBe(expected);
+    expect(cash(api)).toBe(before + 1_62 + expected);
+    const tx = payouts[0]!.transaction;
+    expect(tx).toMatchObject({ type: 'dividend', effectiveDate: '2026-12-15', source: { context: 'brokerage' } });
+    expect(selectPortfolio(api.getState()).dividendsReceived).toBe(1_62 + expected);
+    expect(reconcile(api.getState().ledger).ok).toBe(true);
+    // January pays the monthly fund only; nothing is paid twice.
+    const january = await api.advanceClock('2027-01-31');
+    expect(january.ok && january.value.payouts.map((p) => p.instrumentId)).toEqual(['SBXM']);
+  });
+
+  it('charts the account value from the day it opened, next to the money added', async () => {
+    const { api } = await funded(dollars(1_000));
+    await api.placeOrder({ instrumentId: 'SBXT', side: 'buy', type: 'market', quantityUnits: sharesToUnits(5) }, 'b');
+    await api.advanceClock('2026-12-31');
+    const { selectValueHistory } = await import('./investingSelectors');
+    const history = selectValueHistory(api.getState());
+    expect(history[0]).toMatchObject({ date: '2026-12-01', value: dollars(1_000), contributed: dollars(1_000) });
+    const last = history.at(-1)!;
+    expect(last.date).toBe('2026-12-31');
+    expect(last.contributed).toBe(dollars(1_000));
+    expect(last.value).toBe(selectPortfolio(api.getState()).totalValue);
+    expect(history.every((p) => p.date === '2026-12-01' || p.date === '2026-12-31' || ![0, 6].includes(new Date(`${p.date}T00:00:00Z`).getUTCDay()))).toBe(true);
   });
 });

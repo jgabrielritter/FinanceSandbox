@@ -3,6 +3,7 @@
  * portfolio code loads with those (code-split) pages, not with the dashboard.
  */
 import { portfolioView, quote, type PortfolioView, type Quote } from '@/domain/markets/portfolio';
+import { accountValueHistory, type ValuePoint } from '@/domain/markets/valueHistory';
 import { INSTRUMENTS } from '@/domain/scenarios/marketData';
 import type { AppState } from './appState';
 
@@ -24,3 +25,7 @@ export const selectPortfolio = (state: AppState): PortfolioView =>
 /** Latest close and recent change for every instrument, in catalogue order. */
 export const selectQuotes = (state: AppState): Quote[] =>
   memo(state, `quotes:${state.clock.today}`, () => INSTRUMENTS.map((instrument) => quote(instrument, state.clock.today)));
+
+/** The brokerage account's value at each close since it opened, next to the money put in. */
+export const selectValueHistory = (state: AppState): ValuePoint[] =>
+  memo(state, 'value-history', () => accountValueHistory(state.ledger, state.clock.today));

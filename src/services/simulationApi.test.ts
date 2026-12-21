@@ -5,6 +5,7 @@ import { PROFILE_ACCOUNTS as A } from '@/domain/scenarios/profileSeed';
 import { SPENDING_CATEGORIES } from '@/domain/ledger/systemAccounts';
 import { FIRST_PAYCHECK, emptySubmission, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
 import { CARD_PAYDOWN, emptyCardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
+import { PORTFOLIO_CHALLENGE, emptyPortfolioSubmission } from '@/domain/learning/exercises/portfolioChallenge';
 import { InMemoryRepository } from '@/data/repository';
 import { SimulationApi } from './simulationApi';
 import { SCHEMA_VERSION, type AppState } from './appState';
@@ -400,6 +401,47 @@ describe('SimulationApi (integration)', () => {
       const before = api.getState().ledger;
       const result = await api.submitCardPaydown({ ...plan, buffer: -5 }, '2026-12-14T11:50:00.000Z');
       expect(!result.ok && result.error.field).toBe('buffer');
+      expect(api.getState().ledger).toBe(before);
+    });
+  });
+
+  describe('portfolio challenge', () => {
+    const plan = {
+      ...emptyPortfolioSubmission(),
+      allocations: { SBXT: 10_000_00, SBXI: 5_000_00, SBXB: 9_000_00, SBXM: 1_000_00 },
+      dropResponse: 'rebalance' as const,
+      answers: { diversify: 'b', panic: 'a', rebalance: 'b' },
+      rationale: 'A 60/40 mix of index funds fits a moderate profile, and rebalancing in the drop keeps the risk level Jordan chose.',
+    };
+
+    it('records an evaluated attempt in challenge accounts, replaces the draft and leaves the profile alone', async () => {
+      const { api } = await makeApi();
+      const before = selectSnapshot(api.getState());
+      expect((await api.saveExerciseDraft(PORTFOLIO_CHALLENGE.id, { submission: plan, step: 4, maxStep: 4, startedAt: '2026-12-14T11:50:00.000Z' })).ok).toBe(true);
+      expect(selectRecommendations(api.getState())[0]).toMatchObject({ id: 'draft-portfolio', to: '/challenges/portfolio' });
+
+      const result = await api.submitPortfolio(plan, '2026-12-14T11:50:00.000Z');
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value).toMatchObject({ exerciseId: PORTFOLIO_CHALLENGE.id, number: 1, challengeId: 'ch-1-inv-portfolio-exercise', evaluation: { score: 100, level: 'mastered' } });
+      const state = api.getState();
+      expect(state.learning.drafts[PORTFOLIO_CHALLENGE.id]).toBeUndefined();
+      expect(state.ledger.accounts['ch-1-inv-portfolio-exercise:brokerage']?.scope).toBe('challenge');
+      expect(reconcile(state.ledger).ok).toBe(true);
+      expect(selectSnapshot(state)).toEqual(before);
+      expect(state.audit.at(-1)?.summary).toContain('Build a Diversified Portfolio attempt 1: 100/100');
+      expect(selectAchievements(state).find((a) => a.id === 'steady-hand')?.earnedAt).toBe(result.value.submittedAt);
+      expect(selectSkills(state).find((s) => s.skill === 'portfolio-construction')?.percent).toBe(100);
+
+      const second = await api.submitPortfolio({ ...plan, dropResponse: 'sell_to_cash' }, '2026-12-14T12:00:00.000Z');
+      expect(second.ok && second.value).toMatchObject({ number: 2, evaluation: { level: 'developing' } });
+    });
+
+    it('rejects a plan that spends more than the money available without touching the ledger', async () => {
+      const { api } = await makeApi();
+      const before = api.getState().ledger;
+      const result = await api.submitPortfolio({ ...plan, allocations: { SBXT: 26_000_00 } }, '2026-12-14T11:50:00.000Z');
+      expect(result.ok).toBe(false);
       expect(api.getState().ledger).toBe(before);
     });
   });
