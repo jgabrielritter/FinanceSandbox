@@ -6,6 +6,7 @@
  */
 import type { Settings } from '@/services/appState';
 import { MAX_DRAFT_STEP, type DraftInput } from '@/domain/learning/drafts';
+import { MAX_LIMIT_PRICE, MAX_ORDER_UNITS } from '@/domain/markets/orders';
 import type { CommandArgs, CommandName } from '@/services/sync/commands';
 import { anything, boolean, cents, id, integer, month, object, oneOf, simDate, text, timestamp, type Check } from './validate';
 
@@ -44,6 +45,15 @@ export const ARGUMENT_CHECKS: { readonly [K in CommandName]: Check<CommandArgs[K
   reverseTransaction: object({ transactionId: id, reason: text({ max: 500 }) }),
   cancelScheduled: object({ transactionId: id }),
   advanceClock: object({ target: simDate }),
+
+  // ----- Investing (all simulated) -------------------------------------------
+  openBrokerageAccount: none,
+  placeOrder: object(
+    { instrumentId: id, side: oneOf(['buy', 'sell'] as const), type: oneOf(['market', 'limit'] as const), quantityUnits: integer({ min: 1, max: MAX_ORDER_UNITS }) },
+    { limitPriceCents: integer({ min: 1, max: MAX_LIMIT_PRICE }) },
+  ),
+  cancelOrder: object({ orderId: id }),
+  setWatching: object({ instrumentId: id, watching: boolean }),
 
   // ----- Budgeting --------------------------------------------------------
   setBudgetLine: object({ month, categoryId: id, amount: cents }),

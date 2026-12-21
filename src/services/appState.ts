@@ -6,12 +6,13 @@ import type { LedgerState } from '@/domain/ledger/types';
 import type { Cents } from '@/domain/core/money';
 
 import type { FocusArea } from '@/domain/learning/focus';
+import type { InvestingState } from '@/domain/markets/orders';
 
 /**
  * Version of the saved `AppState` shape. Bump it together with a new step in
  * services/migrations whenever the shape or meaning of saved data changes.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type LearningMode = 'guided' | 'independent';
 export type MotionPreference = 'system' | 'reduce' | 'full';
@@ -71,6 +72,8 @@ export interface AppState {
   goals: SavingsGoal[];
   recurring: RecurringIncomeRule[];
   learning: LearningState;
+  /** Brokerage orders and the watchlist (schema version 3). */
+  investing: InvestingState;
   profile: Profile;
   settings: Settings;
   audit: AuditEvent[];

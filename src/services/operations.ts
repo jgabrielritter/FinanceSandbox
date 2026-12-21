@@ -18,6 +18,8 @@ import { estimateTakeHome } from '@/domain/paycheck/takeHome';
 import { isFocusArea, type FocusArea } from '@/domain/learning/focus';
 import { dueCardCharges } from '@/domain/credit/statements';
 import { buildDraft, sameDraftContent, sanitizeDrafts, type DraftInput, type ExerciseDraft } from '@/domain/learning/drafts';
+import { emptyInvestingState } from '@/domain/markets/orders';
+import { processOpenOrders, type OrderEvent } from './investing';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent, type ExperienceLevel, type LearningMode } from './appState';
 
 export function createInitialState(now: string): AppState {
@@ -41,6 +43,7 @@ export function createInitialState(now: string): AppState {
       },
     ],
     learning: emptyLearningState(),
+    investing: emptyInvestingState(),
     profile: { displayName: 'Learner', experienceLevel: 'beginner', createdAt: now },
     settings: { ...DEFAULT_SETTINGS },
     audit: [{ id: 'audit-1', at: now, simDate: seed.today, type: 'profile.created', summary: 'Simulated financial profile created with fictional seed data' }],
@@ -65,6 +68,8 @@ export interface ClockAdvanceSummary {
   settled: LedgerTransaction[];
   returned: LedgerTransaction[];
   posted: LedgerTransaction[];
+  /** Orders that filled, expired or were rejected on the way. */
+  orders: OrderEvent[];
 }
 
 /**
@@ -79,7 +84,8 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
   if (days <= 0) return fail('INVALID_DATE', 'The simulation can only move forward in time');
   if (days > 92) return fail('INVALID_DATE', 'Advance at most 92 days at a time');
   let ledger = state.ledger;
-  const summary: ClockAdvanceSummary = { from, to: target, settled: [], returned: [], posted: [] };
+  let investing = state.investing;
+  const summary: ClockAdvanceSummary = { from, to: target, settled: [], returned: [], posted: [], orders: [] };
   const post = (command: FinancialCommand, today: SimDate) => {
     const result = processCommand(ledger, command, { recordedAt: now, today });
     if (result.ok && !result.value.duplicate) {
@@ -103,6 +109,11 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
     const charges = postDueCardCharges(ledger, today, now);
     ledger = charges.ledger;
     summary.posted.push(...charges.posted);
+    // Brokerage orders fill at the day's close, after the day's cash has arrived.
+    const trading = processOpenOrders(ledger, investing, today, now);
+    ledger = trading.ledger;
+    investing = trading.investing;
+    summary.orders.push(...trading.events);
     if (today === endOfMonth(monthKey(today))) {
       const balances = computeBalances(ledger);
       for (const account of Object.values(ledger.accounts)) {
@@ -114,8 +125,9 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
       }
     }
   }
-  let next: AppState = { ...state, ledger, clock: { today: target } };
-  next = appendAudit(next, now, 'clock.advanced', `Simulation advanced from ${from} to ${target}: ${summary.posted.length} automatic postings, ${summary.settled.length} scheduled payments settled, ${summary.returned.length} returned`);
+  let next: AppState = { ...state, ledger, investing, clock: { today: target } };
+  const filled = summary.orders.filter((e) => e.order.status === 'filled').length;
+  next = appendAudit(next, now, 'clock.advanced', `Simulation advanced from ${from} to ${target}: ${summary.posted.length} automatic postings, ${summary.settled.length} scheduled payments settled, ${summary.returned.length} returned${summary.orders.length ? `, ${filled} orders filled, ${summary.orders.length - filled} closed unfilled` : ''}`);
   return ok({ state: next, summary });
 }
 
@@ -232,7 +244,8 @@ export function isPersistedState(value: unknown): value is AppState {
   if (!value || typeof value !== 'object') return false;
   const v = value as Partial<AppState>;
   return v.schemaVersion === SCHEMA_VERSION && !!v.ledger && !!v.clock && isSimDate(v.clock.today) && !!v.budget
-    && !!v.learning && typeof v.learning.drafts === 'object' && v.learning.drafts !== null && !!v.settings && !!v.profile;
+    && !!v.learning && typeof v.learning.drafts === 'object' && v.learning.drafts !== null && !!v.settings && !!v.profile
+    && !!v.investing && Array.isArray(v.investing.orders) && Array.isArray(v.investing.watchlist);
 }
 
 export function isFutureOrToday(date: SimDate, today: SimDate): boolean {

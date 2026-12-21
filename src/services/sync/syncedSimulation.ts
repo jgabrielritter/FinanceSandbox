@@ -16,6 +16,7 @@
  * id, which is also the ledger key on both sides, so a double submit is one
  * transaction on the device and on the server.
  */
+import type { Order, OrderRequest } from '@/domain/markets/orders';
 import { InMemoryRepository, type StoredBackup } from '@/data/repository';
 import { fail } from '@/domain/core/result';
 import type { SimDate } from '@/domain/core/dates';
@@ -184,6 +185,11 @@ export class SyncedSimulation implements SimulationClient {
   reverseTransaction(input: { transactionId: string; reason: string }, key: string) { return this.change<TransactionResult>('reverseTransaction', input, key); }
   cancelScheduled(transactionId: string) { return this.change<TransactionResult>('cancelScheduled', { transactionId }); }
   advanceClock(target: SimDate) { return this.change<ClockAdvanceSummary>('advanceClock', { target }); }
+
+  openBrokerageAccount() { return this.change<void>('openBrokerageAccount', {}); }
+  placeOrder(request: OrderRequest, key: string) { return this.change<Order>('placeOrder', request, key); }
+  cancelOrder(orderId: string) { return this.change<Order>('cancelOrder', { orderId }); }
+  setWatching(instrumentId: string, watching: boolean) { return this.change<void>('setWatching', { instrumentId, watching }); }
 
   setBudgetLine(month: string, categoryId: string, amount: Cents) { return this.change<void>('setBudgetLine', { month, categoryId, amount }); }
   setPlannedIncome(month: string, amount: Cents) { return this.change<void>('setPlannedIncome', { month, amount }); }

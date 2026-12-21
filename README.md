@@ -12,13 +12,14 @@ Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows
 - **Dashboard**: net worth, available cash, monthly income and expenses, accounts, cash-flow chart, recent activity, savings goal, learning path, recommendations, skills.
 - **Banking simulator**: deposits, transfers, cash withdrawals, purchases, bill payments (immediate or scheduled), credit-card and loan payments, cancelling scheduled payments, reversals, and the balanced ledger entries behind every transaction. The credit card has monthly statements with a minimum payment, due date, utilization and history.
 - **Simulation clock**: advance time to receive payroll, settle scheduled bills, earn savings interest and be charged card interest or a late fee when a statement isn't paid.
+- **Investing simulator** (`/simulations/investing`): a brokerage account funded from checking, seven fictional funds and companies with synthetic daily prices, market and limit orders that fill as the clock advances, holdings, gains, allocation and plain-language observations. See [INVESTING.md](docs/technical/INVESTING.md).
 - **Budgeting simulator**: monthly plans, planned vs. actual from the ledger, utilisation status, custom categories.
 - **Learn**: two modules, eight lessons (managing a first paycheck; credit cards and utilization) with an interactive take-home pay calculator, a payoff comparison, knowledge checks and "Explain" overlays.
 - **Challenge: Managing Your First Paycheck**: build a plan for a $65,000 salary, run it through a simulated month in isolated challenge accounts, get scored feedback, retry and compare attempts. Unfinished plans save automatically as a draft and pick up where you left off.
 - **Challenge: Pay Down a Credit Card**: choose how much and when to pay on an $1,800 balance, run three statement cycles, and see the interest, fees, utilization and cash cushion that result.
 - **My Progress** and **Settings** (learning mode, theme, motion, text size, export, reset).
 
-Planned divisions (Investing, Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.
+Planned divisions (Investing lessons, Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.
 
 ## Requirements
 

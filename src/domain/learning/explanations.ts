@@ -106,6 +106,38 @@ export const EXPLANATIONS: Record<string, Explanation> = {
     risks: 'Keeping utilization under about 30% is a common rule of thumb, not a scoring formula. Scoring models are proprietary, and Finance Sandbox does not calculate a credit score.',
     tryIt: { label: 'Read about utilization', to: '/learn/lesson/pf-credit-utilization' },
   },
+  'market-vs-limit': {
+    id: 'market-vs-limit',
+    term: 'Market and limit orders',
+    what: 'A market order buys or sells at the current price. A limit order sets the worst price you will accept: a buy fills only at or below your limit, a sell only at or above it.',
+    why: 'A market order is certain to fill but not at a known price. A limit order controls the price but may never fill.',
+    how: 'Finance Sandbox uses one closing price per weekday. A market order placed on a weekday fills at the latest close; at the weekend it waits for Monday’s close. A limit order is checked against each close and expires after 60 days.',
+    risks: 'Real markets move during the day, so a real market order can fill at a different price from the quote you saw. Limit orders can miss a rising market entirely.',
+  },
+  diversification: {
+    id: 'diversification',
+    term: 'Diversification',
+    what: 'Spreading money across many investments so that one bad result has a smaller effect on the whole.',
+    why: 'A single company can lose most of its value. A fund holding thousands of companies rarely does, because they seldom all fail at once.',
+    how: 'Funds diversify within an asset class. Holding more than one asset class, such as stocks and bonds, diversifies further, because they often move differently.',
+    risks: 'Diversification reduces the risk of one investment hurting you; it does not prevent losses when whole markets fall together.',
+  },
+  'expense-ratio': {
+    id: 'expense-ratio',
+    term: 'Expense ratio',
+    what: 'The yearly cost of owning a fund, as a percentage of what you have in it. A 0.05% expense ratio costs $5 a year for every $10,000.',
+    why: 'You never see a bill: the cost comes out of the fund’s value. Over decades a difference of half a percent a year can add up to a large sum.',
+    how: 'Yearly cost ≈ amount invested × expense ratio. Index funds that simply follow a market usually cost far less than funds that pick investments.',
+    risks: 'A low cost does not make a fund a good fit on its own; check what it holds and how much it can move.',
+  },
+  'unrealized-gain': {
+    id: 'unrealized-gain',
+    term: 'Unrealized and realized gains',
+    what: 'An unrealized gain or loss is the change in value of something you still own. It becomes realized when you sell.',
+    why: 'Unrealized gains can disappear if prices fall. Realized gains are locked in, and in real life selling can create a tax bill.',
+    how: 'Unrealized gain = market value − cost basis. Finance Sandbox uses the average-cost method: each share’s cost is the average of what you paid.',
+    risks: 'Taxes on realized gains are not simulated here. Selling to lock in a gain also gives up any future growth.',
+  },
 };
 
 export function getExplanation(id: string): Explanation | undefined {

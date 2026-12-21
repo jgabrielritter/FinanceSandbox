@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-Follows the phases in `docs/finance-sandbox/06-Roadmap-and-Open-Decisions.md` §2. Status as of 2026-12-16.
+Follows the phases in `docs/finance-sandbox/06-Roadmap-and-Open-Decisions.md` §2. Status as of 2026-12-21.
 
 Legend: **Done** = implemented and tested · **Partial** = some items implemented, gaps listed · **Not started**.
 
@@ -28,14 +28,28 @@ Legend: **Done** = implemented and tested · **Partial** = some items implemente
 | Credit and debt fundamentals | Done | Card and loan mechanics, interest split, debt prioritisation scoring. "Credit Cards & Utilization" module: statement cycle on the profile card (minimum payment, interest on the average daily balance, grace period, late fee, utilization), three lessons with a payoff projection, and the "Pay Down a Credit Card" exercise. Simplifications: KNOWN-ISSUES #18–#20. |
 | Contextual explanations, scoring, remediation | Done | Explain overlays, criterion feedback, hints, retry, attempt comparison. |
 
-## Phases 3–6: **Not started**
+## Phase 3 — Investment simulator: **Partial (first slice done)**
 
-Listed in the Learn, Simulations and Challenges pages as planned with their phase. The ledger already supports securities trades, dividends, cost basis and realized gains, and the scenario layer has a place for price data, so Phase 3 starts from the shared engine rather than a new app.
+See [INVESTING.md](../technical/INVESTING.md).
+
+| Item | Status | Notes |
+|---|---|---|
+| Brokerage account and holdings | Done | Opened by the learner, funded by transfer; holdings at the latest close, cost basis, unrealized and realized gains. |
+| Stocks and ETFs | Done | Seven fictional instruments: index funds, a bond fund, a money market fund and two single companies. |
+| Watchlists and security detail pages | Done | Starred watchlist; a page per instrument with a 1-month to 1-year chart and facts. |
+| Simulated market/limit orders | Done | End-of-day fills, weekend queueing, 60-day limit expiry, cash and shares held back for open orders, rejection when they are gone. |
+| Portfolio construction and allocation | Partial | Allocation by asset class and observations (concentration, single asset class, no bonds, idle cash, fund cost). No target allocation or rebalancing yet. |
+| Historical replay or clearly labeled reference data | Done | Synthetic, labeled data only, generated deterministically; no data licence needed. |
+| Performance, fees, and risk explanations | Partial | Explanations for order types, diversification, expense ratios and gains; risk labels per instrument. No lessons, challenge or performance-over-time view yet. |
+
+## Phases 4–6: **Not started**
+
+Listed in the Learn, Simulations and Challenges pages as planned with their phase.
 
 ## Recommended next tasks (in order)
 
 1. **The shell on Apple devices and Windows**, on a Mac with Xcode: `tauri ios init`, a run on an iPhone and an iPad, a WebKit Playwright project, downloads on each platform, and the bundle identifier and signing decisions (#15, #26, #31–#33; [APP-SHELL.md](../technical/APP-SHELL.md), "Not done yet"). Start by running the **App shell** workflow to try the unsigned Mac and Windows builds.
 2. **Before real learners**: decide the audience (13+, under 13 or school-managed), an email provider and hosting after a cost review, and a privacy and retention policy (#22, #23, #30).
-3. **Phase 3 preparation**: licensing review for historical market data; design the order/instrument model on top of the existing securities postings.
+3. **Phase 3, next slice**: Investing lessons and a "build a diversified portfolio" challenge; dividends and money market interest; performance over time (INVESTING.md §5).
 
-First-run onboarding, persistent exercise drafts, the Credit Cards & Utilization module, schema migrations, property tests and the bundle split were completed on 2026-12-14. The backend decision, the API server, the synced client and the sign-in and account screens followed on 2026-12-15, and the Tauri 2 app shell on 2026-12-16; see DEVELOPMENT-LOG.
+First-run onboarding, persistent exercise drafts, the Credit Cards & Utilization module, schema migrations, property tests and the bundle split were completed on 2026-12-14. The backend decision, the API server, the synced client and the sign-in and account screens followed on 2026-12-15, and the Tauri 2 app shell on 2026-12-16. The first slice of the Phase 3 investing simulator followed on 2026-12-21; see DEVELOPMENT-LOG.

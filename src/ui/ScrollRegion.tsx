@@ -22,7 +22,7 @@ export function ScrollRegion({ label, children, className }: { label: string; ch
   return (
     <div
       ref={ref}
-      className={cn('overflow-x-auto rounded-[var(--radius-control)] focus-visible:outline-3 focus-visible:outline-focus', className)}
+      className={cn('relative overflow-x-auto rounded-[var(--radius-control)] focus-visible:outline-3 focus-visible:outline-focus', className)}
       {...(overflows ? { tabIndex: 0, role: 'region', 'aria-label': `${label} (scrolls sideways)` } : {})}
     >
       {children}
