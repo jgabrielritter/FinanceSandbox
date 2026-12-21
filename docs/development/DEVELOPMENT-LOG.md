@@ -1,5 +1,37 @@
 # Development Log
 
+## 2026-12-21 — Phase 3: investing simulator, first slice
+
+### Scope
+
+The roadmap's next item that did not wait on the product owner: Phase 3 preparation, taken as far as a working first slice. The licensing question is settled by using fictional instruments with synthetic prices only. Full description: [INVESTING.md](../technical/INVESTING.md).
+
+### Work completed
+
+1. **Market data** (`src/domain/scenarios/marketData.ts`): seven fictional instruments with price models; deterministic, integer-only daily closes from one year before the start onward; anchors kept exactly, so seed-day valuations are unchanged.
+2. **Orders** (`src/domain/markets/orders.ts`, `src/services/investing.ts`): market and limit orders, end-of-day fills, weekend queueing, 60-day expiry, cash and shares held back for open orders, rejection when they are gone, idempotent retries. The clock fills open orders each day.
+3. **Portfolio view** (`src/domain/markets/portfolio.ts`): holdings, gains, allocation, weighted fund cost and observations.
+4. **Saved data**: schema version 3 (`investing`), with a 2 → 3 upgrade.
+5. **Sync and server**: four new commands, with argument checks in `server/src/commands.ts`.
+6. **Screens** (`src/features/investing/`): the Investing page (account, holdings, allocation, observations, orders, markets), a page per investment with a price chart, an order ticket with a review step, and a transfer dialog. Four new explanations. The Simulations page lists Investing as available.
+7. **Tests**: 10 market-data tests, 17 investing tests, 3 upgrade tests, 2 server tests and 8 browser tests (each on desktop and Pixel 7, with axe in light and dark).
+
+### Problems found and fixed
+
+- On a phone the Markets table pushed the page sideways. A screen-reader-only header label is absolutely positioned and escaped the table's scroll container. `ScrollRegion` is now `relative`, which fixes it for every table.
+- After a refused order, the ticket's Confirm button was reused by React as the form's submit button, which submitted the form again and hid the error. The footer buttons now have keys. The banking transaction dialog had the same latent bug and has the same fix.
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| `npm run check` | Pass; 36 files, 359 tests; up-front JavaScript 166.7 kB gzip (budget 170 kB, was 161.5 kB) |
+| `npm run test:server` (Postgres 16) | 71 passed |
+| `npm run test:e2e` (desktop + Pixel 7) | 72 passed |
+| `npm run test:e2e:account` | 4 passed |
+
+Screenshots of the Investing and security pages were reviewed at 1440×900 and on Pixel 7.
+
 ## 2026-12-16 — The Tauri 2 app shell
 
 ### Scope

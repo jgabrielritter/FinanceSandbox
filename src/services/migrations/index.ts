@@ -18,6 +18,7 @@
 import { fail, ok, type Result } from '@/domain/core/result';
 import { SCHEMA_VERSION } from '../appState';
 import { v1ToV2 } from './v1ToV2';
+import { v2ToV3 } from './v2ToV3';
 
 /** A saved document as read from storage, before it is known to be valid. */
 export type PersistedDocument = Record<string, unknown> & { schemaVersion: number };
@@ -41,7 +42,7 @@ export interface MigrationStep {
 }
 
 /** Every upgrade step, oldest first. The chain must cover 1 → SCHEMA_VERSION without gaps. */
-export const MIGRATIONS: readonly MigrationStep[] = [v1ToV2];
+export const MIGRATIONS: readonly MigrationStep[] = [v1ToV2, v2ToV3];
 
 export type MigrationOutcome =
   /** Already at the current version; nothing was changed. */

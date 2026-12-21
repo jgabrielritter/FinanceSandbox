@@ -174,3 +174,4 @@ export function selectCardSummary(state: AppState, cardId: string): CardSummary 
       : null,
   };
 }
+

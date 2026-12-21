@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { level: 1, name: /net worth/i })).toBeVisible();
 });
 
-const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
+const PAGES = ['/welcome', '/', '/learn', '/learn/lesson/pf-gross-vs-net', '/simulations', '/simulations/banking', '/simulations/budget', '/simulations/investing', '/challenges', '/challenges/first-paycheck', '/challenges/card-paydown', '/learn/lesson/pf-card-interest', '/simulations/banking?account=pf:card', '/progress', '/settings'];
 
 for (const path of PAGES) {
   test(`axe (WCAG 2.2 A/AA) finds no violations on ${path}`, async ({ page }) => {
@@ -245,7 +245,7 @@ test('saved data from the release before card statements is upgraded on load and
     version: (JSON.parse(localStorage.getItem('finance-sandbox:state:v1') ?? '{}') as { schemaVersion?: number }).schemaVersion,
     backup: (JSON.parse(localStorage.getItem('finance-sandbox:state:backup') ?? '{}') as { reason?: string; content?: string }),
   }));
-  expect(stored.version).toBe(2);
+  expect(stored.version).toBe(3);
   expect(stored.backup.reason).toBe('upgraded');
   expect(stored.backup.content).toBe(v1);
 

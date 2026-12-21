@@ -1,0 +1,255 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { formatDate } from '@/domain/core/dates';
+import { formatMoney, formatPercentFromBps, ratioBps } from '@/domain/core/money';
+import { formatShares } from '@/domain/holdings/positions';
+import { describeOrder, type Order, type OrderSide } from '@/domain/markets/orders';
+import type { Quote } from '@/domain/markets/portfolio';
+import { INSTRUMENT_TYPE_LABELS } from '@/domain/scenarios/marketData';
+import { useApi, useAppState } from '@/app/SimulationProvider';
+import { selectPortfolio, selectQuotes } from '@/services/investingSelectors';
+import { Button } from '@/ui/Button';
+import { Explain } from '@/ui/Explain';
+import { Icon } from '@/ui/Icon';
+import { Badge, Callout, EmptyState, PageHeader, Section } from '@/ui/Layout';
+import { Meter } from '@/ui/Meter';
+import { Money } from '@/ui/Money';
+import { ScrollRegion } from '@/ui/ScrollRegion';
+import { SimulatedTag } from '@/ui/Simulated';
+import { Metric, MetricRow } from '@/ui/finance/MetricCard';
+import { useToast } from '@/ui/Toast';
+import { usePageTitle } from '@/features/shared/usePageTitle';
+import { AddMoneyDialog } from './AddMoneyDialog';
+import { OrderTicketDialog } from './OrderTicketDialog';
+import { ChangeText, DataNotice, WatchButton } from './parts';
+
+type Ticket = { instrumentId?: string; side: OrderSide } | null;
+
+export function InvestingPage() {
+  usePageTitle('Investing simulator');
+  const api = useApi();
+  const toast = useToast();
+  const portfolio = useAppState(selectPortfolio);
+  const quotes = useAppState(selectQuotes);
+  const watchlist = useAppState((s) => s.investing.watchlist);
+  const [ticket, setTicket] = useState<Ticket>(null);
+  const [transfer, setTransfer] = useState<'in' | 'out' | null>(null);
+  const [opening, setOpening] = useState(false);
+
+  const open = async () => {
+    setOpening(true);
+    const result = await api.openBrokerageAccount();
+    setOpening(false);
+    if (!result.ok) toast({ tone: 'error', title: 'The account could not be opened', body: result.error.message });
+    else toast({ tone: 'success', title: 'Brokerage account opened', body: 'Add money from checking or savings to start investing.' });
+  };
+
+  const cancel = async (order: Order) => {
+    const result = await api.cancelOrder(order.id);
+    if (!result.ok) toast({ tone: 'error', title: 'The order could not be cancelled', body: result.error.message });
+    else toast({ tone: 'success', title: `Order ${order.id} cancelled` });
+  };
+
+  const watched = quotes.filter((q) => watchlist.includes(q.instrument.id));
+  const others = quotes.filter((q) => !watchlist.includes(q.instrument.id));
+  const gainBps = ratioBps(portfolio.unrealizedGain, portfolio.costBasis);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Investing"
+        meta={<SimulatedTag>Simulated broker: Sandbox Brokerage</SimulatedTag>}
+        description="Build a portfolio from fictional funds and companies. Prices are synthetic and move one close per weekday as you advance the simulation."
+        actions={portfolio.opened ? (
+          <>
+            <Button icon="chart" onClick={() => setTicket({ side: 'buy' })}>Trade</Button>
+            <Button variant="secondary" icon="in" onClick={() => setTransfer('in')}>Add money</Button>
+          </>
+        ) : undefined}
+      />
+      <DataNotice />
+
+      {!portfolio.opened ? (
+        <EmptyState
+          icon={<span className="flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name="chart" /></span>}
+          title="Open a simulated brokerage account"
+          body="A brokerage account holds cash and investments. Opening one is free and moves no money; you then transfer cash in from checking or savings and place orders. Your workplace retirement plan stays separate."
+          action={<Button onClick={() => void open()} loading={opening}>Open a brokerage account</Button>}
+        />
+      ) : (
+        <>
+          <Section id="portfolio" title="Your brokerage account" description={`Valued at the latest synthetic close on or before ${formatDate(portfolio.asOf)}.`}>
+            <MetricRow>
+              <Metric label="Account value" value={<Money amount={portfolio.totalValue} />} detail="Cash plus investments" emphasis />
+              <Metric label="Available to invest" value={<Money amount={portfolio.buyingPower.available} />} detail={portfolio.buyingPower.reserved > 0 ? `${formatMoney(portfolio.buyingPower.reserved)} held for open orders` : 'Brokerage cash'} />
+              <Metric label="Unrealized gain or loss" value={<Money amount={portfolio.unrealizedGain} signed />} detail={portfolio.costBasis > 0 ? `${gainBps >= 0 ? '+' : '−'}${formatPercentFromBps(Math.abs(gainBps), 1)} on ${formatMoney(portfolio.costBasis)} invested` : 'Nothing invested yet'} />
+              <Metric label="Realized gain or loss" value={<Money amount={portfolio.realizedGain} signed />} detail="Locked in by sales" />
+            </MetricRow>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => setTransfer('out')} disabled={portfolio.buyingPower.available <= 0}>Move money to bank</Button>
+              <Explain conceptId="unrealized-gain" compact />
+            </div>
+          </Section>
+
+          <Section id="holdings" title="Holdings">
+            {portfolio.holdings.length === 0 ? (
+              <EmptyState
+                title="No investments yet"
+                body={portfolio.buyingPower.cash > 0 ? 'Choose a fund or company from the market list below and place an order.' : 'Add money from checking or savings, then choose an investment below.'}
+                action={portfolio.buyingPower.cash > 0 ? <Button size="sm" onClick={() => setTicket({ side: 'buy' })}>Place an order</Button> : <Button size="sm" onClick={() => setTransfer('in')}>Add money</Button>}
+              />
+            ) : (
+              <ScrollRegion label="Holdings">
+                <table className="w-full min-w-[24rem] text-sm">
+                  <caption className="sr-only">Investments you hold, valued at the latest close</caption>
+                  <thead>
+                    <tr className="border-b border-rule text-left text-muted">
+                      <th scope="col" className="py-2 pr-3 font-medium">Investment</th>
+                      <th scope="col" className="hidden py-2 pr-3 text-right font-medium sm:table-cell">Shares</th>
+                      <th scope="col" className="hidden py-2 pr-3 text-right font-medium md:table-cell">Price</th>
+                      <th scope="col" className="py-2 pr-3 text-right font-medium">Value</th>
+                      <th scope="col" className="hidden py-2 pr-3 text-right font-medium md:table-cell">Cost</th>
+                      <th scope="col" className="py-2 pr-3 text-right font-medium">Gain or loss</th>
+                      <th scope="col" className="hidden py-2 text-right font-medium sm:table-cell">Weight</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {portfolio.holdings.map((h) => (
+                      <tr key={h.instrument.id} className="border-b border-rule last:border-0">
+                        <th scope="row" className="py-3 pr-3 text-left font-normal">
+                          <Link to={`/simulations/investing/${h.instrument.id}`} className="font-medium text-ink underline-offset-2 hover:underline">{h.instrument.symbol}</Link>
+                          <span className="block text-xs text-muted">{h.instrument.name}</span>
+                        </th>
+                        <td className="num hidden py-3 pr-3 text-right sm:table-cell">{formatShares(h.quantityUnits)}</td>
+                        <td className="num hidden py-3 pr-3 text-right md:table-cell">{h.price ? formatMoney(h.price.priceCents) : '—'}</td>
+                        <td className="num py-3 pr-3 text-right text-ink">{formatMoney(h.marketValue)}</td>
+                        <td className="num hidden py-3 pr-3 text-right text-muted md:table-cell">{formatMoney(h.costBasis)}</td>
+                        <td className="py-3 pr-3 text-right"><Money amount={h.unrealizedGain} signed /></td>
+                        <td className="num hidden py-3 text-right sm:table-cell">{formatPercentFromBps(h.weightBps)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollRegion>
+            )}
+          </Section>
+
+          {portfolio.holdings.length > 0 ? (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Section id="allocation" title="Allocation" description="Share of the account in each kind of asset.">
+                <ul className="flex flex-col gap-3">
+                  {portfolio.allocation.map((slice) => (
+                    <li key={slice.key} className="flex flex-col gap-1">
+                      <span className="flex justify-between gap-3 text-sm"><span className="text-ink">{slice.label}</span><span className="num text-muted">{formatMoney(slice.value)} · {formatPercentFromBps(slice.weightBps)}</span></span>
+                      <Meter value={slice.weightBps} max={10_000} label={`${slice.label} share of the account`} valueText={formatPercentFromBps(slice.weightBps)} />
+                    </li>
+                  ))}
+                </ul>
+                <Explain conceptId="diversification" className="mt-4" compact />
+              </Section>
+              <Section id="observations" title="What stands out" description="Observations about this portfolio, not advice.">
+                {portfolio.insights.length ? (
+                  <div className="flex flex-col gap-3">
+                    {portfolio.insights.map((insight) => <Callout key={insight.id} tone={insight.tone} title={insight.title}>{insight.body}</Callout>)}
+                  </div>
+                ) : <p className="text-sm text-muted">Nothing stands out yet.</p>}
+                <Explain conceptId="expense-ratio" className="mt-4" compact />
+              </Section>
+            </div>
+          ) : null}
+
+          <Section id="orders" title="Orders" description="Open orders hold back the cash or shares they need until they fill, expire or you cancel them.">
+            {portfolio.openOrders.length === 0 && portfolio.closedOrders.length === 0 ? (
+              <p className="text-sm text-muted">No orders yet.</p>
+            ) : (
+              <div className="flex flex-col gap-5">
+                {portfolio.openOrders.length ? (
+                  <div>
+                    <h3 className="mb-2 text-sm font-medium text-ink">Open</h3>
+                    <ul className="divide-y divide-rule">
+                      {portfolio.openOrders.map((o) => (
+                        <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+                          <span><span className="text-ink">{describeOrder(o)}</span><span className="block text-xs text-muted">{o.id} · placed {formatDate(o.placedOn)}{o.expiresOn ? ` · expires ${formatDate(o.expiresOn)}` : ''}</span></span>
+                          <Button size="sm" variant="secondary" onClick={() => void cancel(o)} aria-label={`Cancel order ${o.id}: ${describeOrder(o)}`}>Cancel</Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {portfolio.closedOrders.length ? (
+                  <div>
+                    <h3 className="mb-2 text-sm font-medium text-ink">History</h3>
+                    <ul className="divide-y divide-rule">
+                      {portfolio.closedOrders.slice(0, 12).map((o) => (
+                        <li key={o.id} className="flex flex-wrap items-start justify-between gap-3 py-2 text-sm">
+                          <span>
+                            <span className="text-ink">{describeOrder(o)}</span>
+                            <span className="block text-xs text-muted">{o.id} · {o.closedOn ? formatDate(o.closedOn) : ''}{o.fillPriceCents ? ` · filled at ${formatMoney(o.fillPriceCents)}` : ''}{o.reason ? ` · ${o.reason}` : ''}</span>
+                          </span>
+                          <OrderStatusBadge order={o} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </Section>
+        </>
+      )}
+
+      <Section id="markets" title="Markets" description="Every investment here is fictional. Starred investments are on your watchlist.">
+        <ScrollRegion label="Markets">
+          <table className="w-full min-w-[20rem] text-sm">
+            <caption className="sr-only">Fictional investments with their latest synthetic close</caption>
+            <thead>
+              <tr className="border-b border-rule text-left text-muted">
+                <th scope="col" className="w-10 py-2 pr-2 font-medium"><span className="sr-only">Watchlist</span></th>
+                <th scope="col" className="py-2 pr-3 font-medium">Investment</th>
+                <th scope="col" className="hidden py-2 pr-3 font-medium md:table-cell">Type</th>
+                <th scope="col" className="py-2 pr-3 text-right font-medium">Latest close</th>
+                <th scope="col" className="py-2 pr-3 text-right font-medium">1 month</th>
+                <th scope="col" className="py-2 text-right font-medium"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...watched, ...others].map((q) => (
+                <QuoteRow key={q.instrument.id} quote={q} watching={watchlist.includes(q.instrument.id)} canTrade={portfolio.opened} onTrade={() => setTicket({ instrumentId: q.instrument.id, side: 'buy' })} />
+              ))}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      </Section>
+
+      {ticket ? <OrderTicketDialog {...(ticket.instrumentId ? { instrumentId: ticket.instrumentId } : {})} side={ticket.side} onClose={() => setTicket(null)} /> : null}
+      {transfer ? <AddMoneyDialog direction={transfer} onClose={() => setTransfer(null)} /> : null}
+    </div>
+  );
+}
+
+function QuoteRow({ quote, watching, canTrade, onTrade }: { quote: Quote; watching: boolean; canTrade: boolean; onTrade: () => void }) {
+  const { instrument } = quote;
+  return (
+    <tr className="border-b border-rule last:border-0">
+      <td className="py-3 pr-2"><WatchButton instrumentId={instrument.id} symbol={instrument.symbol} watching={watching} /></td>
+      <th scope="row" className="py-3 pr-3 text-left font-normal">
+        <Link to={`/simulations/investing/${instrument.id}`} className="font-medium text-ink underline-offset-2 hover:underline">{instrument.symbol}</Link>
+        <span className="block text-xs text-muted">{instrument.name}</span>
+      </th>
+      <td className="hidden py-3 pr-3 text-muted md:table-cell">{INSTRUMENT_TYPE_LABELS[instrument.type]}</td>
+      <td className="num py-3 pr-3 text-right text-ink">{quote.price ? formatMoney(quote.price.priceCents) : '—'}</td>
+      <td className="py-3 pr-3 text-right">{quote.monthChange ? <ChangeText bps={quote.monthChange.changeBps} /> : '—'}</td>
+      <td className="py-3 text-right">{canTrade ? <Button size="sm" variant="secondary" onClick={onTrade} aria-label={`Trade ${instrument.symbol}`}>Trade</Button> : null}</td>
+    </tr>
+  );
+}
+
+function OrderStatusBadge({ order }: { order: Order }) {
+  switch (order.status) {
+    case 'filled': return <Badge tone="positive">Filled</Badge>;
+    case 'cancelled': return <Badge>Cancelled</Badge>;
+    case 'expired': return <Badge tone="warning">Expired</Badge>;
+    case 'rejected': return <Badge tone="negative">Rejected</Badge>;
+    case 'open': return <Badge tone="primary">Open</Badge>;
+  }
+}
