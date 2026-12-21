@@ -131,3 +131,25 @@ test('investing: no page scrolls sideways on a phone', async ({ page }) => {
     expect(overflow).toBeLessThanOrEqual(0);
   }
 });
+
+test('investing: dividends arrive as the clock moves and the value chart compares them with money added', async ({ page, isMobile }) => {
+  await openAndFund(page, '1000');
+  await page.getByRole('button', { name: 'Trade SBXM' }).click();
+  const ticket = page.getByRole('dialog', { name: 'Buy an investment' });
+  await ticket.getByLabel('Shares').fill('500');
+  await ticket.getByRole('button', { name: 'Review order' }).click();
+  await ticket.getByRole('button', { name: 'Confirm order' }).click();
+  await expect(page.getByText('Bought 500 SBXM')).toBeVisible();
+  if (isMobile) await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await page.getByRole('button', { name: 'Advance time' }).locator('visible=true').first().click();
+  const advance = page.getByRole('dialog', { name: 'Advance the simulation' });
+  await advance.getByLabel(/^End of month/).check();
+  await advance.getByRole('button', { name: /advance to/i }).click();
+  await expect(page.getByText(/\$1\.62 in dividends paid to your brokerage account/)).toBeVisible();
+  if (isMobile) await page.getByRole('button', { name: 'Close navigation menu' }).click();
+  const metric = page.getByText('Dividends received').locator('..');
+  await expect(metric).toContainText('$1.62');
+  await expect(page.getByRole('heading', { name: 'Account value over time' })).toBeVisible();
+  await page.getByRole('link', { name: 'SBXM' }).first().click();
+  await expect(page.getByText(/3\.90% a year, paid monthly/)).toBeVisible();
+});

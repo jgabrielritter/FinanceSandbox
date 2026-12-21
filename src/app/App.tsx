@@ -35,6 +35,7 @@ export const routes: RouteObject[] = [
           { path: 'challenges', lazy: async () => ({ Component: (await import('@/features/challenges/ChallengesPage')).ChallengesPage }) },
           { path: 'challenges/first-paycheck', lazy: async () => ({ Component: (await import('@/features/challenges/FirstPaycheckPage')).FirstPaycheckPage }) },
           { path: 'challenges/card-paydown', lazy: async () => ({ Component: (await import('@/features/challenges/CardPaydownPage')).CardPaydownPage }) },
+          { path: 'challenges/portfolio', lazy: async () => ({ Component: (await import('@/features/challenges/PortfolioPage')).PortfolioPage }) },
           { path: 'progress', lazy: async () => ({ Component: (await import('@/features/progress/ProgressPage')).ProgressPage }) },
           { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/SettingsPage')).SettingsPage }) },
           { path: 'sign-in', lazy: async () => ({ Component: (await import('@/features/account/SignInPage')).SignInPage }) },

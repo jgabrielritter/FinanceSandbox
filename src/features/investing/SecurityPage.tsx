@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { addDays, compareDates, formatDate } from '@/domain/core/dates';
 import { formatMoney, formatRate } from '@/domain/core/money';
 import { formatShares } from '@/domain/holdings/positions';
+import { FREQUENCY_LABELS, estimatedAnnualIncome, nextPayoutDate } from '@/domain/markets/distributions';
 import { describeOrder, type OrderSide } from '@/domain/markets/orders';
 import { ASSET_CLASS_LABELS, findInstrument, HISTORY_START, INSTRUMENT_TYPE_LABELS, priceChange, priceHistory } from '@/domain/scenarios/marketData';
 import { useAppState } from '@/app/SimulationProvider';
@@ -41,6 +42,7 @@ export function SecurityPage() {
 function SecurityDetail({ instrumentId }: { instrumentId: string }) {
   const instrument = findInstrument(instrumentId)!;
   const today = useAppState((s) => s.clock.today);
+  const nextPayout = nextPayoutDate(instrument, today);
   const watching = useAppState((s) => s.investing.watchlist.includes(instrumentId));
   const portfolio = useAppState(selectPortfolio);
   const [range, setRange] = useState<RangeId>('3m');
@@ -121,6 +123,9 @@ function SecurityDetail({ instrumentId }: { instrumentId: string }) {
               ['What it holds', instrument.holdingsSummary],
               ['Yearly cost (expense ratio)', instrument.expenseRatioBps !== undefined ? formatRate(instrument.expenseRatioBps) : 'None: a single stock has no fund cost'],
               ['Commission per trade', '$0.00'],
+              ['Dividends', instrument.distribution
+                ? `${formatRate(instrument.distribution.yieldBps)} a year, paid ${FREQUENCY_LABELS[instrument.distribution.frequency].toLowerCase()}${nextPayout ? `; next on ${formatDate(nextPayout)}` : ''}`
+                : 'None: this company keeps its profits to grow'],
             ]}
           />
           {instrument.expenseRatioBps !== undefined ? <Explain conceptId="expense-ratio" className="mt-4" compact /> : <Explain conceptId="diversification" className="mt-4" compact />}
@@ -136,6 +141,7 @@ function SecurityDetail({ instrumentId }: { instrumentId: string }) {
                 ['Cost basis', formatMoney(holding.costBasis)],
                 ['Average cost per share', formatMoney(Math.round((holding.costBasis * 10_000) / holding.quantityUnits))],
                 ['Unrealized gain or loss', <Money key="g" amount={holding.unrealizedGain} signed />],
+                ...(instrument.distribution ? [['Expected dividends', `About ${formatMoney(estimatedAnnualIncome(instrument, holding.marketValue))} a year`] as [string, string]] : []),
               ]}
             />
           ) : (

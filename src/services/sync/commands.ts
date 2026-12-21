@@ -13,6 +13,7 @@ import type { SimDate } from '@/domain/core/dates';
 import type { DraftInput } from '@/domain/learning/drafts';
 import type { FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
 import type { CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
+import type { PortfolioSubmission } from '@/domain/learning/exercises/portfolioChallenge';
 import type { OnboardingInput } from '../operations';
 import type { Profile, Settings } from '../appState';
 import type { ApiResult, SimulationApi } from '../simulationApi';
@@ -47,6 +48,7 @@ export interface CommandArgs {
   /** Checked by the exercise's own validator inside the engine. */
   submitFirstPaycheck: { submission: unknown; startedAt: string };
   submitCardPaydown: { submission: unknown; startedAt: string };
+  submitPortfolio: { submission: unknown; startedAt: string };
   saveExerciseDraft: { exerciseId: string; draft: DraftInput };
   discardExerciseDraft: { exerciseId: string };
   updateSettings: Partial<Settings>;
@@ -87,6 +89,7 @@ export const COMMAND_RUNNERS: { readonly [K in CommandName]: Runner<K> } = {
   recordMilestone: (api, a) => api.recordMilestone(a.id),
   submitFirstPaycheck: (api, a) => api.submitFirstPaycheck(a.submission as FirstPaycheckSubmission, a.startedAt),
   submitCardPaydown: (api, a) => api.submitCardPaydown(a.submission as CardPaydownSubmission, a.startedAt),
+  submitPortfolio: (api, a) => api.submitPortfolio(a.submission as PortfolioSubmission, a.startedAt),
   saveExerciseDraft: (api, a) => api.saveExerciseDraft(a.exerciseId, a.draft),
   discardExerciseDraft: (api, a) => api.discardExerciseDraft(a.exerciseId),
   updateSettings: (api, a) => api.updateSettings(a),

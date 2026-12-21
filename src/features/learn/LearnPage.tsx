@@ -30,7 +30,7 @@ export function LearnPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Learn" description="Short lessons that connect directly to practice in the simulators. Start with Personal Finance; more divisions arrive in later phases." />
+      <PageHeader title="Learn" description="Short lessons that connect directly to practice in the simulators. Start with Personal Finance or Investing; more divisions arrive in later phases." />
       {available.map((division) => {
         const p = progress.find((x) => x.divisionId === division.id);
         return (

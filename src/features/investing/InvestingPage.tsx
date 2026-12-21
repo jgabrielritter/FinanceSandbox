@@ -7,7 +7,7 @@ import { describeOrder, type Order, type OrderSide } from '@/domain/markets/orde
 import type { Quote } from '@/domain/markets/portfolio';
 import { INSTRUMENT_TYPE_LABELS } from '@/domain/scenarios/marketData';
 import { useApi, useAppState } from '@/app/SimulationProvider';
-import { selectPortfolio, selectQuotes } from '@/services/investingSelectors';
+import { selectPortfolio, selectQuotes, selectValueHistory } from '@/services/investingSelectors';
 import { Button } from '@/ui/Button';
 import { Explain } from '@/ui/Explain';
 import { Icon } from '@/ui/Icon';
@@ -16,6 +16,7 @@ import { Meter } from '@/ui/Meter';
 import { Money } from '@/ui/Money';
 import { ScrollRegion } from '@/ui/ScrollRegion';
 import { SimulatedTag } from '@/ui/Simulated';
+import { BalanceLineChart } from '@/ui/charts/LineChart';
 import { Metric, MetricRow } from '@/ui/finance/MetricCard';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
@@ -31,6 +32,7 @@ export function InvestingPage() {
   const toast = useToast();
   const portfolio = useAppState(selectPortfolio);
   const quotes = useAppState(selectQuotes);
+  const valueHistory = useAppState(selectValueHistory);
   const watchlist = useAppState((s) => s.investing.watchlist);
   const [ticket, setTicket] = useState<Ticket>(null);
   const [transfer, setTransfer] = useState<'in' | 'out' | null>(null);
@@ -79,17 +81,34 @@ export function InvestingPage() {
       ) : (
         <>
           <Section id="portfolio" title="Your brokerage account" description={`Valued at the latest synthetic close on or before ${formatDate(portfolio.asOf)}.`}>
-            <MetricRow>
+            <MetricRow className="lg:grid-cols-5">
               <Metric label="Account value" value={<Money amount={portfolio.totalValue} />} detail="Cash plus investments" emphasis />
               <Metric label="Available to invest" value={<Money amount={portfolio.buyingPower.available} />} detail={portfolio.buyingPower.reserved > 0 ? `${formatMoney(portfolio.buyingPower.reserved)} held for open orders` : 'Brokerage cash'} />
               <Metric label="Unrealized gain or loss" value={<Money amount={portfolio.unrealizedGain} signed />} detail={portfolio.costBasis > 0 ? `${gainBps >= 0 ? '+' : '−'}${formatPercentFromBps(Math.abs(gainBps), 1)} on ${formatMoney(portfolio.costBasis)} invested` : 'Nothing invested yet'} />
               <Metric label="Realized gain or loss" value={<Money amount={portfolio.realizedGain} signed />} detail="Locked in by sales" />
+              <Metric label="Dividends received" value={<Money amount={portfolio.dividendsReceived} />} detail={portfolio.estimatedAnnualIncome > 0 ? `About ${formatMoney(portfolio.estimatedAnnualIncome)} a year at current yields` : 'Paid in cash by funds and some companies'} />
             </MetricRow>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" onClick={() => setTransfer('out')} disabled={portfolio.buyingPower.available <= 0}>Move money to bank</Button>
               <Explain conceptId="unrealized-gain" compact />
+              <Explain conceptId="dividend" compact />
             </div>
           </Section>
+
+          {valueHistory.length >= 2 ? (
+            <Section id="value-history" title="Account value over time">
+              <BalanceLineChart
+                title="Brokerage account value"
+                summary={`${formatMoney(valueHistory.at(-1)!.value)} on ${formatDate(valueHistory.at(-1)!.date)}, against ${formatMoney(valueHistory.at(-1)!.contributed)} of money you added.`}
+                points={valueHistory.map((p) => ({ label: formatDate(p.date), value: p.value }))}
+                reference={{ name: 'Money added', values: valueHistory.map((p) => p.contributed) }}
+                format={(v) => formatMoney(Math.round(v))}
+                shape="line"
+                columns={['Date', 'Account value']}
+                note="Cash plus investments at each weekday’s synthetic close. The gap between the lines is what market moves and dividends have done."
+              />
+            </Section>
+          ) : null}
 
           <Section id="holdings" title="Holdings">
             {portfolio.holdings.length === 0 ? (
@@ -209,6 +228,7 @@ export function InvestingPage() {
                 <th scope="col" className="hidden py-2 pr-3 font-medium md:table-cell">Type</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Latest close</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">1 month</th>
+                <th scope="col" className="hidden py-2 pr-3 text-right font-medium lg:table-cell">Yield</th>
                 <th scope="col" className="py-2 text-right font-medium"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -239,6 +259,7 @@ function QuoteRow({ quote, watching, canTrade, onTrade }: { quote: Quote; watchi
       <td className="hidden py-3 pr-3 text-muted md:table-cell">{INSTRUMENT_TYPE_LABELS[instrument.type]}</td>
       <td className="num py-3 pr-3 text-right text-ink">{quote.price ? formatMoney(quote.price.priceCents) : '—'}</td>
       <td className="py-3 pr-3 text-right">{quote.monthChange ? <ChangeText bps={quote.monthChange.changeBps} /> : '—'}</td>
+      <td className="num hidden py-3 pr-3 text-right text-muted lg:table-cell">{instrument.distribution ? formatPercentFromBps(instrument.distribution.yieldBps, 2) : '—'}</td>
       <td className="py-3 text-right">{canTrade ? <Button size="sm" variant="secondary" onClick={onTrade} aria-label={`Trade ${instrument.symbol}`}>Trade</Button> : null}</td>
     </tr>
   );

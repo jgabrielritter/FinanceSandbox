@@ -8,7 +8,9 @@ import type { SkillId } from '../types';
 export type CriterionId =
   | 'completeness' | 'cash_flow' | 'savings' | 'prioritization' | 'emergency_plan' | 'reasoning'
   // Pay Down a Credit Card
-  | 'on_time' | 'interest' | 'utilization' | 'cushion';
+  | 'on_time' | 'interest' | 'utilization' | 'cushion'
+  // Build a Diversified Portfolio
+  | 'diversification' | 'risk_fit' | 'invested' | 'drop_response';
 
 export type MasteryLevel = 'not_yet' | 'developing' | 'proficient' | 'mastered';
 

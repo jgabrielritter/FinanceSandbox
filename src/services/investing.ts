@@ -9,7 +9,8 @@ import { classForKind } from '@/domain/ledger/accounts';
 import { openAccount } from '@/domain/ledger/ledger';
 import { processCommand, type FinancialCommand } from '@/domain/ledger/processor';
 import type { LedgerState, LedgerTransaction } from '@/domain/ledger/types';
-import { formatShares } from '@/domain/holdings/positions';
+import { computePositions, formatShares } from '@/domain/holdings/positions';
+import { duePayouts } from '@/domain/markets/distributions';
 import { formatMoney } from '@/domain/core/money';
 import { findInstrument, type PriceObservation } from '@/domain/scenarios/marketData';
 import {
@@ -103,6 +104,42 @@ export function cancelOrder(state: AppState, orderId: string): Result<{ state: A
   const cancelled: Order = { ...order, status: 'cancelled', closedOn: state.clock.today };
   const orders = state.investing.orders.map((o) => (o.id === orderId ? cancelled : o));
   return ok({ state: { ...state, investing: { ...state.investing, orders } }, order: cancelled });
+}
+
+export interface PayoutEvent {
+  instrumentId: string;
+  amount: number;
+  transaction: LedgerTransaction;
+}
+
+/**
+ * Pays the dividends and money market interest due today into brokerage cash,
+ * on the shares held as the day starts. Used by the clock before orders fill.
+ */
+export function payDistributions(ledger: LedgerState, today: SimDate, now: string): { ledger: LedgerState; events: PayoutEvent[] } {
+  if (!hasBrokerage(ledger)) return { ledger, events: [] };
+  const holdings = computePositions(ledger).filter((p) => p.securitiesAccountId === BROKERAGE_ACCOUNTS.holdings);
+  let next = ledger;
+  const events: PayoutEvent[] = [];
+  for (const payout of duePayouts(holdings, today)) {
+    const instrument = findInstrument(payout.instrumentId);
+    const symbol = instrument?.symbol ?? payout.instrumentId;
+    const what = instrument?.assetClass === 'cash_equivalent' ? 'interest dividend' : 'dividend';
+    const posted = processCommand(next, {
+      kind: 'dividend',
+      cashAccountId: BROKERAGE_ACCOUNTS.cash,
+      instrumentId: payout.instrumentId,
+      amount: payout.amount,
+      date: today,
+      idempotencyKey: `payout:${payout.instrumentId}:${today}`,
+      source: { context: 'brokerage' },
+      description: `${symbol} ${what} on ${formatShares(payout.quantityUnits)} shares`,
+    }, { recordedAt: now, today });
+    if (!posted.ok || posted.value.duplicate) continue;
+    next = posted.value.ledger;
+    events.push({ instrumentId: payout.instrumentId, amount: payout.amount, transaction: posted.value.transaction });
+  }
+  return { ledger: next, events };
 }
 
 /** Fills or expires open orders on one simulated day, oldest order first. Used by the clock. */

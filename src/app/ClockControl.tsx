@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addDays, endOfMonth, formatDate, monthKey, addMonths } from '@/domain/core/dates';
 import { useApi, useAppState } from './SimulationProvider';
+import { formatMoney } from '@/domain/core/money';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { RadioGroup } from '@/ui/Field';
@@ -38,6 +39,8 @@ export function ClockControl({ variant = 'rail' }: { variant?: 'rail' | 'inline'
       s.settled.length ? `${s.settled.length} scheduled payment(s) posted` : '',
       s.returned.length ? `${s.returned.length} payment(s) returned for insufficient funds` : '',
       s.posted.some((t) => t.type === 'interest_earned') ? 'savings interest credited' : '',
+      s.orders.filter((e) => e.order.status === 'filled').length ? `${s.orders.filter((e) => e.order.status === 'filled').length} order(s) filled` : '',
+      s.payouts.length ? `${formatMoney(s.payouts.reduce((t, p) => t + p.amount, 0))} in dividends paid to your brokerage account` : '',
     ].filter(Boolean);
     toast({ tone: 'success', title: `Simulation moved to ${formatDate(s.to)}`, body: parts.length ? parts.join('; ') + '.' : 'No scheduled activity in that period.' });
     setOpen(false);

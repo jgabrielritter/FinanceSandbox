@@ -19,7 +19,7 @@ import { isFocusArea, type FocusArea } from '@/domain/learning/focus';
 import { dueCardCharges } from '@/domain/credit/statements';
 import { buildDraft, sameDraftContent, sanitizeDrafts, type DraftInput, type ExerciseDraft } from '@/domain/learning/drafts';
 import { emptyInvestingState } from '@/domain/markets/orders';
-import { processOpenOrders, type OrderEvent } from './investing';
+import { payDistributions, processOpenOrders, type OrderEvent, type PayoutEvent } from './investing';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, type AppState, type AuditEvent, type ExperienceLevel, type LearningMode } from './appState';
 
 export function createInitialState(now: string): AppState {
@@ -70,6 +70,8 @@ export interface ClockAdvanceSummary {
   posted: LedgerTransaction[];
   /** Orders that filled, expired or were rejected on the way. */
   orders: OrderEvent[];
+  /** Dividends and money market interest paid into brokerage cash. */
+  payouts: PayoutEvent[];
 }
 
 /**
@@ -85,7 +87,7 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
   if (days > 92) return fail('INVALID_DATE', 'Advance at most 92 days at a time');
   let ledger = state.ledger;
   let investing = state.investing;
-  const summary: ClockAdvanceSummary = { from, to: target, settled: [], returned: [], posted: [], orders: [] };
+  const summary: ClockAdvanceSummary = { from, to: target, settled: [], returned: [], posted: [], orders: [], payouts: [] };
   const post = (command: FinancialCommand, today: SimDate) => {
     const result = processCommand(ledger, command, { recordedAt: now, today });
     if (result.ok && !result.value.duplicate) {
@@ -109,6 +111,10 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
     const charges = postDueCardCharges(ledger, today, now);
     ledger = charges.ledger;
     summary.posted.push(...charges.posted);
+    // Dividends go to shares held as the day starts, before any of the day's trades.
+    const payouts = payDistributions(ledger, today, now);
+    ledger = payouts.ledger;
+    summary.payouts.push(...payouts.events);
     // Brokerage orders fill at the day's close, after the day's cash has arrived.
     const trading = processOpenOrders(ledger, investing, today, now);
     ledger = trading.ledger;
@@ -127,7 +133,7 @@ export function advanceClock(state: AppState, target: SimDate, now: string): Res
   }
   let next: AppState = { ...state, ledger, investing, clock: { today: target } };
   const filled = summary.orders.filter((e) => e.order.status === 'filled').length;
-  next = appendAudit(next, now, 'clock.advanced', `Simulation advanced from ${from} to ${target}: ${summary.posted.length} automatic postings, ${summary.settled.length} scheduled payments settled, ${summary.returned.length} returned${summary.orders.length ? `, ${filled} orders filled, ${summary.orders.length - filled} closed unfilled` : ''}`);
+  next = appendAudit(next, now, 'clock.advanced', `Simulation advanced from ${from} to ${target}: ${summary.posted.length} automatic postings, ${summary.settled.length} scheduled payments settled, ${summary.returned.length} returned${summary.orders.length ? `, ${filled} orders filled, ${summary.orders.length - filled} closed unfilled` : ''}${summary.payouts.length ? `, ${summary.payouts.length} dividend payments` : ''}`);
   return ok({ state: next, summary });
 }
 

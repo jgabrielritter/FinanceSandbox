@@ -1,0 +1,115 @@
+# Render Blueprint for the Finance Sandbox API server and its database.
+# How to use it: docs/release/deploy-render.md. Every setting is described in
+# docs/release/production-configuration.md.
+#
+# Two environments, each with its own server, database and secrets:
+#   production  deploys main once CI passes
+#   staging     for release candidates; deploy it by hand from the Dashboard
+#
+# Values marked `sync: false` are entered in the Render Dashboard when the
+# Blueprint is first created. They are never stored in this file.
+projects:
+  - name: finance-sandbox
+    environments:
+      - name: production
+        networking:
+          isolation: enabled
+        permissions:
+          protection: enabled
+        databases:
+          - name: finance-sandbox-db
+            plan: 0.1c-256mb
+            region: oregon
+            postgresMajorVersion: '16'
+            databaseName: financesandbox
+            user: financesandbox
+            # Reachable only from services on Render's private network.
+            ipAllowList: []
+        services:
+          - type: web
+            name: finance-sandbox-api
+            runtime: node
+            plan: 0.5c-512mb
+            region: oregon
+            branch: main
+            autoDeployTrigger: checksPass
+            # Dev dependencies (Vite) are needed to build; NODE_ENV=production would otherwise skip them.
+            buildCommand: npm ci --include=dev && npm run server:build
+            # A failed migration stops the deploy instead of the running server.
+            preDeployCommand: npm run server:migrate
+            startCommand: npm run server:start
+            healthCheckPath: /v1/health
+            envVars:
+              - key: NODE_VERSION
+                value: '22'
+              - key: NODE_ENV
+                value: production
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: finance-sandbox-db
+                  property: connectionString
+              - key: AUTH_CODE_SECRET
+                generateValue: true
+              - key: ALLOWED_ORIGINS
+                value: tauri://localhost,http://tauri.localhost
+              - key: HOST
+                value: 0.0.0.0
+              - key: TRUST_PROXY
+                value: 'true'
+              - key: MAILER
+                sync: false
+              - key: MAIL_FROM
+                sync: false
+              - key: POSTMARK_SERVER_TOKEN
+                sync: false
+              - key: RESEND_API_KEY
+                sync: false
+
+      - name: staging
+        networking:
+          isolation: enabled
+        databases:
+          - name: finance-sandbox-db-staging
+            plan: 0.1c-256mb
+            region: oregon
+            postgresMajorVersion: '16'
+            databaseName: financesandbox
+            user: financesandbox
+            ipAllowList: []
+        services:
+          - type: web
+            name: finance-sandbox-api-staging
+            runtime: node
+            plan: 0.5c-512mb
+            region: oregon
+            branch: main
+            autoDeployTrigger: 'off'
+            buildCommand: npm ci --include=dev && npm run server:build
+            preDeployCommand: npm run server:migrate
+            startCommand: npm run server:start
+            healthCheckPath: /v1/health
+            envVars:
+              - key: NODE_VERSION
+                value: '22'
+              - key: NODE_ENV
+                value: production
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: finance-sandbox-db-staging
+                  property: connectionString
+              - key: AUTH_CODE_SECRET
+                generateValue: true
+              - key: ALLOWED_ORIGINS
+                value: tauri://localhost,http://tauri.localhost
+              - key: HOST
+                value: 0.0.0.0
+              - key: TRUST_PROXY
+                value: 'true'
+              - key: MAILER
+                sync: false
+              - key: MAIL_FROM
+                sync: false
+              - key: POSTMARK_SERVER_TOKEN
+                sync: false
+              - key: RESEND_API_KEY
+                sync: false

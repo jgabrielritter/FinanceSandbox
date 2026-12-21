@@ -3,7 +3,7 @@
  * chunk, fetched the first time one of its lessons opens, so the catalogue
  * (curriculum.ts) can ship with the dashboard without the lesson text.
  */
-import { CREDIT_CARDS_MODULE_ID, EVERYDAY_BANKING_MODULE_ID, FIRST_PAYCHECK_MODULE_ID, getLesson } from './curriculum';
+import { CREDIT_CARDS_MODULE_ID, EVERYDAY_BANKING_MODULE_ID, FIRST_PAYCHECK_MODULE_ID, INVESTING_FOUNDATIONS_MODULE_ID, PORTFOLIO_MODULE_ID, getLesson } from './curriculum';
 import type { LessonContent } from './types';
 
 type ModuleContent = Readonly<Record<string, LessonContent>>;
@@ -12,6 +12,8 @@ const MODULE_CONTENT: Readonly<Record<string, () => Promise<{ CONTENT: ModuleCon
   [FIRST_PAYCHECK_MODULE_ID]: () => import('./lessons/firstPaycheck'),
   [EVERYDAY_BANKING_MODULE_ID]: () => import('./lessons/everydayBanking'),
   [CREDIT_CARDS_MODULE_ID]: () => import('./lessons/creditCards'),
+  [INVESTING_FOUNDATIONS_MODULE_ID]: () => import('./lessons/investingFoundations'),
+  [PORTFOLIO_MODULE_ID]: () => import('./lessons/portfolio'),
 };
 
 /** Module ids that have authored lesson content. */

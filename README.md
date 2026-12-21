@@ -12,14 +12,15 @@ Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows
 - **Dashboard**: net worth, available cash, monthly income and expenses, accounts, cash-flow chart, recent activity, savings goal, learning path, recommendations, skills.
 - **Banking simulator**: deposits, transfers, cash withdrawals, purchases, bill payments (immediate or scheduled), credit-card and loan payments, cancelling scheduled payments, reversals, and the balanced ledger entries behind every transaction. The credit card has monthly statements with a minimum payment, due date, utilization and history.
 - **Simulation clock**: advance time to receive payroll, settle scheduled bills, earn savings interest and be charged card interest or a late fee when a statement isn't paid.
-- **Investing simulator** (`/simulations/investing`): a brokerage account funded from checking, seven fictional funds and companies with synthetic daily prices, market and limit orders that fill as the clock advances, holdings, gains, allocation and plain-language observations. See [INVESTING.md](docs/technical/INVESTING.md).
+- **Investing simulator** (`/simulations/investing`): a brokerage account funded from checking, seven fictional funds and companies with synthetic daily prices, market and limit orders that fill as the clock advances, holdings, gains, allocation, plain-language observations, dividends and money market interest, and the account's value over time. See [INVESTING.md](docs/technical/INVESTING.md).
 - **Budgeting simulator**: monthly plans, planned vs. actual from the ledger, utilisation status, custom categories.
-- **Learn**: two modules, eight lessons (managing a first paycheck; credit cards and utilization) with an interactive take-home pay calculator, a payoff comparison, knowledge checks and "Explain" overlays.
+- **Learn**: four modules, fifteen lessons (managing a first paycheck; everyday banking; credit cards and utilization; what you own when you invest; building a diversified portfolio) with an interactive take-home pay calculator, a payoff comparison, knowledge checks and "Explain" overlays.
 - **Challenge: Managing Your First Paycheck**: build a plan for a $65,000 salary, run it through a simulated month in isolated challenge accounts, get scored feedback, retry and compare attempts. Unfinished plans save automatically as a draft and pick up where you left off.
 - **Challenge: Pay Down a Credit Card**: choose how much and when to pay on an $1,800 balance, run three statement cycles, and see the interest, fees, utilization and cash cushion that result.
+- **Challenge: Build a Diversified Portfolio**: invest $25,000 for a moderate risk profile, decide in advance what to do in a market drop, run a scripted year and compare holding, rebalancing and selling.
 - **My Progress** and **Settings** (learning mode, theme, motion, text size, export, reset).
 
-Planned divisions (Investing lessons, Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.
+Planned divisions (Trading, Real Estate, Corporate Finance, Credit & Retirement) are listed in the app with their roadmap phase; they are not built.
 
 ## Requirements
 
@@ -189,7 +190,7 @@ docs           Product documents, technical specifications, development notes
 
 - Technical: [architecture](docs/technical/TECHNICAL-ARCHITECTURE.md), [data model](docs/technical/DATA-MODEL.md), [simulation engine](docs/technical/SIMULATION-ENGINE.md), [ledger](docs/technical/LEDGER-SPECIFICATION.md), [API](docs/technical/API-SPECIFICATION.md), [testing](docs/technical/TESTING-STRATEGY.md), [design system](docs/technical/DESIGN-SYSTEM.md), [backend and app release decision](docs/technical/BACKEND-DECISION.md), [app shell](docs/technical/APP-SHELL.md)
 - Development: [roadmap](docs/development/IMPLEMENTATION-ROADMAP.md), [log](docs/development/DEVELOPMENT-LOG.md), [known issues](docs/development/KNOWN-ISSUES.md), [MVP acceptance criteria](docs/development/MVP-ACCEPTANCE-CRITERIA.md), [CI](docs/development/ci.md), [Phase 2.5 baseline](docs/development/phase-2-5-baseline.md) and [log](docs/development/phase-2-5-implementation-log.md), [hosting and email options](docs/development/hosting-and-email-options.md), [security review](docs/development/security-review-phase-2-5.md)
-- Release: [beta acceptance checklist](docs/release/beta-acceptance-checklist.md), [application identity and signing](docs/release/application-identity-and-signing.md), [production configuration](docs/release/production-configuration.md)
+- Release: [beta acceptance checklist](docs/release/beta-acceptance-checklist.md), [application identity and signing](docs/release/application-identity-and-signing.md), [production configuration](docs/release/production-configuration.md), [deploying on Render](docs/release/deploy-render.md), [tester install guide](docs/release/tester-install-guide.md)
 - Product: [audience and age policy decision](docs/product/audience-and-age-policy-decision.md)
 
 ## Disclaimer

@@ -8,10 +8,11 @@ import { addDays, addMonths, compareDates, formatMonth, monthKey, startOfMonth, 
 import type { BasisPoints, Cents } from '../../core/money';
 import { fail, ok, type Result } from '../../core/result';
 import { classForKind } from '../../ledger/accounts';
-import { computeBalances, createLedger, openAccount } from '../../ledger/ledger';
+import { computeBalances, openAccount } from '../../ledger/ledger';
 import { processCommand, type CommandInput, type FinancialCommand } from '../../ledger/processor';
-import { SPENDING_CATEGORIES, systemAccounts } from '../../ledger/systemAccounts';
+import { SPENDING_CATEGORIES } from '../../ledger/systemAccounts';
 import type { Account, AccountKind, AccountTerms, LedgerState } from '../../ledger/types';
+import { scratchLedger } from './scratchLedger';
 import { cardStatements, dueCardCharges, type CardStatement } from '../../credit/statements';
 import { CARD_PAYDOWN, type CardPaydownDefinition, type CardPaydownSubmission } from './cardPaydown';
 
@@ -232,17 +233,7 @@ export function simulateCardPaydown(
   };
   return ok({ ledger, outcome });
 }
-
-/** An empty ledger with only the system accounts: a scratch space for previews and comparisons. */
-export function scratchLedger(openedOn: SimDate): LedgerState | null {
-  let ledger: LedgerState = createLedger();
-  for (const account of systemAccounts(openedOn)) {
-    const opened = openAccount(ledger, account);
-    if (!opened.ok) return null;
-    ledger = opened.value;
-  }
-  return ledger;
-}
+export { scratchLedger };
 
 export interface CardPlanPreview {
   /** The statement Alex starts with. */

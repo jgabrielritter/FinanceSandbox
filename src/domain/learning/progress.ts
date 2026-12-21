@@ -4,12 +4,15 @@
  * so they can never disagree with the learner's history.
  */
 import type { LedgerState } from '../ledger/types';
-import { CARD_PAYDOWN_EXERCISE_ID, CREDIT_CARDS_MODULE_ID, DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, LESSONS, getLesson, lessonsForModule } from './curriculum';
+import { CARD_PAYDOWN_EXERCISE_ID, CREDIT_CARDS_MODULE_ID, DIVISIONS, FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID, INVESTING_FOUNDATIONS_MODULE_ID, LESSONS, PORTFOLIO_EXERCISE_ID, PORTFOLIO_MODULE_ID, getLesson, lessonsForModule } from './curriculum';
 import type { Evaluation } from './exercises/evaluateFirstPaycheck';
 import type { MasteryLevel } from './exercises/mastery';
 import type { CardPaydownEvaluation } from './exercises/evaluateCardPaydown';
 import type { CardPaydownSubmission } from './exercises/cardPaydown';
 import type { CardPaydownOutcome } from './exercises/simulateCardPaydown';
+import type { PortfolioEvaluation } from './exercises/evaluatePortfolio';
+import type { PortfolioSubmission } from './exercises/portfolioChallenge';
+import type { PortfolioOutcome } from './exercises/simulatePortfolio';
 import type { FirstPaycheckSubmission } from './exercises/firstPaycheck';
 import type { ExerciseDraft } from './drafts';
 import type { MonthOutcome } from './exercises/simulateMonth';
@@ -48,11 +51,19 @@ export interface CardPaydownAttempt extends AttemptBase {
   outcome: CardPaydownOutcome;
 }
 
+export interface PortfolioAttempt extends AttemptBase {
+  exerciseId: typeof PORTFOLIO_EXERCISE_ID;
+  submission: PortfolioSubmission;
+  evaluation: PortfolioEvaluation;
+  outcome: PortfolioOutcome;
+}
+
 /** A submitted, evaluated exercise attempt; the exercise id tells which shape it has. */
-export type ExerciseAttempt = FirstPaycheckAttempt | CardPaydownAttempt;
+export type ExerciseAttempt = FirstPaycheckAttempt | CardPaydownAttempt | PortfolioAttempt;
 
 export const isFirstPaycheckAttempt = (a: ExerciseAttempt): a is FirstPaycheckAttempt => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID;
 export const isCardPaydownAttempt = (a: ExerciseAttempt): a is CardPaydownAttempt => a.exerciseId === CARD_PAYDOWN_EXERCISE_ID;
+export const isPortfolioAttempt = (a: ExerciseAttempt): a is PortfolioAttempt => a.exerciseId === PORTFOLIO_EXERCISE_ID;
 
 export interface LearningState {
   lessons: Record<string, LessonProgress>;
@@ -76,6 +87,8 @@ export const SKILLS: Record<SkillId, { label: string; description: string }> = {
   'financial-reasoning': { label: 'Financial reasoning', description: 'Explaining the trade-offs behind decisions.' },
   'banking-operations': { label: 'Banking operations', description: 'Using accounts, balances and transactions correctly.' },
   'credit-management': { label: 'Credit management', description: 'Reading statements, avoiding interest and fees, and keeping utilization low.' },
+  'investing-fundamentals': { label: 'Investing fundamentals', description: 'Knowing what stocks, bonds and funds are, what they cost and how orders work.' },
+  'portfolio-construction': { label: 'Portfolio construction', description: 'Diversifying, matching an allocation to a risk profile and staying the course in a drop.' },
 };
 
 export interface SkillMastery {
@@ -148,11 +161,18 @@ export function computeAchievements(state: LearningState): Achievement[] {
   const balanced = attempts.find((a) => a.evaluation.plan.surplus >= 0 && a.submission.allocations.debt >= 0 && a.evaluation.criteria.find((c) => c.id === 'cash_flow')?.score === 20);
   const resilient = attempts.find((a) => a.outcome.surpriseCoveredBy === 'savings');
   const proficient = attempts.find((a) => a.evaluation.passed);
-  const improved = [attempts, cardAttempts].flatMap((list: ExerciseAttempt[]) => list.filter((a, i) => i > 0 && list.slice(0, i).every((prev) => prev.evaluation.score < a.evaluation.score))).sort((x, y) => x.submittedAt.localeCompare(y.submittedAt))[0];
+  const portfolioAttempts = state.attempts.filter(isPortfolioAttempt);
+  const improved = [attempts, cardAttempts, portfolioAttempts].flatMap((list: ExerciseAttempt[]) => list.filter((a, i) => i > 0 && list.slice(0, i).every((prev) => prev.evaluation.score < a.evaluation.score))).sort((x, y) => x.submittedAt.localeCompare(y.submittedAt))[0];
   const creditLessons = lessonsForModule(CREDIT_CARDS_MODULE_ID).map((l) => l.id);
   const creditDone = creditLessons.map((id) => state.lessons[id]).every((p) => p?.status === 'completed')
     ? creditLessons.map((id) => state.lessons[id]!.completedAt!).sort().at(-1)
     : undefined;
+  const moduleDone = (moduleId: string) => {
+    const ids = lessonsForModule(moduleId).map((l) => l.id);
+    return ids.every((id) => state.lessons[id]?.status === 'completed') ? ids.map((id) => state.lessons[id]!.completedAt!).sort().at(-1) : undefined;
+  };
+  const steady = portfolioAttempts.find((a) => a.submission.dropResponse !== 'sell_to_cash' && a.outcome.months[0]!.stockShareBps > 0);
+  const portfolioProficient = portfolioAttempts.find((a) => a.evaluation.passed);
   const interestFree = cardAttempts.find((a) => a.outcome.totals.interest === 0 && a.outcome.missedPayments === 0);
   const cardProficient = cardAttempts.find((a) => a.evaluation.passed);
   const list: Achievement[] = [
@@ -167,6 +187,11 @@ export function computeAchievements(state: LearningState): Achievement[] {
     { id: 'credit-module-complete', title: 'Statement reader', description: 'Completed every lesson in “Credit Cards & Utilization”.', earnedAt: creditDone },
     { id: 'grace-keeper', title: 'Grace keeper', description: 'Finished the card paydown challenge without paying any interest or fees.', earnedAt: interestFree?.submittedAt },
     { id: 'card-proficient', title: 'Debt strategist', description: 'Demonstrated proficiency in the card paydown exercise.', earnedAt: cardProficient?.submittedAt },
+    { id: 'first-investment', title: 'First investment', description: 'Placed your first order in the investing simulator.', earnedAt: state.milestones['first-investment-order'] },
+    { id: 'investing-foundations-complete', title: 'Know what you own', description: 'Completed every lesson in “What You Own When You Invest”.', earnedAt: moduleDone(INVESTING_FOUNDATIONS_MODULE_ID) },
+    { id: 'portfolio-module-complete', title: 'Allocation thinker', description: 'Completed every lesson in “Build a Diversified Portfolio”.', earnedAt: moduleDone(PORTFOLIO_MODULE_ID) },
+    { id: 'steady-hand', title: 'Steady hand', description: 'Held or rebalanced through the market drop in the portfolio challenge instead of selling.', earnedAt: steady?.submittedAt },
+    { id: 'portfolio-proficient', title: 'Diversified investor', description: 'Demonstrated proficiency in the portfolio challenge.', earnedAt: portfolioProficient?.submittedAt },
   ];
   return list.map((a) => (a.earnedAt ? a : { id: a.id, title: a.title, description: a.description }));
 }
@@ -189,6 +214,10 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
   const cardDraft = state.drafts[CARD_PAYDOWN_EXERCISE_ID];
   if (cardDraft) {
     recs.push({ id: 'draft-card-paydown', title: 'Finish your plan: Pay Down a Credit Card', description: cardDraft.basedOnAttempt ? `You were revising attempt ${cardDraft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/card-paydown', kind: 'exercise' });
+  }
+  const portfolioDraft = state.drafts[PORTFOLIO_EXERCISE_ID];
+  if (portfolioDraft) {
+    recs.push({ id: 'draft-portfolio', title: 'Finish your plan: Build a Diversified Portfolio', description: portfolioDraft.basedOnAttempt ? `You were revising attempt ${portfolioDraft.basedOnAttempt}. Your unsubmitted plan is saved.` : 'Your unsubmitted plan is saved. Pick up where you left off.', to: '/challenges/portfolio', kind: 'exercise' });
   }
   // The learner's chosen focus leads, until its starting lesson is done.
   const focus = getFocusOption(context.focus);
@@ -216,6 +245,11 @@ export function computeRecommendations(state: LearningState, context: { hasBudge
   const creditLessonsDone = lessonsForModule(CREDIT_CARDS_MODULE_ID).every((l) => state.lessons[l.id]?.status === 'completed');
   if (!cardDraft && !state.attempts.some(isCardPaydownAttempt) && (creditLessonsDone || (context.focus === 'debt' && state.lessons['pf-card-interest']?.status === 'completed'))) {
     recs.push({ id: 'exercise-card-paydown', title: 'Challenge: Pay Down a Credit Card', description: 'Plan three months of payments on a $1,800 balance and see the interest, fees and utilization that follow.', to: '/challenges/card-paydown', kind: 'exercise' });
+  }
+  // The portfolio challenge follows its lessons.
+  const portfolioLessonsDone = lessonsForModule(PORTFOLIO_MODULE_ID).every((l) => state.lessons[l.id]?.status === 'completed');
+  if (!portfolioDraft && !state.attempts.some(isPortfolioAttempt) && portfolioLessonsDone) {
+    recs.push({ id: 'exercise-portfolio', title: 'Challenge: Build a Diversified Portfolio', description: 'Invest $25,000 for a moderate risk profile, then decide what to do when the market drops.', to: '/challenges/portfolio', kind: 'exercise' });
   }
   if ((!state.lessons['pf-accounts-ledger'] || state.lessons['pf-accounts-ledger'].status !== 'completed') && !recs.some((r) => r.id === 'lesson-pf-accounts-ledger')) {
     recs.push({ id: 'lesson-pf-accounts-ledger', title: 'Your accounts and the ledger', description: 'Learn how posted and available balances work.', to: '/learn/lesson/pf-accounts-ledger', kind: 'lesson' });

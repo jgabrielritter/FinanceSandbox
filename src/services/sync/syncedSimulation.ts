@@ -26,7 +26,8 @@ import type { ReconciliationReport } from '@/domain/ledger/ledger';
 import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
 import type { FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
 import type { CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
-import type { CardPaydownAttempt, FirstPaycheckAttempt } from '@/domain/learning/progress';
+import type { PortfolioSubmission } from '@/domain/learning/exercises/portfolioChallenge';
+import type { CardPaydownAttempt, FirstPaycheckAttempt, PortfolioAttempt } from '@/domain/learning/progress';
 import type { AppState, Profile, Settings } from '../appState';
 import type { ClockAdvanceSummary, OnboardingInput } from '../operations';
 import { SimulationApi, type ApiResult, type BackupInfo, type LoadStatus, type TransactionResult } from '../simulationApi';
@@ -202,6 +203,7 @@ export class SyncedSimulation implements SimulationClient {
   recordMilestone(id: string) { return this.change<void>('recordMilestone', { id }); }
   submitFirstPaycheck(submission: FirstPaycheckSubmission, startedAt: string) { return this.change<FirstPaycheckAttempt>('submitFirstPaycheck', { submission, startedAt }); }
   submitCardPaydown(submission: CardPaydownSubmission, startedAt: string) { return this.change<CardPaydownAttempt>('submitCardPaydown', { submission, startedAt }); }
+  submitPortfolio(submission: PortfolioSubmission, startedAt: string) { return this.change<PortfolioAttempt>('submitPortfolio', { submission, startedAt }); }
   saveExerciseDraft(exerciseId: string, draft: DraftInput) { return this.change<ExerciseDraft>('saveExerciseDraft', { exerciseId, draft }); }
   discardExerciseDraft(exerciseId: string) { return this.change<void>('discardExerciseDraft', { exerciseId }); }
 

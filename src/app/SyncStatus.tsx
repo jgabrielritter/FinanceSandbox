@@ -68,7 +68,7 @@ const CHANGE_NAMES: Record<CommandName, string> = {
   openBrokerageAccount: 'Opening the brokerage account', placeOrder: 'An investment order', cancelOrder: 'Cancelling an order', setWatching: 'A watchlist change', setBudgetLine: 'A budget amount',
   setPlannedIncome: 'Planned income', startBudgetPlan: 'Starting a budget', createBudgetCategory: 'A new budget category',
   startLesson: 'Starting a lesson', answerLessonCheck: 'A lesson check answer', completeLesson: 'Completing a lesson',
-  recordMilestone: 'A milestone', submitFirstPaycheck: 'A first-paycheck plan', submitCardPaydown: 'A card paydown plan',
+  recordMilestone: 'A milestone', submitFirstPaycheck: 'A first-paycheck plan', submitCardPaydown: 'A card paydown plan', submitPortfolio: 'A portfolio plan',
   saveExerciseDraft: 'A saved plan draft', discardExerciseDraft: 'Discarding a plan draft', updateSettings: 'A settings change',
   completeOnboarding: 'Setup', skipOnboarding: 'Skipping setup', updateProfile: 'A profile change', deleteBackup: 'Deleting the backup',
   resetSimulation: 'A reset',

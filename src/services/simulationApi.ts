@@ -14,13 +14,14 @@ import { reconcile, type ReconciliationReport } from '@/domain/ledger/ledger';
 import { cancelPending, reverse, type CommandInput, type FinancialCommand } from '@/domain/ledger/processor';
 import type { LedgerTransaction, SourceContext } from '@/domain/ledger/types';
 import type { BudgetCategory, BudgetGroup } from '@/domain/budget/budget';
-import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, getLesson } from '@/domain/learning/curriculum';
+import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, PORTFOLIO_EXERCISE_ID, getLesson } from '@/domain/learning/curriculum';
 import { loadLessonContent } from '@/domain/learning/lessonContent';
 import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
 import { validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
 import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
-import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydown';
-import type { CardPaydownAttempt, FirstPaycheckAttempt } from '@/domain/learning/progress';
+import { CARD_PAYDOWN_TITLE, CARD_PAYDOWN_VERSION, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydownRules';
+import { PORTFOLIO_TITLE, PORTFOLIO_VERSION, validatePortfolioSubmission, type PortfolioSubmission } from '@/domain/learning/exercises/portfolioRules';
+import type { CardPaydownAttempt, FirstPaycheckAttempt, PortfolioAttempt } from '@/domain/learning/progress';
 import type { BackupReason, StateRepository, StoredBackup } from '@/data/repository';
 import { migrate, MIGRATIONS, type MigrationStep } from './migrations';
 import { LOCAL_SYNC_STATE, type SyncState } from './sync/syncState';
@@ -517,20 +518,47 @@ export class SimulationApi {
     if (!loaded.ok) return loaded;
     const [{ simulateCardPaydown }, { evaluateCardPaydown }] = loaded.value;
     return this.run((state, now) => {
-      const number = state.learning.attempts.filter((a) => a.exerciseId === CARD_PAYDOWN.id).length + 1;
-      const id = `attempt-${CARD_PAYDOWN.id}-${number}`;
-      const challengeId = `ch-${number}-${CARD_PAYDOWN.id}`;
+      const number = state.learning.attempts.filter((a) => a.exerciseId === CARD_PAYDOWN_EXERCISE_ID).length + 1;
+      const id = `attempt-${CARD_PAYDOWN_EXERCISE_ID}-${number}`;
+      const challengeId = `ch-${number}-${CARD_PAYDOWN_EXERCISE_ID}`;
       const valid = validateCardPaydownSubmission(submission);
       if (!valid.ok) return valid;
       const simulated = simulateCardPaydown(state.ledger, valid.value, { challengeId, recordedAt: now });
       if (!simulated.ok) return simulated;
       const evaluation = evaluateCardPaydown(valid.value, simulated.value.outcome);
       const attempt: CardPaydownAttempt = {
-        id, exerciseId: CARD_PAYDOWN_EXERCISE_ID, exerciseVersion: CARD_PAYDOWN.version, number, challengeId, startedAt, submittedAt: now,
+        id, exerciseId: CARD_PAYDOWN_EXERCISE_ID, exerciseVersion: CARD_PAYDOWN_VERSION, number, challengeId, startedAt, submittedAt: now,
         submission: valid.value, evaluation, outcome: simulated.value.outcome,
       };
-      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, CARD_PAYDOWN.id);
-      next = appendAudit(next, now, 'exercise.submitted', `${CARD_PAYDOWN.title} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
+      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, CARD_PAYDOWN_EXERCISE_ID);
+      next = appendAudit(next, now, 'exercise.submitted', `${CARD_PAYDOWN_TITLE} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
+      return ok({ state: next, value: attempt });
+    });
+  }
+
+  /** Invests the plan in fresh challenge accounts, runs the scenario year, evaluates it and records the attempt. */
+  async submitPortfolio(submission: PortfolioSubmission, startedAt: string): Promise<ApiResult<PortfolioAttempt>> {
+    const loaded = await loadOnDemand(() => Promise.all([
+      import('@/domain/learning/exercises/simulatePortfolio'),
+      import('@/domain/learning/exercises/evaluatePortfolio'),
+    ]), 'The challenge could not be scored.');
+    if (!loaded.ok) return loaded;
+    const [{ simulatePortfolio }, { evaluatePortfolio }] = loaded.value;
+    return this.run((state, now) => {
+      const number = state.learning.attempts.filter((a) => a.exerciseId === PORTFOLIO_EXERCISE_ID).length + 1;
+      const id = `attempt-${PORTFOLIO_EXERCISE_ID}-${number}`;
+      const challengeId = `ch-${number}-${PORTFOLIO_EXERCISE_ID}`;
+      const valid = validatePortfolioSubmission(submission);
+      if (!valid.ok) return valid;
+      const simulated = simulatePortfolio(state.ledger, valid.value, { challengeId, recordedAt: now });
+      if (!simulated.ok) return simulated;
+      const evaluation = evaluatePortfolio(valid.value, simulated.value.outcome);
+      const attempt: PortfolioAttempt = {
+        id, exerciseId: PORTFOLIO_EXERCISE_ID, exerciseVersion: PORTFOLIO_VERSION, number, challengeId, startedAt, submittedAt: now,
+        submission: valid.value, evaluation, outcome: simulated.value.outcome,
+      };
+      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, PORTFOLIO_EXERCISE_ID);
+      next = appendAudit(next, now, 'exercise.submitted', `${PORTFOLIO_TITLE} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
       return ok({ state: next, value: attempt });
     });
   }

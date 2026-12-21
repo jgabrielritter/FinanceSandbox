@@ -6,13 +6,15 @@
 import { fail, ok, type Result } from '../core/result';
 import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from './exercises/firstPaycheck';
 import { validateFirstPaycheckSubmission } from './exercises/validateSubmission';
-import { CARD_PAYDOWN, validateCardPaydownSubmission, type CardPaydownSubmission } from './exercises/cardPaydown';
+import { CARD_PAYDOWN_VERSION, validateCardPaydownSubmission, type CardPaydownSubmission } from './exercises/cardPaydownRules';
+import { PORTFOLIO_VERSION, validatePortfolioSubmission, type PortfolioSubmission } from './exercises/portfolioRules';
+import { CARD_PAYDOWN_EXERCISE_ID, PORTFOLIO_EXERCISE_ID } from './curriculum';
 
 export interface ExerciseDraft {
   exerciseId: string;
   /** Exercise definition version the plan was written against. */
   exerciseVersion: number;
-  submission: FirstPaycheckSubmission | CardPaydownSubmission;
+  submission: FirstPaycheckSubmission | CardPaydownSubmission | PortfolioSubmission;
   /** Step the learner was on, and the furthest step reached. The page clamps both on restore. */
   step: number;
   maxStep: number;
@@ -35,9 +37,10 @@ export interface DraftInput {
 export const MAX_DRAFT_STEP = 20;
 
 /** Exercises that accept drafts, with the definition version a draft must match. */
-const DRAFTABLE: Record<string, { version: number; validate: (submission: unknown) => Result<FirstPaycheckSubmission | CardPaydownSubmission> }> = {
+const DRAFTABLE: Record<string, { version: number; validate: (submission: unknown) => Result<FirstPaycheckSubmission | CardPaydownSubmission | PortfolioSubmission> }> = {
   [FIRST_PAYCHECK.id]: { version: FIRST_PAYCHECK.version, validate: (s) => validateFirstPaycheckSubmission(s) },
-  [CARD_PAYDOWN.id]: { version: CARD_PAYDOWN.version, validate: (s) => validateCardPaydownSubmission(s) },
+  [CARD_PAYDOWN_EXERCISE_ID]: { version: CARD_PAYDOWN_VERSION, validate: (s) => validateCardPaydownSubmission(s) },
+  [PORTFOLIO_EXERCISE_ID]: { version: PORTFOLIO_VERSION, validate: (s) => validatePortfolioSubmission(s, { draft: true }) },
 };
 
 const isStep = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_DRAFT_STEP;

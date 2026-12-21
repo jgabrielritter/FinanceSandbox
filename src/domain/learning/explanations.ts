@@ -138,6 +138,22 @@ export const EXPLANATIONS: Record<string, Explanation> = {
     how: 'Unrealized gain = market value − cost basis. Finance Sandbox uses the average-cost method: each share’s cost is the average of what you paid.',
     risks: 'Taxes on realized gains are not simulated here. Selling to lock in a gain also gives up any future growth.',
   },
+  dividend: {
+    id: 'dividend',
+    term: 'Dividends and yield',
+    what: 'A dividend is cash a company or fund pays to its owners out of profits or interest it earns. The yield is a year of dividends as a percentage of the price.',
+    why: 'Dividends are part of an investment’s return alongside price changes. Total return = price change + dividends.',
+    how: 'Yearly dividends ≈ amount invested × yield. In Finance Sandbox, funds pay monthly or quarterly into your brokerage cash, which you can reinvest or withdraw.',
+    risks: 'Companies can cut dividends, and a very high yield can be a sign the price has fallen for a reason. Taxes on dividends are not simulated here.',
+  },
+  'asset-allocation': {
+    id: 'asset-allocation',
+    term: 'Asset allocation and rebalancing',
+    what: 'Asset allocation is how a portfolio is split between kinds of investments, such as stocks, bonds and cash. Rebalancing is trading back to that split after markets move it.',
+    why: 'The split, more than any single pick, sets how much a portfolio can grow and how far it can fall in a bad year.',
+    how: 'Choose a target, such as 60% stocks and 40% bonds. When stocks fall to 50%, rebalancing sells some bonds and buys stocks to return to 60%.',
+    risks: 'More stocks means bigger swings. Rebalancing means buying what has fallen, which can feel wrong at the time.',
+  },
 };
 
 export function getExplanation(id: string): Explanation | undefined {
