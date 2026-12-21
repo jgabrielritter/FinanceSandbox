@@ -1,6 +1,6 @@
 # Beta acceptance checklist
 
-Last assessed: 2026-12-16, at the end of Phase 2.5 (PR #2). **Passed** means there is automated or recorded evidence, named in the last column. **Blocked** means it waits on a decision, an account, a Mac or a device. **Not Tested** means nothing has checked it yet. Nothing is marked Passed on the strength of code review alone.
+Last assessed: 2026-12-21, after Phase 3 (PR #6), for the production launch. Earlier assessment: 2026-12-16, end of Phase 2.5 (PR #2). **Passed** means there is automated or recorded evidence, named in the last column. **Blocked** means it waits on a decision, an account, a Mac or a device. **Not Tested** means nothing has checked it yet. Nothing is marked Passed on the strength of code review alone.
 
 Evidence keys: *unit* = `npm test`; *server* = `npm run test:server` (PostgreSQL 16); *e2e* = `npm run test:e2e` (Chromium desktop and Pixel 7); *webkit* = `npm run test:e2e:webkit`; *account* = `npm run test:e2e:account`; *app* = `npm run test:e2e:app` (installed app on Linux, WebKitGTK); *CI* = the CI workflow on PR #2.
 
@@ -49,13 +49,13 @@ Evidence keys: *unit* = `npm test`; *server* = `npm run test:server` (PostgreSQL
 | PostgreSQL migrations validated | Passed | server (`migrate.test.ts`); CI applies them twice to a fresh database with the release build |
 | macOS build validated | Passed (build) / **Not Tested** (use) | App shell [run 49879145551](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/49879145551), 2026-12-16, macOS 15 runner: 11 shell tests passed; unsigned `Finance Sandbox_0.1.0_aarch64.dmg` (2.2 MB) built. Apple Silicon only (no universal build yet). Nobody has opened it on a Mac and tested it |
 | Windows build validated | Passed (build) / **Not Tested** (use) | Same run, Windows Server 2025 runner: 11 shell tests passed; unsigned `Finance Sandbox_0.1.0_x64-setup.exe` (1.9 MB) built. Not yet installed and tested on a Windows PC; the `http://tauri.localhost` origin for sign-in is unconfirmed |
-| iOS/iPadOS build validated | **Blocked** | The shell's Rust library compiles for iOS device and simulator (same run). No Xcode project or app build yet; needs a Mac, the final identifier and an Apple team. Not supported until a device build runs |
+| iOS/iPadOS build validated | Passed (Simulator build, runs on the product owner's Mac) / **Blocked** (device and TestFlight) | The Xcode project is in `src-tauri/gen/apple` (PR #3); CI builds it for the iOS Simulator (App shell workflow). On 2026-12-21 the product owner confirmed the app builds and runs as expected from Xcode on their Mac. A signed device build and TestFlight need the final identifier and an Apple Developer team |
 
 ## Security and privacy
 
 | Item | Status | Evidence / what is missing |
 |---|---|---|
-| Production email delivery | **Blocked** | Code ready; provider, account and domain not chosen |
+| Production email delivery | **Blocked** | Code ready, and the deploy Blueprint has the provider settings (`render.yaml`, deploy-render.md). Waiting on the provider and sending domain |
 | Authentication rate limiting | Passed (one process) | server (`auth.test.ts`). Multi-process needs shared limits (security review) |
 | Secure session handling | Passed | server (hashed tokens, expiry, revocation); app (Keychain-equivalent on Linux; OS keychain on Apple/Windows unverified) |
 | No secrets in logs | Passed | server (`mail.test.ts`, `config.test.ts`); code review of all log calls |
@@ -69,9 +69,17 @@ Evidence keys: *unit* = `npm test`; *server* = `npm run test:server` (PostgreSQL
 | Application identifier approved | **Blocked** | Placeholder `com.financesandbox.FinanceSandbox` |
 | Signing configured | **Blocked** | Workflow with placeholders; needs Apple Developer Program and a Windows route |
 | Versioning and upgrade behavior tested | Passed for saved data / **Not Tested** for app upgrades | Data upgrades: unit, e2e. Installing a newer app over an older one: not done |
-| Installation and update instructions prepared | **Not Tested** | Draft steps in application-identity-and-signing.md; no tester-facing guide yet |
+| Installation and update instructions prepared | Passed (written) / **Not Tested** (with testers) | tester-install-guide.md covers Mac, Windows, iPhone and iPad, updates, sign-in and removal. Nobody outside the team has followed it yet |
 | Beta distribution process documented | Passed (documented, not exercised) | application-identity-and-signing.md, "Build and release process" |
+| Server hosting ready to deploy | Passed (locally) / **Blocked** (hosting account) | `render.yaml` defines production and staging (server plus PostgreSQL 16). Its build, migrate and start commands were run with production settings against PostgreSQL 16 on 2026-12-21: migrations applied, `/v1/health` answered, CORS allowed `tauri://localhost`. Steps in deploy-render.md. Waiting on hosting approval |
 
 ## Readiness
 
-The Personal Finance MVP is functionally complete and well tested in Chromium and on Linux, and now runs its checks automatically. It is **not yet ready for a beta on the intended platforms**: unsigned macOS and Windows builds now succeed, but nobody has tested them on a Mac or PC, there is no iPhone or iPad build, there is no email provider or hosting, the identifier and signing are open, and the audience and privacy decisions are pending.
+Updated 2026-12-21. The app is functionally complete through Phase 3 (investing, dividends, lessons and the portfolio challenge), CI passes, and the iPhone and iPad app now builds and runs from Xcode. The server is ready to deploy from `render.yaml`. What stands between this and a beta, all product-owner decisions or accounts:
+
+1. Hosting and email provider approval, and a sending domain (then follow deploy-render.md).
+2. The final application identifier.
+3. Apple Developer Program enrollment (signed Mac build, TestFlight) and a Windows signing route.
+4. The audience and age policy, and the privacy and retention decisions that follow from it.
+
+Still to test once those are in place: the Mac and Windows apps on real machines (including sign-in from `http://tauri.localhost` on Windows), and installing a newer build over an older one.

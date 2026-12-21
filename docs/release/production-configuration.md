@@ -2,6 +2,8 @@
 
 The server reads its settings once from the environment at start-up (`server/src/config.ts`) and refuses to start, listing every problem at once, if anything is missing or invalid. It never prints secret values.
 
+To deploy on Render with these settings filled in, use `render.yaml` and [deploy-render.md](deploy-render.md).
+
 ## Environment variables
 
 | Variable | Required | Default | Meaning |
