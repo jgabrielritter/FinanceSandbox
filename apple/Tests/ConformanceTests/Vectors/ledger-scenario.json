@@ -1,0 +1,5028 @@
+{
+ "recordedAt": "2026-12-14T12:00:00.000Z",
+ "recurring": [
+  {
+   "id": "payroll",
+   "description": "Payroll deposit",
+   "payer": "Brightpath Analytics (fictional employer)",
+   "accountId": "chk",
+   "amount": 180000,
+   "anchorDate": "2026-11-14",
+   "everyDays": 14
+  }
+ ],
+ "initialLedger": {
+  "accounts": {
+   "sys:funding": {
+    "id": "sys:funding",
+    "name": "Virtual funds issued",
+    "class": "equity",
+    "kind": "funding",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:opening": {
+    "id": "sys:opening",
+    "name": "Opening balances",
+    "class": "equity",
+    "kind": "opening_equity",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:income:salary": {
+    "id": "sys:income:salary",
+    "name": "Salary & wages",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "salary"
+   },
+   "sys:income:interest": {
+    "id": "sys:income:interest",
+    "name": "Interest earned",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:income:dividends": {
+    "id": "sys:income:dividends",
+    "name": "Dividends",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dividends"
+   },
+   "sys:income:gains": {
+    "id": "sys:income:gains",
+    "name": "Realized investment gains",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "gains"
+   },
+   "sys:income:other": {
+    "id": "sys:income:other",
+    "name": "Other income",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "sys:expense:interest": {
+    "id": "sys:expense:interest",
+    "name": "Interest charges",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:expense:fees": {
+    "id": "sys:expense:fees",
+    "name": "Fees",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "fees"
+   },
+   "sys:expense:losses": {
+    "id": "sys:expense:losses",
+    "name": "Realized investment losses",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "losses"
+   },
+   "sys:expense:housing": {
+    "id": "sys:expense:housing",
+    "name": "Housing",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "housing"
+   },
+   "sys:expense:utilities": {
+    "id": "sys:expense:utilities",
+    "name": "Utilities",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "utilities"
+   },
+   "sys:expense:groceries": {
+    "id": "sys:expense:groceries",
+    "name": "Groceries",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "groceries"
+   },
+   "sys:expense:transportation": {
+    "id": "sys:expense:transportation",
+    "name": "Transportation",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "transportation"
+   },
+   "sys:expense:dining": {
+    "id": "sys:expense:dining",
+    "name": "Dining out",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dining"
+   },
+   "sys:expense:entertainment": {
+    "id": "sys:expense:entertainment",
+    "name": "Entertainment",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "entertainment"
+   },
+   "sys:expense:subscriptions": {
+    "id": "sys:expense:subscriptions",
+    "name": "Subscriptions",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "subscriptions"
+   },
+   "sys:expense:health": {
+    "id": "sys:expense:health",
+    "name": "Health",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "health"
+   },
+   "sys:expense:personal": {
+    "id": "sys:expense:personal",
+    "name": "Personal & shopping",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "personal"
+   },
+   "sys:expense:insurance": {
+    "id": "sys:expense:insurance",
+    "name": "Insurance",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "insurance"
+   },
+   "sys:expense:other": {
+    "id": "sys:expense:other",
+    "name": "Other spending",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "chk": {
+    "id": "chk",
+    "name": "Everyday Checking",
+    "class": "asset",
+    "kind": "checking",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01"
+   },
+   "sav": {
+    "id": "sav",
+    "name": "High-Yield Savings",
+    "class": "asset",
+    "kind": "savings",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01",
+    "terms": {
+     "type": "deposit",
+     "apyBps": 400
+    }
+   },
+   "wallet": {
+    "id": "wallet",
+    "name": "Wallet",
+    "class": "asset",
+    "kind": "cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01"
+   },
+   "card": {
+    "id": "card",
+    "name": "Sandbox Rewards Card",
+    "class": "liability",
+    "kind": "credit_card",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01",
+    "terms": {
+     "type": "credit_card",
+     "aprBps": 2299,
+     "creditLimit": 150000,
+     "minimumPayment": 3500
+    }
+   },
+   "loan": {
+    "id": "loan",
+    "name": "Student Loan",
+    "class": "liability",
+    "kind": "loan",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01",
+    "terms": {
+     "type": "loan",
+     "aprBps": 550,
+     "originalPrincipal": 2200000,
+     "termMonths": 120,
+     "scheduledPayment": 23876,
+     "interestPaidThrough": "2026-11-01",
+     "loanType": "student"
+    }
+   }
+  },
+  "transactions": [],
+  "idempotency": {},
+  "projection": {
+   "postedNet": {
+    "sys:funding": 0,
+    "sys:opening": 0,
+    "sys:income:salary": 0,
+    "sys:income:interest": 0,
+    "sys:income:dividends": 0,
+    "sys:income:gains": 0,
+    "sys:income:other": 0,
+    "sys:expense:interest": 0,
+    "sys:expense:fees": 0,
+    "sys:expense:losses": 0,
+    "sys:expense:housing": 0,
+    "sys:expense:utilities": 0,
+    "sys:expense:groceries": 0,
+    "sys:expense:transportation": 0,
+    "sys:expense:dining": 0,
+    "sys:expense:entertainment": 0,
+    "sys:expense:subscriptions": 0,
+    "sys:expense:health": 0,
+    "sys:expense:personal": 0,
+    "sys:expense:insurance": 0,
+    "sys:expense:other": 0,
+    "chk": 0,
+    "sav": 0,
+    "wallet": 0,
+    "card": 0,
+    "loan": 0
+   }
+  },
+  "nextSequence": 1
+ },
+ "steps": [
+  {
+   "op": "command",
+   "today": "2026-11-01",
+   "command": {
+    "kind": "opening_balance",
+    "accountId": "chk",
+    "amount": 264000,
+    "idempotencyKey": "o1",
+    "source": {
+     "context": "seed"
+    },
+    "description": "Opening balance"
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-01",
+   "command": {
+    "kind": "opening_balance",
+    "accountId": "sav",
+    "amount": 425000,
+    "idempotencyKey": "o2",
+    "source": {
+     "context": "seed"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-01",
+   "command": {
+    "kind": "opening_balance",
+    "accountId": "card",
+    "amount": 41237,
+    "idempotencyKey": "o3",
+    "source": {
+     "context": "seed"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-01",
+   "command": {
+    "kind": "opening_balance",
+    "accountId": "loan",
+    "amount": 1865000,
+    "idempotencyKey": "o4",
+    "source": {
+     "context": "seed"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-03",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "card",
+    "amount": 5423,
+    "categoryAccountId": "sys:expense:groceries",
+    "payee": "Green Basket Market",
+    "idempotencyKey": "e1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-03",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "card",
+    "amount": 5423,
+    "categoryAccountId": "sys:expense:groceries",
+    "payee": "Green Basket Market",
+    "idempotencyKey": "e1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-03",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "card",
+    "amount": 5424,
+    "categoryAccountId": "sys:expense:groceries",
+    "payee": "Green Basket Market",
+    "idempotencyKey": "e1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-04",
+   "command": {
+    "kind": "transfer",
+    "fromAccountId": "chk",
+    "toAccountId": "sav",
+    "amount": 30000,
+    "idempotencyKey": "t1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-04",
+   "command": {
+    "kind": "transfer",
+    "fromAccountId": "chk",
+    "toAccountId": "chk",
+    "amount": 100,
+    "idempotencyKey": "t2",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-04",
+   "command": {
+    "kind": "withdrawal",
+    "accountId": "chk",
+    "toAccountId": "wallet",
+    "amount": 6000,
+    "idempotencyKey": "w1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-05",
+   "command": {
+    "kind": "loan_payment",
+    "fromAccountId": "chk",
+    "loanAccountId": "loan",
+    "amount": 23876,
+    "idempotencyKey": "l1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-05",
+   "command": {
+    "kind": "loan_payment",
+    "fromAccountId": "chk",
+    "loanAccountId": "loan",
+    "amount": 1,
+    "idempotencyKey": "l2",
+    "source": {
+     "context": "banking"
+    },
+    "date": "2026-12-20"
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-06",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "chk",
+    "amount": 999999,
+    "categoryAccountId": "sys:expense:dining",
+    "payee": "Too much",
+    "idempotencyKey": "x1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-06",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "card",
+    "amount": 120000,
+    "categoryAccountId": "sys:expense:personal",
+    "payee": "Over limit",
+    "idempotencyKey": "x2",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-06",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "chk",
+    "amount": 0,
+    "categoryAccountId": "sys:expense:dining",
+    "payee": "Zero",
+    "idempotencyKey": "x3",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-06",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "chk",
+    "amount": 1250,
+    "categoryAccountId": "sys:expense:fees",
+    "payee": "Not a category",
+    "idempotencyKey": "x4",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-07",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "chk",
+    "amount": 4210,
+    "categoryAccountId": "sys:expense:dining",
+    "payee": "  Corner Bistro  ",
+    "idempotencyKey": "e2",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "reverse",
+   "today": "2026-11-08",
+   "transactionId": "txn_000009",
+   "idempotencyKey": "r1",
+   "reason": "Charged twice"
+  },
+  {
+   "op": "reverse",
+   "today": "2026-11-08",
+   "transactionId": "txn_000009",
+   "idempotencyKey": "r2",
+   "reason": "Again"
+  },
+  {
+   "op": "reverse",
+   "today": "2026-11-08",
+   "transactionId": "txn_000001",
+   "idempotencyKey": "r3",
+   "reason": "Opening balances cannot be reversed"
+  },
+  {
+   "op": "command",
+   "today": "2026-11-08",
+   "command": {
+    "kind": "bill_payment",
+    "fromAccountId": "chk",
+    "amount": 145000,
+    "categoryAccountId": "sys:expense:housing",
+    "payee": "Maplewood Apartments",
+    "scheduledDate": "2026-11-15",
+    "idempotencyKey": "b1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-08",
+   "command": {
+    "kind": "bill_payment",
+    "fromAccountId": "chk",
+    "amount": 6499,
+    "categoryAccountId": "sys:expense:utilities",
+    "payee": "Lumen Fiber Internet",
+    "scheduledDate": "2026-11-20",
+    "idempotencyKey": "b2",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-08",
+   "command": {
+    "kind": "bill_payment",
+    "fromAccountId": "chk",
+    "amount": 2000,
+    "categoryAccountId": "sys:expense:health",
+    "payee": "Summit Fitness",
+    "scheduledDate": "2026-11-25",
+    "idempotencyKey": "b3",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-11-08",
+   "command": {
+    "kind": "bill_payment",
+    "fromAccountId": "chk",
+    "amount": 2000,
+    "categoryAccountId": "sys:expense:health",
+    "payee": "Past",
+    "scheduledDate": "2026-11-01",
+    "idempotencyKey": "b4",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "cancel",
+   "transactionId": "txn_000013"
+  },
+  {
+   "op": "command",
+   "today": "2026-11-08",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "chk",
+    "amount": 90000,
+    "categoryAccountId": "sys:expense:personal",
+    "payee": "Laptop",
+    "idempotencyKey": "e3",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "advance",
+   "to": "2026-12-10"
+  },
+  {
+   "op": "command",
+   "today": "2026-12-10",
+   "command": {
+    "kind": "income",
+    "accountId": "chk",
+    "amount": 180000,
+    "payer": "Brightpath Analytics",
+    "description": "Payroll deposit",
+    "idempotencyKey": "i1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-12-10",
+   "command": {
+    "kind": "credit_card_payment",
+    "fromAccountId": "chk",
+    "cardAccountId": "card",
+    "amount": 5000,
+    "idempotencyKey": "c1",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-12-10",
+   "command": {
+    "kind": "credit_card_payment",
+    "fromAccountId": "chk",
+    "cardAccountId": "card",
+    "amount": 99999999,
+    "idempotencyKey": "c2",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-12-11",
+   "command": {
+    "kind": "expense",
+    "fromAccountId": "card",
+    "amount": 15075,
+    "categoryAccountId": "sys:expense:entertainment",
+    "payee": "Concert",
+    "idempotencyKey": "e4",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2026-12-11",
+   "command": {
+    "kind": "deposit",
+    "accountId": "chk",
+    "amount": 50000,
+    "idempotencyKey": "d1",
+    "source": {
+     "context": "banking"
+    },
+    "description": "Birthday money"
+   }
+  },
+  {
+   "op": "advance",
+   "to": "2027-02-28"
+  },
+  {
+   "op": "command",
+   "today": "2027-02-28",
+   "command": {
+    "kind": "loan_payment",
+    "fromAccountId": "chk",
+    "loanAccountId": "loan",
+    "amount": 23876,
+    "idempotencyKey": "l3",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "command",
+   "today": "2027-02-28",
+   "command": {
+    "kind": "credit_card_payment",
+    "fromAccountId": "sav",
+    "cardAccountId": "card",
+    "amount": 20000,
+    "idempotencyKey": "c3",
+    "source": {
+     "context": "banking"
+    }
+   }
+  },
+  {
+   "op": "advance",
+   "to": "2027-04-02"
+  }
+ ],
+ "outcomes": [
+  {
+   "ok": true,
+   "transactionId": "txn_000001",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000002",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000003",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000004",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000005",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000005",
+   "duplicate": true
+  },
+  {
+   "ok": false,
+   "code": "IDEMPOTENCY_CONFLICT",
+   "message": "This request key was already used for a different transaction"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000006",
+   "duplicate": false
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "Choose two different accounts",
+   "field": "toAccountId"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000007",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000008",
+   "duplicate": false
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "Payment must cover at least the $124.92 of accrued interest",
+   "field": "amount"
+  },
+  {
+   "ok": false,
+   "code": "INSUFFICIENT_FUNDS",
+   "message": "Everyday Checking has $2,041.24 available",
+   "field": "amount"
+  },
+  {
+   "ok": false,
+   "code": "CREDIT_LIMIT_EXCEEDED",
+   "message": "This charge would exceed the Sandbox Rewards Card credit limit",
+   "field": "amount"
+  },
+  {
+   "ok": false,
+   "code": "INVALID_AMOUNT",
+   "message": "Enter an amount greater than $0.00",
+   "field": "amount"
+  },
+  {
+   "ok": false,
+   "code": "ACCOUNT_NOT_FOUND",
+   "message": "Choose a spending category",
+   "field": "category"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000009",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000010",
+   "duplicate": false
+  },
+  {
+   "ok": false,
+   "code": "ALREADY_REVERSED",
+   "message": "This transaction has already been reversed"
+  },
+  {
+   "ok": false,
+   "code": "NOT_REVERSIBLE",
+   "message": "This type of transaction is corrected with new activity, not a reversal"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000011",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000012",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000013",
+   "duplicate": false
+  },
+  {
+   "ok": false,
+   "code": "INVALID_DATE",
+   "message": "Bill payments cannot be scheduled in the past",
+   "field": "scheduledDate"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000013",
+   "duplicate": false
+  },
+  {
+   "ok": false,
+   "code": "INSUFFICIENT_FUNDS",
+   "message": "Everyday Checking has $526.25 available",
+   "field": "amount"
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000014",
+    "txn_000015",
+    "txn_000016",
+    "txn_000017",
+    "txn_000018"
+   ],
+   "settled": [
+    "txn_000011",
+    "txn_000012"
+   ],
+   "returned": []
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000019",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000020",
+   "duplicate": false
+  },
+  {
+   "ok": false,
+   "code": "OVERPAYMENT",
+   "message": "The card balance is only $455.44",
+   "field": "amount"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000021",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000022",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000023",
+    "txn_000024",
+    "txn_000025",
+    "txn_000026",
+    "txn_000027",
+    "txn_000028",
+    "txn_000029",
+    "txn_000030",
+    "txn_000031",
+    "txn_000032",
+    "txn_000033",
+    "txn_000034",
+    "txn_000035"
+   ],
+   "settled": [],
+   "returned": []
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "Payment must cover at least the $319.24 of accrued interest",
+   "field": "amount"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000036",
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000037",
+    "txn_000038",
+    "txn_000039",
+    "txn_000040",
+    "txn_000041",
+    "txn_000042"
+   ],
+   "settled": [],
+   "returned": []
+  }
+ ],
+ "finalToday": "2027-04-02",
+ "finalLedger": {
+  "accounts": {
+   "sys:funding": {
+    "id": "sys:funding",
+    "name": "Virtual funds issued",
+    "class": "equity",
+    "kind": "funding",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:opening": {
+    "id": "sys:opening",
+    "name": "Opening balances",
+    "class": "equity",
+    "kind": "opening_equity",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:income:salary": {
+    "id": "sys:income:salary",
+    "name": "Salary & wages",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "salary"
+   },
+   "sys:income:interest": {
+    "id": "sys:income:interest",
+    "name": "Interest earned",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:income:dividends": {
+    "id": "sys:income:dividends",
+    "name": "Dividends",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dividends"
+   },
+   "sys:income:gains": {
+    "id": "sys:income:gains",
+    "name": "Realized investment gains",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "gains"
+   },
+   "sys:income:other": {
+    "id": "sys:income:other",
+    "name": "Other income",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "sys:expense:interest": {
+    "id": "sys:expense:interest",
+    "name": "Interest charges",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:expense:fees": {
+    "id": "sys:expense:fees",
+    "name": "Fees",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "fees"
+   },
+   "sys:expense:losses": {
+    "id": "sys:expense:losses",
+    "name": "Realized investment losses",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "losses"
+   },
+   "sys:expense:housing": {
+    "id": "sys:expense:housing",
+    "name": "Housing",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "housing"
+   },
+   "sys:expense:utilities": {
+    "id": "sys:expense:utilities",
+    "name": "Utilities",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "utilities"
+   },
+   "sys:expense:groceries": {
+    "id": "sys:expense:groceries",
+    "name": "Groceries",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "groceries"
+   },
+   "sys:expense:transportation": {
+    "id": "sys:expense:transportation",
+    "name": "Transportation",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "transportation"
+   },
+   "sys:expense:dining": {
+    "id": "sys:expense:dining",
+    "name": "Dining out",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dining"
+   },
+   "sys:expense:entertainment": {
+    "id": "sys:expense:entertainment",
+    "name": "Entertainment",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "entertainment"
+   },
+   "sys:expense:subscriptions": {
+    "id": "sys:expense:subscriptions",
+    "name": "Subscriptions",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "subscriptions"
+   },
+   "sys:expense:health": {
+    "id": "sys:expense:health",
+    "name": "Health",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "health"
+   },
+   "sys:expense:personal": {
+    "id": "sys:expense:personal",
+    "name": "Personal & shopping",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "personal"
+   },
+   "sys:expense:insurance": {
+    "id": "sys:expense:insurance",
+    "name": "Insurance",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "insurance"
+   },
+   "sys:expense:other": {
+    "id": "sys:expense:other",
+    "name": "Other spending",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "chk": {
+    "id": "chk",
+    "name": "Everyday Checking",
+    "class": "asset",
+    "kind": "checking",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01"
+   },
+   "sav": {
+    "id": "sav",
+    "name": "High-Yield Savings",
+    "class": "asset",
+    "kind": "savings",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01",
+    "terms": {
+     "type": "deposit",
+     "apyBps": 400
+    }
+   },
+   "wallet": {
+    "id": "wallet",
+    "name": "Wallet",
+    "class": "asset",
+    "kind": "cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01"
+   },
+   "card": {
+    "id": "card",
+    "name": "Sandbox Rewards Card",
+    "class": "liability",
+    "kind": "credit_card",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01",
+    "terms": {
+     "type": "credit_card",
+     "aprBps": 2299,
+     "creditLimit": 150000,
+     "minimumPayment": 3500
+    }
+   },
+   "loan": {
+    "id": "loan",
+    "name": "Student Loan",
+    "class": "liability",
+    "kind": "loan",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-11-01",
+    "terms": {
+     "type": "loan",
+     "aprBps": 550,
+     "originalPrincipal": 2200000,
+     "termMonths": 120,
+     "scheduledPayment": 23876,
+     "interestPaidThrough": "2026-11-05",
+     "loanType": "student"
+    }
+   }
+  },
+  "transactions": [
+   {
+    "id": "txn_000001",
+    "sequence": 1,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "o1",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 264000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 264000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000002",
+    "sequence": 2,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "o2",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 425000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 425000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000003",
+    "sequence": 3,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "o3",
+    "entries": [
+     {
+      "accountId": "sys:opening",
+      "direction": "debit",
+      "amount": 41237
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 41237
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000004",
+    "sequence": 4,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "o4",
+    "entries": [
+     {
+      "accountId": "sys:opening",
+      "direction": "debit",
+      "amount": 1865000
+     },
+     {
+      "accountId": "loan",
+      "direction": "credit",
+      "amount": 1865000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000005",
+    "sequence": 5,
+    "type": "expense",
+    "status": "posted",
+    "description": "Green Basket Market",
+    "effectiveDate": "2026-11-03",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "e1",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 5423
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 5423
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Green Basket Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-03"
+   },
+   {
+    "id": "txn_000006",
+    "sequence": 6,
+    "type": "transfer",
+    "status": "posted",
+    "description": "Transfer to High-Yield Savings",
+    "effectiveDate": "2026-11-04",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "t1",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 30000
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 30000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-04"
+   },
+   {
+    "id": "txn_000007",
+    "sequence": 7,
+    "type": "withdrawal",
+    "status": "posted",
+    "description": "Cash withdrawal",
+    "effectiveDate": "2026-11-04",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "w1",
+    "entries": [
+     {
+      "accountId": "wallet",
+      "direction": "debit",
+      "amount": 6000
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 6000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-04"
+   },
+   {
+    "id": "txn_000008",
+    "sequence": 8,
+    "type": "loan_payment",
+    "status": "posted",
+    "description": "Payment to Student Loan",
+    "effectiveDate": "2026-11-05",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "l1",
+    "entries": [
+     {
+      "accountId": "loan",
+      "direction": "debit",
+      "amount": 22752,
+      "memo": "Principal"
+     },
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 1124,
+      "memo": "Interest"
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 23876
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "principal": 22752,
+     "interest": 1124,
+     "interestDays": 4,
+     "debtAccountId": "loan"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-05"
+   },
+   {
+    "id": "txn_000009",
+    "sequence": 9,
+    "type": "expense",
+    "status": "posted",
+    "description": "Corner Bistro",
+    "effectiveDate": "2026-11-07",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "e2",
+    "entries": [
+     {
+      "accountId": "sys:expense:dining",
+      "direction": "debit",
+      "amount": 4210
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 4210
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Corner Bistro",
+     "categoryAccountId": "sys:expense:dining"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-07"
+   },
+   {
+    "id": "txn_000010",
+    "sequence": 10,
+    "type": "reversal",
+    "status": "posted",
+    "description": "Reversal: Corner Bistro",
+    "effectiveDate": "2026-11-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "r1",
+    "entries": [
+     {
+      "accountId": "sys:expense:dining",
+      "direction": "credit",
+      "amount": 4210
+     },
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 4210
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "reason": "Charged twice"
+    },
+    "reversalOf": "txn_000009",
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-08"
+   },
+   {
+    "id": "txn_000011",
+    "sequence": 11,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Maplewood Apartments",
+    "effectiveDate": "2026-11-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "b1",
+    "entries": [
+     {
+      "accountId": "sys:expense:housing",
+      "direction": "debit",
+      "amount": 145000
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 145000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Maplewood Apartments",
+     "categoryAccountId": "sys:expense:housing"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-15"
+   },
+   {
+    "id": "txn_000012",
+    "sequence": 12,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Lumen Fiber Internet",
+    "effectiveDate": "2026-11-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "b2",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 6499
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 6499
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Lumen Fiber Internet",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-20"
+   },
+   {
+    "id": "txn_000013",
+    "sequence": 13,
+    "type": "bill_payment",
+    "status": "voided",
+    "description": "Bill payment — Summit Fitness",
+    "effectiveDate": "2026-11-25",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "b3",
+    "entries": [
+     {
+      "accountId": "sys:expense:health",
+      "direction": "debit",
+      "amount": 2000
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 2000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Summit Fitness",
+     "categoryAccountId": "sys:expense:health"
+    },
+    "voidedReason": "Cancelled by learner"
+   },
+   {
+    "id": "txn_000014",
+    "sequence": 14,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-11-14",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2026-11-14",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-14"
+   },
+   {
+    "id": "txn_000015",
+    "sequence": 15,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the opening statement not received by the due date",
+    "effectiveDate": "2026-11-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:card:2026-10",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-26"
+   },
+   {
+    "id": "txn_000016",
+    "sequence": 16,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-11-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2026-11-28",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-28"
+   },
+   {
+    "id": "txn_000017",
+    "sequence": 17,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2026-11-30",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:sav:2026-11",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 1496
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1496
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-30"
+   },
+   {
+    "id": "txn_000018",
+    "sequence": 18,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2026-11-30",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:card:2026-11",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 884
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 884
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000019",
+    "sequence": 19,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-12-10",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "i1",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Brightpath Analytics"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-10"
+   },
+   {
+    "id": "txn_000020",
+    "sequence": 20,
+    "type": "credit_card_payment",
+    "status": "posted",
+    "description": "Payment to Sandbox Rewards Card",
+    "effectiveDate": "2026-12-10",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "c1",
+    "entries": [
+     {
+      "accountId": "card",
+      "direction": "debit",
+      "amount": 5000
+     },
+     {
+      "accountId": "chk",
+      "direction": "credit",
+      "amount": 5000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "debtAccountId": "card"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-10"
+   },
+   {
+    "id": "txn_000021",
+    "sequence": 21,
+    "type": "expense",
+    "status": "posted",
+    "description": "Concert",
+    "effectiveDate": "2026-12-11",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "e4",
+    "entries": [
+     {
+      "accountId": "sys:expense:entertainment",
+      "direction": "debit",
+      "amount": 15075
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 15075
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "payee": "Concert",
+     "categoryAccountId": "sys:expense:entertainment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-11"
+   },
+   {
+    "id": "txn_000022",
+    "sequence": 22,
+    "type": "deposit",
+    "status": "posted",
+    "description": "Birthday money",
+    "effectiveDate": "2026-12-11",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "d1",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 50000
+     },
+     {
+      "accountId": "sys:funding",
+      "direction": "credit",
+      "amount": 50000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-11"
+   },
+   {
+    "id": "txn_000023",
+    "sequence": 23,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-12-12",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2026-12-12",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-12"
+   },
+   {
+    "id": "txn_000024",
+    "sequence": 24,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-12-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2026-12-26",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-26"
+   },
+   {
+    "id": "txn_000025",
+    "sequence": 25,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2026-12-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:sav:2026-12",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 1551
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1551
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-31"
+   },
+   {
+    "id": "txn_000026",
+    "sequence": 26,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2026-12-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:card:2026-12",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 1117
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 1117
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-01"
+   },
+   {
+    "id": "txn_000027",
+    "sequence": 27,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-01-09",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-01-09",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-09"
+   },
+   {
+    "id": "txn_000028",
+    "sequence": 28,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-01-23",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-01-23",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-23"
+   },
+   {
+    "id": "txn_000029",
+    "sequence": 29,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2026-12 statement not received by the due date",
+    "effectiveDate": "2027-01-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:card:2026-12",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-26"
+   },
+   {
+    "id": "txn_000030",
+    "sequence": 30,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-01-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:sav:2027-01",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 1556
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1556
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-31"
+   },
+   {
+    "id": "txn_000031",
+    "sequence": 31,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-01-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:card:2027-01",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 1217
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 1217
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-01"
+   },
+   {
+    "id": "txn_000032",
+    "sequence": 32,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-02-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-02-06",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-06"
+   },
+   {
+    "id": "txn_000033",
+    "sequence": 33,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-02-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-02-20",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-20"
+   },
+   {
+    "id": "txn_000034",
+    "sequence": 34,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2027-01 statement not received by the due date",
+    "effectiveDate": "2027-02-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:card:2027-01",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-26"
+   },
+   {
+    "id": "txn_000035",
+    "sequence": 35,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-02-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:sav:2027-02",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 1410
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1410
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-28"
+   },
+   {
+    "id": "txn_000036",
+    "sequence": 36,
+    "type": "credit_card_payment",
+    "status": "posted",
+    "description": "Payment to Sandbox Rewards Card",
+    "effectiveDate": "2027-02-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "c3",
+    "entries": [
+     {
+      "accountId": "card",
+      "direction": "debit",
+      "amount": 20000
+     },
+     {
+      "accountId": "sav",
+      "direction": "credit",
+      "amount": 20000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "details": {
+     "debtAccountId": "card"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-28"
+   },
+   {
+    "id": "txn_000037",
+    "sequence": 37,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-02-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:card:2027-02",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 1156
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 1156
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-01"
+   },
+   {
+    "id": "txn_000038",
+    "sequence": 38,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-03-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-03-06",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-06"
+   },
+   {
+    "id": "txn_000039",
+    "sequence": 39,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-03-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-03-20",
+    "entries": [
+     {
+      "accountId": "chk",
+      "direction": "debit",
+      "amount": 180000
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 180000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-20"
+   },
+   {
+    "id": "txn_000040",
+    "sequence": 40,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2027-02 statement not received by the due date",
+    "effectiveDate": "2027-03-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:card:2027-02",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-26"
+   },
+   {
+    "id": "txn_000041",
+    "sequence": 41,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-03-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:sav:2027-03",
+    "entries": [
+     {
+      "accountId": "sav",
+      "direction": "debit",
+      "amount": 1498
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1498
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-31"
+   },
+   {
+    "id": "txn_000042",
+    "sequence": 42,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-03-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:card:2027-03",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 990
+     },
+     {
+      "accountId": "card",
+      "direction": "credit",
+      "amount": 990
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-01"
+   }
+  ],
+  "idempotency": {
+   "o1": {
+    "transactionId": "txn_000001",
+    "fingerprint": "507b1555"
+   },
+   "o2": {
+    "transactionId": "txn_000002",
+    "fingerprint": "5fa6ba8b"
+   },
+   "o3": {
+    "transactionId": "txn_000003",
+    "fingerprint": "a7ccd424"
+   },
+   "o4": {
+    "transactionId": "txn_000004",
+    "fingerprint": "f2bd0136"
+   },
+   "e1": {
+    "transactionId": "txn_000005",
+    "fingerprint": "2cdd1064"
+   },
+   "t1": {
+    "transactionId": "txn_000006",
+    "fingerprint": "b8a81d6d"
+   },
+   "w1": {
+    "transactionId": "txn_000007",
+    "fingerprint": "04b19750"
+   },
+   "l1": {
+    "transactionId": "txn_000008",
+    "fingerprint": "a231a23d"
+   },
+   "e2": {
+    "transactionId": "txn_000009",
+    "fingerprint": "c89630ab"
+   },
+   "r1": {
+    "transactionId": "txn_000010",
+    "fingerprint": "c2b7a6ab"
+   },
+   "b1": {
+    "transactionId": "txn_000011",
+    "fingerprint": "be430340"
+   },
+   "b2": {
+    "transactionId": "txn_000012",
+    "fingerprint": "23fb17b5"
+   },
+   "b3": {
+    "transactionId": "txn_000013",
+    "fingerprint": "3bb3fc48"
+   },
+   "recurring:payroll:2026-11-14": {
+    "transactionId": "txn_000014",
+    "fingerprint": "2c4449c6"
+   },
+   "card-late-fee:card:2026-10": {
+    "transactionId": "txn_000015",
+    "fingerprint": "dc4b0a1a"
+   },
+   "recurring:payroll:2026-11-28": {
+    "transactionId": "txn_000016",
+    "fingerprint": "6fe194fa"
+   },
+   "interest:sav:2026-11": {
+    "transactionId": "txn_000017",
+    "fingerprint": "74251749"
+   },
+   "card-interest:card:2026-11": {
+    "transactionId": "txn_000018",
+    "fingerprint": "f1c2e297"
+   },
+   "i1": {
+    "transactionId": "txn_000019",
+    "fingerprint": "53b2840e"
+   },
+   "c1": {
+    "transactionId": "txn_000020",
+    "fingerprint": "1e7ac447"
+   },
+   "e4": {
+    "transactionId": "txn_000021",
+    "fingerprint": "96ea4bc5"
+   },
+   "d1": {
+    "transactionId": "txn_000022",
+    "fingerprint": "a6e34916"
+   },
+   "recurring:payroll:2026-12-12": {
+    "transactionId": "txn_000023",
+    "fingerprint": "b7d920f6"
+   },
+   "recurring:payroll:2026-12-26": {
+    "transactionId": "txn_000024",
+    "fingerprint": "4a28d06e"
+   },
+   "interest:sav:2026-12": {
+    "transactionId": "txn_000025",
+    "fingerprint": "86834824"
+   },
+   "card-interest:card:2026-12": {
+    "transactionId": "txn_000026",
+    "fingerprint": "77095204"
+   },
+   "recurring:payroll:2027-01-09": {
+    "transactionId": "txn_000027",
+    "fingerprint": "21677cf2"
+   },
+   "recurring:payroll:2027-01-23": {
+    "transactionId": "txn_000028",
+    "fingerprint": "294e7372"
+   },
+   "card-late-fee:card:2026-12": {
+    "transactionId": "txn_000029",
+    "fingerprint": "8adfd63a"
+   },
+   "interest:sav:2027-01": {
+    "transactionId": "txn_000030",
+    "fingerprint": "e73be623"
+   },
+   "card-interest:card:2027-01": {
+    "transactionId": "txn_000031",
+    "fingerprint": "220002b9"
+   },
+   "recurring:payroll:2027-02-06": {
+    "transactionId": "txn_000032",
+    "fingerprint": "94f30546"
+   },
+   "recurring:payroll:2027-02-20": {
+    "transactionId": "txn_000033",
+    "fingerprint": "e601659e"
+   },
+   "card-late-fee:card:2027-01": {
+    "transactionId": "txn_000034",
+    "fingerprint": "7e238017"
+   },
+   "interest:sav:2027-02": {
+    "transactionId": "txn_000035",
+    "fingerprint": "3b5fef4a"
+   },
+   "c3": {
+    "transactionId": "txn_000036",
+    "fingerprint": "e7eee1d4"
+   },
+   "card-interest:card:2027-02": {
+    "transactionId": "txn_000037",
+    "fingerprint": "ad45a105"
+   },
+   "recurring:payroll:2027-03-06": {
+    "transactionId": "txn_000038",
+    "fingerprint": "0c17111e"
+   },
+   "recurring:payroll:2027-03-20": {
+    "transactionId": "txn_000039",
+    "fingerprint": "e9637b62"
+   },
+   "card-late-fee:card:2027-02": {
+    "transactionId": "txn_000040",
+    "fingerprint": "f547a0b8"
+   },
+   "interest:sav:2027-03": {
+    "transactionId": "txn_000041",
+    "fingerprint": "6393dcec"
+   },
+   "card-interest:card:2027-03": {
+    "transactionId": "txn_000042",
+    "fingerprint": "0e037a0c"
+   }
+  },
+  "projection": {
+   "postedNet": {
+    "sys:funding": -50000,
+    "sys:opening": 1217237,
+    "sys:income:salary": -1980000,
+    "sys:income:interest": -7511,
+    "sys:income:dividends": 0,
+    "sys:income:gains": 0,
+    "sys:income:other": 0,
+    "sys:expense:interest": 6488,
+    "sys:expense:fees": 12000,
+    "sys:expense:losses": 0,
+    "sys:expense:housing": 145000,
+    "sys:expense:utilities": 6499,
+    "sys:expense:groceries": 5423,
+    "sys:expense:transportation": 0,
+    "sys:expense:dining": 0,
+    "sys:expense:entertainment": 15075,
+    "sys:expense:subscriptions": 0,
+    "sys:expense:health": 0,
+    "sys:expense:personal": 0,
+    "sys:expense:insurance": 0,
+    "sys:expense:other": 0,
+    "chk": 2077625,
+    "sav": 442511,
+    "wallet": 6000,
+    "card": -54099,
+    "loan": -1842248
+   }
+  },
+  "nextSequence": 43
+ },
+ "balances": {
+  "sys:funding": {
+   "accountId": "sys:funding",
+   "posted": 50000,
+   "pending": 0,
+   "available": 50000
+  },
+  "sys:opening": {
+   "accountId": "sys:opening",
+   "posted": -1217237,
+   "pending": 0,
+   "available": -1217237
+  },
+  "sys:income:salary": {
+   "accountId": "sys:income:salary",
+   "posted": 1980000,
+   "pending": 0,
+   "available": 1980000
+  },
+  "sys:income:interest": {
+   "accountId": "sys:income:interest",
+   "posted": 7511,
+   "pending": 0,
+   "available": 7511
+  },
+  "sys:income:dividends": {
+   "accountId": "sys:income:dividends",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:income:gains": {
+   "accountId": "sys:income:gains",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:income:other": {
+   "accountId": "sys:income:other",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:interest": {
+   "accountId": "sys:expense:interest",
+   "posted": 6488,
+   "pending": 0,
+   "available": 6488
+  },
+  "sys:expense:fees": {
+   "accountId": "sys:expense:fees",
+   "posted": 12000,
+   "pending": 0,
+   "available": 12000
+  },
+  "sys:expense:losses": {
+   "accountId": "sys:expense:losses",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:housing": {
+   "accountId": "sys:expense:housing",
+   "posted": 145000,
+   "pending": 0,
+   "available": 145000
+  },
+  "sys:expense:utilities": {
+   "accountId": "sys:expense:utilities",
+   "posted": 6499,
+   "pending": 0,
+   "available": 6499
+  },
+  "sys:expense:groceries": {
+   "accountId": "sys:expense:groceries",
+   "posted": 5423,
+   "pending": 0,
+   "available": 5423
+  },
+  "sys:expense:transportation": {
+   "accountId": "sys:expense:transportation",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:dining": {
+   "accountId": "sys:expense:dining",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:entertainment": {
+   "accountId": "sys:expense:entertainment",
+   "posted": 15075,
+   "pending": 0,
+   "available": 15075
+  },
+  "sys:expense:subscriptions": {
+   "accountId": "sys:expense:subscriptions",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:health": {
+   "accountId": "sys:expense:health",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:personal": {
+   "accountId": "sys:expense:personal",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:insurance": {
+   "accountId": "sys:expense:insurance",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:other": {
+   "accountId": "sys:expense:other",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "chk": {
+   "accountId": "chk",
+   "posted": 2077625,
+   "pending": 0,
+   "available": 2077625
+  },
+  "sav": {
+   "accountId": "sav",
+   "posted": 442511,
+   "pending": 0,
+   "available": 442511
+  },
+  "wallet": {
+   "accountId": "wallet",
+   "posted": 6000,
+   "pending": 0,
+   "available": 6000
+  },
+  "card": {
+   "accountId": "card",
+   "posted": 54099,
+   "pending": 0,
+   "available": 54099
+  },
+  "loan": {
+   "accountId": "loan",
+   "posted": 1842248,
+   "pending": 0,
+   "available": 1842248
+  }
+ },
+ "reconciliation": {
+  "ok": true,
+  "issues": [],
+  "postedTransactionCount": 41,
+  "totalDebits": 4915405,
+  "totalCredits": 4915405
+ },
+ "statements": [
+  {
+   "cardId": "card",
+   "month": "2026-10",
+   "carriedIn": true,
+   "start": "2026-10-31",
+   "close": "2026-10-31",
+   "due": "2026-11-25",
+   "previousBalance": 0,
+   "purchases": 41237,
+   "payments": 0,
+   "interest": 0,
+   "fees": 0,
+   "closingBalance": 41237,
+   "minimumDue": 3500,
+   "utilizationBps": 2749,
+   "paidByDue": 0,
+   "status": "missed",
+   "graceApplied": true
+  },
+  {
+   "cardId": "card",
+   "month": "2026-11",
+   "carriedIn": false,
+   "start": "2026-11-01",
+   "close": "2026-11-30",
+   "due": "2026-12-25",
+   "previousBalance": 41237,
+   "purchases": 5423,
+   "payments": 0,
+   "interest": 884,
+   "fees": 3000,
+   "closingBalance": 50544,
+   "minimumDue": 4389,
+   "utilizationBps": 3370,
+   "paidByDue": 5000,
+   "status": "minimum_met",
+   "graceApplied": false
+  },
+  {
+   "cardId": "card",
+   "month": "2026-12",
+   "carriedIn": false,
+   "start": "2026-12-01",
+   "close": "2026-12-31",
+   "due": "2027-01-25",
+   "previousBalance": 50544,
+   "purchases": 15075,
+   "payments": 5000,
+   "interest": 1117,
+   "fees": 0,
+   "closingBalance": 61736,
+   "minimumDue": 3500,
+   "utilizationBps": 4116,
+   "paidByDue": 0,
+   "status": "missed",
+   "graceApplied": false
+  },
+  {
+   "cardId": "card",
+   "month": "2027-01",
+   "carriedIn": false,
+   "start": "2027-01-01",
+   "close": "2027-01-31",
+   "due": "2027-02-25",
+   "previousBalance": 61736,
+   "purchases": 0,
+   "payments": 0,
+   "interest": 1217,
+   "fees": 3000,
+   "closingBalance": 65953,
+   "minimumDue": 4877,
+   "utilizationBps": 4397,
+   "paidByDue": 0,
+   "status": "missed",
+   "graceApplied": false
+  },
+  {
+   "cardId": "card",
+   "month": "2027-02",
+   "carriedIn": false,
+   "start": "2027-02-01",
+   "close": "2027-02-28",
+   "due": "2027-03-25",
+   "previousBalance": 65953,
+   "purchases": 0,
+   "payments": 20000,
+   "interest": 1156,
+   "fees": 3000,
+   "closingBalance": 50109,
+   "minimumDue": 4657,
+   "utilizationBps": 3341,
+   "paidByDue": 0,
+   "status": "missed",
+   "graceApplied": false
+  },
+  {
+   "cardId": "card",
+   "month": "2027-03",
+   "carriedIn": false,
+   "start": "2027-03-01",
+   "close": "2027-03-31",
+   "due": "2027-04-25",
+   "previousBalance": 50109,
+   "purchases": 0,
+   "payments": 0,
+   "interest": 990,
+   "fees": 3000,
+   "closingBalance": 54099,
+   "minimumDue": 4531,
+   "utilizationBps": 3607,
+   "paidByDue": 0,
+   "status": "open",
+   "graceApplied": false
+  }
+ ],
+ "chargeDays": [
+  "2026-11-26",
+  "2026-12-01",
+  "2026-12-26",
+  "2027-01-01",
+  "2027-01-26",
+  "2027-02-01",
+  "2027-02-26",
+  "2027-03-01",
+  "2027-03-26",
+  "2027-04-01"
+ ],
+ "cashFlow": [
+  {
+   "month": "2026-11",
+   "income": 361496,
+   "incomeBySource": [
+    {
+     "accountId": "sys:income:salary",
+     "name": "Salary & wages",
+     "amount": 360000
+    },
+    {
+     "accountId": "sys:income:interest",
+     "name": "Interest earned",
+     "amount": 1496
+    }
+   ],
+   "spending": 156922,
+   "financingCosts": 5008,
+   "expenses": 161930,
+   "expensesByCategory": [
+    {
+     "accountId": "sys:expense:housing",
+     "name": "Housing",
+     "amount": 145000
+    },
+    {
+     "accountId": "sys:expense:utilities",
+     "name": "Utilities",
+     "amount": 6499
+    },
+    {
+     "accountId": "sys:expense:groceries",
+     "name": "Groceries",
+     "amount": 5423
+    },
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 2008
+    }
+   ],
+   "savedToSavings": 30000,
+   "debtPrincipalPaid": 22752,
+   "net": 199566
+  },
+  {
+   "month": "2026-12",
+   "income": 541551,
+   "incomeBySource": [
+    {
+     "accountId": "sys:income:salary",
+     "name": "Salary & wages",
+     "amount": 540000
+    },
+    {
+     "accountId": "sys:income:interest",
+     "name": "Interest earned",
+     "amount": 1551
+    }
+   ],
+   "spending": 15075,
+   "financingCosts": 1117,
+   "expenses": 16192,
+   "expensesByCategory": [
+    {
+     "accountId": "sys:expense:entertainment",
+     "name": "Entertainment",
+     "amount": 15075
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 1117
+    }
+   ],
+   "savedToSavings": 0,
+   "debtPrincipalPaid": 5000,
+   "net": 525359
+  },
+  {
+   "month": "2027-01",
+   "income": 361556,
+   "incomeBySource": [
+    {
+     "accountId": "sys:income:salary",
+     "name": "Salary & wages",
+     "amount": 360000
+    },
+    {
+     "accountId": "sys:income:interest",
+     "name": "Interest earned",
+     "amount": 1556
+    }
+   ],
+   "spending": 0,
+   "financingCosts": 4217,
+   "expenses": 4217,
+   "expensesByCategory": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 1217
+    }
+   ],
+   "savedToSavings": 0,
+   "debtPrincipalPaid": 0,
+   "net": 357339
+  },
+  {
+   "month": "2027-02",
+   "income": 361410,
+   "incomeBySource": [
+    {
+     "accountId": "sys:income:salary",
+     "name": "Salary & wages",
+     "amount": 360000
+    },
+    {
+     "accountId": "sys:income:interest",
+     "name": "Interest earned",
+     "amount": 1410
+    }
+   ],
+   "spending": 0,
+   "financingCosts": 4156,
+   "expenses": 4156,
+   "expensesByCategory": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 1156
+    }
+   ],
+   "savedToSavings": 0,
+   "debtPrincipalPaid": 20000,
+   "net": 357254
+  },
+  {
+   "month": "2027-03",
+   "income": 361498,
+   "incomeBySource": [
+    {
+     "accountId": "sys:income:salary",
+     "name": "Salary & wages",
+     "amount": 360000
+    },
+    {
+     "accountId": "sys:income:interest",
+     "name": "Interest earned",
+     "amount": 1498
+    }
+   ],
+   "spending": 0,
+   "financingCosts": 3990,
+   "expenses": 3990,
+   "expensesByCategory": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 990
+    }
+   ],
+   "savedToSavings": 0,
+   "debtPrincipalPaid": 0,
+   "net": 357508
+  }
+ ],
+ "budget": {
+  "categories": [
+   {
+    "id": "housing",
+    "name": "Housing",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:housing"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "utilities",
+    "name": "Utilities",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:utilities"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "groceries",
+    "name": "Groceries",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:groceries"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "transportation",
+    "name": "Transportation",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:transportation"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "insurance",
+    "name": "Insurance",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:insurance"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "health",
+    "name": "Health",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:health"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "dining",
+    "name": "Dining out",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:dining"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "entertainment",
+    "name": "Entertainment",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:entertainment"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "subscriptions",
+    "name": "Subscriptions",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:subscriptions"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "personal",
+    "name": "Personal & shopping",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:personal"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "other",
+    "name": "Other spending",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:other"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "save",
+    "name": "Savings transfers",
+    "group": "savings",
+    "target": {
+     "type": "savings",
+     "accountId": "sav"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "loan",
+    "name": "Student loan",
+    "group": "debt",
+    "target": {
+     "type": "debt",
+     "accountId": "loan"
+    },
+    "builtIn": true
+   }
+  ],
+  "plans": {
+   "2026-11": {
+    "month": "2026-11",
+    "plannedIncome": 360000,
+    "updatedAt": "2026-12-14T12:00:00.000Z",
+    "lines": [
+     {
+      "categoryId": "housing",
+      "planned": 145000
+     },
+     {
+      "categoryId": "groceries",
+      "planned": 40000
+     },
+     {
+      "categoryId": "dining",
+      "planned": 4000
+     },
+     {
+      "categoryId": "save",
+      "planned": 30000
+     },
+     {
+      "categoryId": "loan",
+      "planned": 23876
+     }
+    ]
+   }
+  }
+ },
+ "budgetViews": [
+  {
+   "month": "2026-11",
+   "plannedIncome": 360000,
+   "actualIncome": 361496,
+   "totalPlanned": 242876,
+   "totalActual": 215806,
+   "unallocated": 117124,
+   "plannedSavingsRateBps": 833,
+   "actualCashFlow": 145690,
+   "groups": [
+    {
+     "group": "needs",
+     "lines": [
+      {
+       "category": {
+        "id": "housing",
+        "name": "Housing",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:housing"
+        },
+        "builtIn": true
+       },
+       "planned": 145000,
+       "actual": 145000,
+       "remaining": 0,
+       "utilizationBps": 10000,
+       "status": "near_limit"
+      },
+      {
+       "category": {
+        "id": "utilities",
+        "name": "Utilities",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:utilities"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 6499,
+       "remaining": -6499,
+       "utilizationBps": 0,
+       "status": "unplanned"
+      },
+      {
+       "category": {
+        "id": "groceries",
+        "name": "Groceries",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:groceries"
+        },
+        "builtIn": true
+       },
+       "planned": 40000,
+       "actual": 5423,
+       "remaining": 34577,
+       "utilizationBps": 1356,
+       "status": "on_track"
+      },
+      {
+       "category": {
+        "id": "transportation",
+        "name": "Transportation",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:transportation"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "insurance",
+        "name": "Insurance",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:insurance"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "health",
+        "name": "Health",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:health"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 185000,
+     "actual": 156922
+    },
+    {
+     "group": "debt",
+     "lines": [
+      {
+       "category": {
+        "id": "loan",
+        "name": "Student loan",
+        "group": "debt",
+        "target": {
+         "type": "debt",
+         "accountId": "loan"
+        },
+        "builtIn": true
+       },
+       "planned": 23876,
+       "actual": 23876,
+       "remaining": 0,
+       "utilizationBps": 10000,
+       "status": "near_limit"
+      }
+     ],
+     "planned": 23876,
+     "actual": 23876
+    },
+    {
+     "group": "savings",
+     "lines": [
+      {
+       "category": {
+        "id": "save",
+        "name": "Savings transfers",
+        "group": "savings",
+        "target": {
+         "type": "savings",
+         "accountId": "sav"
+        },
+        "builtIn": true
+       },
+       "planned": 30000,
+       "actual": 30000,
+       "remaining": 0,
+       "utilizationBps": 10000,
+       "status": "near_limit"
+      }
+     ],
+     "planned": 30000,
+     "actual": 30000
+    },
+    {
+     "group": "wants",
+     "lines": [
+      {
+       "category": {
+        "id": "dining",
+        "name": "Dining out",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:dining"
+        },
+        "builtIn": true
+       },
+       "planned": 4000,
+       "actual": 0,
+       "remaining": 4000,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "entertainment",
+        "name": "Entertainment",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:entertainment"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "subscriptions",
+        "name": "Subscriptions",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:subscriptions"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "personal",
+        "name": "Personal & shopping",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:personal"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "other",
+        "name": "Other spending",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:other"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 4000,
+     "actual": 0
+    }
+   ],
+   "unplannedSpending": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 2008
+    }
+   ]
+  },
+  {
+   "month": "2026-12",
+   "plannedIncome": 0,
+   "actualIncome": 541551,
+   "totalPlanned": 0,
+   "totalActual": 16192,
+   "unallocated": 0,
+   "plannedSavingsRateBps": 0,
+   "actualCashFlow": 525359,
+   "groups": [
+    {
+     "group": "needs",
+     "lines": [
+      {
+       "category": {
+        "id": "housing",
+        "name": "Housing",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:housing"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "utilities",
+        "name": "Utilities",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:utilities"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "groceries",
+        "name": "Groceries",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:groceries"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "transportation",
+        "name": "Transportation",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:transportation"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "insurance",
+        "name": "Insurance",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:insurance"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "health",
+        "name": "Health",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:health"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "debt",
+     "lines": [
+      {
+       "category": {
+        "id": "loan",
+        "name": "Student loan",
+        "group": "debt",
+        "target": {
+         "type": "debt",
+         "accountId": "loan"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "savings",
+     "lines": [
+      {
+       "category": {
+        "id": "save",
+        "name": "Savings transfers",
+        "group": "savings",
+        "target": {
+         "type": "savings",
+         "accountId": "sav"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "wants",
+     "lines": [
+      {
+       "category": {
+        "id": "dining",
+        "name": "Dining out",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:dining"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "entertainment",
+        "name": "Entertainment",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:entertainment"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 15075,
+       "remaining": -15075,
+       "utilizationBps": 0,
+       "status": "unplanned"
+      },
+      {
+       "category": {
+        "id": "subscriptions",
+        "name": "Subscriptions",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:subscriptions"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "personal",
+        "name": "Personal & shopping",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:personal"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "other",
+        "name": "Other spending",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:other"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 15075
+    }
+   ],
+   "unplannedSpending": [
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 1117
+    }
+   ]
+  },
+  {
+   "month": "2027-01",
+   "plannedIncome": 0,
+   "actualIncome": 361556,
+   "totalPlanned": 0,
+   "totalActual": 4217,
+   "unallocated": 0,
+   "plannedSavingsRateBps": 0,
+   "actualCashFlow": 357339,
+   "groups": [
+    {
+     "group": "needs",
+     "lines": [
+      {
+       "category": {
+        "id": "housing",
+        "name": "Housing",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:housing"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "utilities",
+        "name": "Utilities",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:utilities"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "groceries",
+        "name": "Groceries",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:groceries"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "transportation",
+        "name": "Transportation",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:transportation"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "insurance",
+        "name": "Insurance",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:insurance"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "health",
+        "name": "Health",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:health"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "debt",
+     "lines": [
+      {
+       "category": {
+        "id": "loan",
+        "name": "Student loan",
+        "group": "debt",
+        "target": {
+         "type": "debt",
+         "accountId": "loan"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "savings",
+     "lines": [
+      {
+       "category": {
+        "id": "save",
+        "name": "Savings transfers",
+        "group": "savings",
+        "target": {
+         "type": "savings",
+         "accountId": "sav"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "wants",
+     "lines": [
+      {
+       "category": {
+        "id": "dining",
+        "name": "Dining out",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:dining"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "entertainment",
+        "name": "Entertainment",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:entertainment"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "subscriptions",
+        "name": "Subscriptions",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:subscriptions"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "personal",
+        "name": "Personal & shopping",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:personal"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "other",
+        "name": "Other spending",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:other"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    }
+   ],
+   "unplannedSpending": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 1217
+    }
+   ]
+  },
+  {
+   "month": "2027-02",
+   "plannedIncome": 0,
+   "actualIncome": 361410,
+   "totalPlanned": 0,
+   "totalActual": 4156,
+   "unallocated": 0,
+   "plannedSavingsRateBps": 0,
+   "actualCashFlow": 357254,
+   "groups": [
+    {
+     "group": "needs",
+     "lines": [
+      {
+       "category": {
+        "id": "housing",
+        "name": "Housing",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:housing"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "utilities",
+        "name": "Utilities",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:utilities"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "groceries",
+        "name": "Groceries",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:groceries"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "transportation",
+        "name": "Transportation",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:transportation"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "insurance",
+        "name": "Insurance",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:insurance"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "health",
+        "name": "Health",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:health"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "debt",
+     "lines": [
+      {
+       "category": {
+        "id": "loan",
+        "name": "Student loan",
+        "group": "debt",
+        "target": {
+         "type": "debt",
+         "accountId": "loan"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "savings",
+     "lines": [
+      {
+       "category": {
+        "id": "save",
+        "name": "Savings transfers",
+        "group": "savings",
+        "target": {
+         "type": "savings",
+         "accountId": "sav"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "wants",
+     "lines": [
+      {
+       "category": {
+        "id": "dining",
+        "name": "Dining out",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:dining"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "entertainment",
+        "name": "Entertainment",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:entertainment"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "subscriptions",
+        "name": "Subscriptions",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:subscriptions"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "personal",
+        "name": "Personal & shopping",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:personal"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "other",
+        "name": "Other spending",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:other"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    }
+   ],
+   "unplannedSpending": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 1156
+    }
+   ]
+  },
+  {
+   "month": "2027-03",
+   "plannedIncome": 0,
+   "actualIncome": 361498,
+   "totalPlanned": 0,
+   "totalActual": 3990,
+   "unallocated": 0,
+   "plannedSavingsRateBps": 0,
+   "actualCashFlow": 357508,
+   "groups": [
+    {
+     "group": "needs",
+     "lines": [
+      {
+       "category": {
+        "id": "housing",
+        "name": "Housing",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:housing"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "utilities",
+        "name": "Utilities",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:utilities"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "groceries",
+        "name": "Groceries",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:groceries"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "transportation",
+        "name": "Transportation",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:transportation"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "insurance",
+        "name": "Insurance",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:insurance"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "health",
+        "name": "Health",
+        "group": "needs",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:health"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "debt",
+     "lines": [
+      {
+       "category": {
+        "id": "loan",
+        "name": "Student loan",
+        "group": "debt",
+        "target": {
+         "type": "debt",
+         "accountId": "loan"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "savings",
+     "lines": [
+      {
+       "category": {
+        "id": "save",
+        "name": "Savings transfers",
+        "group": "savings",
+        "target": {
+         "type": "savings",
+         "accountId": "sav"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    },
+    {
+     "group": "wants",
+     "lines": [
+      {
+       "category": {
+        "id": "dining",
+        "name": "Dining out",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:dining"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "entertainment",
+        "name": "Entertainment",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:entertainment"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "subscriptions",
+        "name": "Subscriptions",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:subscriptions"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "personal",
+        "name": "Personal & shopping",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:personal"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      },
+      {
+       "category": {
+        "id": "other",
+        "name": "Other spending",
+        "group": "wants",
+        "target": {
+         "type": "spending",
+         "accountId": "sys:expense:other"
+        },
+        "builtIn": true
+       },
+       "planned": 0,
+       "actual": 0,
+       "remaining": 0,
+       "utilizationBps": 0,
+       "status": "not_started"
+      }
+     ],
+     "planned": 0,
+     "actual": 0
+    }
+   ],
+   "unplannedSpending": [
+    {
+     "accountId": "sys:expense:fees",
+     "name": "Fees",
+     "amount": 3000
+    },
+    {
+     "accountId": "sys:expense:interest",
+     "name": "Interest charges",
+     "amount": 990
+    }
+   ]
+  }
+ ],
+ "snapshot": {
+  "asOf": "2027-04-02",
+  "accounts": [
+   {
+    "account": {
+     "id": "chk",
+     "name": "Everyday Checking",
+     "class": "asset",
+     "kind": "checking",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-11-01"
+    },
+    "balance": {
+     "accountId": "chk",
+     "posted": 2077625,
+     "pending": 0,
+     "available": 2077625
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 2077625
+   },
+   {
+    "account": {
+     "id": "sav",
+     "name": "High-Yield Savings",
+     "class": "asset",
+     "kind": "savings",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-11-01",
+     "terms": {
+      "type": "deposit",
+      "apyBps": 400
+     }
+    },
+    "balance": {
+     "accountId": "sav",
+     "posted": 442511,
+     "pending": 0,
+     "available": 442511
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 442511
+   },
+   {
+    "account": {
+     "id": "wallet",
+     "name": "Wallet",
+     "class": "asset",
+     "kind": "cash",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-11-01"
+    },
+    "balance": {
+     "accountId": "wallet",
+     "posted": 6000,
+     "pending": 0,
+     "available": 6000
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 6000
+   },
+   {
+    "account": {
+     "id": "card",
+     "name": "Sandbox Rewards Card",
+     "class": "liability",
+     "kind": "credit_card",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-11-01",
+     "terms": {
+      "type": "credit_card",
+      "aprBps": 2299,
+      "creditLimit": 150000,
+      "minimumPayment": 3500
+     }
+    },
+    "balance": {
+     "accountId": "card",
+     "posted": 54099,
+     "pending": 0,
+     "available": 54099
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 54099
+   },
+   {
+    "account": {
+     "id": "loan",
+     "name": "Student Loan",
+     "class": "liability",
+     "kind": "loan",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-11-01",
+     "terms": {
+      "type": "loan",
+      "aprBps": 550,
+      "originalPrincipal": 2200000,
+      "termMonths": 120,
+      "scheduledPayment": 23876,
+      "interestPaidThrough": "2026-11-05",
+      "loanType": "student"
+     }
+    },
+    "balance": {
+     "accountId": "loan",
+     "posted": 1842248,
+     "pending": 0,
+     "available": 1842248
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 1842248
+   }
+  ],
+  "cash": 2526136,
+  "checking": 2077625,
+  "savings": 442511,
+  "investments": 0,
+  "investmentCostBasis": 0,
+  "unrealizedGain": 0,
+  "totalAssets": 2526136,
+  "liabilities": 1896347,
+  "netWorth": 629789,
+  "pendingOutflows": 0
+ },
+ "recent": [
+  "txn_000042",
+  "txn_000041",
+  "txn_000040",
+  "txn_000039",
+  "txn_000038",
+  "txn_000037",
+  "txn_000036",
+  "txn_000035"
+ ],
+ "running": [
+  {
+   "id": "txn_000001",
+   "change": 264000,
+   "balance": 264000
+  },
+  {
+   "id": "txn_000006",
+   "change": -30000,
+   "balance": 234000
+  },
+  {
+   "id": "txn_000007",
+   "change": -6000,
+   "balance": 228000
+  },
+  {
+   "id": "txn_000008",
+   "change": -23876,
+   "balance": 204124
+  },
+  {
+   "id": "txn_000009",
+   "change": -4210,
+   "balance": 199914
+  },
+  {
+   "id": "txn_000010",
+   "change": 4210,
+   "balance": 204124
+  },
+  {
+   "id": "txn_000011",
+   "change": -145000,
+   "balance": 59124
+  },
+  {
+   "id": "txn_000012",
+   "change": -6499,
+   "balance": 52625
+  },
+  {
+   "id": "txn_000014",
+   "change": 180000,
+   "balance": 232625
+  },
+  {
+   "id": "txn_000016",
+   "change": 180000,
+   "balance": 412625
+  },
+  {
+   "id": "txn_000019",
+   "change": 180000,
+   "balance": 592625
+  },
+  {
+   "id": "txn_000020",
+   "change": -5000,
+   "balance": 587625
+  },
+  {
+   "id": "txn_000022",
+   "change": 50000,
+   "balance": 637625
+  },
+  {
+   "id": "txn_000023",
+   "change": 180000,
+   "balance": 817625
+  },
+  {
+   "id": "txn_000024",
+   "change": 180000,
+   "balance": 997625
+  },
+  {
+   "id": "txn_000027",
+   "change": 180000,
+   "balance": 1177625
+  },
+  {
+   "id": "txn_000028",
+   "change": 180000,
+   "balance": 1357625
+  },
+  {
+   "id": "txn_000032",
+   "change": 180000,
+   "balance": 1537625
+  },
+  {
+   "id": "txn_000033",
+   "change": 180000,
+   "balance": 1717625
+  },
+  {
+   "id": "txn_000038",
+   "change": 180000,
+   "balance": 1897625
+  },
+  {
+   "id": "txn_000039",
+   "change": 180000,
+   "balance": 2077625
+  }
+ ]
+}

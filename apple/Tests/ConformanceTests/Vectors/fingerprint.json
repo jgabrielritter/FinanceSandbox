@@ -1,0 +1,77 @@
+[
+ {
+  "value": {
+   "kind": "deposit",
+   "accountId": "pf:checking",
+   "amount": 2500,
+   "idempotencyKey": "abc",
+   "source": {
+    "context": "banking"
+   }
+  },
+  "stable": "{\"accountId\":\"pf:checking\",\"amount\":2500,\"idempotencyKey\":\"abc\",\"kind\":\"deposit\",\"source\":{\"context\":\"banking\"}}",
+  "fingerprint": "7ced5bfe"
+ },
+ {
+  "value": {
+   "b": 1,
+   "a": [
+    1,
+    "two",
+    null,
+    true,
+    false
+   ],
+   "c": {
+    "z": "é",
+    "y": "emoji 😀",
+    "x": "quote \" backslash \\ newline \n tab \t"
+   }
+  },
+  "stable": "{\"a\":[1,\"two\",null,true,false],\"b\":1,\"c\":{\"x\":\"quote \\\" backslash \\\\ newline \\n tab \\t\",\"y\":\"emoji 😀\",\"z\":\"é\"}}",
+  "fingerprint": "8725eb6f"
+ },
+ {
+  "value": {
+   "reverse": "txn_000004",
+   "reason": "Entered twice"
+  },
+  "stable": "{\"reason\":\"Entered twice\",\"reverse\":\"txn_000004\"}",
+  "fingerprint": "534ce6d5"
+ },
+ {
+  "value": "plain text",
+  "stable": "\"plain text\"",
+  "fingerprint": "2d4f5974"
+ },
+ {
+  "value": [],
+  "stable": "[]",
+  "fingerprint": "741638a5"
+ },
+ {
+  "value": {},
+  "stable": "{}",
+  "fingerprint": "5465b825"
+ },
+ {
+  "value": {
+   "1": 6,
+   "aB": 1,
+   "Ab": 2,
+   "a": 3,
+   "B": 4,
+   "_": 5
+  },
+  "stable": "{\"1\":6,\"Ab\":2,\"B\":4,\"_\":5,\"a\":3,\"aB\":1}",
+  "fingerprint": "d8de0273"
+ },
+ {
+  "value": {
+   "control": "\u0001\u001f",
+   "unicode": "日本語"
+  },
+  "stable": "{\"control\":\"\\u0001\\u001f\",\"unicode\":\"日本語\"}",
+  "fingerprint": "452090ef"
+ }
+]
