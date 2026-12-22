@@ -11,6 +11,7 @@ import { Explain } from '@/ui/Explain';
 import { MoneyField, RadioGroup, SelectField, TextField } from '@/ui/Field';
 import { Callout, DetailList } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
+import { haptics } from '@/platform/haptics';
 
 type Errors = Partial<Record<'quantity' | 'limitPrice' | 'instrumentId' | 'form', string>>;
 
@@ -70,6 +71,7 @@ export function OrderTicketDialog({ account = 'brokerage', instrumentId: initial
     const order = result.value;
     const verb = order.side === 'buy' ? 'Bought' : 'Sold';
     if (order.status === 'filled') {
+      haptics().success();
       toast({ tone: 'success', title: `${verb} ${formatShares(order.quantityUnits)} ${instrument.symbol}`, body: `Filled at ${formatMoney(order.fillPriceCents ?? 0)} a share (${order.id}).` });
     } else {
       toast({ tone: 'info', title: `Order ${order.id} is open`, body: order.type === 'limit' ? `It fills at the first close at or ${order.side === 'buy' ? 'below' : 'above'} ${formatMoney(order.limitPriceCents ?? 0)}, or expires on ${formatDate(order.expiresOn!)}.` : `Markets are closed today. It fills at the close on ${formatDate(nextTradingDay(today))}.` });
