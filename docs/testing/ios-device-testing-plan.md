@@ -1,5 +1,7 @@
 # iOS device testing plan
 
+> **2026-12-22:** testing for the native Swift app is in [native-apple-testing-plan.md](native-apple-testing-plan.md). This plan covers the React/Tauri app.
+
 Status: 2026-12-22. **No physical iPhone or iPad has been tested yet.** The product owner ran the app in the iOS Simulator from Xcode on 2026-12-21. Nothing in this repository claims device validation until a row below is filled in with a date, device and OS version.
 
 Related: [TESTING-STRATEGY.md](../technical/TESTING-STRATEGY.md) (unit, property, server and browser tests) · [beta acceptance checklist](../release/beta-acceptance-checklist.md) · [platform compatibility matrix](../architecture/platform-compatibility-matrix.md).

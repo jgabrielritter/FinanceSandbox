@@ -36,7 +36,7 @@ WRITE_SWIFT_VECTORS=1 npx vitest run src/domain/testing/swiftVectors.test.ts
 Without the variable that test fails when the committed vectors are stale, so the two engines
 cannot drift silently.
 
-## Build the app (a Mac with Xcode 16 or later)
+## Build the app (a Mac with Xcode 16 or later; Xcode 26 to upload to App Store Connect)
 
 ```sh
 brew install xcodegen

@@ -43,7 +43,7 @@ The React/Tauri app is untouched and remains the shipping app on every platform.
 |---|---|---|
 | `services/appState.ts`, `migrations/` (v1→v2→v3, fixtures) | `FinancePersistence/AppDocument.swift`, `DocumentMigrations.swift` | Ported (`documents.json`: the v1 fixture upgrades to the identical document and notes) |
 | `data/repository.ts`, `localStorageRepository.ts`, `tauriBridge.ts` + `src-tauri/src/store.rs` (atomic file store, backup) | `DocumentStore.swift` (`FileDocumentStore`, `LocalSimulationStore`) | Ported (unverified against a real Tauri store on disk) |
-| export / backup / import (`features/shared/download.ts`, `useBackupDownload.ts`, `simulationApi.ts`) | `DataTransfer.swift` | Ported; export file shape identical |
+| export / backup / import (`platform/files.ts`, `features/shared/useBackupDownload.ts`, `simulationApi.ts`) | `DataTransfer.swift` | Ported; export file shape identical |
 | previous-app data (no TS equivalent) | `PreviousAppData` in `DataTransfer.swift` | New: imports the Tauri store on first launch |
 | `services/http.ts` | `FinanceNetworking/APIClient.swift` | Ported (same error classification) |
 | `services/account/*`, `src-tauri/src/session.rs` (Keychain) | `SessionStore.swift` | Ported; Keychain item format identical (`format: 1`) |

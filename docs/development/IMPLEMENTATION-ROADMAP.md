@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-> **2026-12-22: the order of work from here is set by the [iOS-first development roadmap](../roadmap/ios-first-development-roadmap.md).** iPhone and iPad are now the primary platforms; the trading workstation and later divisions move after the mobile release. This page stays as the record of what each original phase delivered.
+> **2026-12-22: the order of work from here is set by the [Swift migration roadmap](swift-migration-roadmap.md)** (native app for iPhone, iPad and Mac), with the [iOS-first roadmap](../roadmap/ios-first-development-roadmap.md) for the React app in the meantime. iPhone and iPad are now the primary platforms; the trading workstation and later divisions move after the mobile release. This page stays as the record of what each original phase delivered.
 
 Follows the phases in `docs/finance-sandbox/06-Roadmap-and-Open-Decisions.md` §2. Status as of 2026-12-21.
 

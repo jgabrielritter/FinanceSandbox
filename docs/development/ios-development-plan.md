@@ -1,5 +1,7 @@
 # iOS development plan
 
+> **2026-12-22:** the long-term Apple client is native Swift ([architecture](../migration/swift-migration-architecture.md), [roadmap](swift-migration-roadmap.md)). This plan covers the React/Tauri app, which keeps shipping until the native app reaches parity.
+
 Status: 2026-12-22. The phases are in [the iOS-first roadmap](../roadmap/ios-first-development-roadmap.md); this document is the engineering detail: dependencies, build requirements, testing and the decisions still open.
 
 ## 1. Build requirements

@@ -41,3 +41,9 @@ toolchain installed from swift.org (`/opt/swift`).
   native app until the investing engine is ported. Banking actions work.
 - Swift iterates cards and deposit accounts sorted by id during clock runs; TS uses insertion
   order. Only sequence numbers can differ, and only for same-day postings across accounts.
+
+### Later the same day: merged `main` after PR 8
+
+PR 8 (React app iOS work) merged to `main` and was merged into this branch. Its architecture,
+roadmap, development, release, testing and compatibility docs now carry a note pointing to the
+Swift decision; they still describe the React/Tauri app, which keeps shipping until parity.

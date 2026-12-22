@@ -43,7 +43,7 @@ No certificates, profiles or keys are in the repository; `Local.xcconfig` is git
 
 1. Owner: Apple Developer account, team ID, decide bundle identifier.
 2. Create the app record (iOS + macOS) in App Store Connect.
-3. Set the team in `Local.xcconfig`, archive in Xcode for iOS and macOS.
+3. Set the team in `Local.xcconfig`, archive in Xcode 26 (required for uploads since 2026-04-28) for iOS and macOS.
 4. Upload, internal TestFlight testers, run `native-apple-testing-plan.md` on real devices.
 5. External TestFlight with review notes.
 6. App Store submission only with the owner's explicit approval.
