@@ -8,8 +8,11 @@ The financial engine for banking, cards, loans, budgeting, the simulation clock 
 ported and matches the TypeScript engine on every vector. The local save system (profiles, SQLite
 ledger, checkpoints, recovery, encrypted backups) is built and tested on Linux. The SwiftUI app has
 been written against it but **has never been compiled** (no Mac or Xcode in this environment), and
-**no simulator or physical device has run it**. Learning, exercises, progress and first-run setup are
-not ported. The app is therefore not at functional parity, and the React/Tauri app must stay.
+**no simulator or physical device has run it**. Phase 5 ported the learning catalogue, the three
+exercises, progress, drafts and recommendations to Swift, checked against TypeScript vectors, and wrote
+the Learn, lesson, exercise and progress screens. Those screens are also uncompiled. The investing UI,
+first-run setup, custom budget categories and the theme, motion and text-size settings are not ported.
+The app is therefore not at functional parity, and the React/Tauri app must stay.
 
 ## Feature parity checklist
 
@@ -28,11 +31,11 @@ whether the Swift logic matches TS.
 | Budgeting: planned vs actual, plan lines | Verified | Migrated but not fully verified |
 | Budgeting: custom categories (create/edit) | Not ported | Not yet migrated |
 | Dashboard: net worth, cash, income/spending, cash flow, goals | Verified | Migrated but not fully verified |
-| Dashboard: learning paths and recommendations | Not ported | Not yet migrated |
-| Learning: 8 lessons, knowledge checks, explanations, overlays | Not ported (content and rules) | Not yet migrated |
-| Learning calculators | Verified | Not yet migrated (UI) |
-| Exercises: First Paycheck, Card Paydown, Portfolio (scoring, feedback, retry, comparison, drafts) | Not ported | Not yet migrated |
-| My Progress | Not ported | Not yet migrated |
+| Dashboard: learning paths and recommendations | Verified by vectors (recommendations, skills) | Migrated but not fully verified (UI uncompiled) |
+| Learning: 15 lessons (8 Personal Finance, 7 Investing), knowledge checks, explanations | Same catalogue, generated from the TS sources | Migrated but not fully verified (UI uncompiled) |
+| Learning calculators (take-home, payoff) | Verified | Migrated but not fully verified (UI uncompiled) |
+| Exercises: First Paycheck, Card Paydown, Portfolio (scoring, feedback, retry, comparison, drafts) | Verified by vectors (validation, scoring, outcomes, comparison, drafts) | Migrated but not fully verified (UI uncompiled) |
+| My Progress (skills, achievements, divisions, history) | Verified by vectors (11 states × 7 contexts) | Migrated but not fully verified (UI uncompiled) |
 | First-run setup | Not ported | Not yet migrated (New Game uses the standard starting profile) |
 | Settings: theme, motion, text size | Saved fields kept | Not yet migrated (UI) |
 | Export / reset | Replaced by backups and profile deletion | Migrated but not fully verified |
@@ -53,10 +56,23 @@ No feature is **Blocked**. The app-level verification is waiting on a Mac build.
 
 | Check | Result |
 |---|---|
-| `swift test` in `apple/` (Swift 6.2.3, Linux) | 66 tests in 18 suites passed |
-| `npx vitest run src/domain/testing/swiftVectors.test.ts` | 10 passed (vectors current) |
+| `swift test` in `apple/` (Swift 6.2.3, Linux) | 89 tests in 27 suites passed |
+| `npx vitest run src/domain/testing/swiftVectors.test.ts src/domain/testing/learningVectors.test.ts` | 16 passed (vectors current) |
 | `npm run typecheck`, `npm run lint` | clean (last run before this change set; no TS changed since) |
-| `swiftc -typecheck` of `AppModel.swift` against the package on Linux | no errors |
+| `swiftc -typecheck` of `AppModel.swift` and `ExerciseWork.swift` against the package on Linux | no errors |
 | SwiftUI views | not compiled (SwiftUI is unavailable on Linux) |
 | XCUITest | written, not run |
 | Simulators, physical devices | not run |
+
+## Known differences from the TypeScript app (Phase 5)
+
+These do not change any score, amount or saved field, but a reviewer comparing screens will see them.
+
+* Portfolio allocations are listed in instrument order, and lesson evidence in catalogue order. TS
+  uses object insertion order, which usually matches but is not guaranteed.
+* Drafts dropped while a save is read (wrong version, bad step, unknown exercise) are reported in
+  curriculum order, then unknown ids alphabetically.
+* A draft's saved-at time must be ISO 8601. TS accepts anything `Date.parse` reads; drafts written by
+  either app always use ISO 8601, so only a hand-edited save would differ.
+* The investing simulator is not in the native app. Lesson and recommendation links to it open a note
+  saying so; the portfolio challenge itself runs natively.

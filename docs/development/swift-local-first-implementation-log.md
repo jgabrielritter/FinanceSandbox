@@ -39,11 +39,25 @@ Earlier work (engine port, first app shell): [swift-migration-implementation-log
 * UI tests rewritten to use a scratch library (`--ui-testing-library`).
 * Added persistence edge tests: interrupted write, newer database, duplicate import, duplicate command.
 
+### Phase 5: learning, exercises, progress and the dashboard learning path
+
+* `LearningCatalog.json` generated from the TS curriculum and content: one source for lessons, checks,
+  explanations, skills and exercise definitions.
+* Swift ports of First Paycheck, Card Paydown and the portfolio challenge (validation, summaries,
+  outcomes, scoring, comparison, previews), learning state, progress, achievements, recommendations
+  and drafts. Each is checked against golden vectors written by `learningVectors.test.ts`.
+* Learning operations on the save document (start and complete lessons, answer checks, submit
+  attempts, save and discard drafts, milestones), tested through `FinanceStore`.
+* `LearningRoute` maps every catalogue and recommendation link to a native screen; tested on all links.
+* SwiftUI: Learn, lesson (blocks, knowledge check, take-home and payoff calculators, explanations),
+  the three exercise screens with autosaved drafts, attempt history and comparison, My progress, and
+  the dashboard's learning path, recommendations and skills. Not compiled.
+
 ### Commands and results
 
 | Command | Result |
 |---|---|
-| `cd apple && swift test` | 66 tests in 18 suites passed |
+| `cd apple && swift test` | 89 tests in 27 suites passed (after Phase 5) |
 | `npx vitest run src/domain/testing/swiftVectors.test.ts` | 10 passed |
 | `npm run typecheck` / `npm run lint` | clean |
 | `swiftc -typecheck App/Sources/App/AppModel.swift` (against package modules) | no errors |
@@ -51,6 +65,6 @@ Earlier work (engine port, first app shell): [swift-migration-implementation-log
 ### Not done / not run
 
 * SwiftUI never compiled; no simulator, Mac or device runs.
-* Learning engine and content, exercises, progress, first-run setup, custom budget categories,
-  investing UI, theme/motion/text-size UI.
+* First-run setup, custom budget categories, investing UI, theme/motion/text-size UI.
+* Learning, exercise and progress screens are written but uncompiled.
 * Owner decisions open: bundle id, team, minimum OS, export compliance, server retirement.
