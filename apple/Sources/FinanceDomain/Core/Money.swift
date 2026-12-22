@@ -87,6 +87,13 @@ public enum MoneyMath {
         Cents(Int((amount * 100).rounded(.toNearestOrAwayFromZero)))
     }
 
+    /// "1250.50": an amount as plain decimal text for an input field (`toDecimalString` in TypeScript).
+    public static func decimalString(_ amount: Cents) -> String {
+        let magnitude = amount.rawValue.magnitude
+        let fraction = String(magnitude % 100)
+        return "\(amount.rawValue < 0 ? "-" : "")\(magnitude / 100).\(fraction.count == 1 ? "0" + fraction : fraction)"
+    }
+
     /// Parses user-entered text ("1,234.5", "$20", "19.99") into cents without floating point.
     /// Returns nil for anything that is not an amount with at most two decimal places.
     public static func parse(_ input: String) -> Cents? {
