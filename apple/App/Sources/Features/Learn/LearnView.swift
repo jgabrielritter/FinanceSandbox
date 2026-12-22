@@ -143,9 +143,7 @@ struct LearningDestination: View {
             if let accountId { AccountDetailView(accountId: accountId) } else { AccountsView() }
         case .budget: BudgetView()
         case .dashboard: DashboardView()
-        case .investing:
-            ContentUnavailableView("Investing simulator", systemImage: "chart.line.uptrend.xyaxis",
-                                   description: Text("The investing simulator has not been migrated to the native app yet. It is still available in the web and desktop app. The portfolio challenge runs here."))
+        case .investing: InvestingView()
         }
     }
 }
