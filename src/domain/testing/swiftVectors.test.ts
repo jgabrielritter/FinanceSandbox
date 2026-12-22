@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Golden vectors for the native Swift engine (apple/Tests/ConformanceTests).
  *

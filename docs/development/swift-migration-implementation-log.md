@@ -25,6 +25,9 @@ toolchain installed from swift.org (`/opt/swift`).
 | `WRITE_SWIFT_VECTORS=1 npx vitest run src/domain/testing/swiftVectors.test.ts` | 8 tests pass, vectors written |
 | `npx vitest run src/domain/testing/swiftVectors.test.ts` | 8 tests pass (vectors current) |
 | Mutation check: default late fee 3000 → 3001 in Swift | conformance suite fails as expected; reverted |
+| `npm run typecheck` (after merging main) | passes (needed a `/// <reference types="node" />` in the vector test) |
+| `npm run lint` | passes |
+| `npx vitest run` (whole TS suite, after merging main) | 42 files, 423 tests pass |
 | `python3 -c "import yaml; yaml.safe_load(open('apple/project.yml'))"` | parses (XcodeGen itself not run) |
 
 ### Not run
