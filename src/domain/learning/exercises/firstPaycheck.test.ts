@@ -121,3 +121,12 @@ describe('first paycheck exercise', () => {
     expect(evaluation.reasoning.every((r) => r.feedback === 'Not answered.')).toBe(true);
   });
 });
+
+describe('first-paycheck rules split', () => {
+  it('agrees with the full exercise definition', async () => {
+    const rules = await import('./firstPaycheckRules');
+    expect(rules.FIRST_PAYCHECK_CATEGORIES).toEqual(FIRST_PAYCHECK.categories.map((c) => ({ id: c.id, label: c.label })));
+    expect(rules.FIRST_PAYCHECK_QUESTIONS).toEqual(Object.fromEntries(FIRST_PAYCHECK.reasoning.map((q) => [q.id, q.options.map((o) => o.id)])));
+    expect(rules.FIRST_PAYCHECK_HINT_COUNT).toBe(FIRST_PAYCHECK.hints.length);
+  });
+});

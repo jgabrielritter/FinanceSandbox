@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { formatDate } from '@/domain/core/dates';
 import { formatMoney, parseMoney, toDecimalString } from '@/domain/core/money';
 import { extendedValue, formatShares, parseShares } from '@/domain/holdings/positions';
-import { buyingPower, LIMIT_ORDER_DAYS, sharesAvailable, type OrderSide, type OrderType } from '@/domain/markets/orders';
+import { buyingPower, LIMIT_ORDER_DAYS, offeredIn, sharesAvailable, type InvestAccount, type OrderSide, type OrderType } from '@/domain/markets/orders';
 import { findInstrument, INSTRUMENTS, isTradingDay, latestPrice, nextTradingDay } from '@/domain/scenarios/marketData';
 import { useApi, useAppState, useIdempotencyKey } from '@/app/SimulationProvider';
 import { Button } from '@/ui/Button';
@@ -18,7 +18,7 @@ type Errors = Partial<Record<'quantity' | 'limitPrice' | 'instrumentId' | 'form'
  * Buy or sell a fictional investment. Collects the order; the SimulationApi
  * checks buying power and holdings and decides whether it fills now.
  */
-export function OrderTicketDialog({ instrumentId: initialInstrument, side: initialSide = 'buy', onClose }: { instrumentId?: string; side?: OrderSide; onClose: () => void }) {
+export function OrderTicketDialog({ account = 'brokerage', instrumentId: initialInstrument, side: initialSide = 'buy', onClose }: { account?: InvestAccount; instrumentId?: string; side?: OrderSide; onClose: () => void }) {
   const api = useApi();
   const toast = useToast();
   const [key, renewKey] = useIdempotencyKey();
@@ -27,7 +27,8 @@ export function OrderTicketDialog({ instrumentId: initialInstrument, side: initi
   const orders = useAppState((s) => s.investing.orders);
   const confirm = useAppState((s) => s.settings.confirmTransactions);
 
-  const [instrumentId, setInstrumentId] = useState(initialInstrument ?? INSTRUMENTS[0]!.id);
+  const offered = INSTRUMENTS.filter((i) => offeredIn(account, i));
+  const [instrumentId, setInstrumentId] = useState(initialInstrument ?? offered[0]!.id);
   const [side, setSide] = useState<OrderSide>(initialSide);
   const [type, setType] = useState<OrderType>('market');
   const [quantity, setQuantity] = useState('');
@@ -40,8 +41,8 @@ export function OrderTicketDialog({ instrumentId: initialInstrument, side: initi
   const quote = latestPrice(instrumentId, today);
   const units = parseShares(quantity);
   const limitCents = parseMoney(limit);
-  const power = buyingPower(ledger, orders, today);
-  const shares = sharesAvailable(ledger, orders, instrumentId);
+  const power = buyingPower(ledger, orders, today, account);
+  const shares = sharesAvailable(ledger, orders, instrumentId, account);
   const priceForEstimate = type === 'limit' ? limitCents : quote?.priceCents;
   const estimate = units && priceForEstimate && priceForEstimate > 0 ? extendedValue(units, priceForEstimate) : null;
   const marketOpen = isTradingDay(today);
@@ -57,7 +58,7 @@ export function OrderTicketDialog({ instrumentId: initialInstrument, side: initi
   const execute = async () => {
     if (units === null) return;
     setBusy(true);
-    const result = await api.placeOrder({ instrumentId, side, type, quantityUnits: units, ...(type === 'limit' && limitCents ? { limitPriceCents: limitCents } : {}) }, key);
+    const result = await api.placeOrder({ ...(account === 'retirement' ? { account } : {}), instrumentId, side, type, quantityUnits: units, ...(type === 'limit' && limitCents ? { limitPriceCents: limitCents } : {}) }, key);
     setBusy(false);
     if (!result.ok) {
       setReviewing(false);
@@ -91,6 +92,7 @@ export function OrderTicketDialog({ instrumentId: initialInstrument, side: initi
   const formId = 'order-ticket';
   const action = side === 'buy' ? 'Place buy order' : 'Place sell order';
   const summary: Array<[string, string]> = [
+    ...(account === 'retirement' ? [['Account', 'Workplace retirement plan'] as [string, string]] : []),
     ['Investment', `${instrument.symbol} · ${instrument.name}`],
     ['Action', side === 'buy' ? 'Buy' : 'Sell'],
     ['Order type', type === 'limit' ? `Limit at ${formatMoney(limitCents ?? 0)}` : 'Market'],
@@ -105,8 +107,8 @@ export function OrderTicketDialog({ instrumentId: initialInstrument, side: initi
     <Dialog
       open
       onClose={onClose}
-      title={side === 'buy' ? 'Buy an investment' : 'Sell an investment'}
-      description="Fictional investments with synthetic prices. Nothing here buys or sells anything real."
+      title={`${side === 'buy' ? 'Buy' : 'Sell'} ${account === 'retirement' ? 'in your retirement plan' : 'an investment'}`}
+      description={account === 'retirement' ? 'The plan offers fictional funds only. Nothing here buys or sells anything real.' : 'Fictional investments with synthetic prices. Nothing here buys or sells anything real.'}
       footer={
         reviewing ? (
           <>
@@ -130,7 +132,7 @@ export function OrderTicketDialog({ instrumentId: initialInstrument, side: initi
         <form id={formId} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           {errors.form ? <Callout tone="danger">{errors.form}</Callout> : null}
           <SelectField label="Investment" value={instrumentId} onChange={(e) => { setInstrumentId(e.target.value); setErrors({}); }} error={errors.instrumentId}>
-            {INSTRUMENTS.map((i) => <option key={i.id} value={i.id}>{i.symbol} · {i.name}</option>)}
+            {offered.map((i) => <option key={i.id} value={i.id}>{i.symbol} · {i.name}</option>)}
           </SelectField>
           <RadioGroup<OrderSide>
             legend="Action"

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { formatMoney, parseMoney } from '@/domain/core/money';
-import { BROKERAGE_ACCOUNTS, buyingPower } from '@/domain/markets/orders';
+import { buyingPower, INVEST_ACCOUNTS, type InvestAccount } from '@/domain/markets/orders';
 import { useApi, useAppState, useIdempotencyKey } from '@/app/SimulationProvider';
 import { selectSnapshot } from '@/services/selectors';
 import { Button } from '@/ui/Button';
@@ -9,14 +9,21 @@ import { MoneyField, SelectField } from '@/ui/Field';
 import { Callout } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
 
-/** Moves simulated money between checking or savings and the brokerage account (an ordinary ledger transfer). */
-export function AddMoneyDialog({ direction, onClose }: { direction: 'in' | 'out'; onClose: () => void }) {
+/**
+ * Moves simulated money between checking or savings and the brokerage account
+ * (an ordinary ledger transfer), or contributes it to the retirement plan.
+ * Money cannot come back out of the plan: the ledger refuses it, as early
+ * withdrawals (with their tax and penalty) are not simulated.
+ */
+export function AddMoneyDialog({ account = 'brokerage', direction, onClose }: { account?: InvestAccount; direction: 'in' | 'out'; onClose: () => void }) {
+  const plan = account === 'retirement';
+  const accountCash = INVEST_ACCOUNTS[account].cash;
   const api = useApi();
   const toast = useToast();
   const [key, renewKey] = useIdempotencyKey();
   const snapshot = useAppState(selectSnapshot);
   const banks = snapshot.accounts.filter((v) => v.account.kind === 'checking' || v.account.kind === 'savings');
-  const power = useAppState((s) => buyingPower(s.ledger, s.investing.orders, s.clock.today));
+  const power = useAppState((s) => buyingPower(s.ledger, s.investing.orders, s.clock.today, account));
   const [bankId, setBankId] = useState(banks[0]?.account.id ?? '');
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string>();
@@ -39,8 +46,9 @@ export function AddMoneyDialog({ direction, onClose }: { direction: 'in' | 'out'
     }
     setError(undefined);
     setBusy(true);
-    const [fromAccountId, toAccountId] = direction === 'in' ? [bankId, BROKERAGE_ACCOUNTS.cash] : [BROKERAGE_ACCOUNTS.cash, bankId];
-    const result = await api.transfer({ fromAccountId, toAccountId, amount: cents, description: direction === 'in' ? 'Transfer to brokerage' : 'Transfer from brokerage' }, key);
+    const [fromAccountId, toAccountId] = direction === 'in' ? [bankId, accountCash] : [accountCash, bankId];
+    const description = plan ? 'Contribution to retirement plan' : direction === 'in' ? 'Transfer to brokerage' : 'Transfer from brokerage';
+    const result = await api.transfer({ fromAccountId, toAccountId, amount: cents, description }, key);
     setBusy(false);
     if (!result.ok) {
       if (result.error.field === 'amount') setError(result.error.message);
@@ -48,21 +56,21 @@ export function AddMoneyDialog({ direction, onClose }: { direction: 'in' | 'out'
       return;
     }
     renewKey();
-    toast({ tone: 'success', title: direction === 'in' ? 'Money added to your brokerage account' : 'Money moved to your bank', body: `${formatMoney(cents)} transferred (${result.value.transaction.id}).` });
+    toast({ tone: 'success', title: plan ? 'Contribution added to your retirement plan' : direction === 'in' ? 'Money added to your brokerage account' : 'Money moved to your bank', body: `${formatMoney(cents)} transferred (${result.value.transaction.id}).` });
     onClose();
   };
 
-  const formId = 'brokerage-transfer';
+  const formId = plan ? 'retirement-contribution' : 'brokerage-transfer';
   return (
     <Dialog
       open
       onClose={onClose}
-      title={direction === 'in' ? 'Add money to invest' : 'Move money to your bank'}
-      description="A transfer between your simulated accounts. No real money moves."
+      title={plan ? 'Contribute to your retirement plan' : direction === 'in' ? 'Add money to invest' : 'Move money to your bank'}
+      description={plan ? 'A one-time contribution from your simulated bank. Money in the plan stays there until retirement; withdrawals are not simulated.' : 'A transfer between your simulated accounts. No real money moves.'}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form={formId} loading={busy}>{direction === 'in' ? 'Add money' : 'Move money'}</Button>
+          <Button type="submit" form={formId} loading={busy}>{plan ? 'Contribute' : direction === 'in' ? 'Add money' : 'Move money'}</Button>
         </>
       }
     >

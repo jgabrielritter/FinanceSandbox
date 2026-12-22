@@ -42,6 +42,7 @@ describe('investing commands on the server', () => {
       { instrumentId: 'SBXT', side: 'buy', type: 'market', quantityUnits: 0.5 },
       { instrumentId: 'SBXT', side: 'buy', type: 'limit', quantityUnits: 1, limitPriceCents: -1 },
       { instrumentId: 'SBXT', side: 'buy', type: 'market', quantityUnits: 1, extra: true },
+      { instrumentId: 'SBXT', side: 'buy', type: 'market', quantityUnits: 1, account: 'ira' },
     ]) {
       const reply = await syncAs(t, token, [command('placeOrder', args)]);
       expect(reply.body.results[0]).toMatchObject({ ok: false, error: { code: 'VALIDATION' } });
@@ -61,11 +62,36 @@ describe('investing commands on the server', () => {
       }),
     ]);
     expect(reply.body.results.map((r: { ok: boolean }) => r.ok)).toEqual([true, true, true, true, true]);
-    expect(reply.body.results[3].value.payouts).toHaveLength(1);
-    expect(reply.body.results[3].value.payouts[0]).toMatchObject({ instrumentId: 'SBXM', amount: 1_62 });
+    const payouts = reply.body.results[3].value.payouts as Array<{ account: string; instrumentId: string; amount: number }>;
+    expect(payouts.filter((p) => p.account === 'brokerage')).toEqual([expect.objectContaining({ instrumentId: 'SBXM', amount: 1_62 })]);
+    // The retirement plan's two funds pay into the plan.
+    expect(payouts.filter((p) => p.account === 'retirement').map((p) => p.instrumentId).sort()).toEqual(['SBXB', 'SBXT']);
     expect(reply.body.results[4].value).toMatchObject({ exerciseId: 'inv-portfolio-exercise', number: 1 });
     const state = reply.body.state as AppState;
     expect(state.ledger.accounts['ch-1-inv-portfolio-exercise:brokerage']?.scope).toBe('challenge');
+    expect(reconcile(state.ledger).ok).toBe(true);
+  });
+
+  it('trades and rebalances the retirement plan, and refuses malformed targets', async () => {
+    const { token } = await signIn(t, 'retirement@example.com');
+    const reply = await syncAs(t, token, [
+      command('transfer', { fromAccountId: A.checking, toAccountId: 'pf:retirement', amount: 500_00 }),
+      command('placeOrder', { account: 'retirement', instrumentId: 'SBXI', side: 'buy', type: 'market', quantityUnits: 10_000 }),
+      command('placeOrder', { account: 'retirement', instrumentId: 'LRKS', side: 'buy', type: 'market', quantityUnits: 10_000 }),
+      command('setTargets', { account: 'retirement', lines: [{ instrumentId: 'SBXT', weightBps: 6_000 }, { instrumentId: 'SBXB', weightBps: 4_000 }] }),
+      command('rebalance', { account: 'retirement' }),
+      command('setTargets', { account: 'retirement', lines: [{ instrumentId: 'SBXT', weightBps: 60.5 }] }),
+      command('setTargets', { account: 'margin', lines: [] }),
+    ]);
+    expect(reply.status).toBe(200);
+    expect(reply.body.results.map((r: { ok: boolean }) => r.ok)).toEqual([true, true, false, true, true, false, false]);
+    expect(reply.body.results[5].error).toMatchObject({ code: 'VALIDATION' });
+    const state = reply.body.state as AppState;
+    expect(state.investing.targets?.retirement).toHaveLength(2);
+    const rebalanced = reply.body.results[4].value as Array<{ account: string; status: string; instrumentId: string; side: string }>;
+    expect(rebalanced.every((o) => o.account === 'retirement' && o.status === 'filled')).toBe(true);
+    // SBXI is not in the target, so it was sold.
+    expect(rebalanced).toContainEqual(expect.objectContaining({ instrumentId: 'SBXI', side: 'sell' }));
     expect(reconcile(state.ledger).ok).toBe(true);
   });
 });

@@ -153,3 +153,49 @@ test('investing: dividends arrive as the clock moves and the value chart compare
   await page.getByRole('link', { name: 'SBXM' }).first().click();
   await expect(page.getByText(/3\.90% a year, paid monthly/)).toBeVisible();
 });
+
+test('investing: contribute to the retirement plan, set a target mix and rebalance to it', async ({ page }) => {
+  await page.goto('/simulations/investing');
+  await page.getByRole('link', { name: 'Retirement plan' }).click();
+  await expect(page.getByRole('heading', { name: 'Your workplace retirement plan' })).toBeVisible();
+  // The plan already holds SBXT and SBXB from the profile's prior contributions.
+  await expect(page.getByRole('table', { name: /investments you hold/i }).getByRole('rowheader', { name: /SBXB/ })).toBeVisible();
+  // Single companies are not offered in the plan.
+  await expect(page.getByRole('button', { name: 'Trade LRKS' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Contribute' }).first().click();
+  const contribute = page.getByRole('dialog', { name: 'Contribute to your retirement plan' });
+  await contribute.getByLabel('Amount').fill('400');
+  await contribute.getByRole('button', { name: 'Contribute' }).click();
+  await expect(page.getByText('Contribution added to your retirement plan')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Set a target' }).click();
+  const target = page.getByRole('dialog', { name: 'Set a target mix' });
+  await target.getByLabel(/^SBXT/).fill('50');
+  await target.getByLabel(/^SBXI/).fill('20');
+  await target.getByLabel(/^SBXB/).fill('20');
+  await target.getByRole('button', { name: 'Save target' }).click();
+  await expect(target.getByText(/add up to 90%/)).toBeVisible();
+  await target.getByLabel(/^SBXB/).fill('30');
+  await target.getByRole('button', { name: 'Save target' }).click();
+  await expect(page.getByText('Target mix saved')).toBeVisible();
+  const mix = page.getByRole('table', { name: /current share of the account against the target/i });
+  await expect(mix.getByRole('rowheader', { name: /SBXI/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Rebalance', exact: true }).click();
+  const review = page.getByRole('dialog', { name: 'Rebalance to your target' });
+  await expect(review.getByText(/Buy .* SBXI \(market, retirement plan\)/)).toBeVisible();
+  await review.getByRole('button', { name: /Place \d+ orders?/ }).click();
+  await expect(page.getByText('Rebalanced to your target')).toBeVisible();
+  await expect(page.getByText('On target. Nothing to trade.')).toBeVisible();
+  // The brokerage tab is unchanged: still not opened.
+  await page.getByRole('link', { name: 'Brokerage account' }).click();
+  await expect(page.getByRole('button', { name: 'Open a brokerage account' })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+});
+
+test('investing: the value history shows a time-weighted return', async ({ page }) => {
+  await page.goto('/simulations/investing?account=retirement');
+  await expect(page.getByText(/Time-weighted return since/)).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+});

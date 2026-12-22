@@ -16,7 +16,8 @@ import type { LedgerTransaction, SourceContext } from '@/domain/ledger/types';
 import type { BudgetCategory, BudgetGroup } from '@/domain/budget/budget';
 import { CARD_PAYDOWN_EXERCISE_ID, FIRST_PAYCHECK_EXERCISE_ID, PORTFOLIO_EXERCISE_ID, getLesson } from '@/domain/learning/curriculum';
 import { loadLessonContent } from '@/domain/learning/lessonContent';
-import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
+import type { FirstPaycheckSubmission } from '@/domain/learning/exercises/firstPaycheck';
+import { FIRST_PAYCHECK_TITLE, FIRST_PAYCHECK_VERSION } from '@/domain/learning/exercises/firstPaycheckRules';
 import { validateFirstPaycheckSubmission } from '@/domain/learning/exercises/validateSubmission';
 import type { DraftInput, ExerciseDraft } from '@/domain/learning/drafts';
 import { CARD_PAYDOWN_TITLE, CARD_PAYDOWN_VERSION, validateCardPaydownSubmission, type CardPaydownSubmission } from '@/domain/learning/exercises/cardPaydownRules';
@@ -46,8 +47,8 @@ import {
   sanitizeLoadedDrafts,
   type ClockAdvanceSummary,
 } from './operations';
-import { cancelOrder, openBrokerage, placeOrder, setWatching, summarizeOrder } from './investing';
-import type { Order, OrderRequest } from '@/domain/markets/orders';
+import { cancelOrder, openBrokerage, placeOrder, rebalance, setTargets, setWatching, summarizeOrder } from './investing';
+import type { InvestAccount, Order, OrderRequest, TargetLine } from '@/domain/markets/orders';
 
 export type ApiResult<T> = Result<T>;
 
@@ -392,6 +393,27 @@ export class SimulationApi {
     });
   }
 
+  /** Saves the target mix for the brokerage account or the retirement plan; an empty list clears it. */
+  setTargets(account: InvestAccount, lines: TargetLine[]): Promise<ApiResult<void>> {
+    return this.run((state) => {
+      const result = setTargets(state, account, lines);
+      return result.ok ? ok({ state: result.value, value: undefined }) : result;
+    });
+  }
+
+  /** Places the market orders that bring an account back to its target mix, all or none. */
+  rebalance(account: InvestAccount, key: string): Promise<ApiResult<Order[]>> {
+    return this.run((state, now) => {
+      const result = rebalance(state, account, key, now);
+      if (!result.ok) return result;
+      if (result.value.duplicate) return ok({ state, value: result.value.orders });
+      let next = result.value.state;
+      for (const order of result.value.orders) next = appendAudit(next, now, `order.${order.status}`, summarizeOrder(order));
+      next = appendAudit(next, now, 'portfolio.rebalanced', `${account === 'retirement' ? 'Retirement plan' : 'Brokerage account'} rebalanced to its target with ${result.value.orders.length} orders`);
+      return ok({ state: next, value: result.value.orders });
+    });
+  }
+
   /** Adds an investment to the watchlist, or removes it. */
   setWatching(instrumentId: string, watching: boolean): Promise<ApiResult<void>> {
     return this.run((state) => {
@@ -487,10 +509,10 @@ export class SimulationApi {
     if (!loaded.ok) return loaded;
     const [{ simulateFirstPaycheckMonth }, { evaluateFirstPaycheck }] = loaded.value;
     return this.run((state, now) => {
-      const attempts = state.learning.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK.id);
+      const attempts = state.learning.attempts.filter((a) => a.exerciseId === FIRST_PAYCHECK_EXERCISE_ID);
       const number = attempts.length + 1;
-      const id = `attempt-${FIRST_PAYCHECK.id}-${number}`;
-      const challengeId = `ch-${number}-${FIRST_PAYCHECK.id}`;
+      const id = `attempt-${FIRST_PAYCHECK_EXERCISE_ID}-${number}`;
+      const challengeId = `ch-${number}-${FIRST_PAYCHECK_EXERCISE_ID}`;
       const valid = validateFirstPaycheckSubmission(submission);
       if (!valid.ok) return valid;
       submission = valid.value;
@@ -498,12 +520,12 @@ export class SimulationApi {
       if (!simulated.ok) return simulated;
       const evaluation = evaluateFirstPaycheck(submission, simulated.value.outcome);
       const attempt: FirstPaycheckAttempt = {
-        id, exerciseId: FIRST_PAYCHECK_EXERCISE_ID, exerciseVersion: FIRST_PAYCHECK.version, number, challengeId, startedAt, submittedAt: now,
+        id, exerciseId: FIRST_PAYCHECK_EXERCISE_ID, exerciseVersion: FIRST_PAYCHECK_VERSION, number, challengeId, startedAt, submittedAt: now,
         submission, evaluation, outcome: simulated.value.outcome,
       };
       // The submitted plan replaces the draft in the same change, so a reload never shows a stale draft.
-      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, FIRST_PAYCHECK.id);
-      next = appendAudit(next, now, 'exercise.submitted', `${FIRST_PAYCHECK.title} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
+      let next: AppState = removeExerciseDraft({ ...state, ledger: simulated.value.ledger, learning: { ...state.learning, attempts: [...state.learning.attempts, attempt] } }, FIRST_PAYCHECK_EXERCISE_ID);
+      next = appendAudit(next, now, 'exercise.submitted', `${FIRST_PAYCHECK_TITLE} attempt ${number}: ${evaluation.score}/${evaluation.maxScore} (${evaluation.level})`);
       return ok({ state: next, value: attempt });
     });
   }

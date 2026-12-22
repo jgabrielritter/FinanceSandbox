@@ -1,6 +1,6 @@
 # Investing simulator (Phase 3)
 
-Status as of 2026-12-21. Code: `src/domain/scenarios/marketData.ts`, `src/domain/markets/`, `src/services/investing.ts`, `src/features/investing/`, and for the lessons and challenge `src/domain/learning/lessons/investingFoundations.ts`, `src/domain/learning/lessons/portfolio.ts`, `src/domain/learning/exercises/portfolio*.ts`, `src/features/challenges/Portfolio*.tsx`.
+Status as of 2026-12-22. Code: `src/domain/scenarios/marketData.ts`, `src/domain/markets/`, `src/services/investing.ts`, `src/features/investing/`, and for the lessons and challenge `src/domain/learning/lessons/investingFoundations.ts`, `src/domain/learning/lessons/portfolio.ts`, `src/domain/learning/exercises/portfolio*.ts`, `src/features/challenges/Portfolio*.tsx`.
 
 ## 1. What a learner can do
 
@@ -14,8 +14,11 @@ Status as of 2026-12-21. Code: `src/domain/scenarios/marketData.ts`, `src/domain
 - Receive **dividends and money market interest** in brokerage cash as the clock moves (§4), and see dividends received and a year's expected payouts.
 - Follow the **account's value over time** on a chart, next to the money put in (deposits less withdrawals). The gap is what market moves and dividends have done.
 - Take two lesson modules and the **Build a Diversified Portfolio** challenge (§6, §7).
+- Trade in the **workplace retirement plan** and contribute to it from checking or savings (§8).
+- Set a **target mix** for either account and **rebalance** to it in one step (§9).
+- See the **time-weighted return** since the account's first money arrived, next to the plain gain over money added (§10).
 
-Each of these runs through the same engine on the device and on the server, like every other change (`src/services/sync/commands.ts`): `openBrokerageAccount`, `placeOrder`, `cancelOrder`, `setWatching`.
+Each of these runs through the same engine on the device and on the server, like every other change (`src/services/sync/commands.ts`): `openBrokerageAccount`, `placeOrder`, `cancelOrder`, `setWatching`, `setTargets`, `rebalance`.
 
 ## 2. Market data and licensing
 
@@ -64,7 +67,7 @@ Fills post `investment_buy` and `investment_sell` through the existing transacti
 - Payment day: the first weekday on or after the 15th of a payment month. Quarterly payers pay in March, June, September and December.
 - Who is paid: shares held as the payment day starts, before that day's orders fill. There is no separate ex-dividend or record date.
 - Amount: the period's share of the yearly yield, applied to the holding's value at the previous close, rounded half to even to the cent. For example, $500 of SBXM pays $500 × 3.90% ÷ 12 = $1.625, so $1.62.
-- Posting: the ledger's `dividend` command, into brokerage cash, crediting the dividends income account. Key `payout:<instrument>:<date>`, so a payment can never post twice. The clock pays before it fills orders.
+- Posting: the ledger's `dividend` command, into brokerage cash, crediting the dividends income account. Key `payout:<instrument>:<date>` (`payout:retirement:<instrument>:<date>` in the plan), so a payment can never post twice. The retirement plan's funds are paid the same way, into the plan's cash (from 2026-12-22). The clock pays before it fills orders.
 - Simplifications, shown in the explanation: payouts are never reinvested automatically, and prices are not marked down on the payment day as a real fund's would be, so total return is slightly flattering. Taxes are not simulated.
 
 Code: `src/domain/markets/distributions.ts`, `payDistributions` in `src/services/investing.ts`. The value chart is `src/domain/markets/valueHistory.ts`: it replays the ledger day by day from the account's opening, values holdings at each weekday close, and samples evenly past 260 points.
@@ -106,11 +109,32 @@ Selling stocks at the low point, or putting more than half the money in one comp
 
 Plans save as drafts. A draft may add up to more than $25,000 while the learner is still adjusting; a submission may not. The plan's rules (`portfolioRules.ts`) are kept apart from the scenario text so saving a draft does not load the exercise; a test checks they agree. The card paydown exercise got the same split (`cardPaydownRules.ts`) to keep the up-front JavaScript under budget.
 
-## 8. Not built yet (next slices)
+## 8. The workplace retirement plan
 
-- Trading inside the retirement plan, and contributions to it.
-- Rebalancing tools and a target allocation for the learner's own account (the challenge teaches rebalancing; the simulator does not automate it).
-- Time-weighted return. The value chart shows value against money added, not a return percentage.
+Every profile starts with a plan (`pf:retirement`, `pf:retirement:holdings`) holding SBXT and SBXB from earlier contributions. The Investing page has two tabs, **Brokerage account** and **Retirement plan** (`?account=retirement`); each shows the same holdings, allocation, orders, value chart and target mix for its own account.
+
+- **Orders** carry `account: 'retirement'` (absent means the brokerage, so orders saved earlier need no upgrade). The same order rules apply; cash and shares held back for open orders are counted per account.
+- **Funds only.** Like most workplace plans, the plan offers the five funds, not the two single companies. A buy of a company in the plan is refused; the ticket lists funds only.
+- **Contributions** are ordinary transfers from checking or savings into plan cash (`transfer`, which the ledger already allowed). **Money cannot come out**: the ledger refuses transfers from the plan, since early withdrawals, their tax and their penalty are not simulated.
+- Not simulated: payroll deferrals (a percentage of each paycheck, before tax), an employer match and the yearly contribution limit. These belong with a take-home pay model that handles pre-tax deductions (KNOWN-ISSUES #9).
+
+## 9. Target mix and rebalancing
+
+`src/domain/markets/rebalance.ts`, `setTargets` and `rebalance` in `src/services/investing.ts`, `src/features/investing/TargetMix.tsx`.
+
+- A **target** is a list of investments with whole-basis-point shares adding up to exactly 100% (`investing.targets.brokerage` / `.retirement`, optional, so no schema upgrade). An empty list clears it. The plan's target may hold funds only.
+- The page compares the **current share** of each investment with its target. Shares are of the holdings plus the cash available to invest, so uninvested cash counts as off target. Drift of 5 points or more is called out, as a choice rather than a rule.
+- **Rebalance** works out market orders at the latest close: it sells what is above target, and everything not in the target, first; then buys what is below target with the proceeds and the available cash, scaled down if they would need more. Trades under $1 are skipped and shares are rounded down to 1/10,000, so a few cents can stay in cash. Cash and shares held back for open orders are left alone.
+- It runs only on a weekday, so the sells fill before the buys are checked, and as one change: every order fills or nothing is placed. Each order's key is the request key and its position, so a retry places nothing new. The audit log records each order and the rebalance.
+- Taxes on the gains a sale realizes are not simulated; the review dialog says so.
+
+## 10. Time-weighted return
+
+`accountValueHistory` (`valueHistory.ts`) now also returns, for each point, the **time-weighted return** since the first money arrived: the growth of each stretch between closes, with that stretch's deposits and withdrawals taken out of the later value, chained together. Money moved on a day counts as arriving after the previous close (the day's orders fill at its close, after its deposits). It is shown above the value chart, next to the plain gain over money added, with a sentence on the difference. It is not annualized, and it is rounded to a basis point for display only; no money is computed from it. The chart now starts on the day of the account's first posting, which matters for the plan, opened before its first contribution.
+
+## 11. Not built yet (next slices)
+
+- Payroll contributions to the retirement plan, an employer match and contribution limits (§8).
 - Dividend reinvestment.
 - Taxes on realized gains (out of scope for now; the explanation says so).
 - Intraday prices, bid and ask spreads, and stop orders (Phase 4, trading workstation).

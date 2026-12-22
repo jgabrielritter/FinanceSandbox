@@ -9,6 +9,7 @@ import { estimateTakeHome } from '../../paycheck/takeHome';
 import { levelPayment } from '../../lending/amortization';
 import { FIRST_PAYCHECK_EXERCISE_ID, FIRST_PAYCHECK_MODULE_ID } from '../curriculum';
 import type { KnowledgeCheckOption, SkillId } from '../types';
+import { FIRST_PAYCHECK_TITLE, FIRST_PAYCHECK_VERSION } from './firstPaycheckRules';
 
 export type AllocationCategoryId = 'housing' | 'utilities' | 'groceries' | 'transportation' | 'debt' | 'emergency' | 'discretionary';
 
@@ -64,9 +65,9 @@ const LOAN_APR = 550;
 
 export const FIRST_PAYCHECK: FirstPaycheckDefinition = {
   id: FIRST_PAYCHECK_EXERCISE_ID,
-  version: 1,
+  version: FIRST_PAYCHECK_VERSION,
   moduleId: FIRST_PAYCHECK_MODULE_ID,
-  title: 'Managing Your First Paycheck',
+  title: FIRST_PAYCHECK_TITLE,
   difficulty: 'beginner',
   objectives: [
     'Estimate take-home pay from a gross salary',

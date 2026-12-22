@@ -13,11 +13,18 @@ import { computePositions, formatShares } from '@/domain/holdings/positions';
 import { duePayouts } from '@/domain/markets/distributions';
 import { formatMoney } from '@/domain/core/money';
 import { findInstrument, type PriceObservation } from '@/domain/scenarios/marketData';
+import { isTradingDay } from '@/domain/scenarios/marketData';
+import { checkTarget, planRebalance } from '@/domain/markets/rebalance';
 import {
+  accountOf,
   BROKERAGE_ACCOUNTS,
   checkOrder,
+  INVEST_ACCOUNTS,
+  type InvestAccount,
+  type TargetLine,
   decideFill,
   describeOrder,
+  hasAccount,
   hasBrokerage,
   newOrder,
   type InvestingState,
@@ -47,9 +54,10 @@ export function openBrokerage(state: AppState): Result<{ state: AppState; opened
 
 function fillCommand(order: Order, price: PriceObservation): FinancialCommand {
   const symbol = findInstrument(order.instrumentId)?.symbol ?? order.instrumentId;
+  const ids = INVEST_ACCOUNTS[accountOf(order)];
   const base = {
-    cashAccountId: BROKERAGE_ACCOUNTS.cash,
-    securitiesAccountId: BROKERAGE_ACCOUNTS.holdings,
+    cashAccountId: ids.cash,
+    securitiesAccountId: ids.holdings,
     instrumentId: order.instrumentId,
     quantityUnits: order.quantityUnits,
     priceCents: price.priceCents,
@@ -57,7 +65,7 @@ function fillCommand(order: Order, price: PriceObservation): FinancialCommand {
     date: price.asOf > order.placedOn ? price.asOf : order.placedOn,
     idempotencyKey: `order:${order.id}:fill`,
     source: { context: 'brokerage' as const },
-    description: `${order.side === 'buy' ? 'Buy' : 'Sell'} ${formatShares(order.quantityUnits)} ${symbol} at ${formatMoney(price.priceCents)} (${order.type} order ${order.id})`,
+    description: `${order.account === 'retirement' ? 'Retirement plan: ' : ''}${order.side === 'buy' ? 'Buy' : 'Sell'} ${formatShares(order.quantityUnits)} ${symbol} at ${formatMoney(price.priceCents)} (${order.type} order ${order.id})`,
   };
   return order.side === 'buy' ? { kind: 'investment_buy', ...base } : { kind: 'investment_sell', ...base };
 }
@@ -107,37 +115,42 @@ export function cancelOrder(state: AppState, orderId: string): Result<{ state: A
 }
 
 export interface PayoutEvent {
+  account: InvestAccount;
   instrumentId: string;
   amount: number;
   transaction: LedgerTransaction;
 }
 
 /**
- * Pays the dividends and money market interest due today into brokerage cash,
- * on the shares held as the day starts. Used by the clock before orders fill.
+ * Pays the dividends and money market interest due today into the cash of
+ * each investment account (the brokerage and the retirement plan), on the
+ * shares held as the day starts. Used by the clock before orders fill.
  */
 export function payDistributions(ledger: LedgerState, today: SimDate, now: string): { ledger: LedgerState; events: PayoutEvent[] } {
-  if (!hasBrokerage(ledger)) return { ledger, events: [] };
-  const holdings = computePositions(ledger).filter((p) => p.securitiesAccountId === BROKERAGE_ACCOUNTS.holdings);
   let next = ledger;
   const events: PayoutEvent[] = [];
-  for (const payout of duePayouts(holdings, today)) {
-    const instrument = findInstrument(payout.instrumentId);
-    const symbol = instrument?.symbol ?? payout.instrumentId;
-    const what = instrument?.assetClass === 'cash_equivalent' ? 'interest dividend' : 'dividend';
-    const posted = processCommand(next, {
-      kind: 'dividend',
-      cashAccountId: BROKERAGE_ACCOUNTS.cash,
-      instrumentId: payout.instrumentId,
-      amount: payout.amount,
-      date: today,
-      idempotencyKey: `payout:${payout.instrumentId}:${today}`,
-      source: { context: 'brokerage' },
-      description: `${symbol} ${what} on ${formatShares(payout.quantityUnits)} shares`,
-    }, { recordedAt: now, today });
-    if (!posted.ok || posted.value.duplicate) continue;
-    next = posted.value.ledger;
-    events.push({ instrumentId: payout.instrumentId, amount: payout.amount, transaction: posted.value.transaction });
+  for (const account of ['brokerage', 'retirement'] as const) {
+    if (!hasAccount(next, account)) continue;
+    const ids = INVEST_ACCOUNTS[account];
+    const holdings = computePositions(next).filter((p) => p.securitiesAccountId === ids.holdings);
+    for (const payout of duePayouts(holdings, today)) {
+      const instrument = findInstrument(payout.instrumentId);
+      const symbol = instrument?.symbol ?? payout.instrumentId;
+      const what = instrument?.assetClass === 'cash_equivalent' ? 'interest dividend' : 'dividend';
+      const posted = processCommand(next, {
+        kind: 'dividend',
+        cashAccountId: ids.cash,
+        instrumentId: payout.instrumentId,
+        amount: payout.amount,
+        date: today,
+        idempotencyKey: account === 'brokerage' ? `payout:${payout.instrumentId}:${today}` : `payout:${account}:${payout.instrumentId}:${today}`,
+        source: { context: 'brokerage' },
+        description: `${account === 'retirement' ? 'Retirement plan: ' : ''}${symbol} ${what} on ${formatShares(payout.quantityUnits)} shares`,
+      }, { recordedAt: now, today });
+      if (!posted.ok || posted.value.duplicate) continue;
+      next = posted.value.ledger;
+      events.push({ account, instrumentId: payout.instrumentId, amount: payout.amount, transaction: posted.value.transaction });
+    }
   }
   return { ledger: next, events };
 }
@@ -163,6 +176,45 @@ export function setWatching(state: AppState, instrumentId: string, watching: boo
   if (has === watching) return ok(state);
   const watchlist = watching ? [...state.investing.watchlist, instrumentId] : state.investing.watchlist.filter((id) => id !== instrumentId);
   return ok({ ...state, investing: { ...state.investing, watchlist } });
+}
+
+/** Saves the target mix for an account. An empty list clears it. */
+export function setTargets(state: AppState, account: InvestAccount, lines: readonly TargetLine[]): Result<AppState> {
+  if (account !== 'brokerage' && account !== 'retirement') return fail('VALIDATION', 'Choose an account', 'account');
+  if (!hasAccount(state.ledger, account)) return fail('NOT_FOUND', account === 'brokerage' ? 'Open a brokerage account first' : 'This profile has no retirement plan');
+  const checked = checkTarget(account, lines);
+  if (!checked.ok) return checked;
+  const targets = { ...state.investing.targets };
+  if (checked.value.length) targets[account] = checked.value;
+  else delete targets[account];
+  return ok({ ...state, investing: { ...state.investing, targets } });
+}
+
+/**
+ * Places the market orders that bring an account back to its target, sells
+ * first, in one change: either every order is placed or none is. Only on a
+ * weekday, so the sells fill (and free their cash) before the buys are
+ * checked. Each order's key is the request key and its position, so a retry
+ * returns the first orders and places nothing.
+ */
+export function rebalance(state: AppState, account: InvestAccount, requestKey: string, now: string): Result<{ state: AppState; orders: Order[]; duplicate: boolean }> {
+  const previous = state.investing.orders.filter((o) => o.requestKey.startsWith(`${requestKey}:`));
+  if (previous.length) return ok({ state, orders: previous, duplicate: true });
+  const target = state.investing.targets?.[account];
+  if (!target?.length) return fail('INVALID_STATE', 'Set a target mix first');
+  if (!isTradingDay(state.clock.today)) return fail('INVALID_STATE', 'Markets are closed today. Rebalance on a weekday, when orders fill at that day’s close.');
+  const plan = planRebalance(state.ledger, state.investing.orders, account, target, state.clock.today);
+  if (!plan.orders.length) return fail('INVALID_STATE', 'The account is already on target');
+  let next = state;
+  const placed: Order[] = [];
+  for (const [i, request] of plan.orders.entries()) {
+    const result = placeOrder(next, request, `${requestKey}:${i}`, now);
+    if (!result.ok) return result;
+    if (result.value.order.status !== 'filled') return fail('INVALID_STATE', `${describeOrder(result.value.order)} could not fill, so nothing was traded. ${result.value.order.reason ?? ''}`.trim());
+    next = result.value.state;
+    placed.push(result.value.order);
+  }
+  return ok({ state: next, orders: placed, duplicate: false });
 }
 
 /** One line for the audit log. */

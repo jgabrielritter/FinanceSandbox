@@ -18,12 +18,30 @@ import { fail, ok, type Result } from '../core/result';
 import { computeBalances } from '../ledger/ledger';
 import type { LedgerState } from '../ledger/types';
 import { computePositions, extendedValue, formatShares, SHARE_SCALE } from '../holdings/positions';
-import { closeOn, findInstrument, isTradingDay, latestPrice, type PriceObservation } from '../scenarios/marketData';
+import { closeOn, findInstrument, isTradingDay, latestPrice, type Instrument, type PriceObservation } from '../scenarios/marketData';
 
 export const BROKERAGE_ACCOUNTS = {
   cash: 'pf:brokerage',
   holdings: 'pf:brokerage:holdings',
 } as const;
+
+/**
+ * The two accounts a learner can trade in: their own brokerage account, and
+ * the workplace retirement plan that every profile starts with. An order or
+ * target with no `account` is for the brokerage (orders saved before the plan
+ * could be traded have none).
+ */
+export type InvestAccount = 'brokerage' | 'retirement';
+
+export const INVEST_ACCOUNTS: Record<InvestAccount, { cash: string; holdings: string }> = {
+  brokerage: BROKERAGE_ACCOUNTS,
+  retirement: { cash: 'pf:retirement', holdings: 'pf:retirement:holdings' },
+};
+
+export const accountOf = (o: { account?: InvestAccount }): InvestAccount => o.account ?? 'brokerage';
+
+/** Whether an investment can be held in the account. The retirement plan offers funds only, as most workplace plans do. */
+export const offeredIn = (account: InvestAccount, instrument: Instrument): boolean => account === 'brokerage' || instrument.type !== 'stock';
 
 /** Calendar days a limit order stays open before it expires. */
 export const LIMIT_ORDER_DAYS = 60;
@@ -39,6 +57,8 @@ export type OrderStatus = 'open' | 'filled' | 'cancelled' | 'expired' | 'rejecte
 export interface Order {
   /** "ord-1", "ord-2", … in the order they were placed. */
   id: string;
+  /** Absent for the brokerage account. */
+  account?: InvestAccount;
   /** The request that placed it; a retry with the same key returns this order. */
   requestKey: string;
   instrumentId: string;
@@ -59,10 +79,18 @@ export interface Order {
   reason?: string;
 }
 
+/** One line of a target allocation: an investment and its share of the account. */
+export interface TargetLine {
+  instrumentId: string;
+  weightBps: number;
+}
+
 export interface InvestingState {
   orders: Order[];
   /** Instrument ids the learner follows, in the order they were added. */
   watchlist: string[];
+  /** The learner's target mix for each account, adding up to 100%. Absent until one is set. */
+  targets?: Partial<Record<InvestAccount, TargetLine[]>>;
 }
 
 export const DEFAULT_WATCHLIST: readonly string[] = ['SBXT', 'SBXB'];
@@ -72,6 +100,7 @@ export function emptyInvestingState(): InvestingState {
 }
 
 export interface OrderRequest {
+  account?: InvestAccount;
   instrumentId: string;
   side: OrderSide;
   type: OrderType;
@@ -79,9 +108,12 @@ export interface OrderRequest {
   limitPriceCents?: Cents;
 }
 
-export function hasBrokerage(ledger: LedgerState): boolean {
-  return ledger.accounts[BROKERAGE_ACCOUNTS.cash]?.status === 'open' && ledger.accounts[BROKERAGE_ACCOUNTS.holdings]?.status === 'open';
+export function hasAccount(ledger: LedgerState, account: InvestAccount): boolean {
+  const ids = INVEST_ACCOUNTS[account];
+  return ledger.accounts[ids.cash]?.status === 'open' && ledger.accounts[ids.holdings]?.status === 'open';
 }
+
+export const hasBrokerage = (ledger: LedgerState): boolean => hasAccount(ledger, 'brokerage');
 
 /** Cash an open buy order holds back: its quantity at the limit, or at the latest close for a market order. */
 export function reservedCash(order: Order, today: SimDate): Cents {
@@ -99,9 +131,9 @@ export interface BuyingPower {
   available: Cents;
 }
 
-export function buyingPower(ledger: LedgerState, orders: readonly Order[], today: SimDate): BuyingPower {
-  const cash = computeBalances(ledger)[BROKERAGE_ACCOUNTS.cash]?.available ?? 0;
-  const reserved = orders.reduce((total, order) => total + reservedCash(order, today), 0);
+export function buyingPower(ledger: LedgerState, orders: readonly Order[], today: SimDate, account: InvestAccount = 'brokerage'): BuyingPower {
+  const cash = computeBalances(ledger)[INVEST_ACCOUNTS[account].cash]?.available ?? 0;
+  const reserved = orders.reduce((total, order) => total + (accountOf(order) === account ? reservedCash(order, today) : 0), 0);
   return { cash, reserved, available: Math.max(0, cash - reserved) };
 }
 
@@ -112,17 +144,20 @@ export interface SharesAvailable {
   available: number;
 }
 
-export function sharesAvailable(ledger: LedgerState, orders: readonly Order[], instrumentId: string): SharesAvailable {
-  const held = computePositions(ledger).find((p) => p.securitiesAccountId === BROKERAGE_ACCOUNTS.holdings && p.instrumentId === instrumentId)?.quantityUnits ?? 0;
-  const reserved = orders.filter((o) => o.status === 'open' && o.side === 'sell' && o.instrumentId === instrumentId).reduce((t, o) => t + o.quantityUnits, 0);
+export function sharesAvailable(ledger: LedgerState, orders: readonly Order[], instrumentId: string, account: InvestAccount = 'brokerage'): SharesAvailable {
+  const held = computePositions(ledger).find((p) => p.securitiesAccountId === INVEST_ACCOUNTS[account].holdings && p.instrumentId === instrumentId)?.quantityUnits ?? 0;
+  const reserved = orders.filter((o) => o.status === 'open' && o.side === 'sell' && o.instrumentId === instrumentId && accountOf(o) === account).reduce((t, o) => t + o.quantityUnits, 0);
   return { held, reserved, available: Math.max(0, held - reserved) };
 }
 
 /** Checks an order before it is placed. Returns the price the checks used. */
 export function checkOrder(ledger: LedgerState, orders: readonly Order[], request: OrderRequest, today: SimDate): Result<{ quote: PriceObservation }> {
-  if (!hasBrokerage(ledger)) return fail('NOT_FOUND', 'Open a brokerage account first');
+  const account = accountOf(request);
+  if (account !== 'brokerage' && account !== 'retirement') return fail('VALIDATION', 'Choose an account', 'account');
+  if (!hasAccount(ledger, account)) return fail('NOT_FOUND', account === 'brokerage' ? 'Open a brokerage account first' : 'This profile has no retirement plan');
   const instrument = findInstrument(request.instrumentId);
   if (!instrument) return fail('NOT_FOUND', 'Choose an investment from the list', 'instrumentId');
+  if (request.side === 'buy' && !offeredIn(account, instrument)) return fail('VALIDATION', `The retirement plan offers funds only, so ${instrument.symbol} can be bought in the brokerage account`, 'instrumentId');
   if (request.side !== 'buy' && request.side !== 'sell') return fail('VALIDATION', 'Choose buy or sell', 'side');
   if (request.type !== 'market' && request.type !== 'limit') return fail('VALIDATION', 'Choose a market or limit order', 'type');
   if (!Number.isSafeInteger(request.quantityUnits) || request.quantityUnits <= 0) return fail('VALIDATION', 'Enter a number of shares greater than zero', 'quantity');
@@ -141,12 +176,12 @@ export function checkOrder(ledger: LedgerState, orders: readonly Order[], reques
     const price = request.type === 'limit' ? request.limitPriceCents! : quote.priceCents;
     const cost = extendedValue(request.quantityUnits, price);
     if (cost <= 0) return fail('INVALID_AMOUNT', 'The order must be worth at least $0.01', 'quantity');
-    const power = buyingPower(ledger, orders, today);
+    const power = buyingPower(ledger, orders, today, account);
     if (cost > power.available) {
       return fail('INSUFFICIENT_FUNDS', `This order needs about ${formatMoney(cost)}, and ${formatMoney(power.available)} is available to invest${power.reserved > 0 ? ' after your open orders' : ''}`, 'quantity');
     }
   } else {
-    const shares = sharesAvailable(ledger, orders, instrument.id);
+    const shares = sharesAvailable(ledger, orders, instrument.id, account);
     if (request.quantityUnits > shares.available) {
       return fail('INSUFFICIENT_HOLDINGS', shares.held === 0
         ? `You do not own any ${instrument.symbol}`
@@ -184,6 +219,7 @@ export function decideFill(order: Order, today: SimDate, placing: boolean): Fill
 export function newOrder(id: string, requestKey: string, request: OrderRequest, today: SimDate): Order {
   return {
     id,
+    ...(request.account === 'retirement' ? { account: 'retirement' as const } : {}),
     requestKey,
     instrumentId: request.instrumentId,
     side: request.side,
@@ -195,10 +231,10 @@ export function newOrder(id: string, requestKey: string, request: OrderRequest, 
   };
 }
 
-export function describeOrder(order: Pick<Order, 'side' | 'type' | 'quantityUnits' | 'instrumentId' | 'limitPriceCents'>): string {
+export function describeOrder(order: Pick<Order, 'side' | 'type' | 'quantityUnits' | 'instrumentId' | 'limitPriceCents' | 'account'>): string {
   const symbol = findInstrument(order.instrumentId)?.symbol ?? order.instrumentId;
   const verb = order.side === 'buy' ? 'Buy' : 'Sell';
   const kind = order.type === 'limit' ? `limit ${formatMoney(order.limitPriceCents ?? 0)}` : 'market';
-  return `${verb} ${formatShares(order.quantityUnits)} ${symbol} (${kind})`;
+  return `${verb} ${formatShares(order.quantityUnits)} ${symbol} (${kind}${order.account === 'retirement' ? ', retirement plan' : ''})`;
 }
 

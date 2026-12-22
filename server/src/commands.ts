@@ -7,8 +7,9 @@
 import type { Settings } from '@/services/appState';
 import { MAX_DRAFT_STEP, type DraftInput } from '@/domain/learning/drafts';
 import { MAX_LIMIT_PRICE, MAX_ORDER_UNITS } from '@/domain/markets/orders';
+import { FULL_WEIGHT, MAX_TARGET_LINES } from '@/domain/markets/rebalance';
 import type { CommandArgs, CommandName } from '@/services/sync/commands';
-import { anything, boolean, cents, id, integer, month, object, oneOf, simDate, text, timestamp, type Check } from './validate';
+import { anything, array, boolean, cents, id, integer, month, object, oneOf, simDate, text, timestamp, type Check } from './validate';
 
 const description = text({ max: 200 });
 const payee = text({ min: 1, max: 100 });
@@ -30,6 +31,8 @@ const DRAFT = object(
   { basedOnAttempt: integer({ min: 1, max: 10_000 }) },
 ) satisfies Check<DraftInput>;
 
+const INVEST_ACCOUNT = oneOf(['brokerage', 'retirement'] as const);
+
 const EXPERIENCE = oneOf(['beginner', 'intermediate', 'advanced'] as const);
 
 export const ARGUMENT_CHECKS: { readonly [K in CommandName]: Check<CommandArgs[K]> } = {
@@ -50,10 +53,12 @@ export const ARGUMENT_CHECKS: { readonly [K in CommandName]: Check<CommandArgs[K
   openBrokerageAccount: none,
   placeOrder: object(
     { instrumentId: id, side: oneOf(['buy', 'sell'] as const), type: oneOf(['market', 'limit'] as const), quantityUnits: integer({ min: 1, max: MAX_ORDER_UNITS }) },
-    { limitPriceCents: integer({ min: 1, max: MAX_LIMIT_PRICE }) },
+    { limitPriceCents: integer({ min: 1, max: MAX_LIMIT_PRICE }), account: INVEST_ACCOUNT },
   ),
   cancelOrder: object({ orderId: id }),
   setWatching: object({ instrumentId: id, watching: boolean }),
+  setTargets: object({ account: INVEST_ACCOUNT, lines: array(object({ instrumentId: id, weightBps: integer({ min: 0, max: FULL_WEIGHT }) }), { max: MAX_TARGET_LINES }) }),
+  rebalance: object({ account: INVEST_ACCOUNT }),
 
   // ----- Budgeting --------------------------------------------------------
   setBudgetLine: object({ month, categoryId: id, amount: cents }),
