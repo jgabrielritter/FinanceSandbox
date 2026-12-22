@@ -1,0 +1,12 @@
+// Values the product owner must provide before a signed build. Nothing here is a secret.
+//
+// FS_BUNDLE_ID: placeholder until the permanent identifier is decided. It matches the
+// Tauri build's identifier, which is what lets an App Store update keep the existing
+// app's container and Keychain item (see docs/migration/existing-user-data-migration.md).
+FS_BUNDLE_ID = com.financesandbox.FinanceSandbox
+// FS_DEVELOPMENT_TEAM: the Apple Developer team ID. Empty means "sign to run locally" only.
+FS_DEVELOPMENT_TEAM =
+// FS_API_BASE_URL: the Node.js API. Empty keeps the app in guest (device-only) mode.
+FS_API_BASE_URL =
+// Local, uncommitted overrides (team ID, API address) go in Local.xcconfig.
+#include? "Local.xcconfig"

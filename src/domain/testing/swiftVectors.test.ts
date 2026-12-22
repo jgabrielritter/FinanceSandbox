@@ -36,11 +36,11 @@ const OUT_DIR = resolve(process.cwd(), 'apple/Tests/ConformanceTests/Vectors') +
 const WRITE = process.env.WRITE_SWIFT_VECTORS === '1';
 const NOW = '2026-12-14T12:00:00.000Z';
 
-function check(name: string, value: unknown): void {
+function check(name: string, value: unknown, dir: string = OUT_DIR): void {
   const text = `${JSON.stringify(value, null, 1)}\n`;
-  const path = `${OUT_DIR}${name}.json`;
+  const path = `${dir}${name}.json`;
   if (WRITE) {
-    mkdirSync(OUT_DIR, { recursive: true });
+    mkdirSync(dir, { recursive: true });
     writeFileSync(path, text);
     return;
   }
@@ -263,6 +263,8 @@ function documentVectors() {
 
 describe('Swift conformance vectors', () => {
   it('saved documents', () => check('documents', documentVectors()));
+  // The native app starts a guest with the same fictional profile as the web app.
+  it('native starting profile', () => check('InitialState', createInitialState(NOW), resolve(process.cwd(), 'apple/App/Resources') + '/'));
   it('money', () => check('money', moneyVectors()));
   it('dates', () => check('dates', dateVectors()));
   it('fingerprint', () => check('fingerprint', fingerprintVectors()));
