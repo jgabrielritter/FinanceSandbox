@@ -1,10 +1,15 @@
 import SwiftUI
 import FinanceDomain
+import FinancePersistence
 
 /// Planned versus actual for the current simulation month. Actuals always come from the ledger.
 struct BudgetView: View {
     @Environment(AppModel.self) private var model
     @State private var editing: Budgeting.LineView?
+    @State private var newName = ""
+    @State private var newGroup: BudgetGroup = .wants
+    @State private var newError: DomainError?
+    @State private var created: String?
 
     var body: some View {
         List {
@@ -14,6 +19,10 @@ struct BudgetView: View {
                     LabeledContent("Income so far") { MoneyText(amount: view.actualIncome) }
                     LabeledContent(view.unallocated >= .zero ? "Not yet planned" : "Over-planned") { MoneyText(amount: view.unallocated >= .zero ? view.unallocated : -view.unallocated) }
                     LabeledContent("Cash flow") { MoneyText(amount: view.actualCashFlow, style: .signed) }
+                }
+                if model.settings.mode == .guided {
+                    ExplainSection(conceptId: "cash-flow")
+                    ExplainSection(conceptId: "budget-utilization")
                 }
                 ForEach(view.groups, id: \.group) { group in
                     if !group.lines.isEmpty {
@@ -33,10 +42,38 @@ struct BudgetView: View {
                         }
                     }
                 }
+                Section {
+                    TextField("Category name", text: $newName, prompt: Text("For example: Pet care"))
+                        .onChange(of: newName) { _, value in newError = nil; if !value.isEmpty { created = nil } }
+                        .onSubmit(addCategory)
+                    FieldError(error: newError, field: "name")
+                    Picker("Group", selection: $newGroup) {
+                        Text("Needs").tag(BudgetGroup.needs)
+                        Text("Wants").tag(BudgetGroup.wants)
+                    }
+                    Button("Add category", systemImage: "plus", action: addCategory)
+                    if let created { Text(created).font(.footnote).foregroundStyle(.secondary) }
+                } header: {
+                    Text("Add a spending category")
+                } footer: {
+                    Text("Custom categories get their own ledger expense account, so their actuals are tracked automatically.")
+                }
             }
         }
         .navigationTitle("Budget, \(model.today.monthKey.formatted())")
         .sheet(item: $editing) { line in PlanLineEditor(line: line) }
+        .announce(created)
+    }
+
+    private func addCategory() {
+        switch model.createBudgetCategory(name: newName, group: newGroup) {
+        case .success(let category):
+            newError = nil
+            newName = ""
+            created = "Category “\(category.name)” created. Record purchases in it from the banking screens, and set a plan for it above."
+        case .failure(let e):
+            newError = e
+        }
     }
 }
 

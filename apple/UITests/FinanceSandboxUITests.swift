@@ -24,11 +24,22 @@ final class FinanceSandboxUITests: XCTestCase {
         field.tap()
         field.clearAndType(name)
         app.buttons["newGame.start"].tap()
+        // First-run setup opens over a new game; these tests keep the defaults.
+        let skip = app.buttons["Skip setup"]
+        if skip.waitForExistence(timeout: 5) { skip.tap() }
     }
 
+    /// Opens a section from the tab bar (or its More list on iPhone) or the sidebar.
     private func open(_ app: XCUIApplication, section: String) {
         let tab = app.tabBars.buttons[section]
-        if tab.exists { tab.tap() } else { app.buttons[section].firstMatch.tap() }
+        if tab.exists { tab.tap(); return }
+        let more = app.tabBars.buttons["More"]
+        if more.exists {
+            more.tap()
+            app.staticTexts[section].firstMatch.tap()
+            return
+        }
+        app.buttons[section].firstMatch.tap()
     }
 
     func testFirstLaunchShowsOnlyNewGameAndSettings() {
@@ -78,18 +89,34 @@ final class FinanceSandboxUITests: XCTestCase {
         let app = launch(library: #function)
         startNewGame(app)
         XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
-        for section in ["Accounts", "Budget", "Settings", "Overview"] {
-            let tab = app.tabBars.buttons[section]
-            if tab.exists {
-                tab.tap()
-                XCTAssertTrue(tab.isSelected, section)
-            } else {
-                // Regular width (iPad landscape, Mac) uses the sidebar instead of a tab bar.
-                let row = app.buttons[section].firstMatch
-                XCTAssertTrue(row.waitForExistence(timeout: 5), section)
-                row.tap()
-            }
+        for (section, marker) in [("Learn", "Learn"), ("Accounts", "Accounts"), ("Budget", "Add a spending category"), ("Investing", "Synthetic market data"), ("Settings", "Display & accessibility"), ("Overview", "Net worth")] {
+            open(app, section: section)
+            XCTAssertTrue(app.staticTexts[marker].firstMatch.waitForExistence(timeout: 5), section)
         }
+    }
+
+    func testFirstRunSetupCanBeCompletedAndRunAgain() {
+        let app = launch(library: #function)
+        app.buttons["start.newGame"].tap()
+        let field = app.textFields["newGame.name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.clearAndType("Setup Test")
+        app.buttons["newGame.start"].tap()
+        XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: 5))
+        app.buttons["Get started"].tap()
+        app.buttons["Continue"].tap()
+        // Focus is required before continuing.
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["Choose one to continue. You can change it later."].waitForExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Build")).firstMatch.tap()
+        app.buttons["Continue"].tap()
+        app.buttons["Continue"].tap()
+        app.buttons["Finish setup"].tap()
+        XCTAssertTrue(app.staticTexts["Recommended first step"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        open(app, section: "Settings")
+        XCTAssertTrue(app.buttons["Run setup again"].waitForExistence(timeout: 5))
     }
 
     func testRecordingAPurchaseNeedsAValidAmount() {

@@ -60,6 +60,10 @@ struct AccountDetailView: View {
                         LabeledContent("Interest owed today") { MoneyText(amount: TransactionProcessor.accruedLoanInterest(model.ledger, loanAccountId: accountId, asOf: model.today)) }
                     }
                 }
+                if model.settings.mode == .guided {
+                    if account.accountClass != .liability { ExplainSection(conceptId: "posted-vs-available") }
+                    if account.kind == .loan { ExplainSection(conceptId: "principal-vs-interest") }
+                }
                 if account.kind == .creditCard {
                     Section("Statements") {
                         ForEach(CardStatements.statements(model.ledger, accountId, today: model.today).reversed(), id: \.close) { s in
@@ -71,6 +75,9 @@ struct AccountDetailView: View {
                             }
                             .accessibilityElement(children: .combine)
                         }
+                    }
+                    if model.settings.mode == .guided && account.scope != .challenge {
+                        ForEach(["statement-balance", "grace-period", "minimum-payment", "credit-utilization"], id: \.self) { ExplainSection(conceptId: $0) }
                     }
                 }
                 if !scheduled.isEmpty {

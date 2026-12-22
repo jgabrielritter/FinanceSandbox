@@ -100,6 +100,7 @@ final class AppModel {
         guard let library else { return .failure(.notFound) }
         do {
             var doc = try Self.startingDocument(now: now())
+            _ = doc.updateProfile(displayName: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)))
             doc.appendAudit(at: now(), type: "profile.created", summary: "New game started")
             let slot = try library.createProfile(name: name, document: doc)
             return play(slot.id)
@@ -282,6 +283,16 @@ final class AppModel {
     var recent: [LedgerTransaction] { FinancialSummary.recentTransactions(ledger, .profile, limit: 8) }
     var cashFlowHistory: [MonthlyCashFlow] { FinancialSummary.cashFlowHistory(ledger, .profile, asOf: today, months: 6) }
     var budgetView: Budgeting.View? { document.map { Budgeting.view($0.ledger, .profile, $0.budget, today.monthKey) } }
+    /// Planned needs and debt payments in the latest plan up to this month (`selectPlannedEssentials`).
+    var plannedEssentials: (month: MonthKey, amount: Cents)? {
+        guard let doc = document else { return nil }
+        let current = today.monthKey.description
+        guard let key = doc.budget.plans.keys.filter({ $0 <= current }).max(), let month = MonthKey(key) else { return nil }
+        let view = Budgeting.view(doc.ledger, .profile, doc.budget, month)
+        let amount = view.groups.filter { $0.group == .needs || $0.group == .debt }.reduce(Cents.zero) { $0 + $1.planned }
+        return amount > .zero ? (month, amount) : nil
+    }
+    var emergencyTarget: Cents { document?.goals.first { $0.id == AppDocument.emergencyGoalId }?.target ?? 10_000_00 }
     var goals: [FinancialSummary.GoalProgress] { (document?.goals ?? []).map { FinancialSummary.goalProgress(ledger, $0) } }
 
     var learnerAccounts: [Account] {
@@ -366,6 +377,66 @@ final class AppModel {
         }
     }
 
+    // MARK: - Profile, settings, setup and categories
+
+    var settings: FinancePersistence.Settings { document?.settings ?? .defaults }
+    var needsOnboarding: Bool { document?.needsOnboarding ?? false }
+
+    /// Applies a document change and saves it; nothing is written when the document is unchanged.
+    private func change<T>(_ apply: (inout AppDocument, String) -> DomainResult<T>) -> DomainResult<T> {
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        switch apply(&doc, now()) {
+        case .failure(let error): return .failure(error)
+        case .success(let value):
+            if doc == document { return .success(value) }
+            return commit(doc).map { _ in value }
+        }
+    }
+
+    func updateSettings(_ edit: @escaping (inout FinancePersistence.Settings) -> Void) {
+        _ = change { doc, _ in doc.updateSettings(edit); return .success(()) }
+    }
+
+    /// The save's name and the profile list's name are kept the same.
+    func updateProfile(displayName: String? = nil, experienceLevel: Profile.Experience? = nil) -> DomainResult<Void> {
+        let result = change { doc, _ in doc.updateProfile(displayName: displayName, experienceLevel: experienceLevel) }
+        if case .success = result, displayName != nil { syncProfileName() }
+        return result
+    }
+
+    func completeOnboarding(_ input: AppDocument.OnboardingInput) -> DomainResult<Void> {
+        let result = change { doc, now in doc.completeOnboarding(input, now: now) }
+        if case .success = result { syncProfileName() }
+        return result
+    }
+
+    func skipOnboarding() { _ = change { doc, now in .success(doc.skipOnboarding(now: now)) } }
+
+    func createBudgetCategory(name: String, group: BudgetGroup) -> DomainResult<BudgetCategory> {
+        change { doc, now in doc.createBudgetCategory(name: name, group: group, now: now) }
+    }
+
+    private func syncProfileName() {
+        guard let id = activeProfile?.id, let name = document?.profile.displayName, name != activeProfile?.displayName else { return }
+        _ = renameProfile(id, to: name)
+    }
+
+    // MARK: - Investing
+
+    var investing: InvestingState { document?.investing ?? .empty }
+    func hasInvestAccount(_ account: InvestAccount) -> Bool { Orders.hasAccount(ledger, account) }
+    func portfolio(_ account: InvestAccount) -> Portfolio.View { Portfolio.view(ledger, investing.orders, today: today, account: account) }
+    func valueHistory(_ account: InvestAccount) -> [Portfolio.ValuePoint] { Portfolio.valueHistory(ledger, today: today, account: account) }
+    var quotes: [Portfolio.Quote] { MarketData.instruments.map { Portfolio.quote($0, today: today) } }
+
+    @discardableResult
+    func openBrokerage() -> DomainResult<Bool> { change { doc, now in doc.openBrokerage(now: now) } }
+    func placeOrder(_ request: OrderRequest, key: String) -> DomainResult<Order> { change { doc, now in doc.placeOrder(request, key: key, now: now) } }
+    func cancelOrder(_ id: String) -> DomainResult<Order> { change { doc, now in doc.cancelOrder(id, now: now) } }
+    func setTargets(_ account: InvestAccount, lines: [TargetLine]) -> DomainResult<Void> { change { doc, _ in doc.setTargets(account, lines: lines) } }
+    func rebalance(_ account: InvestAccount, key: String) -> DomainResult<[Order]> { change { doc, now in doc.rebalance(account, key: key, now: now) } }
+    func setWatching(_ instrumentId: String, _ watching: Bool) -> DomainResult<Void> { change { doc, _ in doc.setWatching(instrumentId, watching: watching) } }
+
     // MARK: - Learning
 
     var learning: LearningState { document?.learningState ?? .empty }
@@ -378,15 +449,7 @@ final class AppModel {
     }
 
     /// Applies a learning change and saves it. Changes that leave the document as it was are not written.
-    private func learn<T>(_ change: (inout AppDocument, String) -> DomainResult<T>) -> DomainResult<T> {
-        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
-        switch change(&doc, now()) {
-        case .failure(let error): return .failure(error)
-        case .success(let value):
-            if doc == document { return .success(value) }
-            return commit(doc).map { _ in value }
-        }
-    }
+    private func learn<T>(_ apply: (inout AppDocument, String) -> DomainResult<T>) -> DomainResult<T> { change(apply) }
 
     func startLesson(_ id: String) -> DomainResult<Void> { learn { doc, now in doc.startLesson(id, now: now) } }
     func answerLessonCheck(_ id: String, optionId: String) -> DomainResult<(correct: Bool, feedback: String)> { learn { doc, now in doc.answerLessonCheck(id, optionId: optionId, now: now) } }

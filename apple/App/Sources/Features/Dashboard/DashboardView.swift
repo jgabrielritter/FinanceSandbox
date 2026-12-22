@@ -31,7 +31,7 @@ struct DashboardView: View {
                 LabeledContent("Cash") { MoneyText(amount: snapshot.cash) }
                 LabeledContent("Checking") { MoneyText(amount: snapshot.checking) }
                 LabeledContent("Savings") { MoneyText(amount: snapshot.savings) }
-                LabeledContent("Investments (at cost until prices are migrated)") { MoneyText(amount: snapshot.investments) }
+                LabeledContent("Investments (synthetic prices)") { MoneyText(amount: snapshot.investments) }
                 LabeledContent("Owed") { MoneyText(amount: snapshot.liabilities, style: .owed) }
                 if snapshot.pendingOutflows > .zero {
                     LabeledContent("Scheduled to leave") { MoneyText(amount: snapshot.pendingOutflows) }
