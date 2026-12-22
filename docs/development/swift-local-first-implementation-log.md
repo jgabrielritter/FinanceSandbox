@@ -53,11 +53,24 @@ Earlier work (engine port, first app shell): [swift-migration-implementation-log
   the three exercise screens with autosaved drafts, attempt history and comparison, My progress, and
   the dashboard's learning path, recommendations and skills. Not compiled.
 
+### Phase 6: investing screens, first-run setup, categories and settings
+
+* Save operations in `FinancePersistence`: settings, profile, first-run setup (complete and skip),
+  custom budget categories, and the investing actions (open brokerage, place and cancel orders,
+  targets, rebalance, watchlist) with the web app's audit lines and first-order milestone.
+  13 new tests, including saving through the profile database and mutation checks.
+* SwiftUI: investing (account switch, summary, value over time, holdings, allocation, observations,
+  target mix and rebalancing, orders, markets with watchlist, security detail, order ticket with
+  review step, transfers and plan contributions), first-run setup and "Run setup again", Settings
+  (profile, learning mode, transaction review, theme, motion, text size, applied app-wide), custom
+  categories on the Budget screen, and guided explanations on accounts, cards and the budget.
+* UI tests updated for the setup sheet and the More list; a setup test added. Not run.
+
 ### Commands and results
 
 | Command | Result |
 |---|---|
-| `cd apple && swift test` | 89 tests in 27 suites passed (after Phase 5) |
+| `cd apple && swift test` | 102 tests in 29 suites passed (after Phase 6) |
 | `npx vitest run src/domain/testing/swiftVectors.test.ts` | 10 passed |
 | `npm run typecheck` / `npm run lint` | clean |
 | `swiftc -typecheck App/Sources/App/AppModel.swift` (against package modules) | no errors |
@@ -65,6 +78,5 @@ Earlier work (engine port, first app shell): [swift-migration-implementation-log
 ### Not done / not run
 
 * SwiftUI never compiled; no simulator, Mac or device runs.
-* First-run setup, custom budget categories, investing UI, theme/motion/text-size UI.
-* Learning, exercise and progress screens are written but uncompiled.
+* Every app screen is written but uncompiled; no simulator, Mac or device run.
 * Owner decisions open: bundle id, team, minimum OS, export compliance, server retirement.

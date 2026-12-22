@@ -10,9 +10,11 @@ ledger, checkpoints, recovery, encrypted backups) is built and tested on Linux. 
 been written against it but **has never been compiled** (no Mac or Xcode in this environment), and
 **no simulator or physical device has run it**. Phase 5 ported the learning catalogue, the three
 exercises, progress, drafts and recommendations to Swift, checked against TypeScript vectors, and wrote
-the Learn, lesson, exercise and progress screens. Those screens are also uncompiled. The investing UI,
-first-run setup, custom budget categories and the theme, motion and text-size settings are not ported.
-The app is therefore not at functional parity, and the React/Tauri app must stay.
+the Learn, lesson, exercise and progress screens. Phase 6 added the investing screens, first-run setup,
+custom budget categories and the display and learning settings, with their save operations tested on
+Linux. Every row below now has a native implementation, but none is verified in a running app: the
+SwiftUI code has never been compiled. Parity cannot be claimed until a Mac build and device runs, so
+the React/Tauri app must stay.
 
 ## Feature parity checklist
 
@@ -27,17 +29,17 @@ whether the Swift logic matches TS.
 | Credit cards: statements, minimum, interest, grace, late fee | Verified | Migrated but not fully verified |
 | Loans | Verified | Migrated but not fully verified |
 | Simulation clock (payroll, bills, interest, fees, orders, distributions) | Verified | Migrated but not fully verified |
-| Investing: market data, orders, fills, settlement, dividends, rebalancing, portfolio | Verified | Not yet migrated (UI) |
+| Investing: market data, orders, fills, settlement, dividends, rebalancing, portfolio | Verified; save operations tested (audit, milestone, retries) | Migrated but not fully verified (UI uncompiled) |
 | Budgeting: planned vs actual, plan lines | Verified | Migrated but not fully verified |
-| Budgeting: custom categories (create/edit) | Not ported | Not yet migrated |
+| Budgeting: custom categories (create; the web app has no edit) | Ported and tested (slug, validation, own expense account, saved) | Migrated but not fully verified (UI uncompiled) |
 | Dashboard: net worth, cash, income/spending, cash flow, goals | Verified | Migrated but not fully verified |
 | Dashboard: learning paths and recommendations | Verified by vectors (recommendations, skills) | Migrated but not fully verified (UI uncompiled) |
 | Learning: 15 lessons (8 Personal Finance, 7 Investing), knowledge checks, explanations | Same catalogue, generated from the TS sources | Migrated but not fully verified (UI uncompiled) |
 | Learning calculators (take-home, payoff) | Verified | Migrated but not fully verified (UI uncompiled) |
 | Exercises: First Paycheck, Card Paydown, Portfolio (scoring, feedback, retry, comparison, drafts) | Verified by vectors (validation, scoring, outcomes, comparison, drafts) | Migrated but not fully verified (UI uncompiled) |
 | My Progress (skills, achievements, divisions, history) | Verified by vectors (11 states × 7 contexts) | Migrated but not fully verified (UI uncompiled) |
-| First-run setup | Not ported | Not yet migrated (New Game uses the standard starting profile) |
-| Settings: theme, motion, text size | Saved fields kept | Not yet migrated (UI) |
+| First-run setup (and run again) | Ported and tested (validation, goal target, skip) | Migrated but not fully verified (UI uncompiled) |
+| Settings: theme, motion, text size, learning mode, transaction review, profile name and experience | Saved and tested | Migrated but not fully verified (UI uncompiled) |
 | Export / reset | Replaced by backups and profile deletion | Migrated but not fully verified |
 | Player profiles: create, rename, select, delete, last played | Tested | Migrated but not fully verified |
 | Start screen: New Game, Continue, Load Game, Settings | n/a | Migrated but not fully verified |
@@ -56,7 +58,7 @@ No feature is **Blocked**. The app-level verification is waiting on a Mac build.
 
 | Check | Result |
 |---|---|
-| `swift test` in `apple/` (Swift 6.2.3, Linux) | 89 tests in 27 suites passed |
+| `swift test` in `apple/` (Swift 6.2.3, Linux) | 102 tests in 29 suites passed |
 | `npx vitest run src/domain/testing/swiftVectors.test.ts src/domain/testing/learningVectors.test.ts` | 16 passed (vectors current) |
 | `npm run typecheck`, `npm run lint` | clean (last run before this change set; no TS changed since) |
 | `swiftc -typecheck` of `AppModel.swift` and `ExerciseWork.swift` against the package on Linux | no errors |
@@ -76,3 +78,14 @@ These do not change any score, amount or saved field, but a reviewer comparing s
   either app always use ISO 8601, so only a hand-edited save would differ.
 * The investing simulator is not in the native app. Lesson and recommendation links to it open a note
   saying so; the portfolio challenge itself runs natively.
+
+## Known differences from the TypeScript app (Phase 6)
+
+* "Full motion" cannot turn animations back on when Reduce Motion is on for the whole device; iOS and
+  macOS do not let an app override it. "Reduce motion" turns the app's animations off.
+* Text size sets a minimum Dynamic Type size (Large: xLarge, Larger: xxxLarge), so a larger system
+  size still wins. The web app scales its root font instead.
+* "Reset simulation" and "Delete all local data" are replaced by New Game, profile deletion and
+  backups, as the local-only design describes.
+* Investing is a sixth section, so on iPhone it and Settings sit under the tab bar's More list.
+* The profile's display name is also the save slot's name; changing one changes both.
