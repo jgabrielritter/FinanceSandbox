@@ -2,7 +2,7 @@
 //
 // FS_BUNDLE_ID: placeholder until the permanent identifier is decided. It matches the
 // Tauri build's identifier, which is what lets an App Store update keep the existing
-// app's container and Keychain item (see docs/migration/existing-user-data-migration.md).
+// app's container, so the native app can find the Tauri guest save (see docs/migration/local-player-data-migration.md).
 FS_BUNDLE_ID = com.financesandbox.FinanceSandbox
 // FS_DEVELOPMENT_TEAM: the Apple Developer team ID. Empty means "sign to run locally" only.
 FS_DEVELOPMENT_TEAM =

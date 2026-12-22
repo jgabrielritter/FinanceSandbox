@@ -1,5 +1,7 @@
 # Swift migration roadmap
 
+> **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [migration-validation-report.md](../testing/migration-validation-report.md). The engine-port details below still apply.
+
 The native SwiftUI app replaces the React/Tauri client on iPhone, iPad and Mac only when it
 reaches functional parity. Until then the React/Tauri app ships everywhere, and Windows keeps it
 permanently. Each phase ends with its tests green and an entry in

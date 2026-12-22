@@ -1,5 +1,7 @@
 # Native Apple app: App Store release plan
 
+> **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [native-apple-release-plan.md](native-apple-release-plan.md). The engine-port details below still apply.
+
 Nothing here has been submitted, signed or published. Every credential below is a placeholder.
 
 ## Identity (placeholders)

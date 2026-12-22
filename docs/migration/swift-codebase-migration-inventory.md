@@ -1,5 +1,7 @@
 # Swift migration: codebase inventory
 
+> **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [swift-local-first-migration-inventory.md](swift-local-first-migration-inventory.md). The engine-port details below still apply.
+
 Status as of 2026-12-22, branch `claude/project-thread-49179o`, based on `main` at `e281a07`
 (after the investing simulator work in PRs 4, 6 and 7).
 

@@ -1,5 +1,7 @@
 # Swift migration: implementation log
 
+> **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [swift-local-first-implementation-log.md](swift-local-first-implementation-log.md). The engine-port details below still apply.
+
 Entries record what was actually run. "Not run" means not run.
 
 ## 2026-12-22: phases A to D foundation

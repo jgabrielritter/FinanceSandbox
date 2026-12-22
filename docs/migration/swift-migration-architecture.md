@@ -1,5 +1,7 @@
 # Swift migration: architecture
 
+> **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [swift-local-first-architecture.md](swift-local-first-architecture.md). The engine-port details below still apply.
+
 Decision date 2026-12-22. Supersedes the "keep Tauri on Apple platforms" recommendation in
 `docs/architecture/ios-platform-architecture.md` (PR 8) for iPhone, iPad and Mac. Windows keeps
 the React/Tauri app.

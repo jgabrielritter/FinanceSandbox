@@ -1,5 +1,7 @@
 # Existing user data: migration to the native app
 
+> **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [local-player-data-migration.md](local-player-data-migration.md). The engine-port details below still apply.
+
 No learner should lose data, have it silently changed, or have to do anything technical.
 
 ## What exists today

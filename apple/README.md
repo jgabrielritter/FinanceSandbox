@@ -1,17 +1,22 @@
 # Finance Sandbox for iPhone, iPad and Mac (native Swift)
 
 This folder is the native SwiftUI client that is replacing the React/Tauri client on Apple
-platforms. It is a migration in progress: read
-[`docs/development/swift-migration-roadmap.md`](../docs/development/swift-migration-roadmap.md)
-for what is ported and what is not. Until it reaches parity, the React/Tauri app in the
+platforms. It is local-only: no account, no server, no network access. Each learner plays a local
+player profile with automatic saves, checkpoints and encrypted backup files. It is a migration in
+progress: read
+[`docs/testing/migration-validation-report.md`](../docs/testing/migration-validation-report.md)
+for what is ported and what is not, and
+[`docs/migration/swift-local-first-architecture.md`](../docs/migration/swift-local-first-architecture.md)
+for the design. Until it reaches parity, the React/Tauri app in the
 repository root remains the shipping app.
 
 ```
 apple/
-  Package.swift            FinanceSandboxKit: the domain, persistence and networking modules
-  Sources/FinanceDomain     money, dates, ledger, cards, loans, paycheck, budget, summary, clock
-  Sources/FinancePersistence  app document, schema migrations, file store, import/export
-  Sources/FinanceNetworking   API client, Keychain session, sync outbox
+  Package.swift            FinanceSandboxKit: the domain, persistence and store modules
+  Sources/FinanceDomain     money, dates, ledger, cards, loans, paycheck, budget, summary, clock, markets, investing
+  Sources/FinancePersistence  app document, schema migrations, legacy import/export
+  Sources/FinanceStore      player profiles, SQLite save per profile, checkpoints, recovery, encrypted backups
+  Sources/CSQLite           the system SQLite library (libsqlite3-dev on Linux)
   Tests/                    Swift Testing suites, including conformance against the TS engine
   project.yml              XcodeGen definition of the app (iOS + macOS, one target)
   App/                     SwiftUI app sources, assets, Info/entitlements/xcconfig
@@ -22,7 +27,7 @@ apple/
 
 ```sh
 cd apple
-swift test
+swift test        # on Linux, install libsqlite3-dev first
 ```
 
 The conformance suites replay vectors produced by the TypeScript engine
@@ -53,5 +58,5 @@ FS_DEVELOPMENT_TEAM = ABCDE12345
 ```
 
 The bundle identifier is a placeholder (`FS_BUNDLE_ID` in `App/Config/Shared.xcconfig`). Do not
-change it without reading `docs/migration/existing-user-data-migration.md`: keeping the Tauri
+change it without reading `docs/migration/local-player-data-migration.md`: keeping the Tauri
 app's identifier is what lets the update keep existing learners' data.
