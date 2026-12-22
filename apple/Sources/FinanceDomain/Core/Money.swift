@@ -201,10 +201,8 @@ public enum MoneyMath {
         formatFixed(Double(bps) / 100, digits: digits) + "%"
     }
 
-    /// JavaScript `toFixed` for the small non-negative values used in rate labels.
-    static func formatFixed(_ value: Double, digits: Int) -> String {
-        String(format: "%.\(digits)f", value)
-    }
+    /// JavaScript `Number.prototype.toFixed`, exactly (ties round away from zero on the exact binary value).
+    static func formatFixed(_ value: Double, digits: Int) -> String { JS.toFixed(value, digits) }
 }
 
 /// Display-only currency formatting. Never parse the result back into a number.

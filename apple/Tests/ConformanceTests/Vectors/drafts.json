@@ -1,0 +1,716 @@
+{
+ "savedAt": "2026-12-14T11:05:00.000Z",
+ "builds": [
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "housing": 125000,
+      "utilities": 18000,
+      "groceries": 40000,
+      "transportation": 9500,
+      "debt": 23876,
+      "emergency": 50000,
+      "discretionary": 160000
+     },
+     "customLines": [],
+     "emergencyTargetMonths": 3,
+     "answers": {
+      "housing-tradeoff": "b",
+      "surprise-expense": "a",
+      "gross-net": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": true,
+    "value": {
+     "exerciseId": "pf-first-paycheck-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "housing": 125000,
+       "utilities": 18000,
+       "groceries": 40000,
+       "transportation": 9500,
+       "debt": 23876,
+       "emergency": 50000,
+       "discretionary": 160000
+      },
+      "customLines": [],
+      "emergencyTargetMonths": 3,
+      "answers": {
+       "housing-tradeoff": "b",
+       "surprise-expense": "a",
+       "gross-net": "b"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "housing": 95000,
+      "utilities": 15000,
+      "groceries": 33333,
+      "transportation": 6000,
+      "debt": 10000,
+      "emergency": 25000,
+      "discretionary": 90000
+     },
+     "customLines": [
+      {
+       "id": "pet",
+       "name": "Pet care",
+       "group": "needs",
+       "amount": 7550
+      },
+      {
+       "id": "stream",
+       "name": "Streaming",
+       "group": "wants",
+       "amount": 2299
+      }
+     ],
+     "emergencyTargetMonths": 1,
+     "answers": {
+      "surprise-expense": "a"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 1
+    },
+    "basedOnAttempt": 2
+   },
+   "result": {
+    "ok": true,
+    "value": {
+     "exerciseId": "pf-first-paycheck-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "housing": 95000,
+       "utilities": 15000,
+       "groceries": 33333,
+       "transportation": 6000,
+       "debt": 10000,
+       "emergency": 25000,
+       "discretionary": 90000
+      },
+      "customLines": [
+       {
+        "id": "pet",
+        "name": "Pet care",
+        "group": "needs",
+        "amount": 7550
+       },
+       {
+        "id": "stream",
+        "name": "Streaming",
+        "group": "wants",
+        "amount": 2299
+       }
+      ],
+      "emergencyTargetMonths": 1,
+      "answers": {
+       "surprise-expense": "a"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 1
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z",
+     "basedOnAttempt": 2
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-card-paydown-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "plan": "fixed",
+     "fixedAmount": 30000,
+     "timing": "after_statement",
+     "everyday": "debit",
+     "buffer": 20000,
+     "answers": {
+      "grace": "b",
+      "timing": "a",
+      "utilization": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 1
+    }
+   },
+   "result": {
+    "ok": true,
+    "value": {
+     "exerciseId": "pf-card-paydown-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "plan": "fixed",
+      "fixedAmount": 30000,
+      "timing": "after_statement",
+      "everyday": "debit",
+      "buffer": 20000,
+      "answers": {
+       "grace": "b",
+       "timing": "a",
+       "utilization": "b"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 1
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    }
+   }
+  },
+  {
+   "exerciseId": "inv-portfolio-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "SBXT": 2000000,
+      "SBXB": 900000
+     },
+     "dropResponse": "hold",
+     "answers": {},
+     "rationale": "",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": true,
+    "value": {
+     "exerciseId": "inv-portfolio-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "SBXT": 2000000,
+       "SBXB": 900000
+      },
+      "dropResponse": "hold",
+      "answers": {},
+      "rationale": "",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    }
+   }
+  },
+  {
+   "exerciseId": "unknown-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {}
+   },
+   "result": {
+    "ok": false,
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "This exercise does not save drafts"
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 3,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "housing": 125000,
+      "utilities": 18000,
+      "groceries": 40000,
+      "transportation": 9500,
+      "debt": 23876,
+      "emergency": 50000,
+      "discretionary": 160000
+     },
+     "customLines": [],
+     "emergencyTargetMonths": 3,
+     "answers": {
+      "housing-tradeoff": "b",
+      "surprise-expense": "a",
+      "gross-net": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": {
+     "code": "VALIDATION",
+     "message": "The exercise step is invalid",
+     "field": "step"
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 21,
+    "maxStep": 21,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "housing": 125000,
+      "utilities": 18000,
+      "groceries": 40000,
+      "transportation": 9500,
+      "debt": 23876,
+      "emergency": 50000,
+      "discretionary": 160000
+     },
+     "customLines": [],
+     "emergencyTargetMonths": 3,
+     "answers": {
+      "housing-tradeoff": "b",
+      "surprise-expense": "a",
+      "gross-net": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": {
+     "code": "VALIDATION",
+     "message": "The exercise step is invalid",
+     "field": "step"
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "yesterday",
+    "submission": {
+     "allocations": {
+      "housing": 125000,
+      "utilities": 18000,
+      "groceries": 40000,
+      "transportation": 9500,
+      "debt": 23876,
+      "emergency": 50000,
+      "discretionary": 160000
+     },
+     "customLines": [],
+     "emergencyTargetMonths": 3,
+     "answers": {
+      "housing-tradeoff": "b",
+      "surprise-expense": "a",
+      "gross-net": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": {
+     "code": "VALIDATION",
+     "message": "The attempt start time is invalid",
+     "field": "startedAt"
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "basedOnAttempt": 0,
+    "submission": {
+     "allocations": {
+      "housing": 125000,
+      "utilities": 18000,
+      "groceries": 40000,
+      "transportation": 9500,
+      "debt": 23876,
+      "emergency": 50000,
+      "discretionary": 160000
+     },
+     "customLines": [],
+     "emergencyTargetMonths": 3,
+     "answers": {
+      "housing-tradeoff": "b",
+      "surprise-expense": "a",
+      "gross-net": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": {
+     "code": "VALIDATION",
+     "message": "The revised attempt number is invalid",
+     "field": "basedOnAttempt"
+    }
+   }
+  },
+  {
+   "exerciseId": "pf-first-paycheck-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "housing": 125000,
+      "utilities": 18000,
+      "groceries": 40000,
+      "transportation": 9500,
+      "debt": 23876,
+      "emergency": 50000,
+      "discretionary": 160000
+     },
+     "customLines": [],
+     "emergencyTargetMonths": 3,
+     "answers": {
+      "housing-tradeoff": "b",
+      "surprise-expense": "a",
+      "gross-net": "b"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 7
+    }
+   },
+   "result": {
+    "ok": false,
+    "error": {
+     "code": "VALIDATION",
+     "message": "The hint count is invalid",
+     "field": "hintsUsed"
+    }
+   }
+  },
+  {
+   "exerciseId": "inv-portfolio-exercise",
+   "input": {
+    "step": 1,
+    "maxStep": 2,
+    "startedAt": "2026-12-14T11:00:00.000Z",
+    "submission": {
+     "allocations": {
+      "SBXT": 1000000,
+      "SBXI": 500000,
+      "SBXB": 800000,
+      "SBXM": 200000
+     },
+     "dropResponse": "hold",
+     "answers": {
+      "diversify": "a",
+      "panic": "b",
+      "rebalance": "a"
+     },
+     "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+     "hintsUsed": 0
+    }
+   },
+   "result": {
+    "ok": true,
+    "value": {
+     "exerciseId": "inv-portfolio-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "SBXT": 1000000,
+       "SBXI": 500000,
+       "SBXB": 800000,
+       "SBXM": 200000
+      },
+      "dropResponse": "hold",
+      "answers": {
+       "diversify": "a",
+       "panic": "b",
+       "rebalance": "a"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    }
+   }
+  }
+ ],
+ "sanitize": [
+  {
+   "stored": {
+    "pf-first-paycheck-exercise": {
+     "exerciseId": "pf-first-paycheck-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "housing": 125000,
+       "utilities": 18000,
+       "groceries": 40000,
+       "transportation": 9500,
+       "debt": 23876,
+       "emergency": 50000,
+       "discretionary": 160000
+      },
+      "customLines": [],
+      "emergencyTargetMonths": 3,
+      "answers": {
+       "housing-tradeoff": "b",
+       "surprise-expense": "a",
+       "gross-net": "b"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    },
+    "pf-card-paydown-exercise": {
+     "exerciseId": "pf-card-paydown-exercise",
+     "exerciseVersion": 0,
+     "submission": {
+      "plan": "fixed",
+      "fixedAmount": 30000,
+      "timing": "after_statement",
+      "everyday": "debit",
+      "buffer": 20000,
+      "answers": {
+       "grace": "b",
+       "timing": "a",
+       "utilization": "b"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 1
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    },
+    "inv-portfolio-exercise": {
+     "exerciseId": "inv-portfolio-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "SBXT": 2000000,
+       "SBXB": 900000
+      },
+      "dropResponse": "hold",
+      "answers": {},
+      "rationale": "",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "not a date"
+    },
+    "unknown-exercise": {
+     "exerciseId": "pf-first-paycheck-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "housing": 125000,
+       "utilities": 18000,
+       "groceries": 40000,
+       "transportation": 9500,
+       "debt": 23876,
+       "emergency": 50000,
+       "discretionary": 160000
+      },
+      "customLines": [],
+      "emergencyTargetMonths": 3,
+      "answers": {
+       "housing-tradeoff": "b",
+       "surprise-expense": "a",
+       "gross-net": "b"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    }
+   },
+   "result": {
+    "drafts": {
+     "pf-first-paycheck-exercise": {
+      "exerciseId": "pf-first-paycheck-exercise",
+      "exerciseVersion": 1,
+      "submission": {
+       "allocations": {
+        "housing": 125000,
+        "utilities": 18000,
+        "groceries": 40000,
+        "transportation": 9500,
+        "debt": 23876,
+        "emergency": 50000,
+        "discretionary": 160000
+       },
+       "customLines": [],
+       "emergencyTargetMonths": 3,
+       "answers": {
+        "housing-tradeoff": "b",
+        "surprise-expense": "a",
+        "gross-net": "b"
+       },
+       "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+       "hintsUsed": 0
+      },
+      "step": 1,
+      "maxStep": 2,
+      "startedAt": "2026-12-14T11:00:00.000Z",
+      "savedAt": "2026-12-14T11:05:00.000Z"
+     }
+    },
+    "dropped": [
+     "pf-card-paydown-exercise",
+     "inv-portfolio-exercise",
+     "unknown-exercise"
+    ]
+   }
+  },
+  {
+   "stored": {
+    "pf-card-paydown-exercise": {
+     "exerciseId": "pf-card-paydown-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "plan": "fixed",
+      "fixedAmount": 30000,
+      "timing": "after_statement",
+      "everyday": "debit",
+      "buffer": 20000,
+      "answers": {
+       "grace": "b",
+       "timing": "a",
+       "utilization": "b"
+      },
+      "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+      "hintsUsed": 1
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    },
+    "inv-portfolio-exercise": {
+     "exerciseId": "inv-portfolio-exercise",
+     "exerciseVersion": 1,
+     "submission": {
+      "allocations": {
+       "SBXT": 2000000,
+       "SBXB": 900000
+      },
+      "dropResponse": "hold",
+      "answers": {},
+      "rationale": "",
+      "hintsUsed": 0
+     },
+     "step": 1,
+     "maxStep": 2,
+     "startedAt": "2026-12-14T11:00:00.000Z",
+     "savedAt": "2026-12-14T11:05:00.000Z"
+    }
+   },
+   "result": {
+    "drafts": {
+     "pf-card-paydown-exercise": {
+      "exerciseId": "pf-card-paydown-exercise",
+      "exerciseVersion": 1,
+      "submission": {
+       "plan": "fixed",
+       "fixedAmount": 30000,
+       "timing": "after_statement",
+       "everyday": "debit",
+       "buffer": 20000,
+       "answers": {
+        "grace": "b",
+        "timing": "a",
+        "utilization": "b"
+       },
+       "rationale": "I chose the studio so I could save 10% each month and still pay the loan minimum on time.",
+       "hintsUsed": 1
+      },
+      "step": 1,
+      "maxStep": 2,
+      "startedAt": "2026-12-14T11:00:00.000Z",
+      "savedAt": "2026-12-14T11:05:00.000Z"
+     },
+     "inv-portfolio-exercise": {
+      "exerciseId": "inv-portfolio-exercise",
+      "exerciseVersion": 1,
+      "submission": {
+       "allocations": {
+        "SBXT": 2000000,
+        "SBXB": 900000
+       },
+       "dropResponse": "hold",
+       "answers": {},
+       "rationale": "",
+       "hintsUsed": 0
+      },
+      "step": 1,
+      "maxStep": 2,
+      "startedAt": "2026-12-14T11:00:00.000Z",
+      "savedAt": "2026-12-14T11:05:00.000Z"
+     }
+    },
+    "dropped": []
+   }
+  },
+  {
+   "stored": null,
+   "result": {
+    "drafts": {},
+    "dropped": []
+   }
+  }
+ ]
+}

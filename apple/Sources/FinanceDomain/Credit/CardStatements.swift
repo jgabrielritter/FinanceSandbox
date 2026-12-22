@@ -112,7 +112,7 @@ public enum CardStatements {
         case noBalance = "no_balance", open, paidInFull = "paid_in_full", minimumMet = "minimum_met", missed
     }
 
-    public struct Statement: Hashable, Sendable {
+    public struct Statement: Codable, Hashable, Sendable {
         public var cardId: AccountId
         public var month: MonthKey
         /// The balance carried in when the card was opened, shown as a statement.
