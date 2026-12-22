@@ -51,6 +51,8 @@ struct DashboardView: View {
                 }
             }
 
+            LearningPathSection()
+
             if !model.goals.isEmpty {
                 Section("Savings goals") {
                     ForEach(model.goals, id: \.goal.id) { progress in
@@ -133,5 +135,60 @@ struct TransactionRow: View {
             MoneyText(amount: flow.amount, style: flow.direction == .internalMove ? .plain : .signed)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "Current learning path", "Recommended next" and "Skill progression", as on the web dashboard.
+private struct LearningPathSection: View {
+    @Environment(AppModel.self) private var model
+    static let pathModuleId = "pf-first-paycheck"
+
+    var body: some View {
+        let learning = model.learning
+        let path = LearningCatalog.standard.lessons(inModule: Self.pathModuleId)
+        let completed = path.filter { learning.isCompleted($0.id) }.count
+        let best = learning.attempts.map(\.evaluation.score).max()
+        let evidenced = model.skills.filter(\.hasEvidence)
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Managing Your First Paycheck").font(.system(.headline, design: .serif))
+                Text("\(completed) of \(path.count) lessons complete\(best.map { "; best challenge score \($0)/100" } ?? "")").font(.subheadline).foregroundStyle(.secondary)
+                ProgressView(value: Double(completed), total: Double(max(path.count, 1)))
+                    .accessibilityLabel("Learning path progress")
+                    .accessibilityValue("\(completed) of \(path.count) lessons")
+            }
+            ForEach(path) { lesson in
+                let done = learning.isCompleted(lesson.id)
+                NavigationLink { LessonView(lessonId: lesson.id) } label: {
+                    Label { Text(lesson.title) } icon: {
+                        Image(systemName: done ? "checkmark" : "clock").foregroundStyle(done ? Palette.positive : .secondary)
+                    }
+                    .accessibilityValue(done ? "Completed" : "Not started")
+                }
+            }
+        } header: {
+            Text("Current learning path")
+        } footer: {
+            Text("Personal Finance")
+        }
+        Section("Recommended next") {
+            ForEach(model.recommendations) { RecommendationRow(recommendation: $0) }
+        }
+        Section {
+            if evidenced.isEmpty {
+                Text("Skills appear here as you answer lesson checks and complete challenges. Progress reflects your reasoning, not simulated returns.").foregroundStyle(.secondary)
+            }
+            ForEach(evidenced) { s in
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent(s.label, value: s.level.title)
+                    ProgressView(value: Double(s.percent), total: 100)
+                        .accessibilityLabel(s.label)
+                        .accessibilityValue("\(s.percent)%, \(s.level.title)")
+                }
+            }
+            NavigationLink { LearningProgressView() } label: { Text("Details") }
+        } header: {
+            Text("Skill progression")
+        }
     }
 }

@@ -57,13 +57,14 @@ struct RootView: View {
 }
 
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
-    case dashboard, accounts, budget, settings
+    case dashboard, learn, accounts, budget, settings
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .dashboard: return "Overview"
+        case .learn: return "Learn"
         case .accounts: return "Accounts"
         case .budget: return "Budget"
         case .settings: return "Settings"
@@ -73,6 +74,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     var symbol: String {
         switch self {
         case .dashboard: return "chart.pie"
+        case .learn: return "graduationcap"
         case .accounts: return "building.columns"
         case .budget: return "list.bullet.rectangle"
         case .settings: return "gearshape"
@@ -82,6 +84,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     @MainActor @ViewBuilder var destination: some View {
         switch self {
         case .dashboard: DashboardView()
+        case .learn: LearnView()
         case .accounts: AccountsView()
         case .budget: BudgetView()
         case .settings: SettingsView()
