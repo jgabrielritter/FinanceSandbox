@@ -4,7 +4,7 @@ A financial education and simulation platform. Learners study short lessons, the
 
 This repository contains Phase 1 (foundation) and the Personal Finance MVP from Phase 2. Product documents are in `docs/finance-sandbox/` and remain the source of truth.
 
-Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. The React UI runs inside a native shell (Tauri 2, `src-tauri/`), and accounts and sync come from our own server (`server/`, Node and Postgres). Learners can use the app as a guest, saving on the device, or sign in with an emailed code. Signing in saves their simulation to their account and syncs it across devices, with changes made offline sent later. Accounts are on when the app is built with a server address (`VITE_API_URL`). See [the backend decision](docs/technical/BACKEND-DECISION.md).
+Finance Sandbox will ship as installed apps for iPhone and iPad, Mac and Windows, not as a website. **iPhone and iPad are the primary platforms** ([iOS platform architecture](docs/architecture/ios-platform-architecture.md), [iOS-first roadmap](docs/roadmap/ios-first-development-roadmap.md)). The React UI runs inside a native shell (Tauri 2, `src-tauri/`), and accounts and sync come from our own server (`server/`, Node and Postgres). Learners can use the app as a guest, saving on the device, or sign in with an emailed code. Signing in saves their simulation to their account and syncs it across devices, with changes made offline sent later. Accounts are on when the app is built with a server address (`VITE_API_URL`). See [the backend decision](docs/technical/BACKEND-DECISION.md).
 
 ## What works today
 

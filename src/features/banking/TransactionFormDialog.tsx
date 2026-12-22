@@ -12,6 +12,7 @@ import { MoneyField, SelectField, TextField } from '@/ui/Field';
 import { Callout, DetailList } from '@/ui/Layout';
 import { Explain } from '@/ui/Explain';
 import { useToast } from '@/ui/Toast';
+import { haptics } from '@/platform/haptics';
 
 export type TransactionMode = 'deposit' | 'transfer' | 'bill' | 'expense' | 'card_payment' | 'loan_payment' | 'withdraw';
 
@@ -162,6 +163,7 @@ export function TransactionFormDialog({ mode, defaultAccountId, onClose, onPoste
       : t.details?.interest !== undefined
         ? `${formatMoney(t.details.interest)} interest, ${formatMoney(t.details.principal ?? 0)} principal.`
         : `${t.id} posted with balanced ledger entries.`;
+    haptics().success();
     toast({ tone: 'success', title: t.status === 'pending' ? 'Bill payment scheduled' : SUCCESS[mode], body: detail });
     onPosted(t.id);
     onClose();

@@ -48,7 +48,10 @@ src/
                simulationClient.ts (the methods screens may call), sync/ (synced client, outbox,
                HTTP transport, and the command table shared with the server), account/ (sign-in,
                the guest-or-account switch, the server's account routes), http.ts (one JSON request)
-  app/         Providers, router, application shell
+  platform/    Platform adapters: device family, file save/share, app lifecycle (resume → sync), haptics.
+               Used by app/ and features/ only; domain and services may not import it (lint).
+               See docs/architecture/ios-platform-architecture.md
+  app/         Providers, router, application shell (sidebar from 1024 pt, tab bar and top bar below)
   ui/          Design-system components (no business logic)
   features/    Pages composed from ui/ components and SimulationApi calls
   test/        Test setup and helpers

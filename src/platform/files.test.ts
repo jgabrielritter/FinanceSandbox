@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { saveTextFile, type SaveEnvironment } from './download';
+import { saveTextFile, type SaveEnvironment } from './files';
 
 function env(overrides: Partial<SaveEnvironment> = {}): SaveEnvironment & { download: ReturnType<typeof vi.fn> } {
   return { touchApple: false, download: vi.fn(), ...overrides } as SaveEnvironment & { download: ReturnType<typeof vi.fn> };

@@ -4,7 +4,7 @@ import { useAccount, useAccountActions } from '@/app/AccountProvider';
 import { useApi, useSyncState } from '@/app/SimulationProvider';
 import { changes, syncSummary } from '@/app/SyncStatus';
 import { formatSavedAt } from '@/features/shared/formatSavedAt';
-import { saveTextFile } from '@/features/shared/download';
+import { saveTextFile } from '@/platform/files';
 import { Button, ButtonLink } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { TextField } from '@/ui/Field';

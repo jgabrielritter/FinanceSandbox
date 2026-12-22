@@ -13,8 +13,10 @@
  *
  * Not yet verified on an iPhone or iPad: whether WKWebView exposes file sharing
  * depends on the iOS version. A native share-sheet command in the shell is the
- * fallback if it does not (docs/release/application-identity-and-signing.md, iOS).
+ * fallback if it does not (docs/architecture/ios-platform-architecture.md, platform adapters).
  */
+
+import { isTouchApple } from './device';
 
 export type SaveOutcome = 'downloaded' | 'shared' | 'cancelled';
 
@@ -31,10 +33,8 @@ const REVOKE_AFTER_MS = 30_000;
 
 export function browserEnvironment(): SaveEnvironment {
   const nav = typeof navigator === 'undefined' ? undefined : navigator;
-  const ua = nav?.userAgent ?? '';
-  const touchApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (nav?.maxTouchPoints ?? 0) > 1);
   return {
-    touchApple,
+    touchApple: isTouchApple(),
     ...(nav && typeof nav.canShare === 'function' ? { canShare: (data: ShareData) => nav.canShare(data) } : {}),
     ...(nav && typeof nav.share === 'function' ? { share: (data: ShareData) => nav.share(data) } : {}),
     download: (blob, fileName) => {

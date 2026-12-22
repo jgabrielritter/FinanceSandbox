@@ -1,5 +1,28 @@
 # Development Log
 
+## 2026-12-22 — iOS-first architecture alignment
+
+### Scope
+
+Make iPhone and iPad first-class targets: audit the stack for a production iOS app, decide the architecture, put platform boundaries in place, fix the compact layout, and write the iOS architecture, UX, development, release and testing documents and a revised roadmap.
+
+### Decision
+
+Keep Tauri 2 and the React front end; add native modules (haptics, share sheet, biometrics, notifications) at the edges. No SwiftUI front end now: the financial engine is TypeScript and also runs on the server, and Mac and Windows need the React UI anyway. Triggers for revisiting are in docs/architecture/ios-platform-architecture.md §3. Awaiting product-owner confirmation.
+
+### Work completed
+
+1. `src/platform/`: device family (iPad-as-Mac aware), file save/share (moved from `features/shared/download.ts`), lifecycle (`onResume`), haptics hook. Lint now stops domain and service code importing platform or UI code.
+2. Sync resumes when the app is foregrounded, the network returns, or the page is restored; resent changes keep their ids, so nothing posts twice.
+3. Compact layout (under 1024 pt): bottom tab bar (Home, Learn, Simulations, Challenges, Progress) and a top bar with the simulation date and Settings (with a dot when a signed-in learner's changes need attention). Replaces the hamburger drawer.
+4. Safe areas (`viewport-fit=cover`), tab-bar clearance, toasts above the tab bar, scroll padding above the tab bar, Dynamic Type on iPhone and iPad.
+5. CI's iOS Simulator build moved to `macos-26` (Xcode 26 is required for App Store uploads since 2026-04-28). `ITSAppUsesNonExemptEncryption = NO` in Info.plist.
+6. Docs: architecture/ios-platform-architecture.md, architecture/platform-compatibility-matrix.md, product/ios-mobile-ux-specification.md, development/ios-development-plan.md, release/app-store-release-plan.md, testing/ios-device-testing-plan.md, roadmap/ios-first-development-roadmap.md.
+
+### Verification results
+
+See the pull request. Nothing was tested on a physical iPhone or iPad.
+
 ## 2026-12-22 — Phase 3 follow-ups: retirement plan trading, target mix and rebalancing, time-weighted return
 
 ### Scope
