@@ -2,33 +2,47 @@
 //
 // Shared Swift code for the native Finance Sandbox app on iPhone, iPad and Mac.
 // Everything here builds and tests on Linux too (no SwiftUI, no UIKit), so the
-// financial engine can be checked in CI without a Mac. The SwiftUI app target
-// lives in ../apple/App and is generated into an Xcode project by XcodeGen
+// financial engine and the save system can be checked without a Mac. The SwiftUI
+// app target lives in apple/App and is generated into an Xcode project by XcodeGen
 // (see apple/README.md).
+//
+// The app is local-only: there is no networking module. Saves stay on the device.
 import PackageDescription
 
 let package = Package(
     name: "FinanceSandboxKit",
     platforms: [
-        // Int128 (used for exact intermediate products in interest maths) needs these releases.
+        // Int128 (exact intermediate products in interest maths) and Synchronization need these releases.
         .iOS(.v18),
         .macOS(.v15),
     ],
     products: [
         .library(name: "FinanceDomain", targets: ["FinanceDomain"]),
         .library(name: "FinancePersistence", targets: ["FinancePersistence"]),
-        .library(name: "FinanceNetworking", targets: ["FinanceNetworking"]),
+        .library(name: "FinanceStore", targets: ["FinanceStore"]),
+    ],
+    dependencies: [
+        // Apple's CryptoKit API for Linux, used only where CryptoKit itself is missing.
+        .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
     ],
     targets: [
         // Pure financial rules. Foundation only; no UI, storage or networking.
         .target(name: "FinanceDomain"),
-        // Saved documents, schema versions, upgrades, backups and the on-device store.
+        // The saved document format, schema versions and upgrades, export files.
         .target(name: "FinancePersistence", dependencies: ["FinanceDomain"]),
-        // The existing Node.js API: typed requests, sessions, the sync outbox.
-        .target(name: "FinanceNetworking", dependencies: ["FinanceDomain", "FinancePersistence"]),
+        // The system SQLite library (part of the iOS and macOS SDKs; libsqlite3 on Linux).
+        .systemLibrary(name: "CSQLite", providers: [.apt(["libsqlite3-dev"])]),
+        // Player profiles, the per-profile SQLite database, checkpoints and encrypted backups.
+        .target(
+            name: "FinanceStore",
+            dependencies: [
+                "FinanceDomain", "FinancePersistence", "CSQLite",
+                .product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])),
+            ]
+        ),
 
         .testTarget(name: "FinanceDomainTests", dependencies: ["FinanceDomain"]),
-        // Golden vectors produced by the TypeScript engine (tooling/swift-vectors).
+        // Golden vectors produced by the TypeScript engine (src/domain/testing/swiftVectors.test.ts).
         .testTarget(
             name: "ConformanceTests",
             dependencies: ["FinanceDomain", "FinancePersistence"],
@@ -39,7 +53,11 @@ let package = Package(
             dependencies: ["FinancePersistence", "FinanceDomain"],
             resources: [.copy("Fixtures")]
         ),
-        .testTarget(name: "FinanceNetworkingTests", dependencies: ["FinanceNetworking"]),
+        .testTarget(
+            name: "FinanceStoreTests",
+            dependencies: ["FinanceStore", "FinancePersistence", "FinanceDomain"],
+            resources: [.copy("Fixtures")]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

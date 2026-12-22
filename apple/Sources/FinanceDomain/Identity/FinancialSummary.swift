@@ -47,7 +47,7 @@ public struct SavingsGoal: Codable, Hashable, Sendable, Identifiable {
     public var createdOn: SimDate
 }
 
-/// A price for valuing holdings. Supplied by the market-data module once it is migrated.
+/// A price for valuing holdings.
 public struct PriceObservation: Hashable, Sendable {
     public var instrumentId: String
     public var asOf: SimDate
@@ -61,6 +61,11 @@ public struct PriceObservation: Hashable, Sendable {
 }
 
 public typealias PriceLookup = @Sendable (_ instrumentId: String, _ asOf: SimDate) -> PriceObservation?
+
+/// The synthetic market's latest close, as `valuePositions` in `src/domain/identity/summary.ts` uses.
+public let marketPrices: PriceLookup = { id, asOf in
+    MarketData.latestPrice(id, asOf).map { PriceObservation(instrumentId: $0.instrumentId, asOf: $0.asOf, priceCents: $0.priceCents) }
+}
 
 public enum FinancialSummary {
     /// The scope a transaction belongs to, from the non-system accounts it touches.
@@ -208,7 +213,7 @@ public enum FinancialSummary {
     static let displayOrder: [AccountKind] = [.checking, .savings, .cash, .brokerageCash, .retirementCash, .creditCard, .loan]
 
     /// Net worth and account views. Holdings without a price are valued at cost, as in the web app.
-    public static func snapshot(_ ledger: LedgerState, _ filter: ScopeFilter, asOf: SimDate, prices: PriceLookup = { _, _ in nil }) -> Snapshot {
+    public static func snapshot(_ ledger: LedgerState, _ filter: ScopeFilter, asOf: SimDate, prices: PriceLookup = marketPrices) -> Snapshot {
         let balances = Ledger.balances(ledger)
         let positions = Holdings.positions(ledger).map { p -> ValuedPosition in
             let price = prices(p.instrumentId, asOf)

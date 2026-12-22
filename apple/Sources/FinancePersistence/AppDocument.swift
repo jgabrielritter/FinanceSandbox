@@ -40,6 +40,12 @@ public struct AppDocument: Sendable, Equatable {
         }
     }
 
+    /// Two documents are equal when they save to the same JSON (typed fields win over `raw`).
+    public static func == (lhs: AppDocument, rhs: AppDocument) -> Bool {
+        guard let a = try? lhs.jsonObject(), let b = try? rhs.jsonObject() else { return false }
+        return a == b
+    }
+
     public init(raw: [String: JSONValue]) throws {
         func field<T: Decodable>(_ key: String, _ type: T.Type) throws -> T {
             guard let value = raw[key] else { throw DocumentError.missingField(key) }

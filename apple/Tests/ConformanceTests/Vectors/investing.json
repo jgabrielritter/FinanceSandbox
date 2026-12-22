@@ -7637,6 +7637,293 @@
    }
   ]
  ],
+ "snapshot": {
+  "asOf": "2027-05-31",
+  "accounts": [
+   {
+    "account": {
+     "id": "pf:checking",
+     "name": "Everyday Checking",
+     "class": "asset",
+     "kind": "checking",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-10-01",
+     "institution": "Sandbox Bank",
+     "mask": "4821"
+    },
+    "balance": {
+     "accountId": "pf:checking",
+     "posted": 2606911,
+     "pending": 0,
+     "available": 2606911
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 2606911
+   },
+   {
+    "account": {
+     "id": "pf:savings",
+     "name": "High-Yield Savings",
+     "class": "asset",
+     "kind": "savings",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-10-01",
+     "institution": "Sandbox Bank",
+     "mask": "7730",
+     "terms": {
+      "type": "deposit",
+      "apyBps": 400
+     }
+    },
+    "balance": {
+     "accountId": "pf:savings",
+     "posted": 465595,
+     "pending": 0,
+     "available": 465595
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 465595
+   },
+   {
+    "account": {
+     "id": "pf:wallet",
+     "name": "Cash on hand",
+     "class": "asset",
+     "kind": "cash",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-10-01",
+     "institution": "Wallet"
+    },
+    "balance": {
+     "accountId": "pf:wallet",
+     "posted": 6000,
+     "pending": 0,
+     "available": 6000
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 6000
+   },
+   {
+    "account": {
+     "id": "pf:brokerage",
+     "name": "Sandbox Brokerage Account",
+     "class": "asset",
+     "kind": "brokerage_cash",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-12-01",
+     "institution": "Sandbox Brokerage",
+     "mask": "7720"
+    },
+    "balance": {
+     "accountId": "pf:brokerage",
+     "posted": 1152,
+     "pending": 0,
+     "available": 1152
+    },
+    "holdings": [
+     {
+      "securitiesAccountId": "pf:brokerage:holdings",
+      "instrumentId": "SBXL",
+      "quantityUnits": 53688,
+      "costBasis": 129493,
+      "price": {
+       "instrumentId": "SBXL",
+       "asOf": "2027-05-31",
+       "priceCents": 22851,
+       "provenance": {
+        "mode": "synthetic",
+        "source": "Finance Sandbox scenario library",
+        "note": "Fictional instrument with synthetic prices generated for teaching. Not real market data and not predictive of any real investment."
+       }
+      },
+      "marketValue": 122682,
+      "unrealizedGain": -6811
+     },
+     {
+      "securitiesAccountId": "pf:brokerage:holdings",
+      "instrumentId": "SBXB",
+      "quantityUnits": 126666,
+      "costBasis": 61129,
+      "price": {
+       "instrumentId": "SBXB",
+       "asOf": "2027-05-31",
+       "priceCents": 4951,
+       "provenance": {
+        "mode": "synthetic",
+        "source": "Finance Sandbox scenario library",
+        "note": "Fictional instrument with synthetic prices generated for teaching. Not real market data and not predictive of any real investment."
+       }
+      },
+      "marketValue": 62712,
+      "unrealizedGain": 1583
+     },
+     {
+      "securitiesAccountId": "pf:brokerage:holdings",
+      "instrumentId": "SBXM",
+      "quantityUnits": 2052000,
+      "costBasis": 20520,
+      "price": {
+       "instrumentId": "SBXM",
+       "asOf": "2027-05-31",
+       "priceCents": 100,
+       "provenance": {
+        "mode": "synthetic",
+        "source": "Finance Sandbox scenario library",
+        "note": "Fictional instrument with synthetic prices generated for teaching. Not real market data and not predictive of any real investment."
+       }
+      },
+      "marketValue": 20520,
+      "unrealizedGain": 0
+     }
+    ],
+    "holdingsValue": 205914,
+    "totalValue": 207066
+   },
+   {
+    "account": {
+     "id": "pf:retirement",
+     "name": "Workplace Retirement Plan",
+     "class": "asset",
+     "kind": "retirement_cash",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-10-01",
+     "institution": "Sandbox Retirement Services",
+     "mask": "3310"
+    },
+    "balance": {
+     "accountId": "pf:retirement",
+     "posted": 1799,
+     "pending": 0,
+     "available": 1799
+    },
+    "holdings": [
+     {
+      "securitiesAccountId": "pf:retirement:holdings",
+      "instrumentId": "SBXT",
+      "quantityUnits": 227870,
+      "costBasis": 256126,
+      "price": {
+       "instrumentId": "SBXT",
+       "asOf": "2027-05-31",
+       "priceCents": 10832,
+       "provenance": {
+        "mode": "synthetic",
+        "source": "Finance Sandbox scenario library",
+        "note": "Fictional instrument with synthetic prices generated for teaching. Not real market data and not predictive of any real investment."
+       }
+      },
+      "marketValue": 246829,
+      "unrealizedGain": -9297
+     },
+     {
+      "securitiesAccountId": "pf:retirement:holdings",
+      "instrumentId": "SBXB",
+      "quantityUnits": 218203,
+      "costBasis": 105147,
+      "price": {
+       "instrumentId": "SBXB",
+       "asOf": "2027-05-31",
+       "priceCents": 4951,
+       "provenance": {
+        "mode": "synthetic",
+        "source": "Finance Sandbox scenario library",
+        "note": "Fictional instrument with synthetic prices generated for teaching. Not real market data and not predictive of any real investment."
+       }
+      },
+      "marketValue": 108032,
+      "unrealizedGain": 2885
+     }
+    ],
+    "holdingsValue": 354861,
+    "totalValue": 356660
+   },
+   {
+    "account": {
+     "id": "pf:card",
+     "name": "Sandbox Rewards Card",
+     "class": "liability",
+     "kind": "credit_card",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-10-01",
+     "institution": "Sandbox Bank",
+     "mask": "1194",
+     "terms": {
+      "type": "credit_card",
+      "aprBps": 2299,
+      "creditLimit": 300000,
+      "minimumPayment": 3500
+     }
+    },
+    "balance": {
+     "accountId": "pf:card",
+     "posted": 38496,
+     "pending": 0,
+     "available": 38496
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 38496
+   },
+   {
+    "account": {
+     "id": "pf:student-loan",
+     "name": "Student Loan",
+     "class": "liability",
+     "kind": "loan",
+     "scope": "profile",
+     "status": "open",
+     "currency": "USD",
+     "openedOn": "2026-10-01",
+     "institution": "Sandbox Lending",
+     "mask": "0057",
+     "terms": {
+      "type": "loan",
+      "aprBps": 550,
+      "originalPrincipal": 2200000,
+      "termMonths": 120,
+      "scheduledPayment": 23876,
+      "interestPaidThrough": "2026-11-05",
+      "loanType": "student"
+     }
+    },
+    "balance": {
+     "accountId": "pf:student-loan",
+     "posted": 1841124,
+     "pending": 0,
+     "available": 1841124
+    },
+    "holdings": [],
+    "holdingsValue": 0,
+    "totalValue": 1841124
+   }
+  ],
+  "cash": 3078506,
+  "checking": 2606911,
+  "savings": 465595,
+  "investments": 563726,
+  "investmentCostBasis": 572415,
+  "unrealizedGain": -11640,
+  "totalAssets": 3642232,
+  "liabilities": 1879620,
+  "netWorth": 1762612,
+  "pendingOutflows": 0,
+  "valuationAsOf": "2027-05-31"
+ },
  "plans": [
   {
    "total": 207066,

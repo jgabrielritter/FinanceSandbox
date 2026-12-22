@@ -225,6 +225,15 @@ struct InvestingConformance {
         }
     }
 
+    @Test func netWorthUsesTheSameClosingPrices() {
+        let snapshot = FinancialSummary.snapshot(result.state.ledger, .profile, asOf: result.state.today)
+        let s = v["snapshot"]!
+        #expect(snapshot.netWorth.rawValue == Vectors.int(s["netWorth"]))
+        #expect(snapshot.investments.rawValue == Vectors.int(s["investments"]))
+        #expect(snapshot.cash.rawValue == Vectors.int(s["cash"]))
+        #expect(snapshot.valuationAsOf?.description == Vectors.string(s["valuationAsOf"]))
+    }
+
     @Test func valueHistoryAndPlansMatch() throws {
         for (i, expected) in Vectors.list(v["valueHistory"]).enumerated() {
             let points = Portfolio.valueHistory(result.state.ledger, today: result.state.today, account: InvestAccount.allCases[i])

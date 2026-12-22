@@ -422,6 +422,7 @@ function investingVectors() {
     reconciliation: reconcile(state.ledger),
     portfolios,
     valueHistory: accounts.map((account) => accountValueHistory(state.ledger, today, account)),
+    snapshot: financialSnapshot(state.ledger, PROFILE_SCOPE, today),
     plans: accounts.map((account) => planRebalance(state.ledger, state.investing.orders, account, state.investing.targets?.[account] ?? [], today)),
   };
 }
