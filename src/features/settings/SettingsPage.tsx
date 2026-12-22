@@ -9,7 +9,7 @@ import { RadioGroup, SelectField, TextField } from '@/ui/Field';
 import { Callout, PageHeader, Section } from '@/ui/Layout';
 import { useToast } from '@/ui/Toast';
 import { usePageTitle } from '@/features/shared/usePageTitle';
-import { saveTextFile } from '@/features/shared/download';
+import { saveTextFile } from '@/platform/files';
 import { useAccount } from '@/app/AccountProvider';
 import { AccountSection } from './AccountSection';
 import { BackupRow } from './BackupRow';

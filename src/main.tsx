@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import { App } from './app/App';
 import { createAccount, deviceStores } from './app/createAccount';
+import { markPlatform } from './platform/device';
+
+markPlatform();
 
 const root = createRoot(document.getElementById('root')!);
 // The device's stores are chosen first (files and the keychain in the installed app), and a signed-in

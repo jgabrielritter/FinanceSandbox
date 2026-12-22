@@ -21,11 +21,11 @@ async function shot(page: Page, name: string) {
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1024;
 
-/** The account line in the navigation (the rail on desktop, the drawer on phones). */
+/** Where the account and its sync state show: the rail on desktop; Settings > Account on phones and iPad portrait. */
 async function accountLine(page: Page) {
   if (isMobile(page)) {
-    await page.getByRole('button', { name: 'Open navigation menu' }).click();
-    return page.getByRole('dialog', { name: 'Navigation menu' });
+    await page.getByRole('banner').getByRole('link', { name: /settings/i }).click();
+    return page.getByRole('region', { name: 'Account' });
   }
   return page.locator('aside');
 }

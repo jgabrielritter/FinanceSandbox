@@ -67,7 +67,9 @@ jobs:
 
   ios-simulator:
     name: iOS app builds for the Simulator (unsigned)
-    runs-on: macos-15
+    # App Store Connect accepts only builds made with Xcode 26 and the iOS 26 SDK (since 2026-04-28),
+    # so the iOS build runs on the image whose default Xcode is 26 (docs/release/app-store-release-plan.md).
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,6 +85,10 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
+      - name: Xcode and SDK in use
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
       # The device library compiles too (including the Keychain session store); no signing here.
       - name: cargo build for an iPhone or iPad
         working-directory: src-tauri

@@ -135,6 +135,9 @@ The Rust code is also type-checked for Windows and macOS from Linux (`cargo chec
 
 ## Not done yet
 
+The iOS plan, its architecture decision and the App Store path are in [ios-platform-architecture.md](../architecture/ios-platform-architecture.md) and [app-store-release-plan.md](../release/app-store-release-plan.md). Since 2026-04-28 App Store Connect accepts only builds made with Xcode 26; the CI iOS job runs on `macos-26` for that reason.
+
+
 - **iPhone and iPad:** a run on a device, and the App Store build (the Xcode project exists and builds for the Simulator). Check the first-install check, the safe areas and the on-screen keyboard there.
 - **Signing.** macOS needs a Developer ID certificate and notarization for direct downloads, or Mac App Store signing. Windows needs a code-signing certificate, or installers show a SmartScreen warning. Both are product-owner decisions with costs (non-negotiable 7).
 - **The bundle identifier** `com.financesandbox.FinanceSandbox` names the data folder and the keychain item. Changing it after a release would strand learners' data and sessions, so confirm it, under a domain the product owner controls, before the first release.

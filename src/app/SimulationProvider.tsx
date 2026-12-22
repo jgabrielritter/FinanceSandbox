@@ -3,6 +3,7 @@ import { LocalStorageRepository } from '@/data/localStorageRepository';
 import { SimulationApi } from '@/services/simulationApi';
 import type { SimulationClient } from '@/services/simulationClient';
 import type { AppState } from '@/services/appState';
+import { onResume } from '@/platform/lifecycle';
 
 const ApiContext = createContext<SimulationClient | null>(null);
 
@@ -12,6 +13,7 @@ export function SimulationProvider({ api, children }: { api?: SimulationClient; 
   return (
     <ApiContext.Provider value={instance}>
       <SettingsEffect api={instance} />
+      <ResumeEffect api={instance} />
       {children}
     </ApiContext.Provider>
   );
@@ -57,6 +59,16 @@ export function useSyncState() {
 export function useIdempotencyKey(): [string, () => void] {
   const [key, setKey] = useState(() => crypto.randomUUID());
   return [key, () => setKey(crypto.randomUUID())];
+}
+
+/**
+ * Sends queued changes and fetches the latest document when the app returns to
+ * the foreground or the network comes back (src/platform/lifecycle.ts). A guest
+ * simulation's syncNow does nothing.
+ */
+function ResumeEffect({ api }: { api: SimulationClient }) {
+  useEffect(() => onResume(() => void api.syncNow()), [api]);
+  return null;
 }
 
 /** Applies theme, motion and text-size preferences to the document root. */

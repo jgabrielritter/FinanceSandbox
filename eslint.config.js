@@ -55,6 +55,12 @@ export default tseslint.config(
           message: 'Domain and service code must run on a server too. Pass browser capabilities in from src/app or src/data.',
         })),
       ],
+      // Platform adapters (src/platform) are for the app's edge: screens and start-up. The financial
+      // rules must not depend on which device runs them (docs/architecture/ios-platform-architecture.md).
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['@/platform/*', '@/app/*', '@/features/*', '@/ui/*'], message: 'Domain and service code must not depend on the platform or the UI.' }] },
+      ],
     },
   },
   {

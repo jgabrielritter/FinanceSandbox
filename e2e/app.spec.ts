@@ -12,8 +12,10 @@ const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1024;
 
 async function navigate(page: Page, name: RegExp) {
   if (isMobile(page)) {
-    await page.getByRole('button', { name: 'Open navigation menu' }).click();
-    await page.getByRole('dialog', { name: 'Navigation menu' }).getByRole('link', { name }).click();
+    // Phones and iPad portrait: five destinations in the bottom tab bar, Settings in the top bar.
+    const tab = page.getByRole('navigation', { name: 'Primary tabs' }).getByRole('link', { name });
+    if (await tab.count()) await tab.click();
+    else await page.getByRole('banner').getByRole('link', { name }).click();
   } else {
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name }).click();
   }
@@ -55,7 +57,7 @@ test('dark theme also passes axe colour contrast on the dashboard and budget', a
 });
 
 test('navigation reaches every primary section', async ({ page }) => {
-  for (const [link, heading] of [[/^learn$/i, 'Learn'], [/simulations/i, 'Simulations'], [/challenges/i, 'Challenges'], [/my progress/i, 'My progress'], [/settings/i, 'Settings & account'], [/dashboard/i, /net worth/i]] as const) {
+  for (const [link, heading] of [[/^learn$/i, 'Learn'], [/simulations/i, 'Simulations'], [/challenges/i, 'Challenges'], [/progress/i, 'My progress'], [/settings/i, 'Settings & account'], [/^(dashboard|home)$/i, /net worth/i]] as const) {
     await navigate(page, link);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
   }

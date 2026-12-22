@@ -28,6 +28,8 @@ export default defineConfig({
     ? [
         { name: 'webkit-mac', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
         { name: 'webkit-ipad', use: { ...devices['iPad Pro 11'] } },
+        // Landscape iPad is wide enough for the sidebar; portrait gets the tab bar.
+        { name: 'webkit-ipad-landscape', use: { ...devices['iPad Pro 11 landscape'] } },
         { name: 'webkit-iphone', use: { ...devices['iPhone 15'] } },
       ]
     : [

@@ -45,6 +45,9 @@ targets:
       path: finance-sandbox_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
+        # Only HTTPS and the system Keychain: exempt from export-compliance documentation.
+        # Confirm in App Store Connect before the first upload (docs/release/app-store-release-plan.md).
+        ITSAppUsesNonExemptEncryption: false
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:

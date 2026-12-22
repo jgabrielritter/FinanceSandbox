@@ -1,5 +1,5 @@
 import { useApi } from '@/app/SimulationProvider';
-import { saveTextFile, type SaveOutcome } from './download';
+import { saveTextFile, type SaveOutcome } from '@/platform/files';
 
 /** Saves the kept copy of earlier saved data exactly as it was stored. Resolves null if there is none, or it could not be fetched. */
 export function useBackupDownload(): () => Promise<SaveOutcome | null> {

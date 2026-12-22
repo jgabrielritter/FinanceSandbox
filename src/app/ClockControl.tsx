@@ -10,7 +10,7 @@ import { useToast } from '@/ui/Toast';
 import { Icon } from '@/ui/Icon';
 
 /** Simulation controls: the simulated calendar only moves when the learner chooses. */
-export function ClockControl({ variant = 'rail' }: { variant?: 'rail' | 'inline' }) {
+export function ClockControl({ variant = 'rail' }: { variant?: 'rail' | 'inline' | 'compact' }) {
   const api = useApi();
   const toast = useToast();
   const today = useAppState((s) => s.clock.today);
@@ -51,11 +51,24 @@ export function ClockControl({ variant = 'rail' }: { variant?: 'rail' | 'inline'
 
   return (
     <>
+      {variant === 'compact' ? (
+        // The top bar on iPhone and iPad portrait: the date is the button, as in a calendar app's toolbar.
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`Simulation date ${formatDate(today)}. Advance time`}
+          className="flex min-h-11 items-center gap-1.5 rounded-[var(--radius-control)] px-2 text-sm font-medium text-ink hover:bg-surface"
+        >
+          <Icon name="calendar" size={18} className="text-muted" />
+          <span className="num">{formatDate(today, 'short')}</span>
+        </button>
+      ) : (
       <div className={variant === 'rail' ? 'rounded-[var(--radius-control)] border border-rule bg-surface p-3' : 'flex items-center gap-3'}>
         <p className="flex items-center gap-1.5 text-xs text-muted"><Icon name="calendar" size={14} />Simulation date</p>
         <p className="num font-medium text-ink">{formatDate(today)}</p>
         <Button size="sm" variant="secondary" className={variant === 'rail' ? 'mt-2 w-full' : ''} onClick={() => setOpen(true)}>Advance time</Button>
       </div>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} title="Advance the simulation" description="Time only moves when you choose. Advancing posts anything scheduled in between."
         footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={advance} loading={busy}>Advance to {formatDate(targets[choice], 'short')}</Button></>}
       >
