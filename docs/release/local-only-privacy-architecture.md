@@ -56,4 +56,4 @@ with a backup file.
 ## Open owner decisions
 
 * Privacy policy text and URL for the store listing.
-* Export-compliance answer now that backups use AES (see the release plan).
+* Export-compliance answer: recommendation in the release plan (all cryptography is OS-provided).

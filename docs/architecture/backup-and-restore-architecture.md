@@ -31,9 +31,9 @@ backup anywhere.
 * The header (everything except the payload, canonical JSON with sorted keys) is the GCM additional
   authenticated data, so changing the iteration count, salt or contents type also fails.
 * Each document also carries a SHA-256 digest, checked after decryption or on unencrypted files.
-* PBKDF2 is implemented over CryptoKit's HMAC-SHA256 and checked against the RFC 7914 §11 test
-  vectors. CryptoKit has no PBKDF2 of its own; CommonCrypto's `CCKeyDerivationPBKDF` would be the
-  alternative on Apple platforms.
+* PBKDF2 uses CommonCrypto's `CCKeyDerivationPBKDF` on Apple platforms (CryptoKit has no PBKDF2),
+  and a portable RFC 8018 implementation over HMAC-SHA256 on Linux CI. Both are checked against the
+  RFC 7914 §11 test vectors (the CommonCrypto path runs when the tests run on a Mac).
 * Verified by tests: round trip, full 600,000-iteration round trip, wrong password, tampered header,
   tampered ciphertext, checksum mismatch. The app says a backup is encrypted only when the file it
   wrote has an `encryption` header.

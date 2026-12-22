@@ -24,8 +24,16 @@ No certificates, provisioning profiles or keys are in the repository.
 3. Simulator runs of the UI tests on iPhone, iPad and Mac.
 4. Physical iPhone and iPad runs of the manual checks, including airplane mode and the Tauri-to-native
    upgrade.
-5. Export compliance: backups use AES-256-GCM through CryptoKit. `ITSAppUsesNonExemptEncryption` is
-   currently `false`; the owner should confirm whether the encryption exemptions apply before upload.
+5. Export compliance (recommendation, owner to confirm): keep `ITSAppUsesNonExemptEncryption = NO`.
+   Apple's table ([Export compliance documentation for encryption](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption))
+   says an app whose "encryption [is] limited to that within the Apple operating system" needs no
+   documentation, while an industry-standard algorithm *not provided within the OS* needs a French
+   declaration for distribution in France. All of the app's cryptography is OS-provided: AES-GCM,
+   HMAC and SHA-256 from CryptoKit, PBKDF2 from CommonCrypto (`CCKeyDerivationPBKDF`); swift-crypto is
+   linked only into Linux test builds. Apple also notes that apps using exempt encryption may need a
+   year-end self-classification report to the U.S. Bureau of Industry and Security
+   ([Complying with Encryption Export Regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations)).
+   Apple evaluates each case individually; this is not legal advice.
 6. Privacy label "Data Not Collected" and privacy policy URL.
 
 ## Distribution

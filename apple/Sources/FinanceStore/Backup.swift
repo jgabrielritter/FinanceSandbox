@@ -6,12 +6,43 @@ import CryptoKit
 #else
 import Crypto
 #endif
+#if canImport(CommonCrypto)
+import CommonCrypto
+#endif
 
-/// PBKDF2 with HMAC-SHA256 (RFC 8018 §5.2), built on CryptoKit's HMAC. Used only to turn a
-/// backup password into an AES key; the iteration count is stored in the backup.
+/// PBKDF2 with HMAC-SHA256 (RFC 8018 §5.2). Used only to turn a backup password into an AES key;
+/// the iteration count is stored in the backup.
+///
+/// On Apple platforms this calls the operating system's `CCKeyDerivationPBKDF`, so every
+/// cryptographic operation in the app (with CryptoKit's AES-GCM, HMAC and SHA-256) is provided by
+/// the OS, which is what Apple's export-compliance guidance treats as needing no documentation
+/// (docs/release/native-apple-release-plan.md). Elsewhere (Linux CI) the portable implementation
+/// below runs; both are checked against the RFC 7914 vectors.
 public enum PBKDF2 {
     public static func sha256(password: Data, salt: Data, iterations: Int, keyLength: Int = 32) -> Data {
         precondition(iterations > 0 && keyLength > 0)
+        #if canImport(CommonCrypto)
+        var derived = Data(count: keyLength)
+        let status = derived.withUnsafeMutableBytes { out in
+            password.withUnsafeBytes { pw in
+                salt.withUnsafeBytes { sl in
+                    CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2),
+                                         pw.baseAddress?.assumingMemoryBound(to: Int8.self), password.count,
+                                         sl.baseAddress?.assumingMemoryBound(to: UInt8.self), salt.count,
+                                         CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(iterations),
+                                         out.baseAddress?.assumingMemoryBound(to: UInt8.self), keyLength)
+                }
+            }
+        }
+        precondition(status == kCCSuccess, "PBKDF2 failed: \(status)")
+        return derived
+        #else
+        return portable(password: password, salt: salt, iterations: iterations, keyLength: keyLength)
+        #endif
+    }
+
+    /// RFC 8018 PBKDF2 over HMAC-SHA256, for platforms without CommonCrypto.
+    static func portable(password: Data, salt: Data, iterations: Int, keyLength: Int) -> Data {
         let key = SymmetricKey(data: password)
         var derived = Data()
         var block: UInt32 = 1
