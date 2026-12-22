@@ -24,7 +24,7 @@ Platform priority: **1. iPhone, 2. iPad, 3. macOS, 4. Windows.** Desktop work co
 
 ## Phase 2 — iPhone foundation: **In progress**
 
-Done in this change: bottom tab bar and compact top bar; safe areas; Dynamic Type; tab bar hides with the keyboard; export through the share sheet (unverified); CI iOS build on Xcode 26; export-compliance key.
+Done in this change: bottom tab bar and compact top bar; safe areas; Dynamic Type; focused and scrolled-to elements stay above the tab bar; export through the share sheet (unverified); CI iOS build on Xcode 26; export-compliance key.
 
 Remaining:
 - [ ] **Device build** on the product owner's iPhone and iPad with a development team (needs Apple ID; free provisioning is enough for this).

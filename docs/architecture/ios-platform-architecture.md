@@ -106,7 +106,7 @@ Rules, all enforced by lint (`eslint.config.js`) unless noted:
 | Biometrics | None yet | — | — | Optional Face ID / Touch ID to unlock the app (official biometric plugin). Never replaces the server session |
 | Notifications | None yet | — | — | Local learning reminders, asked for in context (UX spec §8). No remote push until there is a reason |
 | Deep links | None (sign-in uses a typed code) | — | — | Universal links only if email links are added |
-| Keyboard | CSS (`.tab-bar` hides while a text field has focus) | Built, **unverified on device** | n/a | — |
+| Keyboard | CSS (`scroll-padding-bottom` keeps focused fields above the tab bar) | Built, **unverified on device** | n/a | — |
 | Accessibility preferences | `prefers-reduced-motion`, `prefers-color-scheme`, Dynamic Type (`-apple-system-body`) | Built | Reduced motion and theme | — |
 
 Adding a native plugin costs: a Rust dependency, a capability entry in `src-tauri/capabilities/default.json` (the window may call only what is listed), regenerated Xcode project files, and a raised Rust minimum (official plugins list Rust 1.94; the shell targets 1.92). Each one is a separate, device-tested change.

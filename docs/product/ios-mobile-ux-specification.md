@@ -33,7 +33,7 @@ The brief suggested "Accounts" as a tab. Accounts are the Banking simulation, on
 - Tabs keep their place in the bar at all times; the current tab is marked with `aria-current="page"` and the primary colour, not colour alone (the icon and label stay; screen readers announce "current page").
 - Targets are at least 44 × 44 pt (tabs are 56 pt tall).
 - The bar sits above the home indicator (`env(safe-area-inset-bottom)`), and the page reserves space for it so the last row is never covered.
-- The bar hides while a text field has focus, so it never rides on top of the keyboard.
+- Anything scrolled into view (a focused field, a validation error) stops above the bar (`scroll-padding-bottom`). The bar stays visible while typing: hiding it on focus made it reappear under the next tap. Check its position with the keyboard up on a device.
 - On a route change, focus moves to `<main>` and the page scrolls to the top (existing behaviour).
 
 **To do (Phase 3)**: tapping the current tab scrolls to top, then pops to the section's root (iOS convention); keep each tab's scroll position when switching back.

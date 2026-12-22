@@ -230,11 +230,16 @@ dialog[open] { animation: var(--animate-enter); }
 }
 
 /*
- * While the on-screen keyboard is up, a fixed tab bar would ride on top of it
- * and cover the field being typed in. Hide it while a text field has focus.
+ * Below 1024 pt the tab bar covers the bottom of the viewport. Scrolling an
+ * element into view (focus, find, a test's click) keeps it above the bar.
+ * The bar is not hidden while typing: hiding it on focus and showing it on
+ * blur moved it under the next tap, which then landed on a tab (found by the
+ * WebKit iPhone test). How it sits with the keyboard is a device check.
  */
-body:has(input:not([type='radio'], [type='checkbox'], [type='range']):focus, textarea:focus) .tab-bar {
-  display: none;
+@media (width < 64rem) {
+  html {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /*

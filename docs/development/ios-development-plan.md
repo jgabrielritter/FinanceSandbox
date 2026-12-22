@@ -22,7 +22,7 @@ Status: 2026-12-22. The phases are in [the iOS-first roadmap](../roadmap/ios-fir
 | Lint boundary: domain and services cannot import platform or UI code | `eslint.config.js` |
 | Sync when the app returns to the foreground or the network returns | `src/app/SimulationProvider.tsx` (`ResumeEffect`) |
 | Compact navigation: bottom tab bar, top bar with the simulation date and Settings (with a sync-attention dot) | `src/app/AppShell.tsx`, `src/app/ClockControl.tsx` |
-| Safe areas, tab-bar clearance, toast offset, tab bar hidden while typing, Dynamic Type, tap highlight | `index.html` (`viewport-fit=cover`), `src/index.css`, `src/ui/Toast.tsx`, `src/main.tsx` (`markPlatform`) |
+| Safe areas, tab-bar clearance, toast offset, scroll padding so elements scrolled into view stay above the tab bar, Dynamic Type, tap highlight | `index.html` (`viewport-fit=cover`), `src/index.css`, `src/ui/Toast.tsx`, `src/main.tsx` (`markPlatform`) |
 | Haptic hook after a transaction posts and an order fills | `TransactionFormDialog.tsx`, `OrderTicketDialog.tsx` |
 | iOS build on Xcode 26 in CI, with the Xcode and SDK versions printed | `.github/workflows/app-shell.yml` |
 | Export compliance key | `src-tauri/gen/apple/finance-sandbox_iOS/Info.plist`, `project.yml` |

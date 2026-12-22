@@ -72,7 +72,7 @@ Devices: iPhone SE (3rd gen) or the smallest supported screen, iPhone 17 (6.3"),
 ## 7. Keyboard and input
 
 - Money fields show the decimal keypad; the code field offers the code from Mail/Messages.
-- The tab bar hides while typing and returns after.
+- With the keyboard up, the tab bar does not cover the field or ride on the keyboard; after dismissing it, the next tap lands where intended. (Hiding the bar on focus was tried and dropped: it reappeared under the next tap.)
 - The focused field is not hidden behind the keyboard, in dialogs too.
 - iPad hardware keyboard: Tab moves through controls; Return submits; Escape closes dialogs.
 

@@ -40,7 +40,7 @@ All features run the same TypeScript engine on every platform, so the financial 
 | Bottom tab bar (5 destinations) | Built | Built (portrait, Split View) | n/a | n/a (narrow windows get it) | `mobileShell.test.tsx`, e2e mobile project |
 | Sidebar | n/a | Built (landscape, width ≥ 1024 pt) | Built | Built | e2e desktop project; `webkit-ipad-landscape` project added |
 | Safe areas (notch, Dynamic Island, home indicator) | Built, unverified | Built, unverified | n/a | n/a | `viewport-fit=cover` + `env(safe-area-inset-*)` |
-| Tab bar hides while typing | Built, unverified | Built, unverified | n/a | n/a | CSS `:has()`; check on device |
+| Focused fields stay above the tab bar | Built, unverified with the keyboard | Built, unverified with the keyboard | n/a | n/a | `scroll-padding-bottom`; WebKit iPhone e2e; check on device |
 | Rotation | Built (portrait and landscape allowed) | Built (all four) | n/a | n/a | Info.plist |
 | iPad multitasking (Split View, Slide Over, Stage Manager) | n/a | Built (adaptive at every width), unverified | n/a | n/a | All four orientations declared, so multitasking is allowed |
 | Hardware keyboard and trackpad | n/a | Partial: every control is keyboard-operable (e2e), no iPad-specific shortcuts | Verified (Chromium keyboard test) | Verified (Chromium keyboard test) | `keyboard users can skip to content…` |

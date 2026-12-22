@@ -15,7 +15,7 @@ Keep Tauri 2 and the React front end; add native modules (haptics, share sheet, 
 1. `src/platform/`: device family (iPad-as-Mac aware), file save/share (moved from `features/shared/download.ts`), lifecycle (`onResume`), haptics hook. Lint now stops domain and service code importing platform or UI code.
 2. Sync resumes when the app is foregrounded, the network returns, or the page is restored; resent changes keep their ids, so nothing posts twice.
 3. Compact layout (under 1024 pt): bottom tab bar (Home, Learn, Simulations, Challenges, Progress) and a top bar with the simulation date and Settings (with a dot when a signed-in learner's changes need attention). Replaces the hamburger drawer.
-4. Safe areas (`viewport-fit=cover`), tab-bar clearance, toasts above the tab bar, tab bar hidden while typing, Dynamic Type on iPhone and iPad.
+4. Safe areas (`viewport-fit=cover`), tab-bar clearance, toasts above the tab bar, scroll padding above the tab bar, Dynamic Type on iPhone and iPad.
 5. CI's iOS Simulator build moved to `macos-26` (Xcode 26 is required for App Store uploads since 2026-04-28). `ITSAppUsesNonExemptEncryption = NO` in Info.plist.
 6. Docs: architecture/ios-platform-architecture.md, architecture/platform-compatibility-matrix.md, product/ios-mobile-ux-specification.md, development/ios-development-plan.md, release/app-store-release-plan.md, testing/ios-device-testing-plan.md, roadmap/ios-first-development-roadmap.md.
 
