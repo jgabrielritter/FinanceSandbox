@@ -64,10 +64,10 @@ struct CentsField: View {
                 Label(error, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(Palette.negative)
             }
         }
-        .onAppear { text = value > .zero ? MoneyMath.decimalString(value) : "" }
+        .onAppear { text = value > .zero ? MoneyMath.toDecimalString(value) : "" }
         .onChange(of: value) { _, newValue in
             // Follow changes made elsewhere (a revised attempt), keeping what the learner typed otherwise.
-            if MoneyMath.parse(text.isEmpty ? "0" : text) != newValue { text = newValue > .zero ? MoneyMath.decimalString(newValue) : "" }
+            if MoneyMath.parse(text.isEmpty ? "0" : text) != newValue { text = newValue > .zero ? MoneyMath.toDecimalString(newValue) : "" }
         }
         .onChange(of: text) { _, newText in
             guard let parsed = MoneyMath.parse(newText.isEmpty ? "0" : newText), parsed >= .zero else { error = "Enter an amount of $0.00 or more"; return }

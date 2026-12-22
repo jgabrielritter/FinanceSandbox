@@ -26,10 +26,10 @@ struct LearningRouteTests {
 @Suite("Decimal text for amount fields")
 struct DecimalStringTests {
     @Test func matchesTypeScript() {
-        #expect(MoneyMath.decimalString(Cents(0)) == "0.00")
-        #expect(MoneyMath.decimalString(Cents(5)) == "0.05")
-        #expect(MoneyMath.decimalString(Cents(125050)) == "1250.50")
-        #expect(MoneyMath.decimalString(Cents(-1999)) == "-19.99")
-        for cents in [0, 1, 99, 100, 123_456_78] { #expect(MoneyMath.parse(MoneyMath.decimalString(Cents(cents))) == Cents(cents)) }
+        #expect(MoneyMath.toDecimalString(Cents(0)) == "0.00")
+        #expect(MoneyMath.toDecimalString(Cents(5)) == "0.05")
+        #expect(MoneyMath.toDecimalString(Cents(125050)) == "1250.50")
+        #expect(MoneyMath.toDecimalString(Cents(-1999)) == "-19.99")
+        for cents in [0, 1, 99, 100, 123_456_78] { #expect(MoneyMath.parse(MoneyMath.toDecimalString(Cents(cents))) == Cents(cents)) }
     }
 }

@@ -204,7 +204,7 @@ struct TakeHomeDemoSection: View {
         } footer: {
             Text("Deductions total \(MoneyMath.formatRate(estimate.effectiveRateBps, digits: 1)) of gross pay. Each of 26 biweekly paychecks would be about \(MoneyFormat.string(estimate.netPerPaycheck)). \(estimate.assumptions.label): \(estimate.assumptions.provenance)")
         }
-        .onAppear { if text.isEmpty { text = MoneyMath.decimalString(grossAnnual) } }
+        .onAppear { if text.isEmpty { text = MoneyMath.toDecimalString(grossAnnual) } }
     }
 }
 
@@ -241,8 +241,8 @@ struct PayoffDemoView: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onAppear {
-            if balanceText.isEmpty { balanceText = MoneyMath.decimalString(balance) }
-            if paymentText.isEmpty { paymentText = MoneyMath.decimalString(fixedPayment) }
+            if balanceText.isEmpty { balanceText = MoneyMath.toDecimalString(balance) }
+            if paymentText.isEmpty { paymentText = MoneyMath.toDecimalString(fixedPayment) }
         }
     }
 
