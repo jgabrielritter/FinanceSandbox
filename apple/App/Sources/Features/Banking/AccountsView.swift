@@ -1,5 +1,6 @@
 import SwiftUI
 import FinanceDomain
+import FinancePersistence
 
 struct AccountsView: View {
     @Environment(AppModel.self) private var model
@@ -151,6 +152,8 @@ struct TransactionDetailView: View {
             }
         }
         .navigationTitle(transaction.description)
+        // Seeing the balanced debit and credit entries earns "Ledger explorer", as in the web app.
+        .onAppear { model.recordMilestone(AppDocument.Milestone.viewedLedgerEntries) }
         .confirmationDialog("Reverse this transaction?", isPresented: $confirmReverse, titleVisibility: .visible) {
             Button("Reverse \(MoneyFormat.string(transaction.entries.filter { $0.direction == .debit }.reduce(.zero) { $0 + $1.amount }))", role: .destructive) {
                 if case .failure(let e) = model.reverse(transaction, reason: "Reversed by learner", idempotencyKey: reversalKey) { error = e } else { dismiss() }

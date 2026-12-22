@@ -369,6 +369,13 @@ final class AppModel {
     // MARK: - Learning
 
     var learning: LearningState { document?.learningState ?? .empty }
+    var skills: [LearningProgress.SkillMastery] { LearningProgress.skillMastery(learning, hasLedger: document != nil) }
+    var achievements: [LearningProgress.Achievement] { LearningProgress.achievements(learning) }
+    var divisionProgress: [LearningProgress.DivisionProgress] { LearningProgress.divisions(learning) }
+    var recommendations: [LearningProgress.Recommendation] {
+        let hasBudget = !(document?.budget.plans[today.monthKey.description]?.lines.isEmpty ?? true)
+        return LearningProgress.recommendations(learning, LearningProgress.RecommendationContext(hasBudgetThisMonth: hasBudget, focus: document?.profile.focus))
+    }
 
     /// Applies a learning change and saves it. Changes that leave the document as it was are not written.
     private func learn<T>(_ change: (inout AppDocument, String) -> DomainResult<T>) -> DomainResult<T> {
