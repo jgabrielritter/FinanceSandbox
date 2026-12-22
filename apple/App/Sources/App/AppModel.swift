@@ -157,16 +157,15 @@ final class AppModel {
 
     func advanceClock(to target: SimDate) -> DomainResult<SimulationClock.Summary> {
         guard var doc = document, let store else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
-        let openOrders = doc.investing?["orders"]?.arrayValue?.filter { $0["status"]?.stringValue == "open" }.count ?? 0
         let timestamp = now()
-        switch SimulationClock.advance(ledger: doc.ledger, recurring: doc.recurring, from: doc.today, to: target, now: timestamp, investing: UnmigratedInvesting(openOrderCount: openOrders)) {
+        switch SimulationClock.advance(ledger: doc.ledger, investing: doc.investing, recurring: doc.recurring, from: doc.today, to: target, now: timestamp) {
         case .failure(let error): return .failure(error)
         case .success(let result):
             doc.ledger = result.ledger
-            let from = doc.today
+            doc.investing = result.investing
             doc.today = target
             let s = result.summary
-            doc.appendAudit(at: timestamp, type: "clock.advanced", summary: "Simulation advanced from \(from) to \(target): \(s.posted.count) automatic postings, \(s.settled.count) scheduled payments settled, \(s.returned.count) returned")
+            doc.appendAudit(at: timestamp, type: "clock.advanced", summary: s.auditSummary)
             return commit(doc, store).map { _ in s }
         }
     }

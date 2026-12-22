@@ -4,7 +4,7 @@ import FinanceDomain
 /// The saved simulation (`AppState` in `src/services/appState.ts`).
 ///
 /// The parts the Swift engine already runs are decoded into typed values. The
-/// rest (learning progress, exercise attempts and drafts, brokerage orders and
+/// rest (learning progress, exercise attempts and drafts, and
 /// anything a newer release adds) is kept as raw JSON and written back
 /// unchanged, so loading and saving a document in the Swift app can never
 /// drop data it does not understand yet.
@@ -27,8 +27,18 @@ public struct AppDocument: Sendable, Equatable {
 
     /// Learning progress, kept verbatim until the learning engine is migrated.
     public var learning: JSONValue? { raw["learning"] }
-    /// Brokerage orders and watchlist, kept verbatim until the investing engine is migrated.
-    public var investing: JSONValue? { raw["investing"] }
+    /// Brokerage orders, watchlist and target mixes. Keys the Swift type does not know are kept.
+    public var investing: InvestingState {
+        get { (try? raw["investing"]?.decode(as: InvestingState.self)) ?? .empty }
+        set {
+            guard case .object(let typed)? = try? JSONValue.from(newValue) else { return }
+            var merged: [String: JSONValue] = [:]
+            if case .object(let existing)? = raw["investing"] { merged = existing }
+            merged["targets"] = nil
+            for (key, value) in typed { merged[key] = value }
+            raw["investing"] = .object(merged)
+        }
+    }
 
     public init(raw: [String: JSONValue]) throws {
         func field<T: Decodable>(_ key: String, _ type: T.Type) throws -> T {

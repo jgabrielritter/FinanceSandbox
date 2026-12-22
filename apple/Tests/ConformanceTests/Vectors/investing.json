@@ -1,0 +1,7725 @@
+{
+ "now": "2026-12-14T12:00:00.000Z",
+ "initialToday": "2026-12-01",
+ "steps": [
+  {
+   "op": "order",
+   "key": "o0",
+   "request": {
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 10000
+   }
+  },
+  {
+   "op": "open"
+  },
+  {
+   "op": "open"
+  },
+  {
+   "op": "transfer",
+   "to": "pf:brokerage",
+   "amount": 150000,
+   "key": "fund-1"
+  },
+  {
+   "op": "order",
+   "key": "o1",
+   "request": {
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 50000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o1",
+   "request": {
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 50000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o2",
+   "request": {
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 1000000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o3",
+   "request": {
+    "instrumentId": "LRKS",
+    "side": "buy",
+    "type": "limit",
+    "quantityUnits": 100000,
+    "limitPriceCents": 3600
+   }
+  },
+  {
+   "op": "order",
+   "key": "o4",
+   "request": {
+    "instrumentId": "SBXL",
+    "side": "sell",
+    "type": "limit",
+    "quantityUnits": 20000,
+    "limitPriceCents": 30000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o5",
+   "request": {
+    "instrumentId": "SBXL",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 40000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o6",
+   "request": {
+    "instrumentId": "MDWB",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 10000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o7",
+   "request": {
+    "account": "retirement",
+    "instrumentId": "LRKS",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 10000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o8",
+   "request": {
+    "instrumentId": "SBXI",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 12345
+   }
+  },
+  {
+   "op": "order",
+   "key": "o9",
+   "request": {
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "limit",
+    "quantityUnits": 10000,
+    "limitPriceCents": 0
+   }
+  },
+  {
+   "op": "order",
+   "key": "o10",
+   "request": {
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 10000,
+    "limitPriceCents": 100
+   }
+  },
+  {
+   "op": "order",
+   "key": "o11",
+   "request": {
+    "instrumentId": "NOPE",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 10000
+   }
+  },
+  {
+   "op": "order",
+   "key": "o12",
+   "request": {
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 0
+   }
+  },
+  {
+   "op": "order",
+   "key": "o13",
+   "request": {
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "limit",
+    "quantityUnits": 10000,
+    "limitPriceCents": 100
+   }
+  },
+  {
+   "op": "cancel",
+   "orderId": "ord-4"
+  },
+  {
+   "op": "cancel",
+   "orderId": "ord-4"
+  },
+  {
+   "op": "cancel",
+   "orderId": "ord-99"
+  },
+  {
+   "op": "targets",
+   "account": "brokerage",
+   "lines": [
+    {
+     "instrumentId": "SBXL",
+     "weightBps": 5000
+    },
+    {
+     "instrumentId": "SBXB",
+     "weightBps": 4000
+    }
+   ]
+  },
+  {
+   "op": "targets",
+   "account": "brokerage",
+   "lines": [
+    {
+     "instrumentId": "SBXL",
+     "weightBps": 5000
+    },
+    {
+     "instrumentId": "SBXL",
+     "weightBps": 5000
+    }
+   ]
+  },
+  {
+   "op": "targets",
+   "account": "retirement",
+   "lines": [
+    {
+     "instrumentId": "LRKS",
+     "weightBps": 10000
+    }
+   ]
+  },
+  {
+   "op": "targets",
+   "account": "brokerage",
+   "lines": [
+    {
+     "instrumentId": "SBXL",
+     "weightBps": 3333
+    },
+    {
+     "instrumentId": "SBXB",
+     "weightBps": 3333
+    },
+    {
+     "instrumentId": "SBXI",
+     "weightBps": 3333
+    }
+   ]
+  },
+  {
+   "op": "targets",
+   "account": "brokerage",
+   "lines": [
+    {
+     "instrumentId": "SBXL",
+     "weightBps": 6000
+    },
+    {
+     "instrumentId": "SBXB",
+     "weightBps": 3000
+    },
+    {
+     "instrumentId": "SBXM",
+     "weightBps": 1000
+    },
+    {
+     "instrumentId": "MDWB",
+     "weightBps": 0
+    }
+   ]
+  },
+  {
+   "op": "rebalance",
+   "account": "brokerage",
+   "key": "rb1"
+  },
+  {
+   "op": "rebalance",
+   "account": "brokerage",
+   "key": "rb1"
+  },
+  {
+   "op": "rebalance",
+   "account": "brokerage",
+   "key": "rb2"
+  },
+  {
+   "op": "watch",
+   "instrumentId": "LRKS",
+   "watching": true
+  },
+  {
+   "op": "watch",
+   "instrumentId": "SBXT",
+   "watching": false
+  },
+  {
+   "op": "watch",
+   "instrumentId": "LRKS",
+   "watching": true
+  },
+  {
+   "op": "watch",
+   "instrumentId": "NOPE",
+   "watching": true
+  },
+  {
+   "op": "advance",
+   "to": "2027-01-15"
+  },
+  {
+   "op": "transfer",
+   "to": "pf:brokerage",
+   "amount": 60000,
+   "key": "fund-2"
+  },
+  {
+   "op": "order",
+   "key": "o14",
+   "request": {
+    "instrumentId": "MDWB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 15000
+   }
+  },
+  {
+   "op": "advance",
+   "to": "2027-03-02"
+  },
+  {
+   "op": "advance",
+   "to": "2027-03-06"
+  },
+  {
+   "op": "rebalance",
+   "account": "brokerage",
+   "key": "rb3"
+  },
+  {
+   "op": "targets",
+   "account": "retirement",
+   "lines": [
+    {
+     "instrumentId": "SBXT",
+     "weightBps": 7000
+    },
+    {
+     "instrumentId": "SBXB",
+     "weightBps": 3000
+    }
+   ]
+  },
+  {
+   "op": "order",
+   "key": "o15",
+   "request": {
+    "instrumentId": "LRKS",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 5000
+   }
+  },
+  {
+   "op": "advance",
+   "to": "2027-03-08"
+  },
+  {
+   "op": "rebalance",
+   "account": "retirement",
+   "key": "rb4"
+  },
+  {
+   "op": "rebalance",
+   "account": "brokerage",
+   "key": "rb5"
+  },
+  {
+   "op": "advance",
+   "to": "2027-05-31"
+  }
+ ],
+ "outcomes": [
+  {
+   "ok": false,
+   "code": "NOT_FOUND",
+   "message": "Open a brokerage account first"
+  },
+  {
+   "ok": true,
+   "opened": true
+  },
+  {
+   "ok": true,
+   "opened": false
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000032"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-1",
+    "requestKey": "o1",
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 50000,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 24350,
+    "transactionId": "txn_000033"
+   },
+   "duplicate": false,
+   "summary": "ord-1 filled: Buy 5 SBXL (market) at $243.50"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-1",
+    "requestKey": "o1",
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 50000,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 24350,
+    "transactionId": "txn_000033"
+   },
+   "duplicate": true,
+   "summary": "ord-1 filled: Buy 5 SBXL (market) at $243.50"
+  },
+  {
+   "ok": false,
+   "code": "INSUFFICIENT_FUNDS",
+   "message": "This order needs about $24,350.00, and $282.50 is available to invest",
+   "field": "quantity"
+  },
+  {
+   "ok": false,
+   "code": "INSUFFICIENT_FUNDS",
+   "message": "This order needs about $360.00, and $282.50 is available to invest",
+   "field": "quantity"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-2",
+    "requestKey": "o4",
+    "instrumentId": "SBXL",
+    "side": "sell",
+    "type": "limit",
+    "quantityUnits": 20000,
+    "limitPriceCents": 30000,
+    "expiresOn": "2027-01-30",
+    "placedOn": "2026-12-01",
+    "status": "open"
+   },
+   "duplicate": false,
+   "summary": "ord-2 placed: Sell 2 SBXL (limit $300.00)"
+  },
+  {
+   "ok": false,
+   "code": "INSUFFICIENT_HOLDINGS",
+   "message": "You can sell up to 3 shares of SBXL after your open orders",
+   "field": "quantity"
+  },
+  {
+   "ok": false,
+   "code": "INSUFFICIENT_HOLDINGS",
+   "message": "You do not own any MDWB",
+   "field": "quantity"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "The retirement plan offers funds only, so LRKS can be bought in the brokerage account",
+   "field": "instrumentId"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-3",
+    "requestKey": "o8",
+    "instrumentId": "SBXI",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 12345,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 6120,
+    "transactionId": "txn_000034"
+   },
+   "duplicate": false,
+   "summary": "ord-3 filled: Buy 1.2345 SBXI (market) at $61.20"
+  },
+  {
+   "ok": false,
+   "code": "INVALID_AMOUNT",
+   "message": "Enter a limit price greater than $0",
+   "field": "limitPrice"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "Only limit orders take a limit price",
+   "field": "limitPrice"
+  },
+  {
+   "ok": false,
+   "code": "NOT_FOUND",
+   "message": "Choose an investment from the list",
+   "field": "instrumentId"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "Enter a number of shares greater than zero",
+   "field": "quantity"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-4",
+    "requestKey": "o13",
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "limit",
+    "quantityUnits": 10000,
+    "limitPriceCents": 100,
+    "expiresOn": "2027-01-30",
+    "placedOn": "2026-12-01",
+    "status": "open"
+   },
+   "duplicate": false,
+   "summary": "ord-4 placed: Buy 1 SBXB (limit $1.00)"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-4",
+    "requestKey": "o13",
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "limit",
+    "quantityUnits": 10000,
+    "limitPriceCents": 100,
+    "expiresOn": "2027-01-30",
+    "placedOn": "2026-12-01",
+    "status": "cancelled",
+    "closedOn": "2026-12-01"
+   }
+  },
+  {
+   "ok": false,
+   "code": "INVALID_STATE",
+   "message": "This order is already cancelled"
+  },
+  {
+   "ok": false,
+   "code": "NOT_FOUND",
+   "message": "Order not found"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "The shares add up to 90%; make them add up to 100%",
+   "field": "targets"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "SBXL is listed twice",
+   "field": "targets"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "The retirement plan offers funds only, so LRKS cannot be part of its target",
+   "field": "targets"
+  },
+  {
+   "ok": false,
+   "code": "VALIDATION",
+   "message": "The shares add up to 99.99%; make them add up to 100%",
+   "field": "targets"
+  },
+  {
+   "ok": true,
+   "targets": {
+    "brokerage": [
+     {
+      "instrumentId": "SBXL",
+      "weightBps": 6000
+     },
+     {
+      "instrumentId": "SBXB",
+      "weightBps": 3000
+     },
+     {
+      "instrumentId": "SBXM",
+      "weightBps": 1000
+     }
+    ]
+   }
+  },
+  {
+   "ok": true,
+   "plan": {
+    "total": 101300,
+    "lines": [
+     {
+      "instrumentId": "SBXL",
+      "value": 73050,
+      "currentBps": 7211,
+      "targetBps": 6000,
+      "gap": -12270
+     },
+     {
+      "instrumentId": "SBXB",
+      "value": 0,
+      "currentBps": 0,
+      "targetBps": 3000,
+      "gap": 30390
+     },
+     {
+      "instrumentId": "SBXM",
+      "value": 0,
+      "currentBps": 0,
+      "targetBps": 1000,
+      "gap": 10130
+     },
+     {
+      "instrumentId": "SBXI",
+      "value": 7555,
+      "currentBps": 746,
+      "targetBps": 0,
+      "gap": -7555
+     }
+    ],
+    "maxDriftBps": 3000,
+    "orders": [
+     {
+      "instrumentId": "SBXL",
+      "side": "sell",
+      "type": "market",
+      "quantityUnits": 5039
+     },
+     {
+      "instrumentId": "SBXI",
+      "side": "sell",
+      "type": "market",
+      "quantityUnits": 12345
+     },
+     {
+      "instrumentId": "SBXB",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 63418
+     },
+     {
+      "instrumentId": "SBXM",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 1013000
+     }
+    ]
+   },
+   "orders": [
+    {
+     "id": "ord-5",
+     "requestKey": "rb1:0",
+     "instrumentId": "SBXL",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 5039,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 24350,
+     "transactionId": "txn_000035"
+    },
+    {
+     "id": "ord-6",
+     "requestKey": "rb1:1",
+     "instrumentId": "SBXI",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 12345,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 6120,
+     "transactionId": "txn_000036"
+    },
+    {
+     "id": "ord-7",
+     "requestKey": "rb1:2",
+     "instrumentId": "SBXB",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 63418,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 4792,
+     "transactionId": "txn_000037"
+    },
+    {
+     "id": "ord-8",
+     "requestKey": "rb1:3",
+     "instrumentId": "SBXM",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 1013000,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 100,
+     "transactionId": "txn_000038"
+    }
+   ],
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "plan": {
+    "total": 101300,
+    "lines": [
+     {
+      "instrumentId": "SBXL",
+      "value": 60780,
+      "currentBps": 6000,
+      "targetBps": 6000,
+      "gap": 0
+     },
+     {
+      "instrumentId": "SBXB",
+      "value": 30390,
+      "currentBps": 3000,
+      "targetBps": 3000,
+      "gap": 0
+     },
+     {
+      "instrumentId": "SBXM",
+      "value": 10130,
+      "currentBps": 1000,
+      "targetBps": 1000,
+      "gap": 0
+     }
+    ],
+    "maxDriftBps": 0,
+    "orders": []
+   },
+   "orders": [
+    {
+     "id": "ord-5",
+     "requestKey": "rb1:0",
+     "instrumentId": "SBXL",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 5039,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 24350,
+     "transactionId": "txn_000035"
+    },
+    {
+     "id": "ord-6",
+     "requestKey": "rb1:1",
+     "instrumentId": "SBXI",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 12345,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 6120,
+     "transactionId": "txn_000036"
+    },
+    {
+     "id": "ord-7",
+     "requestKey": "rb1:2",
+     "instrumentId": "SBXB",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 63418,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 4792,
+     "transactionId": "txn_000037"
+    },
+    {
+     "id": "ord-8",
+     "requestKey": "rb1:3",
+     "instrumentId": "SBXM",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 1013000,
+     "placedOn": "2026-12-01",
+     "status": "filled",
+     "closedOn": "2026-12-01",
+     "fillPriceCents": 100,
+     "transactionId": "txn_000038"
+    }
+   ],
+   "duplicate": true
+  },
+  {
+   "ok": false,
+   "code": "INVALID_STATE",
+   "message": "The account is already on target",
+   "plan": {
+    "total": 101300,
+    "lines": [
+     {
+      "instrumentId": "SBXL",
+      "value": 60780,
+      "currentBps": 6000,
+      "targetBps": 6000,
+      "gap": 0
+     },
+     {
+      "instrumentId": "SBXB",
+      "value": 30390,
+      "currentBps": 3000,
+      "targetBps": 3000,
+      "gap": 0
+     },
+     {
+      "instrumentId": "SBXM",
+      "value": 10130,
+      "currentBps": 1000,
+      "targetBps": 1000,
+      "gap": 0
+     }
+    ],
+    "maxDriftBps": 0,
+    "orders": []
+   }
+  },
+  {
+   "ok": true,
+   "watchlist": [
+    "SBXT",
+    "SBXB",
+    "LRKS"
+   ]
+  },
+  {
+   "ok": true,
+   "watchlist": [
+    "SBXB",
+    "LRKS"
+   ]
+  },
+  {
+   "ok": true,
+   "watchlist": [
+    "SBXB",
+    "LRKS"
+   ]
+  },
+  {
+   "ok": false,
+   "code": "NOT_FOUND",
+   "message": "Choose an investment from the list",
+   "field": "instrumentId"
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000039",
+    "txn_000045",
+    "txn_000046",
+    "txn_000047",
+    "txn_000048",
+    "txn_000049"
+   ],
+   "settled": [
+    "txn_000031"
+   ],
+   "payouts": [
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXL",
+     "amount": 328,
+     "transactionId": "txn_000040"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXB",
+     "amount": 98,
+     "transactionId": "txn_000041"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXM",
+     "amount": 33,
+     "transactionId": "txn_000042"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXT",
+     "amount": 894,
+     "transactionId": "txn_000043"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "amount": 278,
+     "transactionId": "txn_000044"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXB",
+     "amount": 100,
+     "transactionId": "txn_000050"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXM",
+     "amount": 33,
+     "transactionId": "txn_000051"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "amount": 283,
+     "transactionId": "txn_000052"
+    }
+   ],
+   "orders": [],
+   "audit": "Simulation advanced from 2026-12-01 to 2027-01-15: 6 automatic postings, 1 scheduled payments settled, 0 returned, 8 dividend payments"
+  },
+  {
+   "ok": true,
+   "transactionId": "txn_000053"
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-9",
+    "requestKey": "o14",
+    "instrumentId": "MDWB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 15000,
+    "placedOn": "2027-01-15",
+    "status": "filled",
+    "closedOn": "2027-01-15",
+    "fillPriceCents": 7518,
+    "transactionId": "txn_000054"
+   },
+   "duplicate": false,
+   "summary": "ord-9 filled: Buy 1.5 MDWB (market) at $75.18"
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000055",
+    "txn_000056",
+    "txn_000057",
+    "txn_000058",
+    "txn_000059",
+    "txn_000063",
+    "txn_000064",
+    "txn_000065",
+    "txn_000066"
+   ],
+   "settled": [],
+   "payouts": [
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXB",
+     "amount": 99,
+     "transactionId": "txn_000060"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXM",
+     "amount": 33,
+     "transactionId": "txn_000061"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "amount": 280,
+     "transactionId": "txn_000062"
+    }
+   ],
+   "orders": [
+    {
+     "order": {
+      "id": "ord-2",
+      "requestKey": "o4",
+      "instrumentId": "SBXL",
+      "side": "sell",
+      "type": "limit",
+      "quantityUnits": 20000,
+      "limitPriceCents": 30000,
+      "expiresOn": "2027-01-30",
+      "placedOn": "2026-12-01",
+      "status": "expired",
+      "closedOn": "2027-01-31"
+     },
+     "transactionId": null
+    }
+   ],
+   "audit": "Simulation advanced from 2027-01-15 to 2027-03-02: 9 automatic postings, 0 scheduled payments settled, 0 returned, 0 orders filled, 1 closed unfilled, 3 dividend payments"
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000067"
+   ],
+   "settled": [],
+   "payouts": [],
+   "orders": [],
+   "audit": "Simulation advanced from 2027-03-02 to 2027-03-06: 1 automatic postings, 0 scheduled payments settled, 0 returned"
+  },
+  {
+   "ok": false,
+   "code": "INVALID_STATE",
+   "message": "Markets are closed today. Rebalance on a weekday, when orders fill at that day’s close.",
+   "plan": {
+    "total": 206539,
+    "lines": [
+     {
+      "instrumentId": "SBXL",
+      "value": 104260,
+      "currentBps": 5048,
+      "targetBps": 6000,
+      "gap": 19663
+     },
+     {
+      "instrumentId": "SBXB",
+      "value": 30948,
+      "currentBps": 1498,
+      "targetBps": 3000,
+      "gap": 31014
+     },
+     {
+      "instrumentId": "SBXM",
+      "value": 10130,
+      "currentBps": 490,
+      "targetBps": 1000,
+      "gap": 10524
+     },
+     {
+      "instrumentId": "MDWB",
+      "value": 11754,
+      "currentBps": 569,
+      "targetBps": 0,
+      "gap": -11754
+     }
+    ],
+    "maxDriftBps": 1502,
+    "orders": [
+     {
+      "instrumentId": "MDWB",
+      "side": "sell",
+      "type": "market",
+      "quantityUnits": 15000
+     },
+     {
+      "instrumentId": "SBXL",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 8479
+     },
+     {
+      "instrumentId": "SBXB",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 63553
+     },
+     {
+      "instrumentId": "SBXM",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 1052400
+     }
+    ]
+   }
+  },
+  {
+   "ok": true,
+   "targets": {
+    "brokerage": [
+     {
+      "instrumentId": "SBXL",
+      "weightBps": 6000
+     },
+     {
+      "instrumentId": "SBXB",
+      "weightBps": 3000
+     },
+     {
+      "instrumentId": "SBXM",
+      "weightBps": 1000
+     }
+    ],
+    "retirement": [
+     {
+      "instrumentId": "SBXT",
+      "weightBps": 7000
+     },
+     {
+      "instrumentId": "SBXB",
+      "weightBps": 3000
+     }
+    ]
+   }
+  },
+  {
+   "ok": true,
+   "order": {
+    "id": "ord-10",
+    "requestKey": "o15",
+    "instrumentId": "LRKS",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 5000,
+    "placedOn": "2027-03-06",
+    "status": "open"
+   },
+   "duplicate": false,
+   "summary": "ord-10 placed: Buy 0.5 LRKS (market)"
+  },
+  {
+   "ok": true,
+   "posted": [],
+   "settled": [],
+   "payouts": [],
+   "orders": [
+    {
+     "order": {
+      "id": "ord-10",
+      "requestKey": "o15",
+      "instrumentId": "LRKS",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 5000,
+      "placedOn": "2027-03-06",
+      "status": "filled",
+      "closedOn": "2027-03-08",
+      "fillPriceCents": 4097,
+      "transactionId": "txn_000068"
+     },
+     "transactionId": "txn_000068"
+    }
+   ],
+   "audit": "Simulation advanced from 2027-03-06 to 2027-03-08: 0 automatic postings, 0 scheduled payments settled, 0 returned, 1 orders filled, 0 closed unfilled"
+  },
+  {
+   "ok": true,
+   "plan": {
+    "total": 353491,
+    "lines": [
+     {
+      "instrumentId": "SBXT",
+      "value": 260616,
+      "currentBps": 7373,
+      "targetBps": 7000,
+      "gap": -13172
+     },
+     {
+      "instrumentId": "SBXB",
+      "value": 87480,
+      "currentBps": 2475,
+      "targetBps": 3000,
+      "gap": 18567
+     }
+    ],
+    "maxDriftBps": 525,
+    "orders": [
+     {
+      "account": "retirement",
+      "instrumentId": "SBXT",
+      "side": "sell",
+      "type": "market",
+      "quantityUnits": 12130
+     },
+     {
+      "account": "retirement",
+      "instrumentId": "SBXB",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 38203
+     }
+    ]
+   },
+   "orders": [
+    {
+     "id": "ord-11",
+     "account": "retirement",
+     "requestKey": "rb4:0",
+     "instrumentId": "SBXT",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 12130,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 10859,
+     "transactionId": "txn_000069"
+    },
+    {
+     "id": "ord-12",
+     "account": "retirement",
+     "requestKey": "rb4:1",
+     "instrumentId": "SBXB",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 38203,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 4860,
+     "transactionId": "txn_000070"
+    }
+   ],
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "plan": {
+    "total": 205200,
+    "lines": [
+     {
+      "instrumentId": "SBXL",
+      "value": 103105,
+      "currentBps": 5025,
+      "targetBps": 6000,
+      "gap": 20015
+     },
+     {
+      "instrumentId": "SBXB",
+      "value": 30821,
+      "currentBps": 1502,
+      "targetBps": 3000,
+      "gap": 30739
+     },
+     {
+      "instrumentId": "SBXM",
+      "value": 10130,
+      "currentBps": 494,
+      "targetBps": 1000,
+      "gap": 10390
+     },
+     {
+      "instrumentId": "MDWB",
+      "value": 11697,
+      "currentBps": 570,
+      "targetBps": 0,
+      "gap": -11697
+     },
+     {
+      "instrumentId": "LRKS",
+      "value": 2048,
+      "currentBps": 100,
+      "targetBps": 0,
+      "gap": -2048
+     }
+    ],
+    "maxDriftBps": 1498,
+    "orders": [
+     {
+      "instrumentId": "MDWB",
+      "side": "sell",
+      "type": "market",
+      "quantityUnits": 15000
+     },
+     {
+      "instrumentId": "LRKS",
+      "side": "sell",
+      "type": "market",
+      "quantityUnits": 5000
+     },
+     {
+      "instrumentId": "SBXL",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 8727
+     },
+     {
+      "instrumentId": "SBXB",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 63248
+     },
+     {
+      "instrumentId": "SBXM",
+      "side": "buy",
+      "type": "market",
+      "quantityUnits": 1039000
+     }
+    ]
+   },
+   "orders": [
+    {
+     "id": "ord-13",
+     "requestKey": "rb5:0",
+     "instrumentId": "MDWB",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 15000,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 7798,
+     "transactionId": "txn_000071"
+    },
+    {
+     "id": "ord-14",
+     "requestKey": "rb5:1",
+     "instrumentId": "LRKS",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 5000,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 4097,
+     "transactionId": "txn_000072"
+    },
+    {
+     "id": "ord-15",
+     "requestKey": "rb5:2",
+     "instrumentId": "SBXL",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 8727,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 22932,
+     "transactionId": "txn_000073"
+    },
+    {
+     "id": "ord-16",
+     "requestKey": "rb5:3",
+     "instrumentId": "SBXB",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 63248,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 4860,
+     "transactionId": "txn_000074"
+    },
+    {
+     "id": "ord-17",
+     "requestKey": "rb5:4",
+     "instrumentId": "SBXM",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 1039000,
+     "placedOn": "2027-03-08",
+     "status": "filled",
+     "closedOn": "2027-03-08",
+     "fillPriceCents": 100,
+     "transactionId": "txn_000075"
+    }
+   ],
+   "duplicate": false
+  },
+  {
+   "ok": true,
+   "posted": [
+    "txn_000081",
+    "txn_000082",
+    "txn_000083",
+    "txn_000084",
+    "txn_000085",
+    "txn_000089",
+    "txn_000090",
+    "txn_000091",
+    "txn_000092",
+    "txn_000093",
+    "txn_000094",
+    "txn_000098",
+    "txn_000099",
+    "txn_000100"
+   ],
+   "settled": [],
+   "payouts": [
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXL",
+     "amount": 363,
+     "transactionId": "txn_000076"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXB",
+     "amount": 195,
+     "transactionId": "txn_000077"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXM",
+     "amount": 67,
+     "transactionId": "txn_000078"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXT",
+     "amount": 791,
+     "transactionId": "txn_000079"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "amount": 336,
+     "transactionId": "txn_000080"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXB",
+     "amount": 195,
+     "transactionId": "txn_000086"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXM",
+     "amount": 67,
+     "transactionId": "txn_000087"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "amount": 335,
+     "transactionId": "txn_000088"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXB",
+     "amount": 196,
+     "transactionId": "txn_000095"
+    },
+    {
+     "account": "brokerage",
+     "instrumentId": "SBXM",
+     "amount": 67,
+     "transactionId": "txn_000096"
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "amount": 337,
+     "transactionId": "txn_000097"
+    }
+   ],
+   "orders": [],
+   "audit": "Simulation advanced from 2027-03-08 to 2027-05-31: 14 automatic postings, 0 scheduled payments settled, 0 returned, 11 dividend payments"
+  }
+ ],
+ "finalToday": "2027-05-31",
+ "finalLedger": {
+  "accounts": {
+   "sys:funding": {
+    "id": "sys:funding",
+    "name": "Virtual funds issued",
+    "class": "equity",
+    "kind": "funding",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:opening": {
+    "id": "sys:opening",
+    "name": "Opening balances",
+    "class": "equity",
+    "kind": "opening_equity",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:income:salary": {
+    "id": "sys:income:salary",
+    "name": "Salary & wages",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "salary"
+   },
+   "sys:income:interest": {
+    "id": "sys:income:interest",
+    "name": "Interest earned",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:income:dividends": {
+    "id": "sys:income:dividends",
+    "name": "Dividends",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dividends"
+   },
+   "sys:income:gains": {
+    "id": "sys:income:gains",
+    "name": "Realized investment gains",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "gains"
+   },
+   "sys:income:other": {
+    "id": "sys:income:other",
+    "name": "Other income",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "sys:expense:interest": {
+    "id": "sys:expense:interest",
+    "name": "Interest charges",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:expense:fees": {
+    "id": "sys:expense:fees",
+    "name": "Fees",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "fees"
+   },
+   "sys:expense:losses": {
+    "id": "sys:expense:losses",
+    "name": "Realized investment losses",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "losses"
+   },
+   "sys:expense:housing": {
+    "id": "sys:expense:housing",
+    "name": "Housing",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "housing"
+   },
+   "sys:expense:utilities": {
+    "id": "sys:expense:utilities",
+    "name": "Utilities",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "utilities"
+   },
+   "sys:expense:groceries": {
+    "id": "sys:expense:groceries",
+    "name": "Groceries",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "groceries"
+   },
+   "sys:expense:transportation": {
+    "id": "sys:expense:transportation",
+    "name": "Transportation",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "transportation"
+   },
+   "sys:expense:dining": {
+    "id": "sys:expense:dining",
+    "name": "Dining out",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dining"
+   },
+   "sys:expense:entertainment": {
+    "id": "sys:expense:entertainment",
+    "name": "Entertainment",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "entertainment"
+   },
+   "sys:expense:subscriptions": {
+    "id": "sys:expense:subscriptions",
+    "name": "Subscriptions",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "subscriptions"
+   },
+   "sys:expense:health": {
+    "id": "sys:expense:health",
+    "name": "Health",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "health"
+   },
+   "sys:expense:personal": {
+    "id": "sys:expense:personal",
+    "name": "Personal & shopping",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "personal"
+   },
+   "sys:expense:insurance": {
+    "id": "sys:expense:insurance",
+    "name": "Insurance",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "insurance"
+   },
+   "sys:expense:other": {
+    "id": "sys:expense:other",
+    "name": "Other spending",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "pf:checking": {
+    "id": "pf:checking",
+    "name": "Everyday Checking",
+    "class": "asset",
+    "kind": "checking",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Bank",
+    "mask": "4821"
+   },
+   "pf:savings": {
+    "id": "pf:savings",
+    "name": "High-Yield Savings",
+    "class": "asset",
+    "kind": "savings",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Bank",
+    "mask": "7730",
+    "terms": {
+     "type": "deposit",
+     "apyBps": 400
+    }
+   },
+   "pf:wallet": {
+    "id": "pf:wallet",
+    "name": "Cash on hand",
+    "class": "asset",
+    "kind": "cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Wallet"
+   },
+   "pf:card": {
+    "id": "pf:card",
+    "name": "Sandbox Rewards Card",
+    "class": "liability",
+    "kind": "credit_card",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Bank",
+    "mask": "1194",
+    "terms": {
+     "type": "credit_card",
+     "aprBps": 2299,
+     "creditLimit": 300000,
+     "minimumPayment": 3500
+    }
+   },
+   "pf:student-loan": {
+    "id": "pf:student-loan",
+    "name": "Student Loan",
+    "class": "liability",
+    "kind": "loan",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Lending",
+    "mask": "0057",
+    "terms": {
+     "type": "loan",
+     "aprBps": 550,
+     "originalPrincipal": 2200000,
+     "termMonths": 120,
+     "scheduledPayment": 23876,
+     "interestPaidThrough": "2026-11-05",
+     "loanType": "student"
+    }
+   },
+   "pf:retirement": {
+    "id": "pf:retirement",
+    "name": "Workplace Retirement Plan",
+    "class": "asset",
+    "kind": "retirement_cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Retirement Services",
+    "mask": "3310"
+   },
+   "pf:retirement:holdings": {
+    "id": "pf:retirement:holdings",
+    "name": "Workplace Retirement Plan — holdings",
+    "class": "asset",
+    "kind": "securities",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Retirement Services",
+    "parentAccountId": "pf:retirement"
+   },
+   "pf:brokerage": {
+    "id": "pf:brokerage",
+    "name": "Sandbox Brokerage Account",
+    "class": "asset",
+    "kind": "brokerage_cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-12-01",
+    "institution": "Sandbox Brokerage",
+    "mask": "7720"
+   },
+   "pf:brokerage:holdings": {
+    "id": "pf:brokerage:holdings",
+    "name": "Sandbox Brokerage Account — holdings",
+    "class": "asset",
+    "kind": "securities",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-12-01",
+    "institution": "Sandbox Brokerage",
+    "parentAccountId": "pf:brokerage"
+   }
+  },
+  "transactions": [
+   {
+    "id": "txn_000001",
+    "sequence": 1,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:1",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 264000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 264000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000002",
+    "sequence": 2,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:2",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 425000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 425000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000003",
+    "sequence": 3,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:3",
+    "entries": [
+     {
+      "accountId": "pf:wallet",
+      "direction": "debit",
+      "amount": 6000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 6000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000004",
+    "sequence": 4,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:4",
+    "entries": [
+     {
+      "accountId": "sys:opening",
+      "direction": "debit",
+      "amount": 41237
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 41237
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000005",
+    "sequence": 5,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:5",
+    "entries": [
+     {
+      "accountId": "sys:opening",
+      "direction": "debit",
+      "amount": 1865000
+     },
+     {
+      "accountId": "pf:student-loan",
+      "direction": "credit",
+      "amount": 1865000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000006",
+    "sequence": 6,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance (prior contributions)",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:6",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 360000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 360000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000007",
+    "sequence": 7,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy SBXT (fictional fund)",
+    "effectiveDate": "2026-11-02",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:7",
+    "entries": [
+     {
+      "accountId": "pf:retirement:holdings",
+      "direction": "debit",
+      "amount": 269760,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:retirement",
+      "direction": "credit",
+      "amount": 269760
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "instrumentId": "SBXT",
+     "quantityUnits": 240000,
+     "priceCents": 11240,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-02"
+   },
+   {
+    "id": "txn_000008",
+    "sequence": 8,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy SBXB (fictional fund)",
+    "effectiveDate": "2026-11-02",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:8",
+    "entries": [
+     {
+      "accountId": "pf:retirement:holdings",
+      "direction": "debit",
+      "amount": 86580,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:retirement",
+      "direction": "credit",
+      "amount": 86580
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "instrumentId": "SBXB",
+     "quantityUnits": 180000,
+     "priceCents": 4810,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-02"
+   },
+   {
+    "id": "txn_000009",
+    "sequence": 9,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Maplewood Apartments",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:9",
+    "entries": [
+     {
+      "accountId": "sys:expense:housing",
+      "direction": "debit",
+      "amount": 145000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 145000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Maplewood Apartments",
+     "categoryAccountId": "sys:expense:housing"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000010",
+    "sequence": 10,
+    "type": "transfer",
+    "status": "posted",
+    "description": "Monthly savings transfer",
+    "effectiveDate": "2026-11-02",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:10",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 30000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 30000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-02"
+   },
+   {
+    "id": "txn_000011",
+    "sequence": 11,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-03",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:11",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 8642
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 8642
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-03"
+   },
+   {
+    "id": "txn_000012",
+    "sequence": 12,
+    "type": "loan_payment",
+    "status": "posted",
+    "description": "Payment to Student Loan",
+    "effectiveDate": "2026-11-05",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:12",
+    "entries": [
+     {
+      "accountId": "pf:student-loan",
+      "direction": "debit",
+      "amount": 23876,
+      "memo": "Principal"
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 23876
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "principal": 23876,
+     "interest": 0,
+     "interestDays": 0,
+     "debtAccountId": "pf:student-loan"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-05"
+   },
+   {
+    "id": "txn_000013",
+    "sequence": 13,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Lumen Fiber Internet",
+    "effectiveDate": "2026-11-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:13",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 6499
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 6499
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Lumen Fiber Internet",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-06"
+   },
+   {
+    "id": "txn_000014",
+    "sequence": 14,
+    "type": "expense",
+    "status": "posted",
+    "description": "Corner Bistro",
+    "effectiveDate": "2026-11-07",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:14",
+    "entries": [
+     {
+      "accountId": "sys:expense:dining",
+      "direction": "debit",
+      "amount": 4218
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 4218
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Corner Bistro",
+     "categoryAccountId": "sys:expense:dining"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-07"
+   },
+   {
+    "id": "txn_000015",
+    "sequence": 15,
+    "type": "expense",
+    "status": "posted",
+    "description": "Metro Transit pass",
+    "effectiveDate": "2026-11-09",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:15",
+    "entries": [
+     {
+      "accountId": "sys:expense:transportation",
+      "direction": "debit",
+      "amount": 9500
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 9500
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Metro Transit pass",
+     "categoryAccountId": "sys:expense:transportation"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-09"
+   },
+   {
+    "id": "txn_000016",
+    "sequence": 16,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-10",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:16",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 10477
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 10477
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-10"
+   },
+   {
+    "id": "txn_000017",
+    "sequence": 17,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-11-14",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:17",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-14"
+   },
+   {
+    "id": "txn_000018",
+    "sequence": 18,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Northwind Mobile",
+    "effectiveDate": "2026-11-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:18",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 4800
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 4800
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Northwind Mobile",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-15"
+   },
+   {
+    "id": "txn_000019",
+    "sequence": 19,
+    "type": "expense",
+    "status": "posted",
+    "description": "Streamline Media",
+    "effectiveDate": "2026-11-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:19",
+    "entries": [
+     {
+      "accountId": "sys:expense:subscriptions",
+      "direction": "debit",
+      "amount": 1599
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 1599
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Streamline Media",
+     "categoryAccountId": "sys:expense:subscriptions"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-15"
+   },
+   {
+    "id": "txn_000020",
+    "sequence": 20,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Keystone Renters Insurance",
+    "effectiveDate": "2026-11-16",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:20",
+    "entries": [
+     {
+      "accountId": "sys:expense:insurance",
+      "direction": "debit",
+      "amount": 1850
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 1850
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Keystone Renters Insurance",
+     "categoryAccountId": "sys:expense:insurance"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-16"
+   },
+   {
+    "id": "txn_000021",
+    "sequence": 21,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-17",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:21",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 9136
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 9136
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-17"
+   },
+   {
+    "id": "txn_000022",
+    "sequence": 22,
+    "type": "expense",
+    "status": "posted",
+    "description": "Riverside Cinema",
+    "effectiveDate": "2026-11-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:22",
+    "entries": [
+     {
+      "accountId": "sys:expense:entertainment",
+      "direction": "debit",
+      "amount": 5840
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 5840
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Riverside Cinema",
+     "categoryAccountId": "sys:expense:entertainment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-20"
+   },
+   {
+    "id": "txn_000023",
+    "sequence": 23,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Riverside Power & Light",
+    "effectiveDate": "2026-11-21",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:23",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 7213
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 7213
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Riverside Power & Light",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-21"
+   },
+   {
+    "id": "txn_000024",
+    "sequence": 24,
+    "type": "credit_card_payment",
+    "status": "posted",
+    "description": "Card statement payment",
+    "effectiveDate": "2026-11-22",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:24",
+    "entries": [
+     {
+      "accountId": "pf:card",
+      "direction": "debit",
+      "amount": 41237
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 41237
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "debtAccountId": "pf:card"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-22"
+   },
+   {
+    "id": "txn_000025",
+    "sequence": 25,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-24",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:25",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 11290
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 11290
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-24"
+   },
+   {
+    "id": "txn_000026",
+    "sequence": 26,
+    "type": "expense",
+    "status": "posted",
+    "description": "Harvest Table",
+    "effectiveDate": "2026-11-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:26",
+    "entries": [
+     {
+      "accountId": "sys:expense:dining",
+      "direction": "debit",
+      "amount": 6425
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 6425
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Harvest Table",
+     "categoryAccountId": "sys:expense:dining"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-26"
+   },
+   {
+    "id": "txn_000027",
+    "sequence": 27,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-11-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:27",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-28"
+   },
+   {
+    "id": "txn_000028",
+    "sequence": 28,
+    "type": "expense",
+    "status": "posted",
+    "description": "Oak & Thread",
+    "effectiveDate": "2026-11-29",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:28",
+    "entries": [
+     {
+      "accountId": "sys:expense:personal",
+      "direction": "debit",
+      "amount": 3875
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 3875
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Oak & Thread",
+     "categoryAccountId": "sys:expense:personal"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-29"
+   },
+   {
+    "id": "txn_000029",
+    "sequence": 29,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2026-11-30",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:29",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1415
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1415
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-30"
+   },
+   {
+    "id": "txn_000030",
+    "sequence": 30,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Maplewood Apartments",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:30",
+    "entries": [
+     {
+      "accountId": "sys:expense:housing",
+      "direction": "debit",
+      "amount": 145000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 145000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Maplewood Apartments",
+     "categoryAccountId": "sys:expense:housing"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000031",
+    "sequence": 31,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Lumen Fiber Internet",
+    "effectiveDate": "2026-12-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:31",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 6499
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 6499
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Lumen Fiber Internet",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-06"
+   },
+   {
+    "id": "txn_000032",
+    "sequence": 32,
+    "type": "transfer",
+    "status": "posted",
+    "description": "Transfer to Sandbox Brokerage Account",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "fund-1",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 150000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 150000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000033",
+    "sequence": 33,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 5 SBXL at $243.50 (market order ord-1)",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-1:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 121750,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 121750
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXL",
+     "quantityUnits": 50000,
+     "priceCents": 24350,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000034",
+    "sequence": 34,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 1.2345 SBXI at $61.20 (market order ord-3)",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-3:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 7555,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 7555
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXI",
+     "quantityUnits": 12345,
+     "priceCents": 6120,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000035",
+    "sequence": 35,
+    "type": "investment_sell",
+    "status": "posted",
+    "description": "Sell 0.5039 SBXL at $243.50 (market order ord-5)",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-5:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 12270
+     },
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "credit",
+      "amount": 12270,
+      "memo": "Cost basis removed"
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXL",
+     "quantityUnits": 5039,
+     "priceCents": 24350,
+     "fee": 0,
+     "costBasisRemoved": 12270,
+     "realizedGain": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000036",
+    "sequence": 36,
+    "type": "investment_sell",
+    "status": "posted",
+    "description": "Sell 1.2345 SBXI at $61.20 (market order ord-6)",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-6:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 7555
+     },
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "credit",
+      "amount": 7555,
+      "memo": "Cost basis removed"
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXI",
+     "quantityUnits": 12345,
+     "priceCents": 6120,
+     "fee": 0,
+     "costBasisRemoved": 7555,
+     "realizedGain": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000037",
+    "sequence": 37,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 6.3418 SBXB at $47.92 (market order ord-7)",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-7:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 30390,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 30390
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB",
+     "quantityUnits": 63418,
+     "priceCents": 4792,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000038",
+    "sequence": 38,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 101.3 SBXM at $1.00 (market order ord-8)",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-8:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 10130,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 10130
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM",
+     "quantityUnits": 1013000,
+     "priceCents": 100,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000039",
+    "sequence": 39,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-12-12",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2026-12-12",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-12"
+   },
+   {
+    "id": "txn_000040",
+    "sequence": 40,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXL dividend on 4.4961 shares",
+    "effectiveDate": "2026-12-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXL:2026-12-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 328
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 328
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXL"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-15"
+   },
+   {
+    "id": "txn_000041",
+    "sequence": 41,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXB dividend on 6.3418 shares",
+    "effectiveDate": "2026-12-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXB:2026-12-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 98
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 98
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-15"
+   },
+   {
+    "id": "txn_000042",
+    "sequence": 42,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXM interest dividend on 101.3 shares",
+    "effectiveDate": "2026-12-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXM:2026-12-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 33
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 33
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-15"
+   },
+   {
+    "id": "txn_000043",
+    "sequence": 43,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXT dividend on 24 shares",
+    "effectiveDate": "2026-12-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXT:2026-12-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 894
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 894
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXT"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-15"
+   },
+   {
+    "id": "txn_000044",
+    "sequence": 44,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXB dividend on 18 shares",
+    "effectiveDate": "2026-12-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXB:2026-12-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 278
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 278
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-15"
+   },
+   {
+    "id": "txn_000045",
+    "sequence": 45,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-12-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2026-12-26",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-26"
+   },
+   {
+    "id": "txn_000046",
+    "sequence": 46,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2026-11 statement not received by the due date",
+    "effectiveDate": "2026-12-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:pf:card:2026-11",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-26"
+   },
+   {
+    "id": "txn_000047",
+    "sequence": 47,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2026-12-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:pf:savings:2026-12",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1551
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1551
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-31"
+   },
+   {
+    "id": "txn_000048",
+    "sequence": 48,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2026-12-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:pf:card:2026-12",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 364
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 364
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-01"
+   },
+   {
+    "id": "txn_000049",
+    "sequence": 49,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-01-09",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-01-09",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-09"
+   },
+   {
+    "id": "txn_000050",
+    "sequence": 50,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXB dividend on 6.3418 shares",
+    "effectiveDate": "2027-01-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXB:2027-01-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 100
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 100
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-15"
+   },
+   {
+    "id": "txn_000051",
+    "sequence": 51,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXM interest dividend on 101.3 shares",
+    "effectiveDate": "2027-01-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXM:2027-01-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 33
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 33
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-15"
+   },
+   {
+    "id": "txn_000052",
+    "sequence": 52,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXB dividend on 18 shares",
+    "effectiveDate": "2027-01-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXB:2027-01-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 283
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 283
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-15"
+   },
+   {
+    "id": "txn_000053",
+    "sequence": 53,
+    "type": "transfer",
+    "status": "posted",
+    "description": "Transfer to Sandbox Brokerage Account",
+    "effectiveDate": "2027-01-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "fund-2",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 60000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 60000
+     }
+    ],
+    "source": {
+     "context": "banking"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-15"
+   },
+   {
+    "id": "txn_000054",
+    "sequence": 54,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 1.5 MDWB at $75.18 (market order ord-9)",
+    "effectiveDate": "2027-01-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-9:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 11277,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 11277
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "MDWB",
+     "quantityUnits": 15000,
+     "priceCents": 7518,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-15"
+   },
+   {
+    "id": "txn_000055",
+    "sequence": 55,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-01-23",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-01-23",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-23"
+   },
+   {
+    "id": "txn_000056",
+    "sequence": 56,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2026-12 statement not received by the due date",
+    "effectiveDate": "2027-01-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:pf:card:2026-12",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-26"
+   },
+   {
+    "id": "txn_000057",
+    "sequence": 57,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-01-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:pf:savings:2027-01",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1556
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1556
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-01-31"
+   },
+   {
+    "id": "txn_000058",
+    "sequence": 58,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-01-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:pf:card:2027-01",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 430
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 430
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-01"
+   },
+   {
+    "id": "txn_000059",
+    "sequence": 59,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-02-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-02-06",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-06"
+   },
+   {
+    "id": "txn_000060",
+    "sequence": 60,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXB dividend on 6.3418 shares",
+    "effectiveDate": "2027-02-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXB:2027-02-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 99
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 99
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-15"
+   },
+   {
+    "id": "txn_000061",
+    "sequence": 61,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXM interest dividend on 101.3 shares",
+    "effectiveDate": "2027-02-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXM:2027-02-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 33
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 33
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-15"
+   },
+   {
+    "id": "txn_000062",
+    "sequence": 62,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXB dividend on 18 shares",
+    "effectiveDate": "2027-02-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXB:2027-02-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 280
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 280
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-15"
+   },
+   {
+    "id": "txn_000063",
+    "sequence": 63,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-02-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-02-20",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-20"
+   },
+   {
+    "id": "txn_000064",
+    "sequence": 64,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2027-01 statement not received by the due date",
+    "effectiveDate": "2027-02-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:pf:card:2027-01",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-26"
+   },
+   {
+    "id": "txn_000065",
+    "sequence": 65,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-02-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:pf:savings:2027-02",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1410
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1410
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-02-28"
+   },
+   {
+    "id": "txn_000066",
+    "sequence": 66,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-02-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:pf:card:2027-02",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 444
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 444
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-01"
+   },
+   {
+    "id": "txn_000067",
+    "sequence": 67,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-03-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-03-06",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-06"
+   },
+   {
+    "id": "txn_000068",
+    "sequence": 68,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 0.5 LRKS at $40.97 (market order ord-10)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-10:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 2048,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 2048
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "LRKS",
+     "quantityUnits": 5000,
+     "priceCents": 4097,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000069",
+    "sequence": 69,
+    "type": "investment_sell",
+    "status": "posted",
+    "description": "Retirement plan: Sell 1.213 SBXT at $108.59 (market order ord-11)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-11:fill",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 13172
+     },
+     {
+      "accountId": "pf:retirement:holdings",
+      "direction": "credit",
+      "amount": 13634,
+      "memo": "Cost basis removed"
+     },
+     {
+      "accountId": "sys:expense:losses",
+      "direction": "debit",
+      "amount": 462
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXT",
+     "quantityUnits": 12130,
+     "priceCents": 10859,
+     "fee": 0,
+     "costBasisRemoved": 13634,
+     "realizedGain": -462
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000070",
+    "sequence": 70,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Retirement plan: Buy 3.8203 SBXB at $48.60 (market order ord-12)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-12:fill",
+    "entries": [
+     {
+      "accountId": "pf:retirement:holdings",
+      "direction": "debit",
+      "amount": 18567,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:retirement",
+      "direction": "credit",
+      "amount": 18567
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB",
+     "quantityUnits": 38203,
+     "priceCents": 4860,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000071",
+    "sequence": 71,
+    "type": "investment_sell",
+    "status": "posted",
+    "description": "Sell 1.5 MDWB at $77.98 (market order ord-13)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-13:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 11697
+     },
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "credit",
+      "amount": 11277,
+      "memo": "Cost basis removed"
+     },
+     {
+      "accountId": "sys:income:gains",
+      "direction": "credit",
+      "amount": 420
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "MDWB",
+     "quantityUnits": 15000,
+     "priceCents": 7798,
+     "fee": 0,
+     "costBasisRemoved": 11277,
+     "realizedGain": 420
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000072",
+    "sequence": 72,
+    "type": "investment_sell",
+    "status": "posted",
+    "description": "Sell 0.5 LRKS at $40.97 (market order ord-14)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-14:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 2048
+     },
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "credit",
+      "amount": 2048,
+      "memo": "Cost basis removed"
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "LRKS",
+     "quantityUnits": 5000,
+     "priceCents": 4097,
+     "fee": 0,
+     "costBasisRemoved": 2048,
+     "realizedGain": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000073",
+    "sequence": 73,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 0.8727 SBXL at $229.32 (market order ord-15)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-15:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 20013,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 20013
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXL",
+     "quantityUnits": 8727,
+     "priceCents": 22932,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000074",
+    "sequence": 74,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 6.3248 SBXB at $48.60 (market order ord-16)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-16:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 30739,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 30739
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB",
+     "quantityUnits": 63248,
+     "priceCents": 4860,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000075",
+    "sequence": 75,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy 103.9 SBXM at $1.00 (market order ord-17)",
+    "effectiveDate": "2027-03-08",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "order:ord-17:fill",
+    "entries": [
+     {
+      "accountId": "pf:brokerage:holdings",
+      "direction": "debit",
+      "amount": 10390,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:brokerage",
+      "direction": "credit",
+      "amount": 10390
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM",
+     "quantityUnits": 1039000,
+     "priceCents": 100,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-08"
+   },
+   {
+    "id": "txn_000076",
+    "sequence": 76,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXL dividend on 5.3688 shares",
+    "effectiveDate": "2027-03-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXL:2027-03-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 363
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 363
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXL"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-15"
+   },
+   {
+    "id": "txn_000077",
+    "sequence": 77,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXB dividend on 12.6666 shares",
+    "effectiveDate": "2027-03-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXB:2027-03-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 195
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 195
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-15"
+   },
+   {
+    "id": "txn_000078",
+    "sequence": 78,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXM interest dividend on 205.2 shares",
+    "effectiveDate": "2027-03-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXM:2027-03-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 67
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 67
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-15"
+   },
+   {
+    "id": "txn_000079",
+    "sequence": 79,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXT dividend on 22.787 shares",
+    "effectiveDate": "2027-03-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXT:2027-03-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 791
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 791
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXT"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-15"
+   },
+   {
+    "id": "txn_000080",
+    "sequence": 80,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXB dividend on 21.8203 shares",
+    "effectiveDate": "2027-03-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXB:2027-03-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 336
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 336
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-15"
+   },
+   {
+    "id": "txn_000081",
+    "sequence": 81,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-03-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-03-20",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-20"
+   },
+   {
+    "id": "txn_000082",
+    "sequence": 82,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2027-02 statement not received by the due date",
+    "effectiveDate": "2027-03-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:pf:card:2027-02",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-26"
+   },
+   {
+    "id": "txn_000083",
+    "sequence": 83,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-03-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:pf:savings:2027-03",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1566
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1566
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-03-31"
+   },
+   {
+    "id": "txn_000084",
+    "sequence": 84,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-03-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:pf:card:2027-03",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 564
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 564
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-01"
+   },
+   {
+    "id": "txn_000085",
+    "sequence": 85,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-04-03",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-04-03",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-03"
+   },
+   {
+    "id": "txn_000086",
+    "sequence": 86,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXB dividend on 12.6666 shares",
+    "effectiveDate": "2027-04-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXB:2027-04-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 195
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 195
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-15"
+   },
+   {
+    "id": "txn_000087",
+    "sequence": 87,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXM interest dividend on 205.2 shares",
+    "effectiveDate": "2027-04-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXM:2027-04-15",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 67
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 67
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-15"
+   },
+   {
+    "id": "txn_000088",
+    "sequence": 88,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXB dividend on 21.8203 shares",
+    "effectiveDate": "2027-04-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXB:2027-04-15",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 335
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 335
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-15"
+   },
+   {
+    "id": "txn_000089",
+    "sequence": 89,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-04-17",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-04-17",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-17"
+   },
+   {
+    "id": "txn_000090",
+    "sequence": 90,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2027-03 statement not received by the due date",
+    "effectiveDate": "2027-04-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:pf:card:2027-03",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-26"
+   },
+   {
+    "id": "txn_000091",
+    "sequence": 91,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-04-30",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:pf:savings:2027-04",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1521
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1521
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-04-30"
+   },
+   {
+    "id": "txn_000092",
+    "sequence": 92,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-05-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-05-01",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-01"
+   },
+   {
+    "id": "txn_000093",
+    "sequence": 93,
+    "type": "interest_charged",
+    "status": "posted",
+    "description": "Interest charged (22.99% APR on the average daily balance)",
+    "effectiveDate": "2027-04-30",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-interest:pf:card:2027-04",
+    "entries": [
+     {
+      "accountId": "sys:expense:interest",
+      "direction": "debit",
+      "amount": 612
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 612
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-01"
+   },
+   {
+    "id": "txn_000094",
+    "sequence": 94,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-05-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-05-15",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-15"
+   },
+   {
+    "id": "txn_000095",
+    "sequence": 95,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXB dividend on 12.6666 shares",
+    "effectiveDate": "2027-05-17",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXB:2027-05-17",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 196
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 196
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-17"
+   },
+   {
+    "id": "txn_000096",
+    "sequence": 96,
+    "type": "dividend",
+    "status": "posted",
+    "description": "SBXM interest dividend on 205.2 shares",
+    "effectiveDate": "2027-05-17",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:SBXM:2027-05-17",
+    "entries": [
+     {
+      "accountId": "pf:brokerage",
+      "direction": "debit",
+      "amount": 67
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 67
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXM"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-17"
+   },
+   {
+    "id": "txn_000097",
+    "sequence": 97,
+    "type": "dividend",
+    "status": "posted",
+    "description": "Retirement plan: SBXB dividend on 21.8203 shares",
+    "effectiveDate": "2027-05-17",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "payout:retirement:SBXB:2027-05-17",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 337
+     },
+     {
+      "accountId": "sys:income:dividends",
+      "direction": "credit",
+      "amount": 337
+     }
+    ],
+    "source": {
+     "context": "brokerage"
+    },
+    "details": {
+     "instrumentId": "SBXB"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-17"
+   },
+   {
+    "id": "txn_000098",
+    "sequence": 98,
+    "type": "fee",
+    "status": "posted",
+    "description": "Late fee: minimum payment for the 2027-04 statement not received by the due date",
+    "effectiveDate": "2027-05-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "card-late-fee:pf:card:2027-04",
+    "entries": [
+     {
+      "accountId": "sys:expense:fees",
+      "direction": "debit",
+      "amount": 3000
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 3000
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "reason": "Late payment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-26"
+   },
+   {
+    "id": "txn_000099",
+    "sequence": 99,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2027-05-29",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "recurring:payroll:2027-05-29",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-29"
+   },
+   {
+    "id": "txn_000100",
+    "sequence": 100,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2027-05-31",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "interest:pf:savings:2027-05",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1576
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1576
+     }
+    ],
+    "source": {
+     "context": "system"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2027-05-31"
+   }
+  ],
+  "idempotency": {
+   "seed:1:1": {
+    "transactionId": "txn_000001",
+    "fingerprint": "e8b37d47"
+   },
+   "seed:1:2": {
+    "transactionId": "txn_000002",
+    "fingerprint": "342db412"
+   },
+   "seed:1:3": {
+    "transactionId": "txn_000003",
+    "fingerprint": "cca6a080"
+   },
+   "seed:1:4": {
+    "transactionId": "txn_000004",
+    "fingerprint": "ce9e74d1"
+   },
+   "seed:1:5": {
+    "transactionId": "txn_000005",
+    "fingerprint": "de24cb13"
+   },
+   "seed:1:6": {
+    "transactionId": "txn_000006",
+    "fingerprint": "6d38b586"
+   },
+   "seed:1:7": {
+    "transactionId": "txn_000007",
+    "fingerprint": "39d2b37f"
+   },
+   "seed:1:8": {
+    "transactionId": "txn_000008",
+    "fingerprint": "3be276c2"
+   },
+   "seed:1:9": {
+    "transactionId": "txn_000009",
+    "fingerprint": "4f0bb3e7"
+   },
+   "seed:1:10": {
+    "transactionId": "txn_000010",
+    "fingerprint": "ca45233c"
+   },
+   "seed:1:11": {
+    "transactionId": "txn_000011",
+    "fingerprint": "5d6ae2c4"
+   },
+   "seed:1:12": {
+    "transactionId": "txn_000012",
+    "fingerprint": "41e031b7"
+   },
+   "seed:1:13": {
+    "transactionId": "txn_000013",
+    "fingerprint": "0d5fdc51"
+   },
+   "seed:1:14": {
+    "transactionId": "txn_000014",
+    "fingerprint": "1a43cc35"
+   },
+   "seed:1:15": {
+    "transactionId": "txn_000015",
+    "fingerprint": "29e97837"
+   },
+   "seed:1:16": {
+    "transactionId": "txn_000016",
+    "fingerprint": "1c268c74"
+   },
+   "seed:1:17": {
+    "transactionId": "txn_000017",
+    "fingerprint": "8f9fd663"
+   },
+   "seed:1:18": {
+    "transactionId": "txn_000018",
+    "fingerprint": "3a0622ab"
+   },
+   "seed:1:19": {
+    "transactionId": "txn_000019",
+    "fingerprint": "4b81c2f7"
+   },
+   "seed:1:20": {
+    "transactionId": "txn_000020",
+    "fingerprint": "7342c76f"
+   },
+   "seed:1:21": {
+    "transactionId": "txn_000021",
+    "fingerprint": "d1fdc2d3"
+   },
+   "seed:1:22": {
+    "transactionId": "txn_000022",
+    "fingerprint": "160886b6"
+   },
+   "seed:1:23": {
+    "transactionId": "txn_000023",
+    "fingerprint": "2f5b0bba"
+   },
+   "seed:1:24": {
+    "transactionId": "txn_000024",
+    "fingerprint": "1a44dbdb"
+   },
+   "seed:1:25": {
+    "transactionId": "txn_000025",
+    "fingerprint": "95f079f3"
+   },
+   "seed:1:26": {
+    "transactionId": "txn_000026",
+    "fingerprint": "f2fcd168"
+   },
+   "seed:1:27": {
+    "transactionId": "txn_000027",
+    "fingerprint": "0a166ed9"
+   },
+   "seed:1:28": {
+    "transactionId": "txn_000028",
+    "fingerprint": "b4095bd2"
+   },
+   "seed:1:29": {
+    "transactionId": "txn_000029",
+    "fingerprint": "b88355d7"
+   },
+   "seed:1:30": {
+    "transactionId": "txn_000030",
+    "fingerprint": "cbb984ce"
+   },
+   "seed:1:31": {
+    "transactionId": "txn_000031",
+    "fingerprint": "61ddd301"
+   },
+   "fund-1": {
+    "transactionId": "txn_000032",
+    "fingerprint": "1709a108"
+   },
+   "order:ord-1:fill": {
+    "transactionId": "txn_000033",
+    "fingerprint": "48718485"
+   },
+   "order:ord-3:fill": {
+    "transactionId": "txn_000034",
+    "fingerprint": "07eb9843"
+   },
+   "order:ord-5:fill": {
+    "transactionId": "txn_000035",
+    "fingerprint": "0384c8db"
+   },
+   "order:ord-6:fill": {
+    "transactionId": "txn_000036",
+    "fingerprint": "df585819"
+   },
+   "order:ord-7:fill": {
+    "transactionId": "txn_000037",
+    "fingerprint": "1d440615"
+   },
+   "order:ord-8:fill": {
+    "transactionId": "txn_000038",
+    "fingerprint": "28bb1cf3"
+   },
+   "recurring:payroll:2026-12-12": {
+    "transactionId": "txn_000039",
+    "fingerprint": "72fcb3d2"
+   },
+   "payout:SBXL:2026-12-15": {
+    "transactionId": "txn_000040",
+    "fingerprint": "ad42f50f"
+   },
+   "payout:SBXB:2026-12-15": {
+    "transactionId": "txn_000041",
+    "fingerprint": "7708c4a9"
+   },
+   "payout:SBXM:2026-12-15": {
+    "transactionId": "txn_000042",
+    "fingerprint": "1153d1a4"
+   },
+   "payout:retirement:SBXT:2026-12-15": {
+    "transactionId": "txn_000043",
+    "fingerprint": "04b1c65d"
+   },
+   "payout:retirement:SBXB:2026-12-15": {
+    "transactionId": "txn_000044",
+    "fingerprint": "c2bf19de"
+   },
+   "recurring:payroll:2026-12-26": {
+    "transactionId": "txn_000045",
+    "fingerprint": "1764a13a"
+   },
+   "card-late-fee:pf:card:2026-11": {
+    "transactionId": "txn_000046",
+    "fingerprint": "10eed1f3"
+   },
+   "interest:pf:savings:2026-12": {
+    "transactionId": "txn_000047",
+    "fingerprint": "68b2e594"
+   },
+   "card-interest:pf:card:2026-12": {
+    "transactionId": "txn_000048",
+    "fingerprint": "f38b1dd9"
+   },
+   "recurring:payroll:2027-01-09": {
+    "transactionId": "txn_000049",
+    "fingerprint": "6404e93e"
+   },
+   "payout:SBXB:2027-01-15": {
+    "transactionId": "txn_000050",
+    "fingerprint": "0fc1d8d5"
+   },
+   "payout:SBXM:2027-01-15": {
+    "transactionId": "txn_000051",
+    "fingerprint": "6abe3da6"
+   },
+   "payout:retirement:SBXB:2027-01-15": {
+    "transactionId": "txn_000052",
+    "fingerprint": "7020f35a"
+   },
+   "fund-2": {
+    "transactionId": "txn_000053",
+    "fingerprint": "78527259"
+   },
+   "order:ord-9:fill": {
+    "transactionId": "txn_000054",
+    "fingerprint": "2fc8a893"
+   },
+   "recurring:payroll:2027-01-23": {
+    "transactionId": "txn_000055",
+    "fingerprint": "803ed1be"
+   },
+   "card-late-fee:pf:card:2026-12": {
+    "transactionId": "txn_000056",
+    "fingerprint": "e7ea2216"
+   },
+   "interest:pf:savings:2027-01": {
+    "transactionId": "txn_000057",
+    "fingerprint": "a15fa39b"
+   },
+   "card-interest:pf:card:2027-01": {
+    "transactionId": "txn_000058",
+    "fingerprint": "f94b70df"
+   },
+   "recurring:payroll:2027-02-06": {
+    "transactionId": "txn_000059",
+    "fingerprint": "8aa029a2"
+   },
+   "payout:SBXB:2027-02-15": {
+    "transactionId": "txn_000060",
+    "fingerprint": "abea2456"
+   },
+   "payout:SBXM:2027-02-15": {
+    "transactionId": "txn_000061",
+    "fingerprint": "fd394b2c"
+   },
+   "payout:retirement:SBXB:2027-02-15": {
+    "transactionId": "txn_000062",
+    "fingerprint": "ef83a837"
+   },
+   "recurring:payroll:2027-02-20": {
+    "transactionId": "txn_000063",
+    "fingerprint": "af7c886a"
+   },
+   "card-late-fee:pf:card:2027-01": {
+    "transactionId": "txn_000064",
+    "fingerprint": "24322977"
+   },
+   "interest:pf:savings:2027-02": {
+    "transactionId": "txn_000065",
+    "fingerprint": "5e166fa6"
+   },
+   "card-interest:pf:card:2027-02": {
+    "transactionId": "txn_000066",
+    "fingerprint": "3207b1ee"
+   },
+   "recurring:payroll:2027-03-06": {
+    "transactionId": "txn_000067",
+    "fingerprint": "1bdd3ffa"
+   },
+   "order:ord-10:fill": {
+    "transactionId": "txn_000068",
+    "fingerprint": "d5678d1b"
+   },
+   "order:ord-11:fill": {
+    "transactionId": "txn_000069",
+    "fingerprint": "68dea5f9"
+   },
+   "order:ord-12:fill": {
+    "transactionId": "txn_000070",
+    "fingerprint": "f1e7065b"
+   },
+   "order:ord-13:fill": {
+    "transactionId": "txn_000071",
+    "fingerprint": "c50ecd11"
+   },
+   "order:ord-14:fill": {
+    "transactionId": "txn_000072",
+    "fingerprint": "6b263fd7"
+   },
+   "order:ord-15:fill": {
+    "transactionId": "txn_000073",
+    "fingerprint": "fa0c8edf"
+   },
+   "order:ord-16:fill": {
+    "transactionId": "txn_000074",
+    "fingerprint": "445f3647"
+   },
+   "order:ord-17:fill": {
+    "transactionId": "txn_000075",
+    "fingerprint": "1344304f"
+   },
+   "payout:SBXL:2027-03-15": {
+    "transactionId": "txn_000076",
+    "fingerprint": "d22c28da"
+   },
+   "payout:SBXB:2027-03-15": {
+    "transactionId": "txn_000077",
+    "fingerprint": "77ce8fcc"
+   },
+   "payout:SBXM:2027-03-15": {
+    "transactionId": "txn_000078",
+    "fingerprint": "940bb741"
+   },
+   "payout:retirement:SBXT:2027-03-15": {
+    "transactionId": "txn_000079",
+    "fingerprint": "c572de61"
+   },
+   "payout:retirement:SBXB:2027-03-15": {
+    "transactionId": "txn_000080",
+    "fingerprint": "864afe78"
+   },
+   "recurring:payroll:2027-03-20": {
+    "transactionId": "txn_000081",
+    "fingerprint": "84ea436e"
+   },
+   "card-late-fee:pf:card:2027-02": {
+    "transactionId": "txn_000082",
+    "fingerprint": "4dfee388"
+   },
+   "interest:pf:savings:2027-03": {
+    "transactionId": "txn_000083",
+    "fingerprint": "7ed29a84"
+   },
+   "card-interest:pf:card:2027-03": {
+    "transactionId": "txn_000084",
+    "fingerprint": "c8e69c91"
+   },
+   "recurring:payroll:2027-04-03": {
+    "transactionId": "txn_000085",
+    "fingerprint": "832ba61e"
+   },
+   "payout:SBXB:2027-04-15": {
+    "transactionId": "txn_000086",
+    "fingerprint": "b32b0174"
+   },
+   "payout:SBXM:2027-04-15": {
+    "transactionId": "txn_000087",
+    "fingerprint": "af42a66f"
+   },
+   "payout:retirement:SBXB:2027-04-15": {
+    "transactionId": "txn_000088",
+    "fingerprint": "891ecfe1"
+   },
+   "recurring:payroll:2027-04-17": {
+    "transactionId": "txn_000089",
+    "fingerprint": "12410072"
+   },
+   "card-late-fee:pf:card:2027-03": {
+    "transactionId": "txn_000090",
+    "fingerprint": "a2adafc1"
+   },
+   "interest:pf:savings:2027-04": {
+    "transactionId": "txn_000091",
+    "fingerprint": "245b5b1e"
+   },
+   "recurring:payroll:2027-05-01": {
+    "transactionId": "txn_000092",
+    "fingerprint": "9d073e06"
+   },
+   "card-interest:pf:card:2027-04": {
+    "transactionId": "txn_000093",
+    "fingerprint": "d03a303c"
+   },
+   "recurring:payroll:2027-05-15": {
+    "transactionId": "txn_000094",
+    "fingerprint": "d2c6ed46"
+   },
+   "payout:SBXB:2027-05-17": {
+    "transactionId": "txn_000095",
+    "fingerprint": "fe1698db"
+   },
+   "payout:SBXM:2027-05-17": {
+    "transactionId": "txn_000096",
+    "fingerprint": "d0ada0fd"
+   },
+   "payout:retirement:SBXB:2027-05-17": {
+    "transactionId": "txn_000097",
+    "fingerprint": "c227d2e7"
+   },
+   "card-late-fee:pf:card:2027-04": {
+    "transactionId": "txn_000098",
+    "fingerprint": "059a9e32"
+   },
+   "recurring:payroll:2027-05-29": {
+    "transactionId": "txn_000099",
+    "fingerprint": "72f311d2"
+   },
+   "interest:pf:savings:2027-05": {
+    "transactionId": "txn_000100",
+    "fingerprint": "138fd7f5"
+   }
+  },
+  "projection": {
+   "postedNet": {
+    "sys:funding": 0,
+    "sys:opening": 851237,
+    "sys:income:salary": -3017805,
+    "sys:income:interest": -10595,
+    "sys:income:dividends": -5408,
+    "sys:income:gains": -420,
+    "sys:income:other": 0,
+    "sys:expense:interest": 2414,
+    "sys:expense:fees": 18000,
+    "sys:expense:losses": 462,
+    "sys:expense:housing": 290000,
+    "sys:expense:utilities": 25011,
+    "sys:expense:groceries": 39545,
+    "sys:expense:transportation": 9500,
+    "sys:expense:dining": 10643,
+    "sys:expense:entertainment": 5840,
+    "sys:expense:subscriptions": 1599,
+    "sys:expense:health": 0,
+    "sys:expense:personal": 3875,
+    "sys:expense:insurance": 1850,
+    "sys:expense:other": 0,
+    "pf:checking": 2606911,
+    "pf:savings": 465595,
+    "pf:wallet": 6000,
+    "pf:card": -38496,
+    "pf:student-loan": -1841124,
+    "pf:retirement": 1799,
+    "pf:retirement:holdings": 361273,
+    "pf:brokerage": 1152,
+    "pf:brokerage:holdings": 211142
+   }
+  },
+  "nextSequence": 101
+ },
+ "finalInvesting": {
+  "orders": [
+   {
+    "id": "ord-1",
+    "requestKey": "o1",
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 50000,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 24350,
+    "transactionId": "txn_000033"
+   },
+   {
+    "id": "ord-2",
+    "requestKey": "o4",
+    "instrumentId": "SBXL",
+    "side": "sell",
+    "type": "limit",
+    "quantityUnits": 20000,
+    "limitPriceCents": 30000,
+    "expiresOn": "2027-01-30",
+    "placedOn": "2026-12-01",
+    "status": "expired",
+    "closedOn": "2027-01-31"
+   },
+   {
+    "id": "ord-3",
+    "requestKey": "o8",
+    "instrumentId": "SBXI",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 12345,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 6120,
+    "transactionId": "txn_000034"
+   },
+   {
+    "id": "ord-4",
+    "requestKey": "o13",
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "limit",
+    "quantityUnits": 10000,
+    "limitPriceCents": 100,
+    "expiresOn": "2027-01-30",
+    "placedOn": "2026-12-01",
+    "status": "cancelled",
+    "closedOn": "2026-12-01"
+   },
+   {
+    "id": "ord-5",
+    "requestKey": "rb1:0",
+    "instrumentId": "SBXL",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 5039,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 24350,
+    "transactionId": "txn_000035"
+   },
+   {
+    "id": "ord-6",
+    "requestKey": "rb1:1",
+    "instrumentId": "SBXI",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 12345,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 6120,
+    "transactionId": "txn_000036"
+   },
+   {
+    "id": "ord-7",
+    "requestKey": "rb1:2",
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 63418,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 4792,
+    "transactionId": "txn_000037"
+   },
+   {
+    "id": "ord-8",
+    "requestKey": "rb1:3",
+    "instrumentId": "SBXM",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 1013000,
+    "placedOn": "2026-12-01",
+    "status": "filled",
+    "closedOn": "2026-12-01",
+    "fillPriceCents": 100,
+    "transactionId": "txn_000038"
+   },
+   {
+    "id": "ord-9",
+    "requestKey": "o14",
+    "instrumentId": "MDWB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 15000,
+    "placedOn": "2027-01-15",
+    "status": "filled",
+    "closedOn": "2027-01-15",
+    "fillPriceCents": 7518,
+    "transactionId": "txn_000054"
+   },
+   {
+    "id": "ord-10",
+    "requestKey": "o15",
+    "instrumentId": "LRKS",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 5000,
+    "placedOn": "2027-03-06",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 4097,
+    "transactionId": "txn_000068"
+   },
+   {
+    "id": "ord-11",
+    "account": "retirement",
+    "requestKey": "rb4:0",
+    "instrumentId": "SBXT",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 12130,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 10859,
+    "transactionId": "txn_000069"
+   },
+   {
+    "id": "ord-12",
+    "account": "retirement",
+    "requestKey": "rb4:1",
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 38203,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 4860,
+    "transactionId": "txn_000070"
+   },
+   {
+    "id": "ord-13",
+    "requestKey": "rb5:0",
+    "instrumentId": "MDWB",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 15000,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 7798,
+    "transactionId": "txn_000071"
+   },
+   {
+    "id": "ord-14",
+    "requestKey": "rb5:1",
+    "instrumentId": "LRKS",
+    "side": "sell",
+    "type": "market",
+    "quantityUnits": 5000,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 4097,
+    "transactionId": "txn_000072"
+   },
+   {
+    "id": "ord-15",
+    "requestKey": "rb5:2",
+    "instrumentId": "SBXL",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 8727,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 22932,
+    "transactionId": "txn_000073"
+   },
+   {
+    "id": "ord-16",
+    "requestKey": "rb5:3",
+    "instrumentId": "SBXB",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 63248,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 4860,
+    "transactionId": "txn_000074"
+   },
+   {
+    "id": "ord-17",
+    "requestKey": "rb5:4",
+    "instrumentId": "SBXM",
+    "side": "buy",
+    "type": "market",
+    "quantityUnits": 1039000,
+    "placedOn": "2027-03-08",
+    "status": "filled",
+    "closedOn": "2027-03-08",
+    "fillPriceCents": 100,
+    "transactionId": "txn_000075"
+   }
+  ],
+  "watchlist": [
+   "SBXB",
+   "LRKS"
+  ],
+  "targets": {
+   "brokerage": [
+    {
+     "instrumentId": "SBXL",
+     "weightBps": 6000
+    },
+    {
+     "instrumentId": "SBXB",
+     "weightBps": 3000
+    },
+    {
+     "instrumentId": "SBXM",
+     "weightBps": 1000
+    }
+   ],
+   "retirement": [
+    {
+     "instrumentId": "SBXT",
+     "weightBps": 7000
+    },
+    {
+     "instrumentId": "SBXB",
+     "weightBps": 3000
+    }
+   ]
+  }
+ },
+ "balances": {
+  "sys:funding": {
+   "accountId": "sys:funding",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:opening": {
+   "accountId": "sys:opening",
+   "posted": -851237,
+   "pending": 0,
+   "available": -851237
+  },
+  "sys:income:salary": {
+   "accountId": "sys:income:salary",
+   "posted": 3017805,
+   "pending": 0,
+   "available": 3017805
+  },
+  "sys:income:interest": {
+   "accountId": "sys:income:interest",
+   "posted": 10595,
+   "pending": 0,
+   "available": 10595
+  },
+  "sys:income:dividends": {
+   "accountId": "sys:income:dividends",
+   "posted": 5408,
+   "pending": 0,
+   "available": 5408
+  },
+  "sys:income:gains": {
+   "accountId": "sys:income:gains",
+   "posted": 420,
+   "pending": 0,
+   "available": 420
+  },
+  "sys:income:other": {
+   "accountId": "sys:income:other",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:interest": {
+   "accountId": "sys:expense:interest",
+   "posted": 2414,
+   "pending": 0,
+   "available": 2414
+  },
+  "sys:expense:fees": {
+   "accountId": "sys:expense:fees",
+   "posted": 18000,
+   "pending": 0,
+   "available": 18000
+  },
+  "sys:expense:losses": {
+   "accountId": "sys:expense:losses",
+   "posted": 462,
+   "pending": 0,
+   "available": 462
+  },
+  "sys:expense:housing": {
+   "accountId": "sys:expense:housing",
+   "posted": 290000,
+   "pending": 0,
+   "available": 290000
+  },
+  "sys:expense:utilities": {
+   "accountId": "sys:expense:utilities",
+   "posted": 25011,
+   "pending": 0,
+   "available": 25011
+  },
+  "sys:expense:groceries": {
+   "accountId": "sys:expense:groceries",
+   "posted": 39545,
+   "pending": 0,
+   "available": 39545
+  },
+  "sys:expense:transportation": {
+   "accountId": "sys:expense:transportation",
+   "posted": 9500,
+   "pending": 0,
+   "available": 9500
+  },
+  "sys:expense:dining": {
+   "accountId": "sys:expense:dining",
+   "posted": 10643,
+   "pending": 0,
+   "available": 10643
+  },
+  "sys:expense:entertainment": {
+   "accountId": "sys:expense:entertainment",
+   "posted": 5840,
+   "pending": 0,
+   "available": 5840
+  },
+  "sys:expense:subscriptions": {
+   "accountId": "sys:expense:subscriptions",
+   "posted": 1599,
+   "pending": 0,
+   "available": 1599
+  },
+  "sys:expense:health": {
+   "accountId": "sys:expense:health",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "sys:expense:personal": {
+   "accountId": "sys:expense:personal",
+   "posted": 3875,
+   "pending": 0,
+   "available": 3875
+  },
+  "sys:expense:insurance": {
+   "accountId": "sys:expense:insurance",
+   "posted": 1850,
+   "pending": 0,
+   "available": 1850
+  },
+  "sys:expense:other": {
+   "accountId": "sys:expense:other",
+   "posted": 0,
+   "pending": 0,
+   "available": 0
+  },
+  "pf:checking": {
+   "accountId": "pf:checking",
+   "posted": 2606911,
+   "pending": 0,
+   "available": 2606911
+  },
+  "pf:savings": {
+   "accountId": "pf:savings",
+   "posted": 465595,
+   "pending": 0,
+   "available": 465595
+  },
+  "pf:wallet": {
+   "accountId": "pf:wallet",
+   "posted": 6000,
+   "pending": 0,
+   "available": 6000
+  },
+  "pf:card": {
+   "accountId": "pf:card",
+   "posted": 38496,
+   "pending": 0,
+   "available": 38496
+  },
+  "pf:student-loan": {
+   "accountId": "pf:student-loan",
+   "posted": 1841124,
+   "pending": 0,
+   "available": 1841124
+  },
+  "pf:retirement": {
+   "accountId": "pf:retirement",
+   "posted": 1799,
+   "pending": 0,
+   "available": 1799
+  },
+  "pf:retirement:holdings": {
+   "accountId": "pf:retirement:holdings",
+   "posted": 361273,
+   "pending": 0,
+   "available": 361273
+  },
+  "pf:brokerage": {
+   "accountId": "pf:brokerage",
+   "posted": 1152,
+   "pending": 0,
+   "available": 1152
+  },
+  "pf:brokerage:holdings": {
+   "accountId": "pf:brokerage:holdings",
+   "posted": 211142,
+   "pending": 0,
+   "available": 211142
+  }
+ },
+ "reconciliation": {
+  "ok": true,
+  "issues": [],
+  "postedTransactionCount": 100,
+  "totalDebits": 7374838,
+  "totalCredits": 7374838
+ },
+ "portfolios": [
+  {
+   "account": "brokerage",
+   "opened": true,
+   "asOf": "2027-05-31",
+   "buyingPower": {
+    "cash": 1152,
+    "reserved": 0,
+    "available": 1152
+   },
+   "holdings": [
+    {
+     "instrumentId": "SBXL",
+     "quantityUnits": 53688,
+     "costBasis": 129493,
+     "price": {
+      "asOf": "2027-05-31",
+      "priceCents": 22851
+     },
+     "marketValue": 122682,
+     "unrealizedGain": -6811,
+     "weightBps": 5958,
+     "dayChange": -516
+    },
+    {
+     "instrumentId": "SBXB",
+     "quantityUnits": 126666,
+     "costBasis": 61129,
+     "price": {
+      "asOf": "2027-05-31",
+      "priceCents": 4951
+     },
+     "marketValue": 62712,
+     "unrealizedGain": 1583,
+     "weightBps": 3046,
+     "dayChange": 304
+    },
+    {
+     "instrumentId": "SBXM",
+     "quantityUnits": 2052000,
+     "costBasis": 20520,
+     "price": {
+      "asOf": "2027-05-31",
+      "priceCents": 100
+     },
+     "marketValue": 20520,
+     "unrealizedGain": 0,
+     "weightBps": 997,
+     "dayChange": 0
+    }
+   ],
+   "holdingsValue": 205914,
+   "costBasis": 211142,
+   "unrealizedGain": -5228,
+   "realizedGain": 420,
+   "dividendsReceived": 1874,
+   "estimatedAnnualIncome": 4655,
+   "totalValue": 207066,
+   "allocation": [
+    {
+     "key": "us_equity",
+     "label": "U.S. stocks",
+     "value": 122682,
+     "weightBps": 5925
+    },
+    {
+     "key": "bonds",
+     "label": "Bonds",
+     "value": 62712,
+     "weightBps": 3029
+    },
+    {
+     "key": "cash_equivalent",
+     "label": "Cash equivalents",
+     "value": 20520,
+     "weightBps": 991
+    },
+    {
+     "key": "cash",
+     "label": "Brokerage cash",
+     "value": 1152,
+     "weightBps": 56
+    }
+   ],
+   "weightedExpenseRatioBps": 5,
+   "openOrders": [],
+   "closedOrders": [
+    "ord-17",
+    "ord-16",
+    "ord-15",
+    "ord-14",
+    "ord-13",
+    "ord-10",
+    "ord-9",
+    "ord-8",
+    "ord-7",
+    "ord-6",
+    "ord-5",
+    "ord-4",
+    "ord-3",
+    "ord-2",
+    "ord-1"
+   ],
+   "insights": [
+    {
+     "id": "fees",
+     "tone": "info",
+     "title": "Fund costs: about 0.05% a year",
+     "body": "At today’s value that is about $1.03 a year, taken out of the funds’ prices rather than billed to you. Low-cost index funds keep this small; over decades, small percentages still add up."
+    }
+   ]
+  },
+  {
+   "account": "retirement",
+   "opened": true,
+   "asOf": "2027-05-31",
+   "buyingPower": {
+    "cash": 1799,
+    "reserved": 0,
+    "available": 1799
+   },
+   "holdings": [
+    {
+     "instrumentId": "SBXT",
+     "quantityUnits": 227870,
+     "costBasis": 256126,
+     "price": {
+      "asOf": "2027-05-31",
+      "priceCents": 10832
+     },
+     "marketValue": 246829,
+     "unrealizedGain": -9297,
+     "weightBps": 6956,
+     "dayChange": -1002
+    },
+    {
+     "instrumentId": "SBXB",
+     "quantityUnits": 218203,
+     "costBasis": 105147,
+     "price": {
+      "asOf": "2027-05-31",
+      "priceCents": 4951
+     },
+     "marketValue": 108032,
+     "unrealizedGain": 2885,
+     "weightBps": 3044,
+     "dayChange": 523
+    }
+   ],
+   "holdingsValue": 354861,
+   "costBasis": 361273,
+   "unrealizedGain": -6412,
+   "realizedGain": -462,
+   "dividendsReceived": 3534,
+   "estimatedAnnualIncome": 7314,
+   "totalValue": 356660,
+   "allocation": [
+    {
+     "key": "us_equity",
+     "label": "U.S. stocks",
+     "value": 246829,
+     "weightBps": 6921
+    },
+    {
+     "key": "bonds",
+     "label": "Bonds",
+     "value": 108032,
+     "weightBps": 3029
+    },
+    {
+     "key": "cash",
+     "label": "Plan cash",
+     "value": 1799,
+     "weightBps": 50
+    }
+   ],
+   "weightedExpenseRatioBps": 6,
+   "openOrders": [],
+   "closedOrders": [
+    "ord-12",
+    "ord-11"
+   ],
+   "insights": [
+    {
+     "id": "fees",
+     "tone": "info",
+     "title": "Fund costs: about 0.06% a year",
+     "body": "At today’s value that is about $2.13 a year, taken out of the funds’ prices rather than billed to you. Low-cost index funds keep this small; over decades, small percentages still add up."
+    }
+   ]
+  }
+ ],
+ "valueHistory": [
+  [
+   {
+    "date": "2026-12-01",
+    "value": 150000,
+    "contributed": 150000,
+    "returnBps": 0
+   },
+   {
+    "date": "2026-12-02",
+    "value": 150066,
+    "contributed": 150000,
+    "returnBps": 4
+   },
+   {
+    "date": "2026-12-03",
+    "value": 151019,
+    "contributed": 150000,
+    "returnBps": 68
+   },
+   {
+    "date": "2026-12-04",
+    "value": 149167,
+    "contributed": 150000,
+    "returnBps": -56
+   },
+   {
+    "date": "2026-12-07",
+    "value": 147963,
+    "contributed": 150000,
+    "returnBps": -136
+   },
+   {
+    "date": "2026-12-08",
+    "value": 149416,
+    "contributed": 150000,
+    "returnBps": -39
+   },
+   {
+    "date": "2026-12-09",
+    "value": 150077,
+    "contributed": 150000,
+    "returnBps": 5
+   },
+   {
+    "date": "2026-12-10",
+    "value": 150743,
+    "contributed": 150000,
+    "returnBps": 50
+   },
+   {
+    "date": "2026-12-11",
+    "value": 151077,
+    "contributed": 150000,
+    "returnBps": 72
+   },
+   {
+    "date": "2026-12-14",
+    "value": 150375,
+    "contributed": 150000,
+    "returnBps": 25
+   },
+   {
+    "date": "2026-12-15",
+    "value": 150062,
+    "contributed": 150000,
+    "returnBps": 4
+   },
+   {
+    "date": "2026-12-16",
+    "value": 150413,
+    "contributed": 150000,
+    "returnBps": 28
+   },
+   {
+    "date": "2026-12-17",
+    "value": 151889,
+    "contributed": 150000,
+    "returnBps": 126
+   },
+   {
+    "date": "2026-12-18",
+    "value": 149179,
+    "contributed": 150000,
+    "returnBps": -55
+   },
+   {
+    "date": "2026-12-21",
+    "value": 149370,
+    "contributed": 150000,
+    "returnBps": -42
+   },
+   {
+    "date": "2026-12-22",
+    "value": 149195,
+    "contributed": 150000,
+    "returnBps": -54
+   },
+   {
+    "date": "2026-12-23",
+    "value": 148773,
+    "contributed": 150000,
+    "returnBps": -82
+   },
+   {
+    "date": "2026-12-24",
+    "value": 149270,
+    "contributed": 150000,
+    "returnBps": -49
+   },
+   {
+    "date": "2026-12-25",
+    "value": 150522,
+    "contributed": 150000,
+    "returnBps": 35
+   },
+   {
+    "date": "2026-12-28",
+    "value": 149527,
+    "contributed": 150000,
+    "returnBps": -32
+   },
+   {
+    "date": "2026-12-29",
+    "value": 150069,
+    "contributed": 150000,
+    "returnBps": 5
+   },
+   {
+    "date": "2026-12-30",
+    "value": 150515,
+    "contributed": 150000,
+    "returnBps": 34
+   },
+   {
+    "date": "2026-12-31",
+    "value": 149253,
+    "contributed": 150000,
+    "returnBps": -50
+   },
+   {
+    "date": "2027-01-01",
+    "value": 148985,
+    "contributed": 150000,
+    "returnBps": -68
+   },
+   {
+    "date": "2027-01-04",
+    "value": 150634,
+    "contributed": 150000,
+    "returnBps": 42
+   },
+   {
+    "date": "2027-01-05",
+    "value": 150907,
+    "contributed": 150000,
+    "returnBps": 60
+   },
+   {
+    "date": "2027-01-06",
+    "value": 150882,
+    "contributed": 150000,
+    "returnBps": 59
+   },
+   {
+    "date": "2027-01-07",
+    "value": 150822,
+    "contributed": 150000,
+    "returnBps": 55
+   },
+   {
+    "date": "2027-01-08",
+    "value": 151225,
+    "contributed": 150000,
+    "returnBps": 82
+   },
+   {
+    "date": "2027-01-11",
+    "value": 151451,
+    "contributed": 150000,
+    "returnBps": 97
+   },
+   {
+    "date": "2027-01-12",
+    "value": 151880,
+    "contributed": 150000,
+    "returnBps": 125
+   },
+   {
+    "date": "2027-01-13",
+    "value": 151931,
+    "contributed": 150000,
+    "returnBps": 129
+   },
+   {
+    "date": "2027-01-14",
+    "value": 152866,
+    "contributed": 150000,
+    "returnBps": 191
+   },
+   {
+    "date": "2027-01-15",
+    "value": 210531,
+    "contributed": 210000,
+    "returnBps": 35
+   },
+   {
+    "date": "2027-01-18",
+    "value": 209914,
+    "contributed": 210000,
+    "returnBps": 6
+   },
+   {
+    "date": "2027-01-19",
+    "value": 209483,
+    "contributed": 210000,
+    "returnBps": -15
+   },
+   {
+    "date": "2027-01-20",
+    "value": 209028,
+    "contributed": 210000,
+    "returnBps": -36
+   },
+   {
+    "date": "2027-01-21",
+    "value": 209903,
+    "contributed": 210000,
+    "returnBps": 5
+   },
+   {
+    "date": "2027-01-22",
+    "value": 207759,
+    "contributed": 210000,
+    "returnBps": -97
+   },
+   {
+    "date": "2027-01-25",
+    "value": 207729,
+    "contributed": 210000,
+    "returnBps": -98
+   },
+   {
+    "date": "2027-01-26",
+    "value": 206977,
+    "contributed": 210000,
+    "returnBps": -134
+   },
+   {
+    "date": "2027-01-27",
+    "value": 206007,
+    "contributed": 210000,
+    "returnBps": -180
+   },
+   {
+    "date": "2027-01-28",
+    "value": 204987,
+    "contributed": 210000,
+    "returnBps": -229
+   },
+   {
+    "date": "2027-01-29",
+    "value": 204844,
+    "contributed": 210000,
+    "returnBps": -236
+   },
+   {
+    "date": "2027-02-01",
+    "value": 205506,
+    "contributed": 210000,
+    "returnBps": -204
+   },
+   {
+    "date": "2027-02-02",
+    "value": 205462,
+    "contributed": 210000,
+    "returnBps": -206
+   },
+   {
+    "date": "2027-02-03",
+    "value": 205029,
+    "contributed": 210000,
+    "returnBps": -227
+   },
+   {
+    "date": "2027-02-04",
+    "value": 206015,
+    "contributed": 210000,
+    "returnBps": -180
+   },
+   {
+    "date": "2027-02-05",
+    "value": 207693,
+    "contributed": 210000,
+    "returnBps": -100
+   },
+   {
+    "date": "2027-02-08",
+    "value": 207306,
+    "contributed": 210000,
+    "returnBps": -118
+   },
+   {
+    "date": "2027-02-09",
+    "value": 206470,
+    "contributed": 210000,
+    "returnBps": -158
+   },
+   {
+    "date": "2027-02-10",
+    "value": 205406,
+    "contributed": 210000,
+    "returnBps": -209
+   },
+   {
+    "date": "2027-02-11",
+    "value": 205582,
+    "contributed": 210000,
+    "returnBps": -201
+   },
+   {
+    "date": "2027-02-12",
+    "value": 207698,
+    "contributed": 210000,
+    "returnBps": -100
+   },
+   {
+    "date": "2027-02-15",
+    "value": 207475,
+    "contributed": 210000,
+    "returnBps": -110
+   },
+   {
+    "date": "2027-02-16",
+    "value": 205717,
+    "contributed": 210000,
+    "returnBps": -194
+   },
+   {
+    "date": "2027-02-17",
+    "value": 204961,
+    "contributed": 210000,
+    "returnBps": -230
+   },
+   {
+    "date": "2027-02-18",
+    "value": 206404,
+    "contributed": 210000,
+    "returnBps": -161
+   },
+   {
+    "date": "2027-02-19",
+    "value": 207293,
+    "contributed": 210000,
+    "returnBps": -119
+   },
+   {
+    "date": "2027-02-22",
+    "value": 206300,
+    "contributed": 210000,
+    "returnBps": -166
+   },
+   {
+    "date": "2027-02-23",
+    "value": 207604,
+    "contributed": 210000,
+    "returnBps": -104
+   },
+   {
+    "date": "2027-02-24",
+    "value": 208457,
+    "contributed": 210000,
+    "returnBps": -63
+   },
+   {
+    "date": "2027-02-25",
+    "value": 208581,
+    "contributed": 210000,
+    "returnBps": -58
+   },
+   {
+    "date": "2027-02-26",
+    "value": 207951,
+    "contributed": 210000,
+    "returnBps": -88
+   },
+   {
+    "date": "2027-03-01",
+    "value": 208856,
+    "contributed": 210000,
+    "returnBps": -44
+   },
+   {
+    "date": "2027-03-02",
+    "value": 207137,
+    "contributed": 210000,
+    "returnBps": -126
+   },
+   {
+    "date": "2027-03-03",
+    "value": 207378,
+    "contributed": 210000,
+    "returnBps": -115
+   },
+   {
+    "date": "2027-03-04",
+    "value": 207349,
+    "contributed": 210000,
+    "returnBps": -116
+   },
+   {
+    "date": "2027-03-05",
+    "value": 206539,
+    "contributed": 210000,
+    "returnBps": -155
+   },
+   {
+    "date": "2027-03-08",
+    "value": 205199,
+    "contributed": 210000,
+    "returnBps": -219
+   },
+   {
+    "date": "2027-03-09",
+    "value": 205469,
+    "contributed": 210000,
+    "returnBps": -206
+   },
+   {
+    "date": "2027-03-10",
+    "value": 202819,
+    "contributed": 210000,
+    "returnBps": -332
+   },
+   {
+    "date": "2027-03-11",
+    "value": 202784,
+    "contributed": 210000,
+    "returnBps": -334
+   },
+   {
+    "date": "2027-03-12",
+    "value": 203044,
+    "contributed": 210000,
+    "returnBps": -321
+   },
+   {
+    "date": "2027-03-15",
+    "value": 204207,
+    "contributed": 210000,
+    "returnBps": -266
+   },
+   {
+    "date": "2027-03-16",
+    "value": 203273,
+    "contributed": 210000,
+    "returnBps": -311
+   },
+   {
+    "date": "2027-03-17",
+    "value": 203121,
+    "contributed": 210000,
+    "returnBps": -318
+   },
+   {
+    "date": "2027-03-18",
+    "value": 201842,
+    "contributed": 210000,
+    "returnBps": -379
+   },
+   {
+    "date": "2027-03-19",
+    "value": 201590,
+    "contributed": 210000,
+    "returnBps": -391
+   },
+   {
+    "date": "2027-03-22",
+    "value": 201610,
+    "contributed": 210000,
+    "returnBps": -390
+   },
+   {
+    "date": "2027-03-23",
+    "value": 203473,
+    "contributed": 210000,
+    "returnBps": -301
+   },
+   {
+    "date": "2027-03-24",
+    "value": 204844,
+    "contributed": 210000,
+    "returnBps": -236
+   },
+   {
+    "date": "2027-03-25",
+    "value": 204357,
+    "contributed": 210000,
+    "returnBps": -259
+   },
+   {
+    "date": "2027-03-26",
+    "value": 204508,
+    "contributed": 210000,
+    "returnBps": -252
+   },
+   {
+    "date": "2027-03-29",
+    "value": 203625,
+    "contributed": 210000,
+    "returnBps": -294
+   },
+   {
+    "date": "2027-03-30",
+    "value": 203877,
+    "contributed": 210000,
+    "returnBps": -282
+   },
+   {
+    "date": "2027-03-31",
+    "value": 204807,
+    "contributed": 210000,
+    "returnBps": -237
+   },
+   {
+    "date": "2027-04-01",
+    "value": 205058,
+    "contributed": 210000,
+    "returnBps": -225
+   },
+   {
+    "date": "2027-04-02",
+    "value": 206077,
+    "contributed": 210000,
+    "returnBps": -177
+   },
+   {
+    "date": "2027-04-05",
+    "value": 203054,
+    "contributed": 210000,
+    "returnBps": -321
+   },
+   {
+    "date": "2027-04-06",
+    "value": 203031,
+    "contributed": 210000,
+    "returnBps": -322
+   },
+   {
+    "date": "2027-04-07",
+    "value": 202779,
+    "contributed": 210000,
+    "returnBps": -334
+   },
+   {
+    "date": "2027-04-08",
+    "value": 204219,
+    "contributed": 210000,
+    "returnBps": -265
+   },
+   {
+    "date": "2027-04-09",
+    "value": 205281,
+    "contributed": 210000,
+    "returnBps": -215
+   },
+   {
+    "date": "2027-04-12",
+    "value": 206415,
+    "contributed": 210000,
+    "returnBps": -161
+   },
+   {
+    "date": "2027-04-13",
+    "value": 204824,
+    "contributed": 210000,
+    "returnBps": -237
+   },
+   {
+    "date": "2027-04-14",
+    "value": 206641,
+    "contributed": 210000,
+    "returnBps": -150
+   },
+   {
+    "date": "2027-04-15",
+    "value": 205788,
+    "contributed": 210000,
+    "returnBps": -191
+   },
+   {
+    "date": "2027-04-16",
+    "value": 204958,
+    "contributed": 210000,
+    "returnBps": -230
+   },
+   {
+    "date": "2027-04-19",
+    "value": 204601,
+    "contributed": 210000,
+    "returnBps": -247
+   },
+   {
+    "date": "2027-04-20",
+    "value": 204689,
+    "contributed": 210000,
+    "returnBps": -243
+   },
+   {
+    "date": "2027-04-21",
+    "value": 203811,
+    "contributed": 210000,
+    "returnBps": -285
+   },
+   {
+    "date": "2027-04-22",
+    "value": 202351,
+    "contributed": 210000,
+    "returnBps": -355
+   },
+   {
+    "date": "2027-04-23",
+    "value": 204080,
+    "contributed": 210000,
+    "returnBps": -272
+   },
+   {
+    "date": "2027-04-26",
+    "value": 205145,
+    "contributed": 210000,
+    "returnBps": -221
+   },
+   {
+    "date": "2027-04-27",
+    "value": 204254,
+    "contributed": 210000,
+    "returnBps": -264
+   },
+   {
+    "date": "2027-04-28",
+    "value": 202748,
+    "contributed": 210000,
+    "returnBps": -336
+   },
+   {
+    "date": "2027-04-29",
+    "value": 201437,
+    "contributed": 210000,
+    "returnBps": -398
+   },
+   {
+    "date": "2027-04-30",
+    "value": 201811,
+    "contributed": 210000,
+    "returnBps": -380
+   },
+   {
+    "date": "2027-05-03",
+    "value": 203178,
+    "contributed": 210000,
+    "returnBps": -315
+   },
+   {
+    "date": "2027-05-04",
+    "value": 202826,
+    "contributed": 210000,
+    "returnBps": -332
+   },
+   {
+    "date": "2027-05-05",
+    "value": 202419,
+    "contributed": 210000,
+    "returnBps": -351
+   },
+   {
+    "date": "2027-05-06",
+    "value": 201739,
+    "contributed": 210000,
+    "returnBps": -384
+   },
+   {
+    "date": "2027-05-07",
+    "value": 201272,
+    "contributed": 210000,
+    "returnBps": -406
+   },
+   {
+    "date": "2027-05-10",
+    "value": 203624,
+    "contributed": 210000,
+    "returnBps": -294
+   },
+   {
+    "date": "2027-05-11",
+    "value": 203805,
+    "contributed": 210000,
+    "returnBps": -285
+   },
+   {
+    "date": "2027-05-12",
+    "value": 203934,
+    "contributed": 210000,
+    "returnBps": -279
+   },
+   {
+    "date": "2027-05-13",
+    "value": 203269,
+    "contributed": 210000,
+    "returnBps": -311
+   },
+   {
+    "date": "2027-05-14",
+    "value": 205000,
+    "contributed": 210000,
+    "returnBps": -228
+   },
+   {
+    "date": "2027-05-17",
+    "value": 205381,
+    "contributed": 210000,
+    "returnBps": -210
+   },
+   {
+    "date": "2027-05-18",
+    "value": 204763,
+    "contributed": 210000,
+    "returnBps": -240
+   },
+   {
+    "date": "2027-05-19",
+    "value": 204183,
+    "contributed": 210000,
+    "returnBps": -267
+   },
+   {
+    "date": "2027-05-20",
+    "value": 204337,
+    "contributed": 210000,
+    "returnBps": -260
+   },
+   {
+    "date": "2027-05-21",
+    "value": 206902,
+    "contributed": 210000,
+    "returnBps": -138
+   },
+   {
+    "date": "2027-05-24",
+    "value": 206596,
+    "contributed": 210000,
+    "returnBps": -152
+   },
+   {
+    "date": "2027-05-25",
+    "value": 205877,
+    "contributed": 210000,
+    "returnBps": -186
+   },
+   {
+    "date": "2027-05-26",
+    "value": 206135,
+    "contributed": 210000,
+    "returnBps": -174
+   },
+   {
+    "date": "2027-05-27",
+    "value": 207478,
+    "contributed": 210000,
+    "returnBps": -110
+   },
+   {
+    "date": "2027-05-28",
+    "value": 207278,
+    "contributed": 210000,
+    "returnBps": -120
+   },
+   {
+    "date": "2027-05-31",
+    "value": 207066,
+    "contributed": 210000,
+    "returnBps": -130
+   }
+  ],
+  [
+   {
+    "date": "2026-11-01",
+    "value": 360000,
+    "contributed": 360000,
+    "returnBps": 0
+   },
+   {
+    "date": "2026-11-02",
+    "value": 360000,
+    "contributed": 360000,
+    "returnBps": 0
+   },
+   {
+    "date": "2026-11-03",
+    "value": 359124,
+    "contributed": 360000,
+    "returnBps": -24
+   },
+   {
+    "date": "2026-11-04",
+    "value": 361008,
+    "contributed": 360000,
+    "returnBps": 28
+   },
+   {
+    "date": "2026-11-05",
+    "value": 358662,
+    "contributed": 360000,
+    "returnBps": -37
+   },
+   {
+    "date": "2026-11-06",
+    "value": 362526,
+    "contributed": 360000,
+    "returnBps": 70
+   },
+   {
+    "date": "2026-11-09",
+    "value": 364818,
+    "contributed": 360000,
+    "returnBps": 134
+   },
+   {
+    "date": "2026-11-10",
+    "value": 365862,
+    "contributed": 360000,
+    "returnBps": 163
+   },
+   {
+    "date": "2026-11-11",
+    "value": 368262,
+    "contributed": 360000,
+    "returnBps": 229
+   },
+   {
+    "date": "2026-11-12",
+    "value": 367488,
+    "contributed": 360000,
+    "returnBps": 208
+   },
+   {
+    "date": "2026-11-13",
+    "value": 366510,
+    "contributed": 360000,
+    "returnBps": 181
+   },
+   {
+    "date": "2026-11-16",
+    "value": 367380,
+    "contributed": 360000,
+    "returnBps": 205
+   },
+   {
+    "date": "2026-11-17",
+    "value": 368664,
+    "contributed": 360000,
+    "returnBps": 241
+   },
+   {
+    "date": "2026-11-18",
+    "value": 371988,
+    "contributed": 360000,
+    "returnBps": 333
+   },
+   {
+    "date": "2026-11-19",
+    "value": 371142,
+    "contributed": 360000,
+    "returnBps": 309
+   },
+   {
+    "date": "2026-11-20",
+    "value": 371334,
+    "contributed": 360000,
+    "returnBps": 315
+   },
+   {
+    "date": "2026-11-23",
+    "value": 368952,
+    "contributed": 360000,
+    "returnBps": 249
+   },
+   {
+    "date": "2026-11-24",
+    "value": 369534,
+    "contributed": 360000,
+    "returnBps": 265
+   },
+   {
+    "date": "2026-11-25",
+    "value": 367200,
+    "contributed": 360000,
+    "returnBps": 200
+   },
+   {
+    "date": "2026-11-26",
+    "value": 366654,
+    "contributed": 360000,
+    "returnBps": 185
+   },
+   {
+    "date": "2026-11-27",
+    "value": 366702,
+    "contributed": 360000,
+    "returnBps": 186
+   },
+   {
+    "date": "2026-11-30",
+    "value": 365556,
+    "contributed": 360000,
+    "returnBps": 154
+   },
+   {
+    "date": "2026-12-01",
+    "value": 365556,
+    "contributed": 360000,
+    "returnBps": 154
+   },
+   {
+    "date": "2026-12-02",
+    "value": 365742,
+    "contributed": 360000,
+    "returnBps": 159
+   },
+   {
+    "date": "2026-12-03",
+    "value": 368004,
+    "contributed": 360000,
+    "returnBps": 222
+   },
+   {
+    "date": "2026-12-04",
+    "value": 363660,
+    "contributed": 360000,
+    "returnBps": 102
+   },
+   {
+    "date": "2026-12-07",
+    "value": 360840,
+    "contributed": 360000,
+    "returnBps": 23
+   },
+   {
+    "date": "2026-12-08",
+    "value": 364338,
+    "contributed": 360000,
+    "returnBps": 120
+   },
+   {
+    "date": "2026-12-09",
+    "value": 365988,
+    "contributed": 360000,
+    "returnBps": 166
+   },
+   {
+    "date": "2026-12-10",
+    "value": 367572,
+    "contributed": 360000,
+    "returnBps": 210
+   },
+   {
+    "date": "2026-12-11",
+    "value": 368412,
+    "contributed": 360000,
+    "returnBps": 234
+   },
+   {
+    "date": "2026-12-14",
+    "value": 366738,
+    "contributed": 360000,
+    "returnBps": 187
+   },
+   {
+    "date": "2026-12-15",
+    "value": 366122,
+    "contributed": 360000,
+    "returnBps": 170
+   },
+   {
+    "date": "2026-12-16",
+    "value": 366884,
+    "contributed": 360000,
+    "returnBps": 191
+   },
+   {
+    "date": "2026-12-17",
+    "value": 370436,
+    "contributed": 360000,
+    "returnBps": 290
+   },
+   {
+    "date": "2026-12-18",
+    "value": 363998,
+    "contributed": 360000,
+    "returnBps": 111
+   },
+   {
+    "date": "2026-12-21",
+    "value": 364496,
+    "contributed": 360000,
+    "returnBps": 125
+   },
+   {
+    "date": "2026-12-22",
+    "value": 364118,
+    "contributed": 360000,
+    "returnBps": 114
+   },
+   {
+    "date": "2026-12-23",
+    "value": 363116,
+    "contributed": 360000,
+    "returnBps": 87
+   },
+   {
+    "date": "2026-12-24",
+    "value": 364316,
+    "contributed": 360000,
+    "returnBps": 120
+   },
+   {
+    "date": "2026-12-25",
+    "value": 367328,
+    "contributed": 360000,
+    "returnBps": 204
+   },
+   {
+    "date": "2026-12-28",
+    "value": 364970,
+    "contributed": 360000,
+    "returnBps": 138
+   },
+   {
+    "date": "2026-12-29",
+    "value": 366332,
+    "contributed": 360000,
+    "returnBps": 176
+   },
+   {
+    "date": "2026-12-30",
+    "value": 367394,
+    "contributed": 360000,
+    "returnBps": 205
+   },
+   {
+    "date": "2026-12-31",
+    "value": 364346,
+    "contributed": 360000,
+    "returnBps": 121
+   },
+   {
+    "date": "2027-01-01",
+    "value": 363686,
+    "contributed": 360000,
+    "returnBps": 102
+   },
+   {
+    "date": "2027-01-04",
+    "value": 367676,
+    "contributed": 360000,
+    "returnBps": 213
+   },
+   {
+    "date": "2027-01-05",
+    "value": 368342,
+    "contributed": 360000,
+    "returnBps": 232
+   },
+   {
+    "date": "2027-01-06",
+    "value": 368294,
+    "contributed": 360000,
+    "returnBps": 230
+   },
+   {
+    "date": "2027-01-07",
+    "value": 368126,
+    "contributed": 360000,
+    "returnBps": 226
+   },
+   {
+    "date": "2027-01-08",
+    "value": 369164,
+    "contributed": 360000,
+    "returnBps": 255
+   },
+   {
+    "date": "2027-01-11",
+    "value": 369752,
+    "contributed": 360000,
+    "returnBps": 271
+   },
+   {
+    "date": "2027-01-12",
+    "value": 370814,
+    "contributed": 360000,
+    "returnBps": 300
+   },
+   {
+    "date": "2027-01-13",
+    "value": 370940,
+    "contributed": 360000,
+    "returnBps": 304
+   },
+   {
+    "date": "2027-01-14",
+    "value": 373154,
+    "contributed": 360000,
+    "returnBps": 365
+   },
+   {
+    "date": "2027-01-15",
+    "value": 367533,
+    "contributed": 360000,
+    "returnBps": 209
+   },
+   {
+    "date": "2027-01-18",
+    "value": 366261,
+    "contributed": 360000,
+    "returnBps": 174
+   },
+   {
+    "date": "2027-01-19",
+    "value": 365271,
+    "contributed": 360000,
+    "returnBps": 146
+   },
+   {
+    "date": "2027-01-20",
+    "value": 364623,
+    "contributed": 360000,
+    "returnBps": 128
+   },
+   {
+    "date": "2027-01-21",
+    "value": 365967,
+    "contributed": 360000,
+    "returnBps": 166
+   },
+   {
+    "date": "2027-01-22",
+    "value": 360723,
+    "contributed": 360000,
+    "returnBps": 20
+   },
+   {
+    "date": "2027-01-25",
+    "value": 360537,
+    "contributed": 360000,
+    "returnBps": 15
+   },
+   {
+    "date": "2027-01-26",
+    "value": 358845,
+    "contributed": 360000,
+    "returnBps": -32
+   },
+   {
+    "date": "2027-01-27",
+    "value": 357117,
+    "contributed": 360000,
+    "returnBps": -80
+   },
+   {
+    "date": "2027-01-28",
+    "value": 354591,
+    "contributed": 360000,
+    "returnBps": -150
+   },
+   {
+    "date": "2027-01-29",
+    "value": 353787,
+    "contributed": 360000,
+    "returnBps": -173
+   },
+   {
+    "date": "2027-02-01",
+    "value": 355431,
+    "contributed": 360000,
+    "returnBps": -127
+   },
+   {
+    "date": "2027-02-02",
+    "value": 355773,
+    "contributed": 360000,
+    "returnBps": -117
+   },
+   {
+    "date": "2027-02-03",
+    "value": 354243,
+    "contributed": 360000,
+    "returnBps": -160
+   },
+   {
+    "date": "2027-02-04",
+    "value": 356385,
+    "contributed": 360000,
+    "returnBps": -100
+   },
+   {
+    "date": "2027-02-05",
+    "value": 359745,
+    "contributed": 360000,
+    "returnBps": -7
+   },
+   {
+    "date": "2027-02-08",
+    "value": 358815,
+    "contributed": 360000,
+    "returnBps": -33
+   },
+   {
+    "date": "2027-02-09",
+    "value": 356421,
+    "contributed": 360000,
+    "returnBps": -99
+   },
+   {
+    "date": "2027-02-10",
+    "value": 353775,
+    "contributed": 360000,
+    "returnBps": -173
+   },
+   {
+    "date": "2027-02-11",
+    "value": 354399,
+    "contributed": 360000,
+    "returnBps": -156
+   },
+   {
+    "date": "2027-02-12",
+    "value": 359421,
+    "contributed": 360000,
+    "returnBps": -16
+   },
+   {
+    "date": "2027-02-15",
+    "value": 359497,
+    "contributed": 360000,
+    "returnBps": -14
+   },
+   {
+    "date": "2027-02-16",
+    "value": 355495,
+    "contributed": 360000,
+    "returnBps": -125
+   },
+   {
+    "date": "2027-02-17",
+    "value": 354133,
+    "contributed": 360000,
+    "returnBps": -163
+   },
+   {
+    "date": "2027-02-18",
+    "value": 358489,
+    "contributed": 360000,
+    "returnBps": -42
+   },
+   {
+    "date": "2027-02-19",
+    "value": 359959,
+    "contributed": 360000,
+    "returnBps": -1
+   },
+   {
+    "date": "2027-02-22",
+    "value": 357787,
+    "contributed": 360000,
+    "returnBps": -61
+   },
+   {
+    "date": "2027-02-23",
+    "value": 361399,
+    "contributed": 360000,
+    "returnBps": 39
+   },
+   {
+    "date": "2027-02-24",
+    "value": 363649,
+    "contributed": 360000,
+    "returnBps": 101
+   },
+   {
+    "date": "2027-02-25",
+    "value": 363667,
+    "contributed": 360000,
+    "returnBps": 102
+   },
+   {
+    "date": "2027-02-26",
+    "value": 362149,
+    "contributed": 360000,
+    "returnBps": 60
+   },
+   {
+    "date": "2027-03-01",
+    "value": 363751,
+    "contributed": 360000,
+    "returnBps": 104
+   },
+   {
+    "date": "2027-03-02",
+    "value": 359011,
+    "contributed": 360000,
+    "returnBps": -27
+   },
+   {
+    "date": "2027-03-03",
+    "value": 359287,
+    "contributed": 360000,
+    "returnBps": -20
+   },
+   {
+    "date": "2027-03-04",
+    "value": 358969,
+    "contributed": 360000,
+    "returnBps": -29
+   },
+   {
+    "date": "2027-03-05",
+    "value": 356611,
+    "contributed": 360000,
+    "returnBps": -94
+   },
+   {
+    "date": "2027-03-08",
+    "value": 353491,
+    "contributed": 360000,
+    "returnBps": -181
+   },
+   {
+    "date": "2027-03-09",
+    "value": 354013,
+    "contributed": 360000,
+    "returnBps": -166
+   },
+   {
+    "date": "2027-03-10",
+    "value": 349021,
+    "contributed": 360000,
+    "returnBps": -305
+   },
+   {
+    "date": "2027-03-11",
+    "value": 348949,
+    "contributed": 360000,
+    "returnBps": -307
+   },
+   {
+    "date": "2027-03-12",
+    "value": 349438,
+    "contributed": 360000,
+    "returnBps": -293
+   },
+   {
+    "date": "2027-03-15",
+    "value": 351538,
+    "contributed": 360000,
+    "returnBps": -235
+   },
+   {
+    "date": "2027-03-16",
+    "value": 349761,
+    "contributed": 360000,
+    "returnBps": -284
+   },
+   {
+    "date": "2027-03-17",
+    "value": 349390,
+    "contributed": 360000,
+    "returnBps": -295
+   },
+   {
+    "date": "2027-03-18",
+    "value": 346965,
+    "contributed": 360000,
+    "returnBps": -362
+   },
+   {
+    "date": "2027-03-19",
+    "value": 346479,
+    "contributed": 360000,
+    "returnBps": -376
+   },
+   {
+    "date": "2027-03-22",
+    "value": 346564,
+    "contributed": 360000,
+    "returnBps": -373
+   },
+   {
+    "date": "2027-03-23",
+    "value": 350077,
+    "contributed": 360000,
+    "returnBps": -276
+   },
+   {
+    "date": "2027-03-24",
+    "value": 352694,
+    "contributed": 360000,
+    "returnBps": -203
+   },
+   {
+    "date": "2027-03-25",
+    "value": 351762,
+    "contributed": 360000,
+    "returnBps": -229
+   },
+   {
+    "date": "2027-03-26",
+    "value": 352026,
+    "contributed": 360000,
+    "returnBps": -221
+   },
+   {
+    "date": "2027-03-29",
+    "value": 350339,
+    "contributed": 360000,
+    "returnBps": -268
+   },
+   {
+    "date": "2027-03-30",
+    "value": 350821,
+    "contributed": 360000,
+    "returnBps": -255
+   },
+   {
+    "date": "2027-03-31",
+    "value": 352611,
+    "contributed": 360000,
+    "returnBps": -205
+   },
+   {
+    "date": "2027-04-01",
+    "value": 353095,
+    "contributed": 360000,
+    "returnBps": -192
+   },
+   {
+    "date": "2027-04-02",
+    "value": 354997,
+    "contributed": 360000,
+    "returnBps": -139
+   },
+   {
+    "date": "2027-04-05",
+    "value": 349271,
+    "contributed": 360000,
+    "returnBps": -298
+   },
+   {
+    "date": "2027-04-06",
+    "value": 349243,
+    "contributed": 360000,
+    "returnBps": -299
+   },
+   {
+    "date": "2027-04-07",
+    "value": 348765,
+    "contributed": 360000,
+    "returnBps": -312
+   },
+   {
+    "date": "2027-04-08",
+    "value": 351571,
+    "contributed": 360000,
+    "returnBps": -234
+   },
+   {
+    "date": "2027-04-09",
+    "value": 353674,
+    "contributed": 360000,
+    "returnBps": -176
+   },
+   {
+    "date": "2027-04-12",
+    "value": 355831,
+    "contributed": 360000,
+    "returnBps": -116
+   },
+   {
+    "date": "2027-04-13",
+    "value": 352753,
+    "contributed": 360000,
+    "returnBps": -201
+   },
+   {
+    "date": "2027-04-14",
+    "value": 356309,
+    "contributed": 360000,
+    "returnBps": -103
+   },
+   {
+    "date": "2027-04-15",
+    "value": 354523,
+    "contributed": 360000,
+    "returnBps": -152
+   },
+   {
+    "date": "2027-04-16",
+    "value": 352892,
+    "contributed": 360000,
+    "returnBps": -197
+   },
+   {
+    "date": "2027-04-19",
+    "value": 352214,
+    "contributed": 360000,
+    "returnBps": -216
+   },
+   {
+    "date": "2027-04-20",
+    "value": 352370,
+    "contributed": 360000,
+    "returnBps": -212
+   },
+   {
+    "date": "2027-04-21",
+    "value": 350716,
+    "contributed": 360000,
+    "returnBps": -258
+   },
+   {
+    "date": "2027-04-22",
+    "value": 347910,
+    "contributed": 360000,
+    "returnBps": -336
+   },
+   {
+    "date": "2027-04-23",
+    "value": 351205,
+    "contributed": 360000,
+    "returnBps": -244
+   },
+   {
+    "date": "2027-04-26",
+    "value": 353228,
+    "contributed": 360000,
+    "returnBps": -188
+   },
+   {
+    "date": "2027-04-27",
+    "value": 351519,
+    "contributed": 360000,
+    "returnBps": -236
+   },
+   {
+    "date": "2027-04-28",
+    "value": 348655,
+    "contributed": 360000,
+    "returnBps": -315
+   },
+   {
+    "date": "2027-04-29",
+    "value": 346182,
+    "contributed": 360000,
+    "returnBps": -384
+   },
+   {
+    "date": "2027-04-30",
+    "value": 346931,
+    "contributed": 360000,
+    "returnBps": -363
+   },
+   {
+    "date": "2027-05-03",
+    "value": 349556,
+    "contributed": 360000,
+    "returnBps": -290
+   },
+   {
+    "date": "2027-05-04",
+    "value": 348876,
+    "contributed": 360000,
+    "returnBps": -309
+   },
+   {
+    "date": "2027-05-05",
+    "value": 348062,
+    "contributed": 360000,
+    "returnBps": -332
+   },
+   {
+    "date": "2027-05-06",
+    "value": 346822,
+    "contributed": 360000,
+    "returnBps": -366
+   },
+   {
+    "date": "2027-05-07",
+    "value": 345976,
+    "contributed": 360000,
+    "returnBps": -390
+   },
+   {
+    "date": "2027-05-10",
+    "value": 350415,
+    "contributed": 360000,
+    "returnBps": -266
+   },
+   {
+    "date": "2027-05-11",
+    "value": 350716,
+    "contributed": 360000,
+    "returnBps": -258
+   },
+   {
+    "date": "2027-05-12",
+    "value": 350937,
+    "contributed": 360000,
+    "returnBps": -252
+   },
+   {
+    "date": "2027-05-13",
+    "value": 349685,
+    "contributed": 360000,
+    "returnBps": -287
+   },
+   {
+    "date": "2027-05-14",
+    "value": 352974,
+    "contributed": 360000,
+    "returnBps": -195
+   },
+   {
+    "date": "2027-05-17",
+    "value": 353433,
+    "contributed": 360000,
+    "returnBps": -182
+   },
+   {
+    "date": "2027-05-18",
+    "value": 352249,
+    "contributed": 360000,
+    "returnBps": -215
+   },
+   {
+    "date": "2027-05-19",
+    "value": 351153,
+    "contributed": 360000,
+    "returnBps": -246
+   },
+   {
+    "date": "2027-05-20",
+    "value": 351430,
+    "contributed": 360000,
+    "returnBps": -238
+   },
+   {
+    "date": "2027-05-21",
+    "value": 356365,
+    "contributed": 360000,
+    "returnBps": -101
+   },
+   {
+    "date": "2027-05-24",
+    "value": 355795,
+    "contributed": 360000,
+    "returnBps": -117
+   },
+   {
+    "date": "2027-05-25",
+    "value": 354422,
+    "contributed": 360000,
+    "returnBps": -155
+   },
+   {
+    "date": "2027-05-26",
+    "value": 354923,
+    "contributed": 360000,
+    "returnBps": -141
+   },
+   {
+    "date": "2027-05-27",
+    "value": 357495,
+    "contributed": 360000,
+    "returnBps": -70
+   },
+   {
+    "date": "2027-05-28",
+    "value": 357139,
+    "contributed": 360000,
+    "returnBps": -79
+   },
+   {
+    "date": "2027-05-31",
+    "value": 356660,
+    "contributed": 360000,
+    "returnBps": -93
+   }
+  ]
+ ],
+ "plans": [
+  {
+   "total": 207066,
+   "lines": [
+    {
+     "instrumentId": "SBXL",
+     "value": 122682,
+     "currentBps": 5925,
+     "targetBps": 6000,
+     "gap": 1558
+    },
+    {
+     "instrumentId": "SBXB",
+     "value": 62712,
+     "currentBps": 3029,
+     "targetBps": 3000,
+     "gap": -592
+    },
+    {
+     "instrumentId": "SBXM",
+     "value": 20520,
+     "currentBps": 991,
+     "targetBps": 1000,
+     "gap": 187
+    }
+   ],
+   "maxDriftBps": 75,
+   "orders": [
+    {
+     "instrumentId": "SBXB",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 1195
+    },
+    {
+     "instrumentId": "SBXL",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 681
+    },
+    {
+     "instrumentId": "SBXM",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 18600
+    }
+   ]
+  },
+  {
+   "total": 356660,
+   "lines": [
+    {
+     "instrumentId": "SBXT",
+     "value": 246829,
+     "currentBps": 6921,
+     "targetBps": 7000,
+     "gap": 2833
+    },
+    {
+     "instrumentId": "SBXB",
+     "value": 108032,
+     "currentBps": 3029,
+     "targetBps": 3000,
+     "gap": -1034
+    }
+   ],
+   "maxDriftBps": 79,
+   "orders": [
+    {
+     "account": "retirement",
+     "instrumentId": "SBXB",
+     "side": "sell",
+     "type": "market",
+     "quantityUnits": 2088
+    },
+    {
+     "account": "retirement",
+     "instrumentId": "SBXT",
+     "side": "buy",
+     "type": "market",
+     "quantityUnits": 2615
+    }
+   ]
+  }
+ ]
+}

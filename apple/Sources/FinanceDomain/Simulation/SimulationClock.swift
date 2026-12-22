@@ -11,31 +11,6 @@ public struct RecurringIncomeRule: Codable, Hashable, Sendable, Identifiable {
     public var everyDays: Int
 }
 
-/// Daily investing work the clock must do (dividends, then order fills).
-/// The investing engine has not been migrated yet; until it is, the clock
-/// refuses to run over a ledger that holds investments rather than skip them.
-public protocol InvestingDayProcessor: Sendable {
-    /// Returns the ledger after the day's payouts and fills, or an error.
-    func runDay(_ ledger: LedgerState, today: SimDate, now: String) -> DomainResult<(ledger: LedgerState, notes: [String])>
-    /// True when the simulation has investing activity this processor must handle.
-    func hasActivity(_ ledger: LedgerState) -> Bool
-}
-
-/// The stand-in used until `src/domain/markets` and `src/services/investing.ts` are ported.
-public struct UnmigratedInvesting: InvestingDayProcessor {
-    public var openOrderCount: Int
-
-    public init(openOrderCount: Int) { self.openOrderCount = openOrderCount }
-
-    public func hasActivity(_ ledger: LedgerState) -> Bool {
-        openOrderCount > 0 || !Holdings.positions(ledger).isEmpty
-    }
-
-    public func runDay(_ ledger: LedgerState, today: SimDate, now: String) -> DomainResult<(ledger: LedgerState, notes: [String])> {
-        .success((ledger, []))
-    }
-}
-
 /// The simulation clock (`advanceClock` and `postDueCardCharges` in `src/services/operations.ts`).
 public enum SimulationClock {
     public static let maxDaysPerAdvance = 92
@@ -46,6 +21,19 @@ public enum SimulationClock {
         public var settled: [LedgerTransaction] = []
         public var returned: [LedgerTransaction] = []
         public var posted: [LedgerTransaction] = []
+        /// Orders that filled, expired or were rejected on the way.
+        public var orders: [Investing.OrderEvent] = []
+        /// Dividends and money market interest paid into investment cash.
+        public var payouts: [Investing.PayoutEvent] = []
+
+        /// The audit line `advanceClock` writes.
+        public var auditSummary: String {
+            let filled = orders.filter { $0.order.status == .filled }.count
+            var text = "Simulation advanced from \(from) to \(to): \(posted.count) automatic postings, \(settled.count) scheduled payments settled, \(returned.count) returned"
+            if !orders.isEmpty { text += ", \(filled) orders filled, \(orders.count - filled) closed unfilled" }
+            if !payouts.isEmpty { text += ", \(payouts.count) dividend payments" }
+            return text
+        }
     }
 
     /// Posts the issuer charges due today for every open profile card. Duplicates and failures are skipped.
@@ -72,15 +60,13 @@ public enum SimulationClock {
     }
 
     /// Moves the clock forward a day at a time: recurring income, due scheduled payments,
-    /// card charges, investing, and month-end savings interest, each with a deterministic key.
-    public static func advance(ledger start: LedgerState, recurring: [RecurringIncomeRule], from: SimDate, to target: SimDate, now: String, investing: InvestingDayProcessor) -> DomainResult<(ledger: LedgerState, summary: Summary)> {
+    /// card charges, dividends, order fills and month-end savings interest, each with a deterministic key.
+    public static func advance(ledger start: LedgerState, investing startInvesting: InvestingState, recurring: [RecurringIncomeRule], from: SimDate, to target: SimDate, now: String) -> DomainResult<(ledger: LedgerState, investing: InvestingState, summary: Summary)> {
         let days = SimDate.daysBetween(from, target)
         if days <= 0 { return fail(.invalidDate, "The simulation can only move forward in time") }
         if days > maxDaysPerAdvance { return fail(.invalidDate, "Advance at most 92 days at a time") }
-        if investing is UnmigratedInvesting && investing.hasActivity(start) {
-            return fail(.notYetMigrated, "This simulation has investments or open orders. Moving the clock with them is not in the native app yet; use the current app for now.")
-        }
         var ledger = start
+        var investing = startInvesting
         var summary = Summary(from: from, to: target)
         func post(_ command: FinancialCommand, _ today: SimDate) {
             if case .success(let outcome) = TransactionProcessor.process(ledger, command, PostingContext(recordedAt: now, today: today)), !outcome.duplicate {
@@ -103,10 +89,15 @@ public enum SimulationClock {
             let charges = postDueCardCharges(ledger, today: today, now: now)
             ledger = charges.ledger
             summary.posted += charges.posted
-            switch investing.runDay(ledger, today: today, now: now) {
-            case .failure(let error): return .failure(error)
-            case .success(let result): ledger = result.ledger
-            }
+            // Dividends go to shares held as the day starts, before any of the day's trades.
+            let payouts = Investing.payDistributions(ledger, today: today, now: now)
+            ledger = payouts.ledger
+            summary.payouts += payouts.events
+            // Orders fill at the day's close, after the day's cash has arrived.
+            let trading = Investing.processOpenOrders(ledger, investing, today: today, now: now)
+            ledger = trading.ledger
+            investing = trading.investing
+            summary.orders += trading.events
             if today == today.monthKey.endDate {
                 let balances = Ledger.balances(ledger)
                 for account in ledger.accounts.values.sorted(by: { $0.id < $1.id }) {
@@ -118,6 +109,6 @@ public enum SimulationClock {
                 }
             }
         }
-        return .success((ledger, summary))
+        return .success((ledger, investing, summary))
     }
 }

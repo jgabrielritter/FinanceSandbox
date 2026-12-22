@@ -29,9 +29,12 @@ struct DocumentConformance {
         let doc = try AppDocument(raw: raw)
         #expect(doc.schemaVersion == AppDocument.currentSchemaVersion)
         #expect(Ledger.reconcile(doc.ledger).ok)
-        // Learning and investing are not modelled yet: they must survive untouched.
+        // Learning is not modelled yet: it must survive untouched. Investing round-trips through its type.
         #expect(doc.learning == raw["learning"])
-        #expect(doc.investing == raw["investing"])
+        #expect(try JSONValue.from(doc.investing) == raw["investing"])
+        var edited = doc
+        edited.investing = doc.investing
+        #expect(JSONValue.object(try edited.jsonObject()) == v["initialState"])
         #expect(JSONValue.object(try doc.jsonObject()) == v["initialState"])
         let reread = try AppDocument(json: doc.encoded())
         #expect(reread == doc)

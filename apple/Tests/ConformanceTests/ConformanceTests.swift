@@ -152,7 +152,7 @@ struct LedgerScenarioConformance {
                 }
             default:
                 let target = SimDate(Vectors.string(step["to"])!)!
-                let result = SimulationClock.advance(ledger: ledger, recurring: recurring, from: today, to: target, now: now, investing: UnmigratedInvesting(openOrderCount: 0))
+                let result = SimulationClock.advance(ledger: ledger, investing: .empty, recurring: recurring, from: today, to: target, now: now)
                 let r = try result.get()
                 ledger = r.ledger
                 today = target

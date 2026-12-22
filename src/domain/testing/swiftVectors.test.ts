@@ -31,6 +31,14 @@ import { createProfileSeed } from '../scenarios/profileSeed';
 import { advanceClock, createInitialState } from '@/services/operations';
 import type { AppState } from '@/services/appState';
 import { migrate } from '@/services/migrations';
+import { formatShares } from '../holdings/positions';
+import { INSTRUMENTS, priceHistory, priceChange, HISTORY_START } from '../scenarios/marketData';
+import { nextPayoutDate, payoutDate } from '../markets/distributions';
+import { portfolioView, quote } from '../markets/portfolio';
+import { planRebalance } from '../markets/rebalance';
+import { accountValueHistory } from '../markets/valueHistory';
+import type { InvestAccount, OrderRequest } from '../markets/orders';
+import { cancelOrder, openBrokerage, placeOrder, rebalance, setTargets, setWatching, summarizeOrder } from '@/services/investing';
 
 // Vitest runs from the repository root.
 const OUT_DIR = resolve(process.cwd(), 'apple/Tests/ConformanceTests/Vectors') + '/';
@@ -262,7 +270,185 @@ function documentVectors() {
   return { now: NOW, v1, migrated: outcome.doc, steps: outcome.steps, initialState: createInitialState(NOW) };
 }
 
+
+// ----- Investing ------------------------------------------------------------------
+
+type InvestStep =
+  | { op: 'open' }
+  | { op: 'transfer'; to: string; amount: number; key: string }
+  | { op: 'order'; key: string; request: OrderRequest }
+  | { op: 'cancel'; orderId: string }
+  | { op: 'targets'; account: InvestAccount; lines: Array<{ instrumentId: string; weightBps: number }> }
+  | { op: 'rebalance'; account: InvestAccount; key: string }
+  | { op: 'watch'; instrumentId: string; watching: boolean }
+  | { op: 'advance'; to: string };
+
+const INVEST_STEPS: InvestStep[] = [
+  { op: 'order', key: 'o0', request: { instrumentId: 'SBXL', side: 'buy', type: 'market', quantityUnits: 10000 } },
+  { op: 'open' },
+  { op: 'open' },
+  { op: 'transfer', to: 'pf:brokerage', amount: 150000, key: 'fund-1' },
+  { op: 'order', key: 'o1', request: { instrumentId: 'SBXL', side: 'buy', type: 'market', quantityUnits: 50000 } },
+  { op: 'order', key: 'o1', request: { instrumentId: 'SBXL', side: 'buy', type: 'market', quantityUnits: 50000 } },
+  { op: 'order', key: 'o2', request: { instrumentId: 'SBXL', side: 'buy', type: 'market', quantityUnits: 1000000 } },
+  { op: 'order', key: 'o3', request: { instrumentId: 'LRKS', side: 'buy', type: 'limit', quantityUnits: 100000, limitPriceCents: 3600 } },
+  { op: 'order', key: 'o4', request: { instrumentId: 'SBXL', side: 'sell', type: 'limit', quantityUnits: 20000, limitPriceCents: 30000 } },
+  { op: 'order', key: 'o5', request: { instrumentId: 'SBXL', side: 'sell', type: 'market', quantityUnits: 40000 } },
+  { op: 'order', key: 'o6', request: { instrumentId: 'MDWB', side: 'sell', type: 'market', quantityUnits: 10000 } },
+  { op: 'order', key: 'o7', request: { account: 'retirement', instrumentId: 'LRKS', side: 'buy', type: 'market', quantityUnits: 10000 } },
+  { op: 'order', key: 'o8', request: { instrumentId: 'SBXI', side: 'buy', type: 'market', quantityUnits: 12345 } },
+  { op: 'order', key: 'o9', request: { instrumentId: 'SBXB', side: 'buy', type: 'limit', quantityUnits: 10000, limitPriceCents: 0 } },
+  { op: 'order', key: 'o10', request: { instrumentId: 'SBXB', side: 'buy', type: 'market', quantityUnits: 10000, limitPriceCents: 100 } },
+  { op: 'order', key: 'o11', request: { instrumentId: 'NOPE', side: 'buy', type: 'market', quantityUnits: 10000 } },
+  { op: 'order', key: 'o12', request: { instrumentId: 'SBXB', side: 'buy', type: 'market', quantityUnits: 0 } },
+  { op: 'order', key: 'o13', request: { instrumentId: 'SBXB', side: 'buy', type: 'limit', quantityUnits: 10000, limitPriceCents: 100 } },
+  { op: 'cancel', orderId: 'ord-4' },
+  { op: 'cancel', orderId: 'ord-4' },
+  { op: 'cancel', orderId: 'ord-99' },
+  { op: 'targets', account: 'brokerage', lines: [{ instrumentId: 'SBXL', weightBps: 5000 }, { instrumentId: 'SBXB', weightBps: 4000 }] },
+  { op: 'targets', account: 'brokerage', lines: [{ instrumentId: 'SBXL', weightBps: 5000 }, { instrumentId: 'SBXL', weightBps: 5000 }] },
+  { op: 'targets', account: 'retirement', lines: [{ instrumentId: 'LRKS', weightBps: 10000 }] },
+  { op: 'targets', account: 'brokerage', lines: [{ instrumentId: 'SBXL', weightBps: 3333 }, { instrumentId: 'SBXB', weightBps: 3333 }, { instrumentId: 'SBXI', weightBps: 3333 }] },
+  { op: 'targets', account: 'brokerage', lines: [{ instrumentId: 'SBXL', weightBps: 6000 }, { instrumentId: 'SBXB', weightBps: 3000 }, { instrumentId: 'SBXM', weightBps: 1000 }, { instrumentId: 'MDWB', weightBps: 0 }] },
+  { op: 'rebalance', account: 'brokerage', key: 'rb1' },
+  { op: 'rebalance', account: 'brokerage', key: 'rb1' },
+  { op: 'rebalance', account: 'brokerage', key: 'rb2' },
+  { op: 'watch', instrumentId: 'LRKS', watching: true },
+  { op: 'watch', instrumentId: 'SBXT', watching: false },
+  { op: 'watch', instrumentId: 'LRKS', watching: true },
+  { op: 'watch', instrumentId: 'NOPE', watching: true },
+  { op: 'advance', to: '2027-01-15' },
+  { op: 'transfer', to: 'pf:brokerage', amount: 60000, key: 'fund-2' },
+  { op: 'order', key: 'o14', request: { instrumentId: 'MDWB', side: 'buy', type: 'market', quantityUnits: 15000 } },
+  { op: 'advance', to: '2027-03-02' },
+  { op: 'advance', to: '2027-03-06' },
+  { op: 'rebalance', account: 'brokerage', key: 'rb3' },
+  { op: 'targets', account: 'retirement', lines: [{ instrumentId: 'SBXT', weightBps: 7000 }, { instrumentId: 'SBXB', weightBps: 3000 }] },
+  { op: 'order', key: 'o15', request: { instrumentId: 'LRKS', side: 'buy', type: 'market', quantityUnits: 5000 } },
+  { op: 'advance', to: '2027-03-08' },
+  { op: 'rebalance', account: 'retirement', key: 'rb4' },
+  { op: 'rebalance', account: 'brokerage', key: 'rb5' },
+  { op: 'advance', to: '2027-05-31' },
+];
+
+function investingVectors() {
+  let state: AppState = createInitialState(NOW);
+  const initialState = state;
+  const outcomes: unknown[] = [];
+  const failure = (e: { code: string; message: string; field?: string }) => ({ ok: false, code: e.code, message: e.message, ...(e.field ? { field: e.field } : {}) });
+  for (const step of INVEST_STEPS) {
+    switch (step.op) {
+      case 'open': {
+        const r = openBrokerage(state);
+        if (r.ok) state = r.value.state;
+        outcomes.push(r.ok ? { ok: true, opened: r.value.opened } : failure(r.error));
+        break;
+      }
+      case 'transfer': {
+        const r = processCommand(state.ledger, { kind: 'transfer', fromAccountId: 'pf:checking', toAccountId: step.to, amount: step.amount, idempotencyKey: step.key, source: { context: 'banking' } }, { recordedAt: NOW, today: state.clock.today });
+        if (r.ok) state = { ...state, ledger: r.value.ledger };
+        outcomes.push(r.ok ? { ok: true, transactionId: r.value.transaction.id } : failure(r.error));
+        break;
+      }
+      case 'order': {
+        const r = placeOrder(state, step.request, step.key, NOW);
+        if (r.ok) state = r.value.state;
+        outcomes.push(r.ok ? { ok: true, order: r.value.order, duplicate: r.value.duplicate, summary: summarizeOrder(r.value.order) } : failure(r.error));
+        break;
+      }
+      case 'cancel': {
+        const r = cancelOrder(state, step.orderId);
+        if (r.ok) state = r.value.state;
+        outcomes.push(r.ok ? { ok: true, order: r.value.order } : failure(r.error));
+        break;
+      }
+      case 'targets': {
+        const r = setTargets(state, step.account, step.lines);
+        if (r.ok) state = r.value;
+        outcomes.push(r.ok ? { ok: true, targets: r.value.investing.targets ?? {} } : failure(r.error));
+        break;
+      }
+      case 'rebalance': {
+        const target = state.investing.targets?.[step.account];
+        const plan = target ? planRebalance(state.ledger, state.investing.orders, step.account, target, state.clock.today) : undefined;
+        const r = rebalance(state, step.account, step.key, NOW);
+        if (r.ok) state = r.value.state;
+        outcomes.push(r.ok ? { ok: true, plan, orders: r.value.orders, duplicate: r.value.duplicate } : { ...failure(r.error), plan });
+        break;
+      }
+      case 'watch': {
+        const r = setWatching(state, step.instrumentId, step.watching);
+        if (r.ok) state = r.value;
+        outcomes.push(r.ok ? { ok: true, watchlist: r.value.investing.watchlist } : failure(r.error));
+        break;
+      }
+      case 'advance': {
+        const r = advanceClock(state, step.to, NOW);
+        if (!r.ok) { outcomes.push(failure(r.error)); break; }
+        state = r.value.state;
+        const s = r.value.summary;
+        outcomes.push({
+          ok: true,
+          posted: s.posted.map((t) => t.id),
+          settled: s.settled.map((t) => t.id),
+          payouts: s.payouts.map((p) => ({ account: p.account, instrumentId: p.instrumentId, amount: p.amount, transactionId: p.transaction.id })),
+          orders: s.orders.map((e) => ({ order: e.order, transactionId: e.transaction?.id ?? null })),
+          audit: state.audit[state.audit.length - 1]!.summary,
+        });
+        break;
+      }
+    }
+  }
+  const today = state.clock.today;
+  const accounts: InvestAccount[] = ['brokerage', 'retirement'];
+  const portfolios = accounts.map((account) => {
+    const view = portfolioView(state.ledger, state.investing.orders, today, account);
+    return {
+      ...view,
+      holdings: view.holdings.map((h) => ({ instrumentId: h.instrument.id, quantityUnits: h.quantityUnits, costBasis: h.costBasis, price: h.price ? { asOf: h.price.asOf, priceCents: h.price.priceCents } : null, marketValue: h.marketValue, unrealizedGain: h.unrealizedGain, weightBps: h.weightBps, dayChange: h.dayChange ?? null })),
+      openOrders: view.openOrders.map((o) => o.id),
+      closedOrders: view.closedOrders.map((o) => o.id),
+    };
+  });
+  return {
+    now: NOW,
+    initialToday: initialState.clock.today,
+    steps: INVEST_STEPS,
+    outcomes,
+    finalToday: today,
+    finalLedger: state.ledger,
+    finalInvesting: state.investing,
+    balances: computeBalances(state.ledger),
+    reconciliation: reconcile(state.ledger),
+    portfolios,
+    valueHistory: accounts.map((account) => accountValueHistory(state.ledger, today, account)),
+    plans: accounts.map((account) => planRebalance(state.ledger, state.investing.orders, account, state.investing.targets?.[account] ?? [], today)),
+  };
+}
+
+function marketVectors() {
+  const through = '2027-12-31';
+  const asOf = ['2026-12-01', '2026-12-05', '2027-01-15', '2027-06-30'];
+  return {
+    through,
+    series: INSTRUMENTS.map((i) => {
+      const history = priceHistory(i.id, HISTORY_START, through);
+      return { instrumentId: i.id, dates: history.map((p) => p.asOf), prices: history.map((p) => p.priceCents) };
+    }),
+    quotes: asOf.flatMap((date) => INSTRUMENTS.map((i) => {
+      const q = quote(i, date);
+      return { date, instrumentId: i.id, price: q.price ? { asOf: q.price.asOf, priceCents: q.price.priceCents } : null, dayChange: q.dayChange ?? null, monthChange: q.monthChange ?? null };
+    })),
+    changes: INSTRUMENTS.map((i) => ({ instrumentId: i.id, change: priceChange(i.id, '2025-11-01', '2027-03-15') ?? null, change2: priceChange(i.id, '2026-12-06', '2027-03-15') ?? null })),
+    payoutDates: ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-05', '2027-08', '2028-02'].map((m) => ({ month: m, date: payoutDate(m) })),
+    nextPayout: asOf.flatMap((date) => INSTRUMENTS.map((i) => ({ date, instrumentId: i.id, next: nextPayoutDate(i, date) ?? null }))),
+    shares: [0, 1, 10000, 12345, 15000, 100000000, 12345678901, 5, 50, -25000].map((units) => ({ units, text: formatShares(units) })),
+  };
+}
+
 describe('Swift conformance vectors', () => {
+  it('markets', () => check('markets', marketVectors()));
+  it('investing', () => check('investing', investingVectors()));
   it('saved documents', () => check('documents', documentVectors()));
   // The native app starts a guest with the same fictional profile as the web app.
   it('native starting profile', () => check('InitialState', createInitialState(NOW), resolve(process.cwd(), 'apple/App/Resources') + '/'));
