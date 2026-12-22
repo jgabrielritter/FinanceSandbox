@@ -29,6 +29,7 @@ import { financialSnapshot, monthlyCashFlow, PROFILE_SCOPE, recentTransactions }
 import { createProfileSeed } from '../scenarios/profileSeed';
 import { advanceClock, createInitialState } from '@/services/operations';
 import type { AppState } from '@/services/appState';
+import { migrate } from '@/services/migrations';
 
 // Vitest runs from the repository root.
 const OUT_DIR = resolve(process.cwd(), 'apple/Tests/ConformanceTests/Vectors') + '/';
@@ -253,7 +254,15 @@ function seedVectors() {
   return { today: seed.today, ledger: seed.ledger, balances: computeBalances(seed.ledger), reconciliation: reconcile(seed.ledger), budget: seed.budget, goals: seed.goals };
 }
 
+function documentVectors() {
+  const v1 = JSON.parse(readFileSync(resolve(process.cwd(), 'src/services/migrations/fixtures/v1-before-card-statements.json'), 'utf8')) as unknown;
+  const outcome = migrate(v1, { now: NOW });
+  if (outcome.kind !== 'migrated') throw new Error(`expected a migration, got ${outcome.kind}`);
+  return { now: NOW, v1, migrated: outcome.doc, steps: outcome.steps, initialState: createInitialState(NOW) };
+}
+
 describe('Swift conformance vectors', () => {
+  it('saved documents', () => check('documents', documentVectors()));
   it('money', () => check('money', moneyVectors()));
   it('dates', () => check('dates', dateVectors()));
   it('fingerprint', () => check('fingerprint', fingerprintVectors()));
