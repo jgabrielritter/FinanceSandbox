@@ -63,7 +63,11 @@ enum ExerciseRules {
 
     /// The criterion with the lowest score ratio (first on ties, as the TS stable sort).
     static func weakest(_ criteria: [CriterionResult]) -> CriterionResult {
-        JS.stableSorted(criteria) { Double($0.score) / Double($0.max) < Double($1.score) / Double($1.max) }[0]
+        JS.stableSorted(criteria) { (a: CriterionResult, b: CriterionResult) -> Bool in
+            let left: Double = Double(a.score) / Double(a.max)
+            let right: Double = Double(b.score) / Double(b.max)
+            return left < right
+        }[0]
     }
 
     /// An empty ledger with only the system accounts: a scratch space for previews and comparisons.

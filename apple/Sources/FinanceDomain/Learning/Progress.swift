@@ -88,9 +88,14 @@ public enum LearningProgress {
         }
         let resilient = first(paycheck) { if case .firstPaycheck(_, _, let o) = $0 { return o.surpriseCoveredBy == "savings" }; return false }
         let proficient = paycheck.first { $0.evaluation.passed }?.submittedAt
-        let improved = JS.stableSorted([paycheck, card, portfolio].flatMap { list in
-            list.enumerated().filter { i, a in i > 0 && list[..<i].allSatisfy { $0.evaluation.score < a.evaluation.score } }.map(\.element)
-        }) { $0.submittedAt < $1.submittedAt }.first?.submittedAt
+        var improvements: [ExerciseAttempt] = []
+        for list in [paycheck, card, portfolio] {
+            for (i, attempt) in list.enumerated() where i > 0 {
+                let beatsEveryEarlier = list[..<i].allSatisfy { (earlier: ExerciseAttempt) -> Bool in earlier.evaluation.score < attempt.evaluation.score }
+                if beatsEveryEarlier { improvements.append(attempt) }
+            }
+        }
+        let improved = JS.stableSorted(improvements) { (a: ExerciseAttempt, b: ExerciseAttempt) -> Bool in a.submittedAt < b.submittedAt }.first?.submittedAt
         let steady = first(portfolio) {
             guard case .portfolio(let s, _, let o) = $0 else { return false }
             return s.dropResponse != "sell_to_cash" && (o.months.first?.stockShareBps ?? 0) > 0

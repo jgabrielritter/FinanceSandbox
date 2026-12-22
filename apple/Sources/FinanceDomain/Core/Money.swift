@@ -177,9 +177,15 @@ public enum MoneyMath {
         }
         var parts = raw.map(\.floor)
         var leftover = big - parts.reduce(0, +)
-        let order = raw.enumerated()
-            .map { (index: $0.offset, remainder: $0.element.remainder < 0 ? -$0.element.remainder : $0.element.remainder) }
-            .sorted { a, b in a.remainder == b.remainder ? a.index < b.index : a.remainder > b.remainder }
+        var order: [(index: Int, remainder: Int128)] = []
+        for (index, part) in raw.enumerated() {
+            let magnitude: Int128 = part.remainder < 0 ? -part.remainder : part.remainder
+            order.append((index: index, remainder: magnitude))
+        }
+        order.sort { a, b in
+            if a.remainder == b.remainder { return a.index < b.index }
+            return a.remainder > b.remainder
+        }
         let step: Int128 = leftover >= 0 ? 1 : -1
         var i = 0
         while leftover != 0 {

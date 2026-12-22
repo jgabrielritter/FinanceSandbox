@@ -55,7 +55,9 @@ public enum Holdings {
         if whole.isEmpty && fraction.isEmpty { return nil }
         if parts.count == 2 && fraction.isEmpty { return nil }
         guard whole.count <= 7, whole.allSatisfy(\.isASCIIDigit), fraction.count <= 4, fraction.allSatisfy(\.isASCIIDigit) else { return nil }
-        return (Int(whole) ?? 0) * shareScale + (Int(fraction.padding(toLength: 4, withPad: "0", startingAt: 0)) ?? 0)
+        let wholeUnits: Int = (Int(whole) ?? 0) * shareScale
+        let fractionUnits: Int = Int(fraction.padding(toLength: 4, withPad: "0", startingAt: 0)) ?? 0
+        return wholeUnits + fractionUnits
     }
 }
 
