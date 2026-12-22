@@ -1,0 +1,58 @@
+# Compiles the native SwiftUI app in apple/ for the iOS Simulator (iPhone and iPad) and for macOS,
+# unsigned, from the XcodeGen definition (apple/project.yml). It also compiles the UI tests but does
+# not run them. Nothing is signed, uploaded or published.
+#
+# Runs on pull requests that change apple/, and by hand. Public repositories do not pay for
+# GitHub-hosted macOS minutes.
+name: Native Apple app
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apple/**'
+      - '.github/workflows/apple-native.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile the native app (iOS Simulator and macOS, unsigned)
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode and SDKs in use
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun --sdk macosx --show-sdk-version
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Compile for the iOS Simulator (iPhone and iPad)
+        id: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ../build/ios \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee ../ios.log
+      - name: Compile for macOS
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination 'platform=macOS' -derivedDataPath ../build/macos \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee ../macos.log
+      - name: Compiler errors
+        if: ${{ failure() }}
+        run: grep -h "error:" ../ios.log ../macos.log | sort -u | head -200 || true
