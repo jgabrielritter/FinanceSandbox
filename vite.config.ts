@@ -15,7 +15,9 @@ export default defineConfig({
       // Lesson text and exercise simulation/scoring load when first needed (KNOWN-ISSUES #16).
       lazyOnly: [
         /[\\/]src[\\/]domain[\\/]learning[\\/]lessons[\\/]/,
-        /[\\/]exercises[\\/](simulateMonth|evaluateFirstPaycheck|simulateCardPaydown|evaluateCardPaydown)\.ts$/,
+        /[\\/]exercises[\\/](simulateMonth|evaluateFirstPaycheck|simulateCardPaydown|evaluateCardPaydown|firstPaycheck|cardPaydown)\.ts$/,
+        // The investing screens load with their route.
+        /[\\/]src[\\/]features[\\/]investing[\\/]/,
         // Only signed-in learners need the sync engine; only someone signing in needs the page.
         /[\\/]src[\\/]services[\\/]sync[\\/]syncedSimulation\.ts$/,
         /[\\/]src[\\/]features[\\/]account[\\/]/,

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { formatDate } from '@/domain/core/dates';
 import { formatMoney, formatPercentFromBps, ratioBps } from '@/domain/core/money';
 import { formatShares } from '@/domain/holdings/positions';
-import { describeOrder, type Order, type OrderSide } from '@/domain/markets/orders';
+import { describeOrder, hasAccount, offeredIn, type InvestAccount, type Order, type OrderSide } from '@/domain/markets/orders';
 import type { Quote } from '@/domain/markets/portfolio';
+import type { ValuePoint } from '@/domain/markets/valueHistory';
 import { INSTRUMENT_TYPE_LABELS } from '@/domain/scenarios/marketData';
 import { useApi, useAppState } from '@/app/SimulationProvider';
-import { selectPortfolio, selectQuotes, selectValueHistory } from '@/services/investingSelectors';
+import { selectAccountPortfolio, selectQuotes, selectValueHistory } from '@/services/investingSelectors';
 import { Button } from '@/ui/Button';
 import { Explain } from '@/ui/Explain';
 import { Icon } from '@/ui/Icon';
@@ -23,6 +24,8 @@ import { usePageTitle } from '@/features/shared/usePageTitle';
 import { AddMoneyDialog } from './AddMoneyDialog';
 import { OrderTicketDialog } from './OrderTicketDialog';
 import { ChangeText, DataNotice, WatchButton } from './parts';
+import { TargetMixSection } from './TargetMix';
+import { cn } from '@/ui/cn';
 
 type Ticket = { instrumentId?: string; side: OrderSide } | null;
 
@@ -30,9 +33,13 @@ export function InvestingPage() {
   usePageTitle('Investing simulator');
   const api = useApi();
   const toast = useToast();
-  const portfolio = useAppState(selectPortfolio);
+  const [params] = useSearchParams();
+  const hasPlan = useAppState((s) => hasAccount(s.ledger, 'retirement'));
+  const account: InvestAccount = hasPlan && params.get('account') === 'retirement' ? 'retirement' : 'brokerage';
+  const plan = account === 'retirement';
+  const portfolio = useAppState((s) => selectAccountPortfolio(s, account));
   const quotes = useAppState(selectQuotes);
-  const valueHistory = useAppState(selectValueHistory);
+  const valueHistory = useAppState((s) => selectValueHistory(s, account));
   const watchlist = useAppState((s) => s.investing.watchlist);
   const [ticket, setTicket] = useState<Ticket>(null);
   const [transfer, setTransfer] = useState<'in' | 'out' | null>(null);
@@ -65,11 +72,12 @@ export function InvestingPage() {
         actions={portfolio.opened ? (
           <>
             <Button icon="chart" onClick={() => setTicket({ side: 'buy' })}>Trade</Button>
-            <Button variant="secondary" icon="in" onClick={() => setTransfer('in')}>Add money</Button>
+            <Button variant="secondary" icon="in" onClick={() => setTransfer('in')}>{plan ? 'Contribute' : 'Add money'}</Button>
           </>
         ) : undefined}
       />
       <DataNotice />
+      {hasPlan ? <AccountSwitch account={account} /> : null}
 
       {!portfolio.opened ? (
         <EmptyState
@@ -80,16 +88,16 @@ export function InvestingPage() {
         />
       ) : (
         <>
-          <Section id="portfolio" title="Your brokerage account" description={`Valued at the latest synthetic close on or before ${formatDate(portfolio.asOf)}.`}>
+          <Section id="portfolio" title={plan ? 'Your workplace retirement plan' : 'Your brokerage account'} description={`Valued at the latest synthetic close on or before ${formatDate(portfolio.asOf)}.${plan ? ' The plan offers funds only. Contributions go in from your bank; money stays in until retirement.' : ''}`}>
             <MetricRow className="lg:grid-cols-5">
               <Metric label="Account value" value={<Money amount={portfolio.totalValue} />} detail="Cash plus investments" emphasis />
-              <Metric label="Available to invest" value={<Money amount={portfolio.buyingPower.available} />} detail={portfolio.buyingPower.reserved > 0 ? `${formatMoney(portfolio.buyingPower.reserved)} held for open orders` : 'Brokerage cash'} />
+              <Metric label="Available to invest" value={<Money amount={portfolio.buyingPower.available} />} detail={portfolio.buyingPower.reserved > 0 ? `${formatMoney(portfolio.buyingPower.reserved)} held for open orders` : plan ? 'Cash in the plan' : 'Brokerage cash'} />
               <Metric label="Unrealized gain or loss" value={<Money amount={portfolio.unrealizedGain} signed />} detail={portfolio.costBasis > 0 ? `${gainBps >= 0 ? '+' : '−'}${formatPercentFromBps(Math.abs(gainBps), 1)} on ${formatMoney(portfolio.costBasis)} invested` : 'Nothing invested yet'} />
               <Metric label="Realized gain or loss" value={<Money amount={portfolio.realizedGain} signed />} detail="Locked in by sales" />
               <Metric label="Dividends received" value={<Money amount={portfolio.dividendsReceived} />} detail={portfolio.estimatedAnnualIncome > 0 ? `About ${formatMoney(portfolio.estimatedAnnualIncome)} a year at current yields` : 'Paid in cash by funds and some companies'} />
             </MetricRow>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setTransfer('out')} disabled={portfolio.buyingPower.available <= 0}>Move money to bank</Button>
+              {plan ? null : <Button size="sm" variant="secondary" onClick={() => setTransfer('out')} disabled={portfolio.buyingPower.available <= 0}>Move money to bank</Button>}
               <Explain conceptId="unrealized-gain" compact />
               <Explain conceptId="dividend" compact />
             </div>
@@ -97,8 +105,9 @@ export function InvestingPage() {
 
           {valueHistory.length >= 2 ? (
             <Section id="value-history" title="Account value over time">
+              <ReturnSummary first={valueHistory[0]!} last={valueHistory.at(-1)!} />
               <BalanceLineChart
-                title="Brokerage account value"
+                title={plan ? 'Retirement plan value' : 'Brokerage account value'}
                 summary={`${formatMoney(valueHistory.at(-1)!.value)} on ${formatDate(valueHistory.at(-1)!.date)}, against ${formatMoney(valueHistory.at(-1)!.contributed)} of money you added.`}
                 points={valueHistory.map((p) => ({ label: formatDate(p.date), value: p.value }))}
                 reference={{ name: 'Money added', values: valueHistory.map((p) => p.contributed) }}
@@ -152,6 +161,8 @@ export function InvestingPage() {
               </ScrollRegion>
             )}
           </Section>
+
+          {portfolio.totalValue > 0 ? <TargetMixSection account={account} /> : null}
 
           {portfolio.holdings.length > 0 ? (
             <div className="grid gap-6 lg:grid-cols-2">
@@ -234,15 +245,49 @@ export function InvestingPage() {
             </thead>
             <tbody>
               {[...watched, ...others].map((q) => (
-                <QuoteRow key={q.instrument.id} quote={q} watching={watchlist.includes(q.instrument.id)} canTrade={portfolio.opened} onTrade={() => setTicket({ instrumentId: q.instrument.id, side: 'buy' })} />
+                <QuoteRow key={q.instrument.id} quote={q} watching={watchlist.includes(q.instrument.id)} canTrade={portfolio.opened && offeredIn(account, q.instrument)} onTrade={() => setTicket({ instrumentId: q.instrument.id, side: 'buy' })} />
               ))}
             </tbody>
           </table>
         </ScrollRegion>
       </Section>
 
-      {ticket ? <OrderTicketDialog {...(ticket.instrumentId ? { instrumentId: ticket.instrumentId } : {})} side={ticket.side} onClose={() => setTicket(null)} /> : null}
-      {transfer ? <AddMoneyDialog direction={transfer} onClose={() => setTransfer(null)} /> : null}
+      {ticket ? <OrderTicketDialog key={account} account={account} {...(ticket.instrumentId ? { instrumentId: ticket.instrumentId } : {})} side={ticket.side} onClose={() => setTicket(null)} /> : null}
+      {transfer ? <AddMoneyDialog account={account} direction={transfer} onClose={() => setTransfer(null)} /> : null}
+    </div>
+  );
+}
+
+/** Switches the page between the brokerage account and the retirement plan. */
+function AccountSwitch({ account }: { account: InvestAccount }) {
+  const tabs: Array<[InvestAccount, string, string]> = [['brokerage', 'Brokerage account', '?'], ['retirement', 'Retirement plan', '?account=retirement']];
+  return (
+    <nav aria-label="Investment accounts" className="flex gap-1 self-start rounded-full border border-rule bg-surface p-1">
+      {tabs.map(([id, label, search]) => (
+        <Link
+          key={id}
+          to={{ search }}
+          replace
+          aria-current={account === id ? 'page' : undefined}
+          className={cn('rounded-full px-4 py-2 text-sm font-medium', account === id ? 'bg-primary text-on-primary' : 'text-muted hover:bg-sunken hover:text-ink')}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Time-weighted return since opening, next to the plain gain over money added. */
+function ReturnSummary({ first, last }: { first: ValuePoint; last: ValuePoint }) {
+  const gain = last.value - last.contributed;
+  return (
+    <div className="mb-4 flex flex-col gap-1">
+      <p className="text-sm text-ink">
+        Time-weighted return since {formatDate(first.date)}: <ChangeText bps={last.returnBps} className="font-medium" />
+        <span className="text-muted"> · gain over money added: </span><Money amount={gain} signed />
+      </p>
+      <p className="max-w-prose text-xs text-muted">The time-weighted return measures how the investments themselves did, leaving out when and how much money you moved in or out. It is the figure funds publish, so you can compare with them. It is not annualized.</p>
     </div>
   );
 }

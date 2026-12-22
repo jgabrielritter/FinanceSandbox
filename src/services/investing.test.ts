@@ -263,8 +263,10 @@ describe('dividends and money market interest', () => {
     const advanced = await api.advanceClock('2026-12-16');
     expect(advanced.ok).toBe(true);
     if (!advanced.ok) return;
-    const payouts = advanced.value.payouts;
+    const payouts = advanced.value.payouts.filter((p) => p.account === 'brokerage');
     expect(payouts.map((p) => p.instrumentId).sort()).toEqual(['SBXM', 'SBXT']);
+    // The retirement plan's funds pay too, into the plan's own cash.
+    expect(advanced.value.payouts.filter((p) => p.account === 'retirement').map((p) => p.instrumentId).sort()).toEqual(['SBXB', 'SBXT']);
     // $500 of the money market fund at 3.90% a year: one month is $1.625, rounded half to even to $1.62.
     expect(payouts.find((p) => p.instrumentId === 'SBXM')?.amount).toBe(1_62);
     const sbxt = latestPrice('SBXT', '2026-12-14')!;
@@ -277,7 +279,7 @@ describe('dividends and money market interest', () => {
     expect(reconcile(api.getState().ledger).ok).toBe(true);
     // January pays the monthly fund only; nothing is paid twice.
     const january = await api.advanceClock('2027-01-31');
-    expect(january.ok && january.value.payouts.map((p) => p.instrumentId)).toEqual(['SBXM']);
+    expect(january.ok && january.value.payouts.filter((p) => p.account === 'brokerage').map((p) => p.instrumentId)).toEqual(['SBXM']);
   });
 
   it('charts the account value from the day it opened, next to the money added', async () => {

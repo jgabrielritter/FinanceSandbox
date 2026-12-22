@@ -1,5 +1,30 @@
 # Development Log
 
+## 2026-12-22 — Phase 3 follow-ups: retirement plan trading, target mix and rebalancing, time-weighted return
+
+### Scope
+
+The three items INVESTING.md listed as next: trading and contributions in the retirement plan, a target allocation with rebalancing for the learner's own accounts, and a return percentage. Full description: [INVESTING.md](../technical/INVESTING.md) §8–§10.
+
+### Work completed
+
+1. **Retirement plan**: orders, buying power, held-back shares, the portfolio view and the value chart take an account (`brokerage` or `retirement`). The Investing page has a tab for each. The plan offers funds only, takes one-time contributions from checking or savings, and pays its funds' dividends into plan cash. Money cannot come out of the plan.
+2. **Target mix and rebalancing** (`src/domain/markets/rebalance.ts`): a target per account, the current share against it, and a Rebalance button that places the sells and buys as one change on a weekday. New synced commands `setTargets` and `rebalance`, with server argument checks; `placeOrder` accepts `account`.
+3. **Time-weighted return** on each point of the value history, shown above the chart next to the gain over money added.
+4. **Bundle**: the first-paycheck exercise's rules moved to `firstPaycheckRules.ts` (KNOWN-ISSUES #35), and the build now fails if the exercise definitions or the investing screens reach the up-front JavaScript.
+
+### Problems found and fixed
+
+- The time-weighted return first treated a day's deposits as arriving before that day's close, which diluted the day's move by the new cash. Deposits now count as arriving after the previous close and are taken out of the later value.
+- The retirement plan's chart started a month before its first posting (the account was opened earlier), drawing a long flat line at $0. The chart now starts at the first posting.
+- The clock's message said every dividend went to the brokerage account; it now names each account.
+
+### Verification results
+
+- `npm run typecheck`, `npm run lint`: clean. `npm test`: 404 tests pass. Server tests against Postgres 16: 73 pass.
+- `npm run build`: up-front JavaScript 167.9 kB gzip (was 168.9 kB before, 170.5 kB with the new code and no split).
+- `e2e/investing.spec.ts` on desktop and phone: 22 pass, including a new plan, target and rebalance flow and axe checks of the plan tab. No sideways scrolling at 1280 px or on an iPhone 13.
+
 ## 2026-12-21 — Phase 3: dividends, account value, investing lessons and the portfolio challenge
 
 ### Scope

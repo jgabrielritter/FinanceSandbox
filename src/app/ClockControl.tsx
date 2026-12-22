@@ -40,7 +40,10 @@ export function ClockControl({ variant = 'rail' }: { variant?: 'rail' | 'inline'
       s.returned.length ? `${s.returned.length} payment(s) returned for insufficient funds` : '',
       s.posted.some((t) => t.type === 'interest_earned') ? 'savings interest credited' : '',
       s.orders.filter((e) => e.order.status === 'filled').length ? `${s.orders.filter((e) => e.order.status === 'filled').length} order(s) filled` : '',
-      s.payouts.length ? `${formatMoney(s.payouts.reduce((t, p) => t + p.amount, 0))} in dividends paid to your brokerage account` : '',
+      ...(['brokerage', 'retirement'] as const).map((account) => {
+        const paid = s.payouts.filter((p) => p.account === account).reduce((t, p) => t + p.amount, 0);
+        return paid ? `${formatMoney(paid)} in dividends paid to your ${account === 'brokerage' ? 'brokerage account' : 'retirement plan'}` : '';
+      }),
     ].filter(Boolean);
     toast({ tone: 'success', title: `Simulation moved to ${formatDate(s.to)}`, body: parts.length ? parts.join('; ') + '.' : 'No scheduled activity in that period.' });
     setOpen(false);

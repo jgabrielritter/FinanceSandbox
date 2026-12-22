@@ -17,7 +17,7 @@ import type { PortfolioSubmission } from '@/domain/learning/exercises/portfolioC
 import type { OnboardingInput } from '../operations';
 import type { Profile, Settings } from '../appState';
 import type { ApiResult, SimulationApi } from '../simulationApi';
-import type { OrderRequest } from '@/domain/markets/orders';
+import type { InvestAccount, OrderRequest, TargetLine } from '@/domain/markets/orders';
 
 type NoArgs = Record<never, never>;
 
@@ -37,6 +37,8 @@ export interface CommandArgs {
   placeOrder: OrderRequest;
   cancelOrder: { orderId: string };
   setWatching: { instrumentId: string; watching: boolean };
+  setTargets: { account: InvestAccount; lines: TargetLine[] };
+  rebalance: { account: InvestAccount };
   setBudgetLine: { month: string; categoryId: string; amount: Cents };
   setPlannedIncome: { month: string; amount: Cents };
   startBudgetPlan: { month: string };
@@ -79,6 +81,8 @@ export const COMMAND_RUNNERS: { readonly [K in CommandName]: Runner<K> } = {
   placeOrder: (api, a, id) => api.placeOrder(a, id),
   cancelOrder: (api, a) => api.cancelOrder(a.orderId),
   setWatching: (api, a) => api.setWatching(a.instrumentId, a.watching),
+  setTargets: (api, a) => api.setTargets(a.account, a.lines),
+  rebalance: (api, a, id) => api.rebalance(a.account, id),
   setBudgetLine: (api, a) => api.setBudgetLine(a.month, a.categoryId, a.amount),
   setPlannedIncome: (api, a) => api.setPlannedIncome(a.month, a.amount),
   startBudgetPlan: (api, a) => api.startBudgetPlan(a.month),

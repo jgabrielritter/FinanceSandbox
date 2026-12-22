@@ -10,7 +10,7 @@ import { computePositions, extendedValue } from '../holdings/positions';
 import type { LedgerState } from '../ledger/types';
 import { ASSET_CLASS_LABELS, findInstrument, latestPrice, priceChange, type AssetClass, type Instrument, type PriceObservation } from '../scenarios/marketData';
 import { estimatedAnnualIncome } from './distributions';
-import { BROKERAGE_ACCOUNTS, buyingPower, hasBrokerage, type BuyingPower, type Order } from './orders';
+import { accountOf, buyingPower, hasAccount, INVEST_ACCOUNTS, type BuyingPower, type InvestAccount, type Order } from './orders';
 
 export interface Holding {
   instrument: Instrument;
@@ -40,6 +40,7 @@ export interface PortfolioInsight {
 }
 
 export interface PortfolioView {
+  account: InvestAccount;
   opened: boolean;
   asOf: SimDate;
   buyingPower: BuyingPower;
@@ -63,10 +64,12 @@ export interface PortfolioView {
   insights: PortfolioInsight[];
 }
 
-export function portfolioView(ledger: LedgerState, orders: readonly Order[], today: SimDate): PortfolioView {
-  const opened = hasBrokerage(ledger);
-  const power = buyingPower(ledger, orders, today);
-  const positions = computePositions(ledger).filter((p) => p.securitiesAccountId === BROKERAGE_ACCOUNTS.holdings && p.quantityUnits > 0);
+export function portfolioView(ledger: LedgerState, allOrders: readonly Order[], today: SimDate, account: InvestAccount = 'brokerage'): PortfolioView {
+  const ids = INVEST_ACCOUNTS[account];
+  const orders = allOrders.filter((o) => accountOf(o) === account);
+  const opened = hasAccount(ledger, account);
+  const power = buyingPower(ledger, orders, today, account);
+  const positions = computePositions(ledger).filter((p) => p.securitiesAccountId === ids.holdings && p.quantityUnits > 0);
 
   const holdings: Holding[] = [];
   for (const position of positions) {
@@ -97,15 +100,15 @@ export function portfolioView(ledger: LedgerState, orders: readonly Order[], tod
   for (const h of holdings) byClass.set(h.instrument.assetClass, (byClass.get(h.instrument.assetClass) ?? 0) + h.marketValue);
   const allocation: AllocationSlice[] = [...byClass.entries()]
     .map(([key, value]) => ({ key, label: ASSET_CLASS_LABELS[key], value, weightBps: ratioBps(value, totalValue) }));
-  if (power.cash > 0) allocation.push({ key: 'cash', label: 'Brokerage cash', value: power.cash, weightBps: ratioBps(power.cash, totalValue) });
+  if (power.cash > 0) allocation.push({ key: 'cash', label: account === 'brokerage' ? 'Brokerage cash' : 'Plan cash', value: power.cash, weightBps: ratioBps(power.cash, totalValue) });
   allocation.sort((a, b) => b.value - a.value);
 
   let realizedGain = 0;
   let dividendsReceived = 0;
   for (const t of ledger.transactions) {
     if (t.status !== 'posted') continue;
-    if (t.type === 'investment_sell' && t.entries.some((e) => e.accountId === BROKERAGE_ACCOUNTS.holdings)) realizedGain += t.details?.realizedGain ?? 0;
-    if (t.type === 'dividend') dividendsReceived += t.entries.find((e) => e.accountId === BROKERAGE_ACCOUNTS.cash && e.direction === 'debit')?.amount ?? 0;
+    if (t.type === 'investment_sell' && t.entries.some((e) => e.accountId === ids.holdings)) realizedGain += t.details?.realizedGain ?? 0;
+    if (t.type === 'dividend') dividendsReceived += t.entries.find((e) => e.accountId === ids.cash && e.direction === 'debit')?.amount ?? 0;
   }
 
   const funds = holdings.filter((h) => h.instrument.expenseRatioBps !== undefined);
@@ -114,6 +117,7 @@ export function portfolioView(ledger: LedgerState, orders: readonly Order[], tod
     : 0;
 
   const view: PortfolioView = {
+    account,
     opened,
     asOf: today,
     buyingPower: power,
@@ -163,7 +167,7 @@ export function portfolioInsights(view: PortfolioView): PortfolioInsight[] {
   if (view.totalValue > 0 && view.buyingPower.cash > 0 && ratioBps(view.buyingPower.cash, view.totalValue) > 5_000) {
     insights.push({
       id: 'idle-cash', tone: 'info', title: 'Most of this account is uninvested cash',
-      body: 'Cash in a brokerage account is safe from market swings, but it does not grow with the market either.',
+      body: 'Cash in an investment account is safe from market swings, but it does not grow with the market either.',
     });
   }
   if (view.weightedExpenseRatioBps > 0) {

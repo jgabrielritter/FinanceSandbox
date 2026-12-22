@@ -4,7 +4,9 @@
  * ledger: nothing is simulated or scored until the plan is submitted.
  */
 import { fail, ok, type Result } from '../core/result';
-import { FIRST_PAYCHECK, type FirstPaycheckSubmission } from './exercises/firstPaycheck';
+import type { FirstPaycheckSubmission } from './exercises/firstPaycheck';
+import { FIRST_PAYCHECK_VERSION } from './exercises/firstPaycheckRules';
+import { FIRST_PAYCHECK_EXERCISE_ID } from './curriculum';
 import { validateFirstPaycheckSubmission } from './exercises/validateSubmission';
 import { CARD_PAYDOWN_VERSION, validateCardPaydownSubmission, type CardPaydownSubmission } from './exercises/cardPaydownRules';
 import { PORTFOLIO_VERSION, validatePortfolioSubmission, type PortfolioSubmission } from './exercises/portfolioRules';
@@ -38,7 +40,7 @@ export const MAX_DRAFT_STEP = 20;
 
 /** Exercises that accept drafts, with the definition version a draft must match. */
 const DRAFTABLE: Record<string, { version: number; validate: (submission: unknown) => Result<FirstPaycheckSubmission | CardPaydownSubmission | PortfolioSubmission> }> = {
-  [FIRST_PAYCHECK.id]: { version: FIRST_PAYCHECK.version, validate: (s) => validateFirstPaycheckSubmission(s) },
+  [FIRST_PAYCHECK_EXERCISE_ID]: { version: FIRST_PAYCHECK_VERSION, validate: (s) => validateFirstPaycheckSubmission(s) },
   [CARD_PAYDOWN_EXERCISE_ID]: { version: CARD_PAYDOWN_VERSION, validate: (s) => validateCardPaydownSubmission(s) },
   [PORTFOLIO_EXERCISE_ID]: { version: PORTFOLIO_VERSION, validate: (s) => validatePortfolioSubmission(s, { draft: true }) },
 };

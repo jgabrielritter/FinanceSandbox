@@ -8,7 +8,8 @@
  */
 import { fail, ok, type Result } from '../../core/result';
 import type { Cents } from '../../core/money';
-import { FIRST_PAYCHECK, type AllocationCategoryId, type CustomLine, type FirstPaycheckDefinition, type FirstPaycheckSubmission } from './firstPaycheck';
+import type { AllocationCategoryId, CustomLine, FirstPaycheckSubmission } from './firstPaycheck';
+import { FIRST_PAYCHECK_CATEGORIES, FIRST_PAYCHECK_HINT_COUNT, FIRST_PAYCHECK_QUESTIONS } from './firstPaycheckRules';
 
 /** Upper bound for any single monthly plan line ($1,000,000), far above any sensible plan. */
 export const MAX_PLAN_LINE: Cents = 1_000_000_00;
@@ -21,17 +22,17 @@ export const EMERGENCY_MONTHS_MAX = 6;
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isAmount = (v: unknown): v is Cents => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= MAX_PLAN_LINE;
 
-export function validateFirstPaycheckSubmission(input: unknown, definition: FirstPaycheckDefinition = FIRST_PAYCHECK): Result<FirstPaycheckSubmission> {
+export function validateFirstPaycheckSubmission(input: unknown): Result<FirstPaycheckSubmission> {
   if (!isRecord(input)) return fail('VALIDATION', 'The plan is missing or unreadable');
 
   if (!isRecord(input.allocations)) return fail('VALIDATION', 'The plan has no budget amounts', 'allocations');
   const allocations = {} as Record<AllocationCategoryId, Cents>;
-  for (const category of definition.categories) {
+  for (const category of FIRST_PAYCHECK_CATEGORIES) {
     const amount = input.allocations[category.id];
     if (!isAmount(amount)) return fail('INVALID_AMOUNT', `${category.label} must be a whole number of cents from $0 to $1,000,000`, category.id);
     allocations[category.id] = amount;
   }
-  if (Object.keys(input.allocations).some((key) => !definition.categories.some((c) => c.id === key))) {
+  if (Object.keys(input.allocations).some((key) => !FIRST_PAYCHECK_CATEGORIES.some((c) => c.id === key))) {
     return fail('VALIDATION', 'The plan contains an unknown budget category', 'allocations');
   }
 
@@ -56,9 +57,9 @@ export function validateFirstPaycheckSubmission(input: unknown, definition: Firs
   if (!isRecord(input.answers)) return fail('VALIDATION', 'Reasoning answers are unreadable', 'answers');
   const answers: Record<string, string> = {};
   for (const [questionId, optionId] of Object.entries(input.answers)) {
-    const question = definition.reasoning.find((q) => q.id === questionId);
-    if (!question) return fail('VALIDATION', 'An answer refers to an unknown question', 'answers');
-    if (typeof optionId !== 'string' || !question.options.some((o) => o.id === optionId)) return fail('VALIDATION', 'An answer is not one of the listed options', questionId);
+    const options = Object.hasOwn(FIRST_PAYCHECK_QUESTIONS, questionId) ? FIRST_PAYCHECK_QUESTIONS[questionId] : undefined;
+    if (!options) return fail('VALIDATION', 'An answer refers to an unknown question', 'answers');
+    if (typeof optionId !== 'string' || !options.includes(optionId)) return fail('VALIDATION', 'An answer is not one of the listed options', questionId);
     answers[questionId] = optionId;
   }
 
@@ -66,7 +67,7 @@ export function validateFirstPaycheckSubmission(input: unknown, definition: Firs
   if (input.rationale.length > RATIONALE_MAX_LENGTH) return fail('VALIDATION', `Keep the trade-off explanation under ${RATIONALE_MAX_LENGTH.toLocaleString('en-US')} characters`, 'rationale');
 
   const hints = input.hintsUsed;
-  if (typeof hints !== 'number' || !Number.isInteger(hints) || hints < 0 || hints > definition.hints.length) return fail('VALIDATION', 'The hint count is invalid', 'hintsUsed');
+  if (typeof hints !== 'number' || !Number.isInteger(hints) || hints < 0 || hints > FIRST_PAYCHECK_HINT_COUNT) return fail('VALIDATION', 'The hint count is invalid', 'hintsUsed');
 
   return ok({ allocations, customLines, emergencyTargetMonths: months, answers, rationale: input.rationale, hintsUsed: hints });
 }
