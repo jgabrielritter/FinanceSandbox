@@ -32,12 +32,11 @@ targets:
       - package: FinanceSandboxKit
         product: FinancePersistence
       - package: FinanceSandboxKit
-        product: FinanceNetworking
+        product: FinanceStore
     entitlements:
       path: App/Config/FinanceSandbox.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        com.apple.security.network.client: true
         com.apple.security.files.user-selected.read-write: true
     info:
       path: App/Config/Info.plist
@@ -60,7 +59,12 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIFileSharingEnabled: false
-        FSAPIBaseURL: $(FS_API_BASE_URL)
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(FS_BUNDLE_ID).backup
+            UTTypeDescription: Finance Sandbox Backup
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [fsbackup]
     settings:
       base:
         PRODUCT_NAME: Finance Sandbox

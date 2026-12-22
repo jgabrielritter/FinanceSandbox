@@ -2,84 +2,261 @@ import Foundation
 import Observation
 import FinanceDomain
 import FinancePersistence
+import FinanceStore
 
-/// The app's single owner of the learner's simulation.
+/// The app's single owner of the open player profile.
 ///
-/// Views read derived values from here and ask it to perform actions; they
-/// never touch ledger records. Every financial change goes through the
-/// transaction processor, and the document is saved before the change is shown
-/// as done.
+/// Views read derived values from here and ask it to perform actions; they never touch ledger
+/// records. Every financial change goes through the transaction processor, and is committed to the
+/// profile's SQLite database before the change is shown as done. There is no account and no
+/// network: every save stays on this device.
 @MainActor
 @Observable
 final class AppModel {
     enum Phase: Equatable {
         case loading
-        case ready
+        /// The start screen: New Game, Continue, Load Game.
+        case start
+        case playing
         /// Saved data could not be used. Nothing was overwritten.
-        case blocked(String)
+        case blocked(String, profile: UUID?)
+    }
+
+    enum SaveStatus: Equatable {
+        case idle
+        case saving
+        case saved(Date)
+        case failed(String)
     }
 
     private(set) var phase: Phase = .loading
     private(set) var document: AppDocument?
-    /// One-line notices: upgrades, repairs, imports.
+    private(set) var saveStatus: SaveStatus = .idle
+    private(set) var slots: [ProfileSlot] = []
+    private(set) var activeProfile: PlayerProfile?
+    /// One-line notices: upgrades, imports, restores.
     var notice: String?
-    /// The previous Tauri app's data was found and this app already has a simulation.
-    private(set) var previousAppDataNeedsDecision = false
 
-    private let store: LocalSimulationStore?
+    private var library: ProfileLibrary?
+    private var session: ProfileSession?
     private let now: @Sendable () -> String
 
-    init(store: LocalSimulationStore? = try? LocalSimulationStore(files: .applicationSupport()), now: @escaping @Sendable () -> String = { ISO8601.now() }) {
-        self.store = store
+    init(now: @escaping @Sendable () -> String = { ISO8601.now() }) {
         self.now = now
     }
 
-    // MARK: - Loading
+    // MARK: - Library and profiles
 
     func load() {
-        guard let store else { phase = .blocked("This device's storage could not be opened."); return }
         do {
-            let previous = PreviousAppData.find()
-            let hasState = try store.files.read(FileDocumentStore.stateName) != nil
-            switch PreviousAppData.decide(previous: previous, currentStateExists: hasState) {
-            case .importPrevious:
-                if let previous, case .success(let doc) = try PreviousAppData.importGuest(previous, into: store) {
-                    document = doc
-                    notice = "Your simulation from the previous version of Finance Sandbox was moved over. A copy of the original is kept in Settings › Data."
-                    phase = .ready
-                    return
+            let library = try ProfileLibrary(root: try Self.libraryRoot())
+            self.library = library
+            if library.profiles().isEmpty, !ProcessInfo.processInfo.arguments.contains("--ui-testing-library"), let previous = PreviousAppData.find(), let data = previous.state {
+                // The earlier app's guest save on this device becomes the first profile. Its file is left as it was.
+                if let read = try? Backup.read(data, password: nil, now: now()), let entry = read.profiles.first {
+                    try library.restore(entry, mode: .asNewProfile(name: "My Financial Journey"))
+                    notice = "Your simulation from the earlier version of Finance Sandbox is now the profile “My Financial Journey”. The earlier app’s copy was not changed."
                 }
-            case .askLearner:
-                previousAppDataNeedsDecision = true
-            case .nothingToImport:
-                break
             }
-            switch try store.load() {
-            case .empty:
-                let fresh = try Self.startingDocument(now: now())
-                try store.save(fresh)
-                document = fresh
-                phase = .ready
-            case .ready(let doc, let upgradedFrom, _):
-                document = doc
-                if let upgradedFrom { notice = "Your saved simulation was upgraded from data version \(upgradedFrom). The original is kept in Settings › Data." }
-                phase = .ready
-            case .newerVersion(let version):
-                phase = .blocked("Your saved simulation was made by a newer version of Finance Sandbox (data version \(version)). It has not been changed. Update the app to open it.")
-            case .upgradeFailed(let from, let message):
-                phase = .blocked("Your saved simulation (data version \(from)) could not be upgraded: \(message). It has not been changed, and a copy is kept in Settings › Data.")
-            case .unreadable:
-                let fresh = try Self.startingDocument(now: now())
-                try store.save(fresh)
-                document = fresh
-                notice = "Your saved data could not be read, so a new simulation was started. The unreadable data is kept in Settings › Data."
-                phase = .ready
-            case .integrityFailed(let doc, let issues):
-                document = doc
-                phase = .blocked("Your saved simulation failed its integrity checks (\(issues.first?.message ?? "unknown issue")). You can export it from Settings or start over.")
-            }
+            refreshSlots()
+            phase = .start
         } catch {
-            phase = .blocked("Your simulation could not be loaded: \(error.localizedDescription)")
+            phase = .blocked("This device's storage could not be opened: \(error.localizedDescription)", profile: nil)
+        }
+    }
+
+    /// UI tests pass `--ui-testing-library <name>` (and `--ui-testing-reset`) to use a scratch library
+    /// in the temporary folder, so they never touch real saves. Debug builds only.
+    private static func libraryRoot() throws -> URL {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "--ui-testing-library"), i + 1 < args.count {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("FinanceSandboxUITests").appendingPathComponent(args[i + 1])
+            if args.contains("--ui-testing-reset") { try? FileManager.default.removeItem(at: root) }
+            return root
+        }
+        #endif
+        return try ProfileLibrary.defaultRoot()
+    }
+
+    func refreshSlots() { slots = library?.profiles() ?? [] }
+
+    var lastActiveSlot: ProfileSlot? {
+        guard let id = library?.lastActiveProfileId else { return slots.first }
+        return slots.first { $0.id == id } ?? slots.first
+    }
+
+    struct DamagedProfile: Identifiable {
+        let id: UUID
+        let problem: String
+    }
+
+    /// Profile folders whose save could not be read. They are listed, never deleted automatically.
+    var damagedProfiles: [DamagedProfile] { (library?.damagedProfiles() ?? []).map { DamagedProfile(id: $0.id, problem: $0.problem) } }
+
+    /// New Game: the same fictional starting circumstances as the web app (generated by the
+    /// TypeScript engine and bundled), saved as a new profile, then opened.
+    func newGame(name: String) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        do {
+            var doc = try Self.startingDocument(now: now())
+            doc.appendAudit(at: now(), type: "profile.created", summary: "New game started")
+            let slot = try library.createProfile(name: name, document: doc)
+            return play(slot.id)
+        } catch let error as StoreError {
+            return .failure(error)
+        } catch {
+            return .failure(.sqlite(error.localizedDescription))
+        }
+    }
+
+    func continueLast() -> Result<Void, StoreError> {
+        guard let slot = lastActiveSlot else { return .failure(.notFound) }
+        return play(slot.id)
+    }
+
+    /// Opens a profile. A save that fails its checks is not opened and is left untouched.
+    func play(_ id: UUID) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        if let current = activeProfile?.id, current != id { library.close(current) }
+        do {
+            let session = try library.open(id)
+            self.session = session
+            document = session.document
+            activeProfile = session.profile
+            saveStatus = .saved(session.profile.lastSavedAt)
+            phase = .playing
+            refreshSlots()
+            return .success(())
+        } catch let error as StoreError {
+            phase = .blocked(error.description, profile: id)
+            return .failure(error)
+        } catch {
+            phase = .blocked(error.localizedDescription, profile: id)
+            return .failure(.sqlite(error.localizedDescription))
+        }
+    }
+
+    /// Back to the start screen. Everything is already saved.
+    func quitToStart() {
+        if let id = activeProfile?.id { library?.close(id) }
+        session = nil
+        document = nil
+        activeProfile = nil
+        saveStatus = .idle
+        refreshSlots()
+        phase = .start
+    }
+
+    func renameProfile(_ id: UUID, to name: String) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        return Result { try library.rename(id, to: name) }.mapError { $0 as? StoreError ?? .sqlite($0.localizedDescription) }.map {
+            refreshSlots()
+            if activeProfile?.id == id { activeProfile = slots.first { $0.id == id }?.profile }
+        }
+    }
+
+    func deleteProfile(_ id: UUID) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        if activeProfile?.id == id { quitToStart() }
+        return Result { try library.deleteProfile(id) }.mapError { $0 as? StoreError ?? .sqlite($0.localizedDescription) }.map { refreshSlots() }
+    }
+
+    func deleteAllData() -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        quitToStart()
+        return Result { try library.deleteEverything() }.mapError { $0 as? StoreError ?? .sqlite($0.localizedDescription) }.map { refreshSlots() }
+    }
+
+    /// Puts back the copy taken when the profile was last opened successfully.
+    func recover(_ id: UUID) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        do {
+            try library.recoverFromLastOpen(id)
+            notice = "The profile was restored to how it was when you last opened it."
+            return play(id)
+        } catch {
+            return .failure(error as? StoreError ?? .sqlite(error.localizedDescription))
+        }
+    }
+
+    // MARK: - Checkpoints
+
+    func checkpoints() -> [Checkpoint] {
+        guard let library, let id = activeProfile?.id else { return [] }
+        return library.checkpoints(id)
+    }
+
+    func checkpoints(for profile: UUID) -> [Checkpoint] { library?.checkpoints(profile) ?? [] }
+
+    func createCheckpoint(name: String) -> Result<Checkpoint, StoreError> {
+        guard let library, let id = activeProfile?.id else { return .failure(.notFound) }
+        return Result { try library.createCheckpoint(id, name: name) }.mapError { $0 as? StoreError ?? .sqlite($0.localizedDescription) }
+    }
+
+    func renameCheckpoint(_ checkpoint: Checkpoint, to name: String) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        return Result { try library.renameCheckpoint(checkpoint.profileId, checkpoint.id, to: name) }.mapError { $0 as? StoreError ?? .sqlite($0.localizedDescription) }
+    }
+
+    func deleteCheckpoint(_ checkpoint: Checkpoint) -> Result<Void, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        return Result { try library.deleteCheckpoint(checkpoint.profileId, checkpoint.id) }.mapError { $0 as? StoreError ?? .sqlite($0.localizedDescription) }
+    }
+
+    /// Restores a checkpoint of the open profile; `keepCurrentAs` saves the current state first.
+    func restore(_ checkpoint: Checkpoint, keepCurrentAs: String?) -> Result<Void, StoreError> {
+        guard let library, activeProfile?.id == checkpoint.profileId else { return .failure(.notFound) }
+        do {
+            saveStatus = .saving
+            let doc = try library.restoreCheckpoint(checkpoint.profileId, checkpoint.id, keepCurrentAs: keepCurrentAs)
+            document = doc
+            saveStatus = .saved(Date())
+            notice = "Restored “\(checkpoint.name)”. The ledger was checked and balances reconcile."
+            return .success(())
+        } catch {
+            let failure = error as? StoreError ?? .sqlite(error.localizedDescription)
+            saveStatus = .failed(failure.description)
+            return .failure(failure)
+        }
+    }
+
+    // MARK: - Backups
+
+    enum ExportScope: Equatable, Sendable {
+        case profile(UUID, includeCheckpoints: Bool)
+        case checkpoint(Checkpoint)
+        case everything
+    }
+
+    /// Key derivation takes a moment by design, so backups are built off the main thread.
+    func exportBackup(_ scope: ExportScope, password: String?) async throws -> Data {
+        guard let library else { throw StoreError.notFound }
+        return try await Task.detached(priority: .userInitiated) {
+            switch scope {
+            case .profile(let id, let include): return try library.exportProfile(id, includeCheckpoints: include, password: password)
+            case .checkpoint(let c): return try library.exportCheckpoint(c.profileId, c.id, password: password)
+            case .everything: return try library.exportAll(password: password)
+            }
+        }.value
+    }
+
+    func readBackup(_ data: Data, password: String?) async throws -> Backup.ReadResult {
+        let timestamp = now()
+        return try await Task.detached(priority: .userInitiated) { try Backup.read(data, password: password, now: timestamp) }.value
+    }
+
+    func profileExists(_ id: UUID) -> Bool { library?.exists(id) ?? false }
+
+    func restoreBackup(_ entry: Backup.ProfileEntry, mode: ProfileLibrary.RestoreMode) -> Result<ProfileSlot, StoreError> {
+        guard let library else { return .failure(.notFound) }
+        do {
+            let slot = try library.restore(entry, mode: mode)
+            if case .replace(let id, _) = mode, id == activeProfile?.id, let session { document = session.document }
+            refreshSlots()
+            return .success(slot)
+        } catch {
+            return .failure(error as? StoreError ?? .sqlite(error.localizedDescription))
         }
     }
 
@@ -117,7 +294,7 @@ final class AppModel {
     /// Posts a command. The idempotency key comes from the form, so a double tap posts once.
     @discardableResult
     func post(_ action: FinancialCommand.Action, idempotencyKey: String, description: String? = nil) -> DomainResult<LedgerTransaction> {
-        guard var doc = document, let store else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
         let command = FinancialCommand(action, idempotencyKey: idempotencyKey, source: TransactionSource(.banking), description: description)
         let timestamp = now()
         switch TransactionProcessor.process(doc.ledger, command, PostingContext(recordedAt: timestamp, today: doc.today)) {
@@ -128,35 +305,35 @@ final class AppModel {
             doc.ledger = outcome.ledger
             let t = outcome.transaction
             doc.appendAudit(at: timestamp, type: "transaction.\(t.status.rawValue)", summary: "\(t.id) \(t.type.rawValue): \(t.description)")
-            return commit(doc, store).map { _ in t }
+            return commit(doc).map { _ in t }
         }
     }
 
     func reverse(_ transaction: LedgerTransaction, reason: String, idempotencyKey: String) -> DomainResult<LedgerTransaction> {
-        guard var doc = document, let store else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
         let timestamp = now()
         switch TransactionProcessor.reverse(doc.ledger, transaction.id, idempotencyKey: idempotencyKey, reason: reason, PostingContext(recordedAt: timestamp, today: doc.today)) {
         case .failure(let error): return .failure(error)
         case .success(let outcome):
             doc.ledger = outcome.ledger
             doc.appendAudit(at: timestamp, type: "transaction.reversed", summary: "\(outcome.transaction.id) reverses \(transaction.id)")
-            return commit(doc, store).map { _ in outcome.transaction }
+            return commit(doc).map { _ in outcome.transaction }
         }
     }
 
     func cancelScheduled(_ transaction: LedgerTransaction) -> DomainResult<Void> {
-        guard var doc = document, let store else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
         switch TransactionProcessor.cancelPending(doc.ledger, transaction.id) {
         case .failure(let error): return .failure(error)
         case .success(let result):
             doc.ledger = result.ledger
             doc.appendAudit(at: now(), type: "transaction.voided", summary: "\(transaction.id) cancelled")
-            return commit(doc, store)
+            return commit(doc)
         }
     }
 
     func advanceClock(to target: SimDate) -> DomainResult<SimulationClock.Summary> {
-        guard var doc = document, let store else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
         let timestamp = now()
         switch SimulationClock.advance(ledger: doc.ledger, investing: doc.investing, recurring: doc.recurring, from: doc.today, to: target, now: timestamp) {
         case .failure(let error): return .failure(error)
@@ -166,65 +343,35 @@ final class AppModel {
             doc.today = target
             let s = result.summary
             doc.appendAudit(at: timestamp, type: "clock.advanced", summary: s.auditSummary)
-            return commit(doc, store).map { _ in s }
+            return commit(doc).map { _ in s }
         }
     }
 
     func setBudgetLine(categoryId: String, planned: Cents) -> DomainResult<Void> {
-        guard var doc = document, let store else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
         let timestamp = now()
         let plan = Budgeting.plan(for: doc.today.monthKey, in: doc.budget, updatedAt: timestamp)
         switch Budgeting.settingLine(plan, categoryId: categoryId, planned: planned, updatedAt: timestamp) {
         case .failure(let error): return .failure(error)
         case .success(let next):
             doc.budget.plans[next.month.description] = next
-            return commit(doc, store)
+            return commit(doc)
         }
     }
 
-    func exportFile() throws -> Data {
-        guard let document else { throw DocumentError.missingField("state") }
-        return try DataTransfer.exportFile(document, exportedAt: now())
-    }
-
-    /// Replaces the simulation with an imported file, keeping the current one in the backup slot.
-    func importFile(_ data: Data) -> Result<Void, DataTransfer.ImportError> {
-        guard let store else { return .failure(.notASave) }
-        switch DataTransfer.importDocument(data, now: now()) {
-        case .failure(let error): return .failure(error)
-        case .success(let result):
-            do {
-                if let current = document { try store.saveBackup(.upgraded, fromVersion: current.schemaVersion, content: String(decoding: try current.encoded(), as: UTF8.self)) }
-                try store.save(result.document)
-                document = result.document
-                phase = .ready
-                return .success(())
-            } catch {
-                return .failure(.upgradeFailed(error.localizedDescription))
-            }
-        }
-    }
-
-    func importPreviousAppData() {
-        guard let store, let previous = PreviousAppData.find() else { return }
-        if case .success(let doc) = try? PreviousAppData.importGuest(previous, into: store) {
-            document = doc
-            notice = "Your simulation from the previous version was moved over. The simulation this app had is no longer shown."
-        }
-        previousAppDataNeedsDecision = false
-    }
-
-    func keepCurrentSimulation() { previousAppDataNeedsDecision = false }
-
-    func backup() -> StoredBackup? { try? store?.loadBackup() }
-
-    private func commit(_ doc: AppDocument, _ store: LocalSimulationStore) -> DomainResult<Void> {
+    /// Commits to the profile database, then shows the change. "Saved" appears only after SQLite commits.
+    private func commit(_ doc: AppDocument) -> DomainResult<Void> {
+        guard let session else { return .failure(DomainError(.invalidState, "No profile is open")) }
+        saveStatus = .saving
         do {
-            try store.save(doc)
+            try session.save(doc)
         } catch {
-            return .failure(DomainError(.unavailable, "Your change was not saved: \(error.localizedDescription)"))
+            let message = (error as? StoreError)?.description ?? error.localizedDescription
+            saveStatus = .failed(message)
+            return .failure(DomainError(.unavailable, "Your change was not saved: \(message)"))
         }
         document = doc
+        saveStatus = .saved(Date())
         return .success(())
     }
 }

@@ -9,16 +9,19 @@ struct RootView: View {
     var body: some View {
         switch model.phase {
         case .loading:
-            ProgressView("Opening your simulation…")
-        case .blocked(let message):
-            BlockedView(message: message)
-        case .ready:
+            ProgressView("Opening your saves…")
+        case .start:
+            StartView()
+        case .blocked(let message, let profile):
+            BlockedView(message: message, profile: profile)
+        case .playing:
             content
-                .alert("Move your earlier simulation?", isPresented: .constant(model.previousAppDataNeedsDecision)) {
-                    Button("Keep this one", role: .cancel) { model.keepCurrentSimulation() }
-                    Button("Move it over") { model.importPreviousAppData() }
-                } message: {
-                    Text("A simulation from the previous version of Finance Sandbox is on this device. Moving it over replaces the simulation shown now; the previous version's copy is not changed.")
+                .safeAreaInset(edge: .top) {
+                    if case .failed(let message) = model.saveStatus {
+                        Label("Your last change was not saved: \(message)", systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote).padding(8).frame(maxWidth: .infinity)
+                            .background(.red.opacity(0.15))
+                    }
                 }
         }
     }
@@ -34,7 +37,7 @@ struct RootView: View {
     private var tabs: some View {
         TabView(selection: Binding(get: { section ?? .dashboard }, set: { section = $0 })) {
             ForEach(AppSection.allCases) { item in
-                NavigationStack { item.destination }
+                NavigationStack { item.destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
                     .tabItem { Label(item.title, systemImage: item.symbol) }
                     .tag(item)
             }
@@ -48,7 +51,7 @@ struct RootView: View {
             }
             .navigationTitle("Finance Sandbox")
         } detail: {
-            NavigationStack { (section ?? .dashboard).destination }
+            NavigationStack { (section ?? .dashboard).destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
         }
     }
 }
@@ -86,19 +89,24 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-/// Shown when saved data must not be touched (newer version, failed upgrade or integrity).
+/// Shown when a save must not be touched (newer version, failed upgrade, integrity). Nothing was overwritten.
 struct BlockedView: View {
+    @Environment(AppModel.self) private var model
     let message: String
+    let profile: UUID?
 
     var body: some View {
         NavigationStack {
-        ContentUnavailableView {
-            Label("Your simulation needs attention", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(message)
-        } actions: {
-            NavigationLink("Open data settings") { SettingsView() }
-        }
+            ContentUnavailableView {
+                Label("This save needs attention", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(message + " Nothing was changed.")
+            } actions: {
+                if let profile {
+                    Button("Restore the copy from the last successful open") { _ = model.recover(profile) }
+                }
+                Button("Back to start screen") { model.quitToStart() }
+            }
         }
     }
 }

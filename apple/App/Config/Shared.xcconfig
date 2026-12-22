@@ -6,7 +6,6 @@
 FS_BUNDLE_ID = com.financesandbox.FinanceSandbox
 // FS_DEVELOPMENT_TEAM: the Apple Developer team ID. Empty means "sign to run locally" only.
 FS_DEVELOPMENT_TEAM =
-// FS_API_BASE_URL: the Node.js API. Empty keeps the app in guest (device-only) mode.
-FS_API_BASE_URL =
-// Local, uncommitted overrides (team ID, API address) go in Local.xcconfig.
+// The app is local-only: it has no server address and no network entitlement.
+// Local, uncommitted overrides (team ID) go in Local.xcconfig.
 #include? "Local.xcconfig"
