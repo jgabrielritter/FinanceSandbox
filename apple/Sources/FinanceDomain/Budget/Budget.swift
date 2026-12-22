@@ -35,6 +35,14 @@ public struct BudgetCategory: Codable, Hashable, Sendable, Identifiable {
     public var group: BudgetGroup
     public var target: BudgetTarget
     public var builtIn: Bool
+
+    public init(id: String, name: String, group: BudgetGroup, target: BudgetTarget, builtIn: Bool) {
+        self.id = id
+        self.name = name
+        self.group = group
+        self.target = target
+        self.builtIn = builtIn
+    }
 }
 
 public struct BudgetLine: Codable, Hashable, Sendable {
