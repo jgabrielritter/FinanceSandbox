@@ -122,7 +122,12 @@ final class AppModel {
         do {
             let session = try library.open(id)
             self.session = session
-            document = session.document
+            var opened = session.document
+            // Drafts written for another version of an exercise are dropped (and audited), as the web app does.
+            if opened.sanitizeLoadedDrafts(now: now()) {
+                do { try session.save(opened) } catch { opened = session.document }
+            }
+            document = opened
             activeProfile = session.profile
             saveStatus = .saved(session.profile.lastSavedAt)
             phase = .playing
@@ -305,6 +310,7 @@ final class AppModel {
             doc.ledger = outcome.ledger
             let t = outcome.transaction
             doc.appendAudit(at: timestamp, type: "transaction.\(t.status.rawValue)", summary: "\(t.id) \(t.type.rawValue): \(t.description)")
+            doc.recordMilestone(AppDocument.Milestone.firstBankingTransaction, now: timestamp)
             return commit(doc).map { _ in t }
         }
     }
@@ -355,9 +361,37 @@ final class AppModel {
         case .failure(let error): return .failure(error)
         case .success(let next):
             doc.budget.plans[next.month.description] = next
+            doc.recordMilestone(AppDocument.Milestone.budgetPlanned, now: timestamp)
             return commit(doc)
         }
     }
+
+    // MARK: - Learning
+
+    var learning: LearningState { document?.learningState ?? .empty }
+
+    /// Applies a learning change and saves it. Changes that leave the document as it was are not written.
+    private func learn<T>(_ change: (inout AppDocument, String) -> DomainResult<T>) -> DomainResult<T> {
+        guard var doc = document else { return .failure(DomainError(.invalidState, "The simulation is not loaded")) }
+        switch change(&doc, now()) {
+        case .failure(let error): return .failure(error)
+        case .success(let value):
+            if doc == document { return .success(value) }
+            return commit(doc).map { _ in value }
+        }
+    }
+
+    func startLesson(_ id: String) -> DomainResult<Void> { learn { doc, now in doc.startLesson(id, now: now) } }
+    func answerLessonCheck(_ id: String, optionId: String) -> DomainResult<(correct: Bool, feedback: String)> { learn { doc, now in doc.answerLessonCheck(id, optionId: optionId, now: now) } }
+    func completeLesson(_ id: String) -> DomainResult<Void> { learn { doc, now in doc.completeLesson(id, now: now) } }
+    func recordMilestone(_ id: String) { _ = learn { doc, now in .success(doc.recordMilestone(id, now: now)) } }
+    func submitFirstPaycheck(_ s: FirstPaycheck.Submission, startedAt: String) -> DomainResult<ExerciseAttempt> { learn { doc, now in doc.submitFirstPaycheck(s, startedAt: startedAt, now: now) } }
+    func submitCardPaydown(_ s: CardPaydown.Submission, startedAt: String) -> DomainResult<ExerciseAttempt> { learn { doc, now in doc.submitCardPaydown(s, startedAt: startedAt, now: now) } }
+    func submitPortfolio(_ s: PortfolioChallenge.Submission, startedAt: String) -> DomainResult<ExerciseAttempt> { learn { doc, now in doc.submitPortfolio(s, startedAt: startedAt, now: now) } }
+    func saveDraft(_ plan: ExerciseDraft.Plan, step: Int, maxStep: Int, startedAt: String, basedOnAttempt: Int?) -> DomainResult<ExerciseDraft> {
+        learn { doc, now in doc.saveExerciseDraft(plan, step: step, maxStep: maxStep, startedAt: startedAt, basedOnAttempt: basedOnAttempt, now: now).map(\.draft) }
+    }
+    func discardDraft(_ exerciseId: String) { _ = learn { doc, now in .success(doc.discardExerciseDraft(exerciseId, now: now)) } }
 
     /// Commits to the profile database, then shows the change. "Saved" appears only after SQLite commits.
     private func commit(_ doc: AppDocument) -> DomainResult<Void> {
