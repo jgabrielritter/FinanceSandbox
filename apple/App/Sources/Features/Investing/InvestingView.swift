@@ -10,6 +10,7 @@ import FinancePresentation
 /// `Portfolio` and the ledger (through `AppModel.investingSnapshot`).
 struct InvestingView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.reducedMotion) private var reducedMotion
     @State private var account: InvestAccount = .brokerage
     @State private var ticket: TicketRequest?
     @State private var transfer: TransferRequest?
@@ -162,8 +163,7 @@ struct InvestingView: View {
                     Button("Move money to bank", systemImage: "arrow.up.to.line") { transfer = TransferRequest(account: current, direction: .out) }
                         .disabled(portfolio.buyingPower.available <= .zero)
                 } label: {
-                    Image(systemName: "ellipsis").font(.headline).frame(width: 50, height: 50)
-                        .foregroundStyle(Palette.accent).background(Palette.accent.opacity(0.12), in: Circle())
+                    IconBadge(symbol: "ellipsis", size: .large)
                 }
                 .accessibilityLabel("More money actions")
             }
@@ -232,7 +232,7 @@ struct InvestingView: View {
                 if index < rows.count - 1 { Divider().overlay(Palette.separator) }
             }
         }
-        .animation(Motion.standard, value: sort)
+        .animate(Motion.standard, value: sort, reduced: reducedMotion)
     }
 
     static func sliceId(_ key: Portfolio.SliceKey) -> String {

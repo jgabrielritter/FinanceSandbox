@@ -141,6 +141,30 @@ final class FinanceSandboxUITests: XCTestCase {
         }
     }
 
+    /// Hide balances masks money on Home, survives a relaunch, and can be turned off again.
+    func testHideBalancesMasksNetWorthAndPersists() {
+        var app = launch(library: #function)
+        startNewGame(app)
+        let netWorth = app.staticTexts["home.netWorth"]
+        XCTAssertTrue(netWorth.waitForExistence(timeout: 10))
+        XCTAssertNotEqual(netWorth.label, "Hidden")
+
+        app.buttons["Hide balances"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Show balances"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(netWorth.label, "Hidden")
+
+        app.terminate()
+        app = launch(library: #function, reset: false)
+        let again = app.staticTexts["home.netWorth"]
+        if !again.waitForExistence(timeout: 10) { startNewGame(app) }
+        XCTAssertTrue(again.waitForExistence(timeout: 10))
+        XCTAssertEqual(again.label, "Hidden")
+
+        app.buttons["Show balances"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Hide balances"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(again.label, "Hidden")
+    }
+
     func testFirstRunSetupCanBeCompletedAndRunAgain() {
         let app = launch(library: #function)
         app.buttons["start.newGame"].tap()

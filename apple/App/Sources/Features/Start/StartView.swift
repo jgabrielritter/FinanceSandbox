@@ -9,6 +9,7 @@ struct StartView: View {
     @State private var showingLoad = false
     @State private var showingSettings = false
     @State private var error: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 64
 
     var body: some View {
         NavigationStack {
@@ -16,7 +17,7 @@ struct StartView: View {
                 Spacer()
                 VStack(spacing: 8) {
                     Image(systemName: "chart.line.uptrend.xyaxis.circle.fill")
-                        .font(.system(size: 64))
+                        .font(.system(size: logoSize))
                         .foregroundStyle(Palette.accent)
                         .accessibilityHidden(true)
                     Text("Finance Sandbox").font(.largeTitle.bold())

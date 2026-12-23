@@ -98,12 +98,13 @@ struct ResultStateView: View {
 
     @Environment(\.reducedMotion) private var reducedMotion
     @State private var appeared = false
+    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 72
 
     var body: some View {
         VStack(spacing: Spacing.xl) {
             Spacer(minLength: Spacing.l)
             Image(systemName: symbol)
-                .font(.system(size: 72, weight: .semibold))
+                .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(color)
                 .symbolEffect(.bounce, value: appeared && !reducedMotion)
                 .scaleEffect(appeared || reducedMotion ? 1 : 0.6)

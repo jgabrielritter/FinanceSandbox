@@ -100,12 +100,7 @@ struct TransactionRow: View {
     var body: some View {
         let flow = FinancialSummary.displayFlow(model.ledger, transaction)
         HStack(spacing: Spacing.m) {
-            Image(systemName: symbol(flow.direction))
-                .font(.system(.subheadline, weight: .semibold))
-                .frame(width: 34, height: 34)
-                .foregroundStyle(Palette.textSecondary)
-                .background(Palette.background, in: Circle())
-                .accessibilityHidden(true)
+            IconBadge(symbol: symbol(flow.direction), neutral: true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(transaction.description).font(AppFont.body).foregroundStyle(Palette.textPrimary).lineLimit(2)
                 HStack(spacing: 4) {

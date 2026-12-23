@@ -49,10 +49,7 @@ struct MoneyView: View {
                 ForEach(Array(snapshot.accounts.enumerated()), id: \.element.id) { index, view in
                     NavigationLink { AccountDetailView(accountId: view.account.id) } label: {
                         HStack(spacing: Spacing.m) {
-                            Image(systemName: view.account.kind.symbol)
-                                .frame(width: 34, height: 34)
-                                .foregroundStyle(Palette.accent)
-                                .background(Palette.accent.opacity(0.12), in: Circle())
+                            IconBadge(symbol: view.account.kind.symbol)
                             VStack(alignment: .leading, spacing: Spacing.xxs) {
                                 Text(view.account.name).font(AppFont.body).foregroundStyle(Palette.textPrimary)
                                 Text([view.account.institution, view.account.mask.map { "•• \($0)" }].compactMap { $0 }.joined(separator: " "))
