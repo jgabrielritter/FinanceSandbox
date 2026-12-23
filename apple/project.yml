@@ -33,6 +33,8 @@ targets:
         product: FinancePersistence
       - package: FinanceSandboxKit
         product: FinanceStore
+      - package: FinanceSandboxKit
+        product: FinancePresentation
     entitlements:
       path: App/Config/FinanceSandbox.entitlements
       properties:
