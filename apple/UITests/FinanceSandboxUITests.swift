@@ -155,7 +155,7 @@ final class FinanceSandboxUITests: XCTestCase {
         // Focus is required before continuing.
         app.buttons["Continue"].tap()
         XCTAssertTrue(app.staticTexts["Choose one to continue. You can change it later."].waitForExistence(timeout: 5))
-        reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Build")).firstMatch).tap()
+        reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Build a budget")).firstMatch).tap()
         app.buttons["Continue"].tap()
         app.buttons["Continue"].tap()
         app.buttons["Finish setup"].tap()

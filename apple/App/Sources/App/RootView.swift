@@ -7,6 +7,9 @@ struct RootView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var section: AppSection? = .dashboard
     @State private var showingSetup = false
+    /// The sidebar starts open on iPad and Mac, beside the content rather than over it, so picking a
+    /// section in portrait does not leave a sidebar covering the screen. It can still be hidden.
+    @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
         phaseContent.appearance(model.phase == .playing ? model.settings : nil)
@@ -54,7 +57,7 @@ struct RootView: View {
     }
 
     private var split: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             List(AppSection.allCases, selection: $section) { item in
                 Label(item.title, systemImage: item.symbol).tag(item)
                     .accessibilityElement(children: .combine)
@@ -64,6 +67,7 @@ struct RootView: View {
         } detail: {
             NavigationStack { (section ?? .dashboard).destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
         }
+        .navigationSplitViewStyle(.balanced)
     }
 }
 
