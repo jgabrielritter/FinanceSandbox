@@ -133,6 +133,29 @@ final class FinanceSandboxUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Enter an amount greater than $0.00, with at most two decimal places"].waitForExistence(timeout: 5))
     }
 
+    /// Saves a screenshot of each main screen to the test results, so the app can be looked at
+    /// without building it. CI exports these from the result bundle.
+    func testCaptureMainScreens() {
+        let app = launch(library: #function)
+        XCTAssertTrue(app.buttons["start.newGame"].waitForExistence(timeout: 10))
+        snapshot(app, "01-start")
+        startNewGame(app, name: "Screenshot Profile")
+        XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
+        snapshot(app, "02-overview")
+        for (index, (section, marker)) in [("Learn", "Learn"), ("Accounts", "Accounts"), ("Budget", "Add a spending category"), ("Investing", "Synthetic market data"), ("Settings", "Display & accessibility")].enumerated() {
+            open(app, section: section)
+            XCTAssertTrue(app.staticTexts[marker].firstMatch.waitForExistence(timeout: 5), section)
+            snapshot(app, String(format: "%02d-%@", index + 3, section.lowercased()))
+        }
+    }
+
+    private func snapshot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testLaunchPerformance() {
         measure(metrics: [XCTApplicationLaunchMetric()]) { MainActor.assumeIsolated { XCUIApplication().launch() } }
     }
