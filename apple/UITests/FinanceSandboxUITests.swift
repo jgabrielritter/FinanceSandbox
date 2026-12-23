@@ -17,13 +17,12 @@ final class FinanceSandboxUITests: XCTestCase {
 
     /// Keeps a screenshot of the screen a failed test ended on, so a CI failure can be looked at.
     nonisolated override func tearDown() {
-        MainActor.assumeIsolated {
-            if (testRun?.totalFailureCount ?? 0) > 0 {
-                let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-                attachment.name = "failure-" + name.replacingOccurrences(of: " ", with: "_").filter { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
-                attachment.lifetime = .keepAlways
-                add(attachment)
-            }
+        if (testRun?.totalFailureCount ?? 0) > 0 {
+            let png = MainActor.assumeIsolated { XCUIScreen.main.screenshot().pngRepresentation }
+            let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+            attachment.name = "failure-" + name.filter { $0.isLetter || $0.isNumber }
+            attachment.lifetime = .keepAlways
+            add(attachment)
         }
         super.tearDown()
     }
