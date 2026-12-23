@@ -1,5 +1,7 @@
 # Platform compatibility matrix
 
+> **2026-12-22:** this matrix covers the React/Tauri app. Native Swift app status per platform is in the [Swift migration inventory](../migration/swift-codebase-migration-inventory.md) and [testing plan](../testing/native-apple-testing-plan.md); nothing there has run on a simulator or device yet.
+
 Last updated: 2026-12-22. Platform priority: **1. iPhone, 2. iPad, 3. macOS, 4. Windows.**
 
 Status words mean exactly this:

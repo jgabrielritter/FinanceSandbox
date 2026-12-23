@@ -44,6 +44,19 @@ jobs:
       - run: npm run build
       - run: npm run server:build
 
+  swift:
+    name: Swift package tests (native Apple engine and saves, Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # The official Swift image, pinned by digest (tag in the comment). SwiftUI is not
+    # available on Linux, so this covers the engine, persistence and store modules only.
+    container: swift:6.2.3-noble@sha256:6dd90eb2359663a2cde8f03e9951f488b23134b3b8fce20e9dcb6cada75dd803
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev
+      - run: swift test
+        working-directory: apple
+
   server:
     name: Server tests (PostgreSQL 16)
     runs-on: ubuntu-24.04

@@ -1,0 +1,144 @@
+# Compiles the native SwiftUI app in apple/ for the iOS Simulator (iPhone and iPad) and for macOS,
+# unsigned, from the XcodeGen definition (apple/project.yml), then runs the UI tests on an iPhone and
+# an iPad simulator and keeps their screenshots as a workflow artifact. Nothing is signed or published.
+#
+# Runs on pull requests that change apple/, and by hand. Public repositories do not pay for
+# GitHub-hosted macOS minutes.
+name: Native Apple app
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apple/**'
+      - '.github/workflows/apple-native.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile the native app (iOS Simulator and macOS, unsigned)
+    # macos-15 (default Xcode 16, iOS 18 and macOS 15 SDKs) has had machines free more often than macos-26.
+    runs-on: macos-15
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode and SDKs in use
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun --sdk macosx --show-sdk-version
+      - name: Generate the Xcode project
+        run: |
+          # Report every file's errors in one run instead of stopping at the first failing file.
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+          brew install xcodegen
+          xcodegen generate
+      - name: Compile for the iOS Simulator (iPhone and iPad)
+        id: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ../build/ios \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee ../ios.log
+      - name: Compile for macOS
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination 'platform=macOS' -derivedDataPath ../build/macos \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee ../macos.log
+      - name: Pick an iPhone and an iPad simulator
+        id: sims
+        run: |
+          xcrun simctl list devices available -j > ../sims.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          devices = [d for runtime, ds in json.load(open('../sims.json'))['devices'].items() if 'iOS' in runtime for d in ds]
+          phone = next(d for d in reversed(devices) if d['name'].startswith('iPhone 16'))
+          pad = next(d for d in reversed(devices) if d['name'].startswith('iPad'))
+          print(f"iphone={phone['udid']}\niphone_name={phone['name']}\nipad={pad['udid']}\nipad_name={pad['name']}")
+          PY
+      - name: UI tests on ${{ steps.sims.outputs.iphone_name }}
+        id: iphone
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          DEVICE=${{ steps.sims.outputs.iphone }}
+          xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/iphone.xcresult \
+            -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
+            CODE_SIGNING_ALLOWED=NO > ../iphone.log 2>&1 && status=0 || status=$?
+          grep -E "Test Case|error:|Executed|^ +t = " ../iphone.log || true
+          exit $status
+      - name: UI tests on ${{ steps.sims.outputs.ipad_name }}
+        id: ipad
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          DEVICE=${{ steps.sims.outputs.ipad }}
+          xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/ipad.xcresult \
+            -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
+            CODE_SIGNING_ALLOWED=NO > ../ipad.log 2>&1 && status=0 || status=$?
+          grep -E "Test Case|error:|Executed|^ +t = " ../ipad.log || true
+          exit $status
+      - name: Export screenshots and failure details
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          for device in iphone ipad; do
+            bundle=../results/$device.xcresult
+            [ -d "$bundle" ] || continue
+            mkdir -p ../results/export/$device
+            xcrun xcresulttool export attachments --path "$bundle" --output-path ../results/export/$device || true
+            xcrun xcresulttool get test-results tests --path "$bundle" > ../results/export/$device/tests.json || true
+            grep -E "error:|XCTAssert|failed" ../$device.log | head -100 > ../results/export/$device/failures.txt || true
+          done
+      - name: Print screenshots into the log (base64 JPEG)
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          # Screen captures are printed as text so they can be read from the job log as well as the artifact.
+          python3 - <<'PY'
+          import base64, json, os, re, subprocess
+          for device in ('iphone', 'ipad'):
+              folder = f'../results/export/{device}'
+              manifest = os.path.join(folder, 'manifest.json')
+              if not os.path.exists(manifest):
+                  continue
+              print(open(manifest).read()[:1200])
+              for test in json.load(open(manifest)):
+                  for item in test.get('attachments', []):
+                      name = item.get('suggestedHumanReadableName', '')
+                      if not re.match(r'(\d\d-|failure-)', name):
+                          continue
+                      source = os.path.join(folder, item['exportedFileName'])
+                      jpeg = f'/tmp/{device}-{os.path.splitext(name)[0]}.jpg'
+                      subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '60', '-Z', '1100', source, '--out', jpeg], check=True, capture_output=True)
+                      data = base64.b64encode(open(jpeg, 'rb').read()).decode()
+                      print(f'=====BEGIN {device}/{os.path.basename(jpeg)}=====')
+                      for i in range(0, len(data), 4000):
+                          print(data[i:i + 4000])
+                      print(f'=====END {device}/{os.path.basename(jpeg)}=====')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        with:
+          name: ui-test-screenshots
+          path: results/export
+          retention-days: 14
+      - name: UI test result
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          echo "iPhone: ${{ steps.iphone.outcome }}  iPad: ${{ steps.ipad.outcome }}"
+          test "${{ steps.iphone.outcome }}" = success && test "${{ steps.ipad.outcome }}" = success
+      - name: Compiler errors
+        if: ${{ failure() }}
+        run: grep -h "error:" ../ios.log ../macos.log | sort -u | head -200 || true

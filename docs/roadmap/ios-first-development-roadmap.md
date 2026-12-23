@@ -1,5 +1,7 @@
 # iOS-first development roadmap
 
+> **Superseded (2026-12-22) for Apple platforms by the [Swift migration roadmap](../development/swift-migration-roadmap.md).** The platform priority (iPhone, iPad, Mac, Windows) and the move of the trading workstation to after the mobile release still stand. The phases below that improve the React app still apply to the shipping app until the native app reaches parity.
+
 Adopted 2026-12-22. This roadmap **supersedes the phase order** in [IMPLEMENTATION-ROADMAP.md](../development/IMPLEMENTATION-ROADMAP.md) and [06-Roadmap-and-Open-Decisions.md](../finance-sandbox/06-Roadmap-and-Open-Decisions.md) §2 for what comes next; those documents remain the record of what was built and why.
 
 Platform priority: **1. iPhone, 2. iPad, 3. macOS, 4. Windows.** Desktop work continues where it costs little (the same code builds for all four), but no desktop-only task may delay an iOS architecture decision.

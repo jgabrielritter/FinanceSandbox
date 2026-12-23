@@ -1,5 +1,7 @@
 # iOS platform architecture
 
+> **Superseded for iPhone, iPad and Mac (2026-12-22).** The product owner chose a full native Swift/SwiftUI client for Apple platforms. See [swift-migration-architecture.md](../migration/swift-migration-architecture.md). This page stays as the record of the Tauri option and still describes the shipping React/Tauri app, which remains in use until the native app reaches parity and permanently on Windows.
+
 Status: **decision proposed 2026-12-22, awaiting product-owner confirmation** (see "Decisions" at the end). The foundations described as "built" below are in the code and tested; everything marked "planned" is not.
 
 Related: [platform compatibility matrix](platform-compatibility-matrix.md) · [iOS mobile UX specification](../product/ios-mobile-ux-specification.md) · [iOS development plan](../development/ios-development-plan.md) · [App Store release plan](../release/app-store-release-plan.md) · [iOS device testing plan](../testing/ios-device-testing-plan.md) · [iOS-first roadmap](../roadmap/ios-first-development-roadmap.md) · [the app shell](../technical/APP-SHELL.md) · [backend decision](../technical/BACKEND-DECISION.md).

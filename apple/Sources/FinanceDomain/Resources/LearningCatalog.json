@@ -1,0 +1,2593 @@
+{
+ "divisions": [
+  {
+   "id": "personal-finance",
+   "title": "Personal Finance",
+   "description": "Budgeting, cash flow, banking, savings, credit, debt, taxes and net worth.",
+   "environment": "Personal banking and money-management app",
+   "status": "available",
+   "plannedPhase": 2,
+   "modules": [
+    {
+     "id": "pf-first-paycheck",
+     "divisionId": "personal-finance",
+     "title": "Managing Your First Paycheck",
+     "summary": "Turn a $65,000 salary into a realistic monthly plan with an emergency fund.",
+     "level": "beginner",
+     "status": "available",
+     "lessonIds": [
+      "pf-gross-vs-net",
+      "pf-monthly-budget",
+      "pf-emergency-fund",
+      "pf-tradeoffs"
+     ],
+     "exerciseId": "pf-first-paycheck-exercise"
+    },
+    {
+     "id": "pf-everyday-banking",
+     "divisionId": "personal-finance",
+     "title": "Everyday Banking",
+     "summary": "Checking, savings, pending payments and the double-entry ledger behind them.",
+     "level": "beginner",
+     "status": "available",
+     "lessonIds": [
+      "pf-accounts-ledger"
+     ]
+    },
+    {
+     "id": "pf-credit-cards",
+     "divisionId": "personal-finance",
+     "title": "Credit Cards & Utilization",
+     "summary": "Statements, minimum payments, interest and utilization, on your own simulated card.",
+     "level": "beginner",
+     "status": "available",
+     "lessonIds": [
+      "pf-card-statements",
+      "pf-card-interest",
+      "pf-credit-utilization"
+     ],
+     "exerciseId": "pf-card-paydown-exercise"
+    },
+    {
+     "id": "pf-taxes",
+     "divisionId": "personal-finance",
+     "title": "Taxes Basics",
+     "summary": "Basic tax-return concepts.",
+     "level": "beginner",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 5,
+     "topics": [
+      "Taxes and basic tax-return concepts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "investing",
+   "title": "Investing",
+   "description": "Stocks, ETFs, mutual funds, bonds, dividends, diversification and portfolio management.",
+   "environment": "Brokerage account with portfolio, research, watchlist and order ticket",
+   "status": "available",
+   "plannedPhase": 3,
+   "modules": [
+    {
+     "id": "inv-foundations",
+     "divisionId": "investing",
+     "title": "What You Own When You Invest",
+     "summary": "Stocks, bonds, funds, expense ratios, dividends and orders.",
+     "level": "beginner",
+     "status": "available",
+     "lessonIds": [
+      "inv-stocks-bonds",
+      "inv-funds-fees",
+      "inv-returns",
+      "inv-orders"
+     ]
+    },
+    {
+     "id": "inv-portfolio",
+     "divisionId": "investing",
+     "title": "Build a Diversified Portfolio",
+     "summary": "Allocate $25,000 of virtual capital to a stated risk profile, then ride out a market drop.",
+     "level": "intermediate",
+     "status": "available",
+     "lessonIds": [
+      "inv-diversification",
+      "inv-allocation",
+      "inv-rebalancing"
+     ],
+     "exerciseId": "inv-portfolio-exercise"
+    }
+   ]
+  },
+  {
+   "id": "trading",
+   "title": "Trading",
+   "description": "Order types, market mechanics, technical analysis, options, futures, margin and risk management.",
+   "environment": "Professional trading workstation",
+   "status": "planned",
+   "plannedPhase": 4,
+   "modules": [
+    {
+     "id": "trd-orders",
+     "divisionId": "trading",
+     "title": "Orders & Market Mechanics",
+     "summary": "Bid/ask spreads and market, limit and stop orders.",
+     "level": "intermediate",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Market structure and bid/ask spreads",
+      "Market, limit, stop, and stop-limit orders"
+     ]
+    },
+    {
+     "id": "trd-risk",
+     "divisionId": "trading",
+     "title": "Execute a Risk-Managed Trade",
+     "summary": "Position sizing within an explicit drawdown limit.",
+     "level": "advanced",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Position sizing, drawdown, and risk management"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "real-estate",
+   "title": "Real Estate",
+   "description": "Home buying, mortgages, rental properties, cash flow, cap rates and REITs.",
+   "environment": "Property discovery, mortgage comparison and rental-analysis workspace",
+   "status": "planned",
+   "plannedPhase": 4,
+   "modules": [
+    {
+     "id": "re-mortgages",
+     "divisionId": "real-estate",
+     "title": "Mortgages & Home Buying",
+     "summary": "Down payments, rates, terms and amortization.",
+     "level": "intermediate",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Home purchase process and closing costs",
+      "Mortgage rates, terms, and amortization"
+     ]
+    },
+    {
+     "id": "re-compare",
+     "divisionId": "real-estate",
+     "title": "Compare Three Properties",
+     "summary": "Cash flow, vacancy and rate sensitivity with $50,000 in savings.",
+     "level": "advanced",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Net operating income",
+      "Capitalization rate and cash-on-cash return"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corporate-finance",
+   "title": "Corporate Finance & Accounting",
+   "description": "Financial statements, accounting, modeling, valuation, DCF and capital budgeting.",
+   "environment": "Financial modeling workstation",
+   "status": "planned",
+   "plannedPhase": 4,
+   "modules": [
+    {
+     "id": "cf-statements",
+     "divisionId": "corporate-finance",
+     "title": "Accounting & Financial Statements",
+     "summary": "The accounting equation and the three statements.",
+     "level": "intermediate",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Accounting equation and double-entry fundamentals",
+      "Income statement, balance sheet, and cash-flow statement"
+     ]
+    },
+    {
+     "id": "cf-dcf",
+     "divisionId": "corporate-finance",
+     "title": "Analyze a Fictional Company",
+     "summary": "Forecast, ratios and a basic DCF valuation.",
+     "level": "advanced",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Forecasting and financial modeling",
+      "Discounted cash flow (DCF) valuation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banking-credit-retirement",
+   "title": "Banking, Credit & Retirement",
+   "description": "Consumer lending, credit scores, retirement accounts, compounding and insurance.",
+   "environment": "Banking and long-term financial-planning interface",
+   "status": "planned",
+   "plannedPhase": 4,
+   "modules": [
+    {
+     "id": "bcr-mortgage-offers",
+     "divisionId": "banking-credit-retirement",
+     "title": "Compare Mortgage Offers",
+     "summary": "Total borrowing cost, points and cash at closing.",
+     "level": "intermediate",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "Auto loans, personal loans, and mortgages"
+     ]
+    },
+    {
+     "id": "bcr-retirement",
+     "divisionId": "banking-credit-retirement",
+     "title": "Retirement Accounts & Compounding",
+     "summary": "401(k), IRAs, employer match and projections.",
+     "level": "beginner",
+     "status": "planned",
+     "lessonIds": [],
+     "plannedPhase": 4,
+     "topics": [
+      "401(k), traditional IRA, and Roth IRA fundamentals",
+      "Compounding and retirement projections"
+     ]
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "pf-gross-vs-net",
+   "moduleId": "pf-first-paycheck",
+   "title": "Gross pay vs. take-home pay",
+   "summary": "Why a $65,000 salary does not mean $5,417 a month to spend.",
+   "objectives": [
+    "Distinguish gross pay from net pay",
+    "Identify the main paycheck deductions",
+    "Explain why budgets start from take-home pay"
+   ],
+   "prerequisites": [],
+   "estimatedMinutes": 6,
+   "checkSkill": "income-literacy"
+  },
+  {
+   "id": "pf-monthly-budget",
+   "moduleId": "pf-first-paycheck",
+   "title": "Building a monthly budget",
+   "summary": "Give every dollar of take-home pay a job across needs, debt, savings and wants.",
+   "objectives": [
+    "Group expenses into needs, wants, savings and debt",
+    "Distinguish fixed from variable expenses",
+    "Calculate a monthly surplus or deficit"
+   ],
+   "prerequisites": [
+    "pf-gross-vs-net"
+   ],
+   "estimatedMinutes": 7,
+   "checkSkill": "cash-flow",
+   "practice": {
+    "label": "Open the budgeting simulator",
+    "to": "/simulations/budget",
+    "description": "Set planned amounts for this month and compare them with your actual simulated spending."
+   }
+  },
+  {
+   "id": "pf-emergency-fund",
+   "moduleId": "pf-first-paycheck",
+   "title": "Emergency funds",
+   "summary": "How much cash to keep for the unexpected, and where to keep it.",
+   "objectives": [
+    "Define an emergency fund",
+    "Estimate a target from essential expenses",
+    "Calculate how long it takes to reach a target"
+   ],
+   "prerequisites": [
+    "pf-monthly-budget"
+   ],
+   "estimatedMinutes": 6,
+   "checkSkill": "saving",
+   "practice": {
+    "label": "View your savings in the banking simulator",
+    "to": "/simulations/banking",
+    "description": "Transfer simulated money into savings and watch your emergency-fund goal update."
+   }
+  },
+  {
+   "id": "pf-tradeoffs",
+   "moduleId": "pf-first-paycheck",
+   "title": "Priorities and trade-offs",
+   "summary": "Housing costs, debt and savings compete for the same dollars.",
+   "objectives": [
+    "Explain why minimum debt payments come first",
+    "Weigh housing cost against savings capacity",
+    "Describe opportunity cost"
+   ],
+   "prerequisites": [
+    "pf-emergency-fund"
+   ],
+   "estimatedMinutes": 6,
+   "checkSkill": "debt-prioritization",
+   "practice": {
+    "label": "Start the challenge",
+    "to": "/challenges/first-paycheck",
+    "description": "Apply everything in the “Managing Your First Paycheck” exercise."
+   }
+  },
+  {
+   "id": "pf-accounts-ledger",
+   "moduleId": "pf-everyday-banking",
+   "title": "Your accounts and the ledger",
+   "summary": "Checking, savings, pending payments and how every transaction is recorded.",
+   "objectives": [
+    "Compare checking and savings accounts",
+    "Read posted vs. available balances",
+    "Follow a transaction through a double-entry ledger"
+   ],
+   "prerequisites": [],
+   "estimatedMinutes": 6,
+   "checkSkill": "banking-operations",
+   "practice": {
+    "label": "Open the banking simulator",
+    "to": "/simulations/banking",
+    "description": "Make a transfer, schedule a bill and inspect the ledger entries behind each transaction."
+   }
+  },
+  {
+   "id": "pf-card-statements",
+   "moduleId": "pf-credit-cards",
+   "title": "Reading a credit card statement",
+   "summary": "Billing cycles, statement balance, minimum payment and the due date.",
+   "objectives": [
+    "Tell the statement balance from the current balance",
+    "Find the minimum payment and the due date",
+    "Explain how the grace period keeps purchases interest-free"
+   ],
+   "prerequisites": [],
+   "estimatedMinutes": 6,
+   "checkSkill": "credit-management",
+   "practice": {
+    "label": "Open your card’s statement",
+    "to": "/simulations/banking?account=pf:card",
+    "description": "See your simulated card’s latest statement, then pay it and advance time to see what happens."
+   }
+  },
+  {
+   "id": "pf-card-interest",
+   "moduleId": "pf-credit-cards",
+   "title": "Interest and the minimum-payment trap",
+   "summary": "How card interest is calculated, and why minimum payments take so long.",
+   "objectives": [
+    "Convert an APR to a daily rate",
+    "Calculate interest from daily balances",
+    "Compare paying the minimum with a fixed payment"
+   ],
+   "prerequisites": [
+    "pf-card-statements"
+   ],
+   "estimatedMinutes": 8,
+   "checkSkill": "credit-management",
+   "practice": {
+    "label": "Try the paydown challenge",
+    "to": "/challenges/card-paydown",
+    "description": "Choose a payment plan for a card balance and see three months of statements."
+   }
+  },
+  {
+   "id": "pf-credit-utilization",
+   "moduleId": "pf-credit-cards",
+   "title": "Credit utilization",
+   "summary": "How much of your credit you use, and why the statement date matters.",
+   "objectives": [
+    "Calculate utilization for one card and across cards",
+    "Explain why the statement balance is usually what is reported",
+    "Use payment timing to lower reported utilization"
+   ],
+   "prerequisites": [
+    "pf-card-statements"
+   ],
+   "estimatedMinutes": 5,
+   "checkSkill": "credit-management",
+   "practice": {
+    "label": "Check your card’s utilization",
+    "to": "/simulations/banking?account=pf:card",
+    "description": "Compare current and statement utilization on your simulated card."
+   }
+  },
+  {
+   "id": "inv-stocks-bonds",
+   "moduleId": "inv-foundations",
+   "title": "Stocks, bonds and cash",
+   "summary": "What you own with each, and why higher growth comes with bigger swings.",
+   "objectives": [
+    "Explain what a share of stock represents",
+    "Describe a bond as a loan that pays interest",
+    "Match investments to how soon the money is needed"
+   ],
+   "prerequisites": [],
+   "estimatedMinutes": 6,
+   "checkSkill": "investing-fundamentals"
+  },
+  {
+   "id": "inv-funds-fees",
+   "moduleId": "inv-foundations",
+   "title": "Funds, index funds and expense ratios",
+   "summary": "How one fund share holds thousands of companies, and what it costs.",
+   "objectives": [
+    "Distinguish mutual funds, ETFs and index funds",
+    "Calculate a fund’s yearly cost from its expense ratio",
+    "Explain how fees compound over time"
+   ],
+   "prerequisites": [
+    "inv-stocks-bonds"
+   ],
+   "estimatedMinutes": 6,
+   "checkSkill": "investing-fundamentals",
+   "practice": {
+    "label": "Open the investing simulator",
+    "to": "/simulations/investing",
+    "description": "Compare fictional funds and companies, then place orders with simulated money."
+   }
+  },
+  {
+   "id": "inv-returns",
+   "moduleId": "inv-foundations",
+   "title": "Returns, dividends and time",
+   "summary": "Price changes plus dividends make total return; time does the compounding.",
+   "objectives": [
+    "Calculate total return from price change and dividends",
+    "Distinguish realized from unrealized gains",
+    "Describe compounding"
+   ],
+   "prerequisites": [
+    "inv-funds-fees"
+   ],
+   "estimatedMinutes": 6,
+   "checkSkill": "investing-fundamentals"
+  },
+  {
+   "id": "inv-orders",
+   "moduleId": "inv-foundations",
+   "title": "Placing an order",
+   "summary": "Brokerage accounts, market and limit orders, and fractional shares.",
+   "objectives": [
+    "Explain how a brokerage account holds cash and investments",
+    "Choose between a market and a limit order",
+    "Predict when a limit order fills"
+   ],
+   "prerequisites": [
+    "inv-returns"
+   ],
+   "estimatedMinutes": 5,
+   "checkSkill": "investing-fundamentals",
+   "practice": {
+    "label": "Place an order in the investing simulator",
+    "to": "/simulations/investing",
+    "description": "Open a simulated brokerage account, add money and try a limit order."
+   }
+  },
+  {
+   "id": "inv-diversification",
+   "moduleId": "inv-portfolio",
+   "title": "Diversification and concentration risk",
+   "summary": "Why owning many companies protects you from any one of them.",
+   "objectives": [
+    "Explain what diversification can and cannot protect against",
+    "Spot concentration risk in a portfolio",
+    "Diversify across asset classes"
+   ],
+   "prerequisites": [],
+   "estimatedMinutes": 5,
+   "checkSkill": "portfolio-construction"
+  },
+  {
+   "id": "inv-allocation",
+   "moduleId": "inv-portfolio",
+   "title": "Asset allocation and risk tolerance",
+   "summary": "Choosing a stock and bond split you can hold through a bad year.",
+   "objectives": [
+    "Define asset allocation",
+    "Match an allocation to a time horizon and risk tolerance",
+    "Explain why emergency savings come before investing"
+   ],
+   "prerequisites": [
+    "inv-diversification"
+   ],
+   "estimatedMinutes": 6,
+   "checkSkill": "portfolio-construction"
+  },
+  {
+   "id": "inv-rebalancing",
+   "moduleId": "inv-portfolio",
+   "title": "Rebalancing and riding out a drop",
+   "summary": "Getting back to your target, and why panic selling locks in losses.",
+   "objectives": [
+    "Calculate the trades that restore a target allocation",
+    "Explain the cost of selling after a drop",
+    "Set a simple rebalancing rule"
+   ],
+   "prerequisites": [
+    "inv-allocation"
+   ],
+   "estimatedMinutes": 6,
+   "checkSkill": "portfolio-construction"
+  }
+ ],
+ "content": {
+  "pf-gross-vs-net": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Jordan, a fictional new graduate, has accepted a job paying $65,000 a year. The offer letter shows gross pay — the amount earned before anything is withheld. What arrives in Jordan’s checking account every two weeks is smaller."
+    },
+    {
+     "type": "definition",
+     "term": "Gross pay",
+     "body": "Total earnings before taxes and deductions. Salaries and job offers are quoted in gross terms."
+    },
+    {
+     "type": "definition",
+     "term": "Net pay (take-home pay)",
+     "body": "What remains after income taxes, payroll taxes and other deductions. This is the money you can actually budget."
+    },
+    {
+     "type": "take-home-demo",
+     "grossAnnualCents": 6500000
+    },
+    {
+     "type": "callout",
+     "tone": "caution",
+     "title": "This is an estimate, not tax advice",
+     "body": "The calculator uses simplified, clearly stated assumptions. Real paychecks also depend on your state, filing status, W-4 elections and benefits such as health insurance or retirement contributions."
+    },
+    {
+     "type": "text",
+     "body": "Notice that federal income tax is progressive: each rate applies only to the slice of taxable income that falls in its bracket. Moving into a higher bracket never reduces your take-home pay overall."
+    },
+    {
+     "type": "explain",
+     "conceptId": "gross-vs-net"
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Budget from net pay, not gross pay.",
+      "Taxes and payroll deductions can take 20–25% or more of gross pay.",
+      "Check your real pay stub once you have one and update your plan."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Jordan earns $65,000 per year. Which monthly amount should Jordan use as the starting point for a budget?",
+    "options": [
+     {
+      "id": "a",
+      "label": "$5,417 — the annual salary divided by 12",
+      "correct": false,
+      "feedback": "That is monthly gross pay. Taxes and deductions are withheld before Jordan receives it."
+     },
+     {
+      "id": "b",
+      "label": "About $4,359 — estimated monthly take-home pay",
+      "correct": true,
+      "feedback": "Right. A budget should be built from the money that actually arrives."
+     },
+     {
+      "id": "c",
+      "label": "$6,500 — salary plus an expected bonus",
+      "correct": false,
+      "feedback": "Uncertain income like a possible bonus should not be counted on in a baseline budget."
+     }
+    ]
+   }
+  },
+  "pf-monthly-budget": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "A budget is a plan for your take-home pay. It does not have to be restrictive; its job is to make trade-offs visible before money is spent."
+    },
+    {
+     "type": "definition",
+     "term": "Needs",
+     "body": "Costs you must cover to live and work: housing, utilities, groceries, transportation, insurance and minimum debt payments."
+    },
+    {
+     "type": "definition",
+     "term": "Wants",
+     "body": "Spending that improves your life but could be reduced if needed: dining out, entertainment, subscriptions, travel."
+    },
+    {
+     "type": "definition",
+     "term": "Fixed vs. variable expenses",
+     "body": "Fixed expenses (rent, loan payments) are the same each month. Variable expenses (groceries, fuel) change and need a realistic estimate."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: one possible plan for $4,359 take-home pay",
+     "rows": [
+      [
+       "Housing (shared apartment)",
+       "$950"
+      ],
+      [
+       "Utilities & phone",
+       "$180"
+      ],
+      [
+       "Groceries",
+       "$400"
+      ],
+      [
+       "Transportation (transit pass)",
+       "$95"
+      ],
+      [
+       "Student loan payment",
+       "$239"
+      ],
+      [
+       "Emergency savings",
+       "$600"
+      ],
+      [
+       "Wants (dining, fun, subscriptions)",
+       "$650"
+      ],
+      [
+       "Total planned",
+       "$3,114"
+      ],
+      [
+       "Left to assign",
+       "$1,245"
+      ]
+     ],
+     "note": "This plan leaves $1,245 unassigned. Unassigned money tends to get spent without a decision; it could go to faster debt payoff, more savings, or a deliberate spending goal. There is no single correct plan."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "Rules of thumb are starting points",
+     "body": "Frameworks such as “50/30/20” (needs / wants / savings) are popular reference points. Your situation — local rents, debt, goals — may call for different proportions."
+    },
+    {
+     "type": "explain",
+     "conceptId": "cash-flow"
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Start with needs and required debt payments.",
+      "Decide on savings before discretionary spending (“pay yourself first”).",
+      "A plan that spends more than you earn has to be funded by savings or debt."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Take-home pay is $4,359 and planned outflows total $4,610. What does this tell you?",
+    "options": [
+     {
+      "id": "a",
+      "label": "The plan has a $251 monthly deficit that must come from savings or debt",
+      "correct": true,
+      "feedback": "Correct. A deficit is funded by drawing down savings or borrowing — neither is sustainable month after month."
+     },
+     {
+      "id": "b",
+      "label": "The plan is fine because it is close to income",
+      "correct": false,
+      "feedback": "Even small deficits compound over time. Adjust the plan until outflows fit income."
+     },
+     {
+      "id": "c",
+      "label": "The plan has a $251 surplus",
+      "correct": false,
+      "feedback": "Outflows are larger than income, so this is a deficit, not a surplus."
+     }
+    ]
+   }
+  },
+  "pf-emergency-fund": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Unexpected expenses are not a question of if, but when: a medical bill, a car repair, a gap between jobs. An emergency fund keeps those events from turning into high-interest debt."
+    },
+    {
+     "type": "definition",
+     "term": "Essential monthly expenses",
+     "body": "The minimum you need each month: housing, utilities, groceries, transportation, insurance and minimum debt payments. Wants are excluded."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: sizing a target",
+     "rows": [
+      [
+       "Essential expenses per month",
+       "$2,100"
+      ],
+      [
+       "3-month target",
+       "$6,300"
+      ],
+      [
+       "6-month target",
+       "$12,600"
+      ],
+      [
+       "Saving $600 per month toward $6,300",
+       "11 months"
+      ]
+     ],
+     "note": "Months to target = remaining amount ÷ monthly contribution, rounded up."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "Where to keep it",
+     "body": "Emergency money should be safe and quickly accessible, such as a savings account. Investments can fall in value exactly when you need the money."
+    },
+    {
+     "type": "explain",
+     "conceptId": "emergency-fund"
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Size the fund from essential expenses, not total spending.",
+      "A starter goal (e.g. one month) builds momentum.",
+      "Refill the fund after you use it."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Essential expenses are $2,000/month and you save $500/month. Roughly how long until you reach a 3-month emergency fund from zero?",
+    "options": [
+     {
+      "id": "a",
+      "label": "4 months",
+      "correct": false,
+      "feedback": "$500 × 4 = $2,000, which is only one month of essentials."
+     },
+     {
+      "id": "b",
+      "label": "12 months",
+      "correct": true,
+      "feedback": "Right: $6,000 ÷ $500 per month = 12 months."
+     },
+     {
+      "id": "c",
+      "label": "36 months",
+      "correct": false,
+      "feedback": "That would be the time to reach $18,000, a 9-month fund."
+     }
+    ]
+   }
+  },
+  "pf-tradeoffs": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Every budgeting choice is a trade-off. A larger apartment may mean a shorter commute — and less money for savings. Paying extra on a loan saves interest — but delays your emergency fund."
+    },
+    {
+     "type": "definition",
+     "term": "Opportunity cost",
+     "body": "The value of the next-best thing you give up when you choose how to use money."
+    },
+    {
+     "type": "callout",
+     "tone": "caution",
+     "title": "Minimum payments are not optional",
+     "body": "Missing a required debt payment can bring late fees, penalty interest and damage to your credit history. Budget minimum payments as a need."
+    },
+    {
+     "type": "text",
+     "body": "A common affordability benchmark keeps housing near 30% of gross income. For a $65,000 salary that is about $1,625 a month — roughly 37% of estimated take-home pay. Above that, the remaining budget gets tight quickly."
+    },
+    {
+     "type": "explain",
+     "conceptId": "principal-vs-interest"
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Cover needs and minimum payments first.",
+      "Build at least a starter emergency fund before aggressive extra debt payments, unless the debt carries very high interest.",
+      "Write down why you chose a trade-off — you will make better adjustments later."
+     ]
+    }
+   ],
+   "check": {
+    "question": "You have a 5.5% student loan and no savings. Which plan reflects sound prioritization?",
+    "options": [
+     {
+      "id": "a",
+      "label": "Skip loan payments for a few months to build savings faster",
+      "correct": false,
+      "feedback": "Missing required payments creates fees and credit damage. Minimums come first."
+     },
+     {
+      "id": "b",
+      "label": "Make the minimum loan payment and build a starter emergency fund, then reassess extra payments",
+      "correct": true,
+      "feedback": "This protects you from surprises while keeping the loan in good standing."
+     },
+     {
+      "id": "c",
+      "label": "Put every spare dollar toward the loan and use a credit card for emergencies",
+      "correct": false,
+      "feedback": "Credit card interest is usually far higher than 5.5%, so a surprise bill could cost more than you save."
+     }
+    ]
+   }
+  },
+  "pf-accounts-ledger": {
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "Checking account",
+     "body": "An account for everyday spending: paychecks arrive here and bills are paid from here."
+    },
+    {
+     "type": "definition",
+     "term": "Savings account",
+     "body": "An account for money you are setting aside. It typically earns interest, expressed as an annual percentage yield (APY)."
+    },
+    {
+     "type": "explain",
+     "conceptId": "posted-vs-available"
+    },
+    {
+     "type": "explain",
+     "conceptId": "double-entry"
+    },
+    {
+     "type": "example",
+     "title": "Worked example: paying a $120 electric bill from checking",
+     "rows": [
+      [
+       "Debit — Utilities (expense)",
+       "$120.00"
+      ],
+      [
+       "Credit — Checking (asset)",
+       "$120.00"
+      ],
+      [
+       "Total debits = total credits",
+       "✓ balanced"
+      ]
+     ]
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Watch the available balance, not just the posted balance.",
+      "Every simulated transaction has two balanced sides you can inspect.",
+      "Mistakes are corrected with reversals, never by erasing history."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Checking shows $1,200 posted and a $300 rent payment scheduled for next week. What is your available balance?",
+    "options": [
+     {
+      "id": "a",
+      "label": "$1,500",
+      "correct": false,
+      "feedback": "Scheduled payments reduce what is available; they never add to it."
+     },
+     {
+      "id": "b",
+      "label": "$1,200",
+      "correct": false,
+      "feedback": "That is the posted balance. It does not yet reflect the scheduled payment."
+     },
+     {
+      "id": "c",
+      "label": "$900",
+      "correct": true,
+      "feedback": "Correct: $1,200 posted − $300 pending = $900 available."
+     }
+    ]
+   }
+  },
+  "pf-card-statements": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "A credit card lends you money each time you buy something. Once a month the issuer closes a billing cycle and sends a statement: a snapshot of what you owed on the closing date, and what you must pay by the due date."
+    },
+    {
+     "type": "definition",
+     "term": "Billing cycle",
+     "body": "The period a statement covers, usually about a month. In Finance Sandbox each cycle is a calendar month and payment is due 25 days after it closes."
+    },
+    {
+     "type": "definition",
+     "term": "Statement balance",
+     "body": "What you owed when the cycle closed. Your current balance also includes anything charged or paid since then."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: a November statement",
+     "rows": [
+      [
+       "Previous statement balance",
+       "$412.37"
+      ],
+      [
+       "Payments received",
+       "−$412.37"
+      ],
+      [
+       "Purchases",
+       "+$180.82"
+      ],
+      [
+       "Interest (previous statement was paid in full)",
+       "$0.00"
+      ],
+      [
+       "Minimum payment, due December 25",
+       "$35.00"
+      ],
+      [
+       "New statement balance, due in full December 25 to avoid interest",
+       "$180.82"
+      ]
+     ],
+     "note": "These are the figures on your own simulated Sandbox Rewards Card. Open it in the banking simulator to see the statement."
+    },
+    {
+     "type": "explain",
+     "conceptId": "statement-balance"
+    },
+    {
+     "type": "callout",
+     "tone": "caution",
+     "title": "Pay at least the minimum, on time",
+     "body": "Missing the minimum brings a late fee and, on a real card, can be reported to credit bureaus. Setting up an automatic minimum payment is a common safety net."
+    },
+    {
+     "type": "explain",
+     "conceptId": "grace-period"
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Pay the statement balance in full by the due date and purchases cost nothing in interest.",
+      "The minimum avoids a late fee, not interest.",
+      "Charges made after the statement closed belong to the next statement."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Your statement closed with a $600 balance, a $35 minimum and a due date of December 25. You have made $150 of new purchases since. How much must you pay by December 25 to avoid interest?",
+    "options": [
+     {
+      "id": "a",
+      "label": "$35",
+      "correct": false,
+      "feedback": "The minimum avoids a late fee, but the unpaid $565 would lose the grace period and be charged interest."
+     },
+     {
+      "id": "b",
+      "label": "$600",
+      "correct": true,
+      "feedback": "Right. Paying the statement balance in full keeps the grace period. The $150 of new purchases is due with the next statement."
+     },
+     {
+      "id": "c",
+      "label": "$750",
+      "correct": false,
+      "feedback": "Paying it all is fine, but not required: purchases made after the statement closed are due with the next one."
+     }
+    ]
+   }
+  },
+  "pf-card-interest": {
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "APR (annual percentage rate)",
+     "body": "The yearly interest rate on a balance. Cards charge a daily rate, APR ÷ 365, on each day’s balance."
+    },
+    {
+     "type": "text",
+     "body": "When the grace period is lost, interest is charged on the average daily balance: the balance at the end of each day of the cycle, averaged. A purchase made early in the cycle costs more interest than the same purchase made late."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: 28-day cycle at 24% APR, only the minimum paid last month",
+     "rows": [
+      [
+       "Days 1–9: $1,000.00 × 9",
+       "$9,000.00"
+      ],
+      [
+       "Days 10–24, after a $200 purchase: $1,200.00 × 15",
+       "$18,000.00"
+      ],
+      [
+       "Days 25–28, after a $35 payment: $1,165.00 × 4",
+       "$4,660.00"
+      ],
+      [
+       "Sum of daily balances",
+       "$31,660.00"
+      ],
+      [
+       "× 24% ÷ 365 (daily rate 0.0658%)",
+       "$20.82 interest"
+      ]
+     ],
+     "note": "Average daily balance = $31,660 ÷ 28 = $1,130.71. $1,130.71 × 0.0658% × 28 days gives the same $20.82."
+    },
+    {
+     "type": "explain",
+     "conceptId": "minimum-payment"
+    },
+    {
+     "type": "payoff-demo",
+     "balanceCents": 100000,
+     "aprBps": 2400,
+     "minimumFloorCents": 3500,
+     "fixedPaymentCents": 10000
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "Where extra payments go first",
+     "body": "When you carry balances on several cards, paying extra on the highest APR first (the “avalanche” method) costs the least interest. Paying the smallest balance first (the “snowball” method) gives quicker wins. Both beat paying only minimums."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Interest is charged daily on what you owe, so paying earlier in the cycle helps.",
+      "Minimum payments are designed to keep the account current, not to pay the debt off quickly.",
+      "A fixed payment well above the minimum cuts both time and interest dramatically."
+     ]
+    }
+   ],
+   "check": {
+    "question": "A $2,000 balance at 24% APR stays the same for a 30-day cycle and the grace period does not apply. About how much interest is charged?",
+    "options": [
+     {
+      "id": "a",
+      "label": "$480.00",
+      "correct": false,
+      "feedback": "That is a full year of interest: $2,000 × 24%. A cycle is about a month."
+     },
+     {
+      "id": "b",
+      "label": "$39.45",
+      "correct": true,
+      "feedback": "Right: $2,000 × 24% ÷ 365 × 30 days = $39.45."
+     },
+     {
+      "id": "c",
+      "label": "$4.80",
+      "correct": false,
+      "feedback": "That uses 0.24% instead of 24%. The daily rate is 24% ÷ 365 ≈ 0.0658%."
+     }
+    ]
+   }
+  },
+  "pf-credit-utilization": {
+   "blocks": [
+    {
+     "type": "definition",
+     "term": "Credit utilization",
+     "body": "Balance ÷ credit limit. $500 owed on a $2,000 limit is 25% utilization."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: two cards",
+     "rows": [
+      [
+       "Card A: $900 of a $3,000 limit",
+       "30%"
+      ],
+      [
+       "Card B: $100 of a $2,000 limit",
+       "5%"
+      ],
+      [
+       "Overall: $1,000 of $5,000",
+       "20%"
+      ]
+     ],
+     "note": "Scoring models can look at each card and at the overall figure."
+    },
+    {
+     "type": "explain",
+     "conceptId": "credit-utilization"
+    },
+    {
+     "type": "text",
+     "body": "Issuers usually report the statement balance. If you pay a large purchase before the statement closes rather than after, the reported balance, and so the reported utilization, is lower, even though you spent the same."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "No credit score here",
+     "body": "Credit scores are calculated by private scoring models from many factors; payment history is usually the largest. Finance Sandbox shows utilization and on-time payments, but never invents a score."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Utilization = balance ÷ limit, per card and overall.",
+      "Lower is generally better; under about 30% is a common rule of thumb.",
+      "Paying before the statement closes lowers the balance that gets reported."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Your credit limit is $2,500 and your statement balance is $1,000. What is your utilization?",
+    "options": [
+     {
+      "id": "a",
+      "label": "4%",
+      "correct": false,
+      "feedback": "Check the division: $1,000 ÷ $2,500 = 0.40."
+     },
+     {
+      "id": "b",
+      "label": "25%",
+      "correct": false,
+      "feedback": "That would be $625 of $2,500."
+     },
+     {
+      "id": "c",
+      "label": "40%",
+      "correct": true,
+      "feedback": "Right: $1,000 ÷ $2,500 = 40%, above the common 30% rule of thumb."
+     }
+    ]
+   }
+  },
+  "inv-stocks-bonds": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Investing means buying something you expect to be worth more later, or to pay you while you own it. Most beginners own three kinds of things, each with its own trade-off between how much it can grow and how far it can fall."
+    },
+    {
+     "type": "definition",
+     "term": "Stock (a share)",
+     "body": "A small slice of ownership in a company. If the company grows its profits, the share can become worth more, and some companies pay part of their profits to owners as dividends. If the company struggles, the share can lose much or all of its value."
+    },
+    {
+     "type": "definition",
+     "term": "Bond",
+     "body": "A loan you make to a government or company. It pays interest and returns the amount borrowed on a set date. Bond prices move too, especially when interest rates change, but usually far less than stocks."
+    },
+    {
+     "type": "definition",
+     "term": "Cash equivalents",
+     "body": "Very short-term, very safe holdings such as a money market fund. The price aims to stay at $1.00 a share; you earn interest, paid as small dividends, and little else."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: how far each fell in one rough year (fictional, illustrative)",
+     "rows": [
+      [
+       "$10,000 in a broad stock index fund",
+       "−$2,500 at the low point"
+      ],
+      [
+       "$10,000 in a diversified bond fund",
+       "−$600 at the low point"
+      ],
+      [
+       "$10,000 in a money market fund",
+       "+$390 of interest, no drop"
+      ]
+     ],
+     "note": "Over long periods stocks have historically grown more than bonds, and bonds more than cash. That extra growth is the reward for sitting through drops like this one. Past results never guarantee future ones."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "Risk is not only “losing money”",
+     "body": "For money you need next month, the risk is a drop at the wrong time, so cash fits. For money you need in 30 years, a bigger risk is growing too slowly. Time horizon decides which risk matters most."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "A stock is part ownership; a bond is a loan; a money market fund is a cash-like holding that pays interest.",
+      "Higher expected growth comes with bigger swings.",
+      "How soon you need the money shapes what you should own."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Priya needs $8,000 for a car in six months and wants to invest $30,000 for retirement in 30 years. Which split makes the most sense?",
+    "options": [
+     {
+      "id": "a",
+      "label": "Both in a single company’s stock, for the best growth",
+      "correct": false,
+      "feedback": "One company can fall sharply, and six months is far too short to wait for a recovery."
+     },
+     {
+      "id": "b",
+      "label": "The car money in a money market fund; the retirement money mostly in diversified stock and bond funds",
+      "correct": true,
+      "feedback": "Right. Short-term money needs stability; long-term money can ride out swings for more expected growth."
+     },
+     {
+      "id": "c",
+      "label": "Both in a money market fund, since stocks can fall",
+      "correct": false,
+      "feedback": "Safe for the car, but over 30 years cash is likely to grow far less than a diversified portfolio."
+     }
+    ]
+   }
+  },
+  "inv-funds-fees": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Picking individual companies is hard, and one bad pick can hurt. A fund pools money from many investors and buys hundreds or thousands of stocks or bonds at once, so one share of the fund gives you a little of all of them."
+    },
+    {
+     "type": "definition",
+     "term": "Mutual fund",
+     "body": "A fund you buy from the fund company at one price per day, set after the market closes. Often has a minimum first purchase."
+    },
+    {
+     "type": "definition",
+     "term": "Exchange-traded fund (ETF)",
+     "body": "A fund whose shares trade on an exchange like a stock, at prices that change through the day. In Finance Sandbox every order fills at a daily close, so the difference does not show here."
+    },
+    {
+     "type": "definition",
+     "term": "Index fund",
+     "body": "A fund that simply holds everything in a market index, such as the 500 largest companies, instead of paying managers to pick. That keeps costs low. Both mutual funds and ETFs can be index funds."
+    },
+    {
+     "type": "explain",
+     "conceptId": "expense-ratio"
+    },
+    {
+     "type": "example",
+     "title": "Worked example: $10,000 growing 6% a year for 30 years, before fees (fictional)",
+     "rows": [
+      [
+       "Index fund at 0.05% a year",
+       "about $56,600"
+      ],
+      [
+       "Managed fund at 1.00% a year",
+       "about $43,200"
+      ],
+      [
+       "Difference from fees alone",
+       "about $13,400"
+      ]
+     ],
+     "note": "Fees come out every year whether the fund goes up or down, and what they take can no longer grow."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "In the simulator",
+     "body": "SBXT (0.05%) and SBXL (0.03%) are broad index funds; SBXI holds companies outside the U.S.; SBXB holds bonds; SBXM is a money market fund. LRKS and MDWB are single companies with no fund cost but far bigger swings."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "A fund spreads your money across many holdings in one purchase.",
+      "Index funds follow a market instead of picking, which keeps costs low.",
+      "An expense ratio looks small but compounds over decades."
+     ]
+    }
+   ],
+   "check": {
+    "question": "You hold $20,000 in a fund with a 0.40% expense ratio. Roughly what does it cost you each year?",
+    "options": [
+     {
+      "id": "a",
+      "label": "$8",
+      "correct": false,
+      "feedback": "That would be 0.04%. 0.40% of $20,000 is $20,000 × 0.004."
+     },
+     {
+      "id": "b",
+      "label": "$80",
+      "correct": true,
+      "feedback": "Right: $20,000 × 0.004 = $80 a year, taken out of the fund’s value rather than billed."
+     },
+     {
+      "id": "c",
+      "label": "$800",
+      "correct": false,
+      "feedback": "That would be a 4% expense ratio, ten times higher."
+     }
+    ]
+   }
+  },
+  "inv-returns": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "An investment earns you money in two ways: its price can rise, and it can pay you dividends or interest while you own it. Together they make its total return."
+    },
+    {
+     "type": "explain",
+     "conceptId": "dividend"
+    },
+    {
+     "type": "example",
+     "title": "Worked example: one year in a fictional stock fund",
+     "rows": [
+      [
+       "Bought 100 shares at $50.00",
+       "$5,000.00"
+      ],
+      [
+       "Price a year later: $53.00",
+       "+$300.00 price change"
+      ],
+      [
+       "Four quarterly dividends at a 1.6% yield",
+       "+$80.00"
+      ],
+      [
+       "Total return",
+       "+$380.00, or 7.6%"
+      ]
+     ]
+    },
+    {
+     "type": "explain",
+     "conceptId": "unrealized-gain"
+    },
+    {
+     "type": "definition",
+     "term": "Compounding",
+     "body": "Earning returns on earlier returns. Reinvested dividends buy more shares, which pay more dividends. At 6% a year, money roughly doubles in 12 years and quadruples in 24."
+    },
+    {
+     "type": "callout",
+     "tone": "caution",
+     "title": "Prices go down as well as up",
+     "body": "Even a broad stock fund can lose a quarter of its value in a bad year and take years to recover. In Finance Sandbox the prices are synthetic and say nothing about any real investment."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Total return = price change + dividends or interest.",
+      "A gain is only realized when you sell; until then it can shrink.",
+      "Time and reinvested returns do much of the work."
+     ]
+    }
+   ],
+   "check": {
+    "question": "You bought $2,000 of a fund. A year later it is worth $1,940 and paid you $70 in dividends. What was your total return?",
+    "options": [
+     {
+      "id": "a",
+      "label": "−$60: you lost money",
+      "correct": false,
+      "feedback": "That counts only the price. The $70 of dividends is part of the return too."
+     },
+     {
+      "id": "b",
+      "label": "+$10",
+      "correct": true,
+      "feedback": "Right: −$60 price change + $70 dividends = +$10."
+     },
+     {
+      "id": "c",
+      "label": "+$70",
+      "correct": false,
+      "feedback": "That counts only the dividends. The price fell $60."
+     }
+    ]
+   }
+  },
+  "inv-orders": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "To invest you open a brokerage account, move cash into it, and place orders. The broker holds both your cash and your investments."
+    },
+    {
+     "type": "explain",
+     "conceptId": "market-vs-limit"
+    },
+    {
+     "type": "example",
+     "title": "Worked example: a limit order",
+     "rows": [
+      [
+       "Latest close",
+       "$114.85"
+      ],
+      [
+       "Your limit buy price",
+       "$112.00"
+      ],
+      [
+       "Next close $113.40",
+       "Not filled: above your limit"
+      ],
+      [
+       "Following close $111.75",
+       "Filled at $111.75"
+      ]
+     ],
+     "note": "A limit order never pays more than your limit, but it may never fill. Open orders hold back the cash they need until they fill, expire or you cancel them."
+    },
+    {
+     "type": "definition",
+     "term": "Fractional shares",
+     "body": "Many brokers let you buy part of a share, such as 0.25 shares of a $240 fund for $60. Finance Sandbox supports shares to four decimal places."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "How Finance Sandbox simplifies trading",
+     "body": "Orders fill at a weekday close, with no commission and no bid/ask spread, and money moves into the brokerage account at once. Real markets add spreads, settlement days and, for some funds, minimums."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "A market order fills at the next available price; a limit order sets the worst price you accept.",
+      "Cash for open buy orders is reserved until they close.",
+      "Practice in the investing simulator: nothing you do there uses real money."
+     ]
+    }
+   ],
+   "check": {
+    "question": "You place a limit order to buy at $40.00. The next three closes are $41.20, $40.60 and $39.80. What happens?",
+    "options": [
+     {
+      "id": "a",
+      "label": "It fills at $41.20, the first close",
+      "correct": false,
+      "feedback": "That is how a market order would behave. $41.20 is above your $40.00 limit."
+     },
+     {
+      "id": "b",
+      "label": "It fills at $39.80, the first close at or below your limit",
+      "correct": true,
+      "feedback": "Right. A buy limit fills at your limit or better."
+     },
+     {
+      "id": "c",
+      "label": "It never fills, because no close was exactly $40.00",
+      "correct": false,
+      "feedback": "A limit is the worst price you accept: any close at or below $40.00 fills it."
+     }
+    ]
+   }
+  },
+  "inv-diversification": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Every company carries its own risks: a failed product, a lawsuit, a new competitor. Owning many companies, in different industries and countries, means no single surprise can sink you."
+    },
+    {
+     "type": "explain",
+     "conceptId": "diversification"
+    },
+    {
+     "type": "example",
+     "title": "Worked example: one company stumbles (fictional)",
+     "rows": [
+      [
+       "$10,000 all in one robotics company that falls 40%",
+       "−$4,000"
+      ],
+      [
+       "$10,000 in an index fund where that company is 0.5%",
+       "−$20 from that company"
+      ]
+     ],
+     "note": "The fund still rises and falls with the whole market, but one company’s bad news barely moves it."
+    },
+    {
+     "type": "definition",
+     "term": "Concentration risk",
+     "body": "Having a large share of your money in one company, one industry or one country. A common guideline is to keep any single stock under about 10–20% of a portfolio."
+    },
+    {
+     "type": "callout",
+     "tone": "info",
+     "title": "Diversify across asset classes too",
+     "body": "U.S. stocks, international stocks and bonds have tended to rise and fall at different times. A fall in one is often softened by the others."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Diversification removes most of the risk of any single company.",
+      "It cannot remove the risk of the whole market falling.",
+      "Broad index funds are the simplest way to diversify."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Sam has $20,000: $12,000 in one company’s stock and $8,000 in a total market index fund. What is the main risk?",
+    "options": [
+     {
+      "id": "a",
+      "label": "Fund fees",
+      "correct": false,
+      "feedback": "Fees matter, but the bigger issue is that 60% rides on one company."
+     },
+     {
+      "id": "b",
+      "label": "Concentration: 60% depends on a single company",
+      "correct": true,
+      "feedback": "Right. Bad news for that one company could cost Sam thousands, whatever the rest of the market does."
+     },
+     {
+      "id": "c",
+      "label": "Too much in bonds",
+      "correct": false,
+      "feedback": "Sam holds no bonds at all."
+     }
+    ]
+   }
+  },
+  "inv-allocation": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Asset allocation, the split between stocks, bonds and cash, does more than any single pick to decide how a portfolio behaves. The right split depends on when you need the money and how much of a drop you could live through without selling."
+    },
+    {
+     "type": "explain",
+     "conceptId": "asset-allocation"
+    },
+    {
+     "type": "example",
+     "title": "Worked example: common risk profiles (illustrative)",
+     "rows": [
+      [
+       "Conservative: 3–5 years, small drops only",
+       "About 30% stocks, 70% bonds and cash"
+      ],
+      [
+       "Moderate: 10+ years, can ride out a drop",
+       "About 60% stocks, 40% bonds"
+      ],
+      [
+       "Aggressive: 25+ years, steady income, calm in a crash",
+       "About 90% stocks, 10% bonds"
+      ]
+     ],
+     "note": "These are teaching examples, not advice. Real plans also weigh income, debts, other savings and an emergency fund kept in cash."
+    },
+    {
+     "type": "definition",
+     "term": "Risk tolerance",
+     "body": "How much of a drop you can sit through, both financially and emotionally. A plan you abandon in a crash is worse than a calmer plan you keep."
+    },
+    {
+     "type": "callout",
+     "tone": "caution",
+     "title": "Emergency money comes first",
+     "body": "Investing is for money you will not need for years. Keep an emergency fund in savings before investing, so a surprise never forces you to sell in a downturn."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Your stock/bond split sets how bumpy the ride will be.",
+      "Longer time horizons can usually carry more stocks.",
+      "Choose a split you could hold through a 25% drop."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Jordan is investing for a goal 12 years away and says a 20% drop would be unpleasant but would not make them sell. Which allocation best fits?",
+    "options": [
+     {
+      "id": "a",
+      "label": "100% in a money market fund",
+      "correct": false,
+      "feedback": "Very safe, but over 12 years it would likely grow far less than Jordan’s goal needs."
+     },
+     {
+      "id": "b",
+      "label": "About 60% diversified stocks and 40% bonds",
+      "correct": true,
+      "feedback": "Right. A moderate mix suits a long horizon and a willingness to ride out a drop."
+     },
+     {
+      "id": "c",
+      "label": "100% in two individual company stocks",
+      "correct": false,
+      "feedback": "Too concentrated, and far bumpier than Jordan said they could handle."
+     }
+    ]
+   }
+  },
+  "inv-rebalancing": {
+   "blocks": [
+    {
+     "type": "text",
+     "body": "Markets move your allocation without asking. After a strong year for stocks, a 60/40 portfolio might drift to 70/30, carrying more risk than you chose. After a crash it might fall to 50/50."
+    },
+    {
+     "type": "example",
+     "title": "Worked example: rebalancing after a drop (fictional)",
+     "rows": [
+      [
+       "Start: $15,000 stocks, $10,000 bonds",
+       "60% / 40%"
+      ],
+      [
+       "Stocks fall 25%, bonds rise 2%",
+       "$11,250 / $10,200: 52% / 48%"
+      ],
+      [
+       "Rebalance: sell $1,620 of bonds, buy stocks",
+       "$12,870 / $8,580: back to 60% / 40%"
+      ]
+     ],
+     "note": "Rebalancing after a drop means buying what just fell. It feels uncomfortable, and it is exactly what keeps the plan on track."
+    },
+    {
+     "type": "callout",
+     "tone": "caution",
+     "title": "Selling in a panic locks in the loss",
+     "body": "A drop is only a loss on paper until you sell. Investors who sell near the bottom often miss the recovery that follows, which can come quickly and without warning."
+    },
+    {
+     "type": "definition",
+     "term": "Rebalancing rule",
+     "body": "A simple habit, such as checking once or twice a year, or whenever an asset class drifts more than 5 percentage points from its target."
+    },
+    {
+     "type": "takeaways",
+     "items": [
+      "Rebalancing returns a portfolio to the risk level you chose.",
+      "It means trimming what rose and adding to what fell.",
+      "Having a rule decided in advance makes it easier to stay calm."
+     ]
+    }
+   ],
+   "check": {
+    "question": "Your target is 60% stocks and 40% bonds. After a crash you hold 50% stocks and 50% bonds. What does rebalancing do?",
+    "options": [
+     {
+      "id": "a",
+      "label": "Sells stocks and buys bonds, to avoid further losses",
+      "correct": false,
+      "feedback": "That moves further from your target, to 40/60, and locks in losses."
+     },
+     {
+      "id": "b",
+      "label": "Sells some bonds and buys stocks, back to 60/40",
+      "correct": true,
+      "feedback": "Right. Rebalancing buys what has fallen to restore the split you chose."
+     },
+     {
+      "id": "c",
+      "label": "Nothing: wait until stocks recover",
+      "correct": false,
+      "feedback": "Holding is far better than panic selling, but it leaves you with less in stocks than your plan says."
+     }
+    ]
+   }
+  }
+ },
+ "explanations": {
+  "gross-vs-net": {
+   "id": "gross-vs-net",
+   "term": "Gross vs. net pay",
+   "what": "Gross pay is what you earn before anything is taken out. Net (take-home) pay is what actually lands in your account after taxes and other deductions.",
+   "why": "You can only spend and save your net pay. Budgeting from gross pay overstates what you have and leads to shortfalls.",
+   "how": "Net pay = gross pay − income taxes − payroll taxes (Social Security, Medicare) − other deductions such as retirement contributions or health insurance premiums.",
+   "risks": "Withholding varies by state, filing status and benefits. Treat any estimate as a starting point and confirm with an actual pay stub.",
+   "tryIt": {
+    "label": "Open the paycheck lesson",
+    "to": "/learn/lesson/pf-gross-vs-net"
+   }
+  },
+  "cash-flow": {
+   "id": "cash-flow",
+   "term": "Cash flow",
+   "what": "Cash flow is money coming in minus money going out over a period, usually a month.",
+   "why": "Positive cash flow funds savings and goals. Negative cash flow has to be covered by savings or debt.",
+   "how": "Monthly cash flow = take-home income − (spending + debt payments + savings transfers). In Finance Sandbox, actual cash flow is computed from your posted ledger transactions.",
+   "risks": "Irregular expenses (annual insurance, repairs) make a month look better than it is. Average them into a monthly amount.",
+   "tryIt": {
+    "label": "Review your budget",
+    "to": "/simulations/budget"
+   }
+  },
+  "emergency-fund": {
+   "id": "emergency-fund",
+   "term": "Emergency fund",
+   "what": "Cash set aside for unexpected, necessary expenses or a loss of income.",
+   "why": "Without one, a surprise bill often ends up on a high-interest credit card.",
+   "how": "A common guideline is 3–6 months of essential expenses, kept somewhere safe and easy to reach, like a savings account. Many people start with a smaller starter goal.",
+   "risks": "Too little leaves you exposed; far more than you need may miss growth elsewhere. The right size depends on job stability, dependants and other resources.",
+   "tryIt": {
+    "label": "See your savings account",
+    "to": "/simulations/banking"
+   }
+  },
+  "posted-vs-available": {
+   "id": "posted-vs-available",
+   "term": "Posted vs. available balance",
+   "what": "The posted balance includes only completed transactions. The available balance also subtracts pending payments that have been scheduled but not yet completed.",
+   "why": "Spending against the posted balance can cause an overdraft when scheduled payments complete.",
+   "how": "Available = posted − pending outflows. Pending deposits are not counted until they post.",
+   "risks": "Real banks may place holds on deposits and reorder transactions. This simulation uses simple, documented rules."
+  },
+  "double-entry": {
+   "id": "double-entry",
+   "term": "Double-entry ledger",
+   "what": "Every transaction is recorded as equal debits and credits across at least two accounts.",
+   "why": "Because each movement has two sides, money can never appear or disappear unexplained, and balances can always be reconciled.",
+   "how": "Paying a $50 grocery bill from checking debits the Groceries expense account $50 and credits Checking $50. Asset and expense accounts grow with debits; liabilities and income grow with credits.",
+   "risks": "Corrections are made with new reversing entries, never by editing history, so the audit trail stays intact.",
+   "tryIt": {
+    "label": "Inspect a transaction",
+    "to": "/simulations/banking"
+   }
+  },
+  "principal-vs-interest": {
+   "id": "principal-vs-interest",
+   "term": "Principal vs. interest",
+   "what": "Principal is the amount you borrowed and still owe. Interest is the cost of borrowing, charged on the outstanding principal.",
+   "why": "Only the principal part of a payment reduces what you owe. Early in a loan, a larger share of each payment goes to interest.",
+   "how": "Here interest accrues daily: principal × APR × days ÷ 365. Your payment covers accrued interest first, and the rest reduces principal.",
+   "risks": "Paying less than the accrued interest means the balance does not shrink. Missed payments can add fees and damage credit."
+  },
+  "budget-utilization": {
+   "id": "budget-utilization",
+   "term": "Budget utilization",
+   "what": "How much of a planned category amount you have actually spent so far.",
+   "why": "Tracking utilization during the month lets you adjust before you overspend.",
+   "how": "Utilization = actual ÷ planned. Actuals come from posted ledger transactions in that category.",
+   "risks": "A category at 50% on the 5th of the month is a warning; at 50% on the 25th it is on track. Read utilization alongside the date."
+  },
+  "net-worth": {
+   "id": "net-worth",
+   "term": "Net worth",
+   "what": "Everything you own (assets) minus everything you owe (liabilities).",
+   "why": "Net worth tracks overall financial progress better than any single balance.",
+   "how": "Net worth = cash + investments + other assets − credit card balances − loan balances. Investments are valued at their latest simulated price.",
+   "risks": "Investment values move. A single snapshot can mislead; watch the trend."
+  },
+  "statement-balance": {
+   "id": "statement-balance",
+   "term": "Statement balance vs. current balance",
+   "what": "The statement balance is what you owed when the billing cycle closed. The current balance also includes everything charged or paid since then.",
+   "why": "Paying the full statement balance by the due date is what keeps purchases interest-free. You do not need to pay charges made after the statement closed until the next statement.",
+   "how": "In Finance Sandbox a cycle is a calendar month. It closes on the last day, and payment is due 25 days later. The statement lists the previous balance, payments, purchases, interest and fees.",
+   "risks": "Real cards close on different days of the month and due dates vary. Always check your own statement for the exact dates.",
+   "tryIt": {
+    "label": "Read about statements",
+    "to": "/learn/lesson/pf-card-statements"
+   }
+  },
+  "minimum-payment": {
+   "id": "minimum-payment",
+   "term": "Minimum payment",
+   "what": "The smallest payment that keeps the account in good standing for this statement.",
+   "why": "Missing it brings a late fee and can be reported to credit bureaus. Paying only the minimum avoids those, but the rest of the balance keeps collecting interest.",
+   "how": "Here the minimum is the larger of $35 or 1% of the statement balance plus that cycle’s interest and fees, never more than the balance. Issuers use similar formulas, but each sets its own.",
+   "risks": "Paying only the minimum on a large balance can take years and cost far more in interest than the original purchases.",
+   "tryIt": {
+    "label": "See the minimum-payment trap",
+    "to": "/learn/lesson/pf-card-interest"
+   }
+  },
+  "grace-period": {
+   "id": "grace-period",
+   "term": "Grace period",
+   "what": "The time between the statement closing and the due date during which new purchases are not charged interest, as long as you paid the previous statement in full.",
+   "why": "It is the reason a credit card can cost nothing to use: pay the statement balance in full every month and purchases never collect interest.",
+   "how": "Leave any part of a statement unpaid and the next cycle is charged interest on its average daily balance, including new purchases. Finance Sandbox restores the grace period as soon as a statement is paid in full.",
+   "risks": "Many real issuers take two full payments to restore the grace period, and cash advances usually have none. Check your card agreement.",
+   "tryIt": {
+    "label": "Learn how interest is calculated",
+    "to": "/learn/lesson/pf-card-interest"
+   }
+  },
+  "credit-utilization": {
+   "id": "credit-utilization",
+   "term": "Credit utilization",
+   "what": "How much of your available credit you are using: balance ÷ credit limit, per card and across all cards.",
+   "why": "Credit scoring models generally treat high utilization as a sign of risk, so it is one of the factors that can lower a score.",
+   "how": "Issuers usually report your statement balance, so utilization is measured when the statement closes, not on the day you pay. Paying before the statement closes lowers the reported balance.",
+   "risks": "Keeping utilization under about 30% is a common rule of thumb, not a scoring formula. Scoring models are proprietary, and Finance Sandbox does not calculate a credit score.",
+   "tryIt": {
+    "label": "Read about utilization",
+    "to": "/learn/lesson/pf-credit-utilization"
+   }
+  },
+  "market-vs-limit": {
+   "id": "market-vs-limit",
+   "term": "Market and limit orders",
+   "what": "A market order buys or sells at the current price. A limit order sets the worst price you will accept: a buy fills only at or below your limit, a sell only at or above it.",
+   "why": "A market order is certain to fill but not at a known price. A limit order controls the price but may never fill.",
+   "how": "Finance Sandbox uses one closing price per weekday. A market order placed on a weekday fills at the latest close; at the weekend it waits for Monday’s close. A limit order is checked against each close and expires after 60 days.",
+   "risks": "Real markets move during the day, so a real market order can fill at a different price from the quote you saw. Limit orders can miss a rising market entirely."
+  },
+  "diversification": {
+   "id": "diversification",
+   "term": "Diversification",
+   "what": "Spreading money across many investments so that one bad result has a smaller effect on the whole.",
+   "why": "A single company can lose most of its value. A fund holding thousands of companies rarely does, because they seldom all fail at once.",
+   "how": "Funds diversify within an asset class. Holding more than one asset class, such as stocks and bonds, diversifies further, because they often move differently.",
+   "risks": "Diversification reduces the risk of one investment hurting you; it does not prevent losses when whole markets fall together."
+  },
+  "expense-ratio": {
+   "id": "expense-ratio",
+   "term": "Expense ratio",
+   "what": "The yearly cost of owning a fund, as a percentage of what you have in it. A 0.05% expense ratio costs $5 a year for every $10,000.",
+   "why": "You never see a bill: the cost comes out of the fund’s value. Over decades a difference of half a percent a year can add up to a large sum.",
+   "how": "Yearly cost ≈ amount invested × expense ratio. Index funds that simply follow a market usually cost far less than funds that pick investments.",
+   "risks": "A low cost does not make a fund a good fit on its own; check what it holds and how much it can move."
+  },
+  "unrealized-gain": {
+   "id": "unrealized-gain",
+   "term": "Unrealized and realized gains",
+   "what": "An unrealized gain or loss is the change in value of something you still own. It becomes realized when you sell.",
+   "why": "Unrealized gains can disappear if prices fall. Realized gains are locked in, and in real life selling can create a tax bill.",
+   "how": "Unrealized gain = market value − cost basis. Finance Sandbox uses the average-cost method: each share’s cost is the average of what you paid.",
+   "risks": "Taxes on realized gains are not simulated here. Selling to lock in a gain also gives up any future growth."
+  },
+  "dividend": {
+   "id": "dividend",
+   "term": "Dividends and yield",
+   "what": "A dividend is cash a company or fund pays to its owners out of profits or interest it earns. The yield is a year of dividends as a percentage of the price.",
+   "why": "Dividends are part of an investment’s return alongside price changes. Total return = price change + dividends.",
+   "how": "Yearly dividends ≈ amount invested × yield. In Finance Sandbox, funds pay monthly or quarterly into your brokerage cash, which you can reinvest or withdraw.",
+   "risks": "Companies can cut dividends, and a very high yield can be a sign the price has fallen for a reason. Taxes on dividends are not simulated here."
+  },
+  "asset-allocation": {
+   "id": "asset-allocation",
+   "term": "Asset allocation and rebalancing",
+   "what": "Asset allocation is how a portfolio is split between kinds of investments, such as stocks, bonds and cash. Rebalancing is trading back to that split after markets move it.",
+   "why": "The split, more than any single pick, sets how much a portfolio can grow and how far it can fall in a bad year.",
+   "how": "Choose a target, such as 60% stocks and 40% bonds. When stocks fall to 50%, rebalancing sells some bonds and buys stocks to return to 60%.",
+   "risks": "More stocks means bigger swings. Rebalancing means buying what has fallen, which can feel wrong at the time."
+  }
+ },
+ "focusOptions": [
+  {
+   "id": "paycheck",
+   "label": "Understand my paycheck",
+   "description": "Why take-home pay is smaller than salary, and what gets withheld.",
+   "start": {
+    "title": "Gross pay vs. take-home pay",
+    "description": "Start with where your money comes from.",
+    "to": "/learn/lesson/pf-gross-vs-net",
+    "lessonId": "pf-gross-vs-net"
+   }
+  },
+  {
+   "id": "budget",
+   "label": "Build a budget I can stick to",
+   "description": "Plan a month and compare the plan with what actually happens.",
+   "start": {
+    "title": "Building a monthly budget",
+    "description": "Learn the structure, then plan a month in the budgeting simulator.",
+    "to": "/learn/lesson/pf-monthly-budget",
+    "lessonId": "pf-monthly-budget"
+   }
+  },
+  {
+   "id": "emergency-fund",
+   "label": "Start an emergency fund",
+   "description": "Size a cash buffer and see what happens when a surprise bill arrives.",
+   "start": {
+    "title": "Emergency funds",
+    "description": "How much to keep, where to keep it, and how long it takes to build.",
+    "to": "/learn/lesson/pf-emergency-fund",
+    "lessonId": "pf-emergency-fund"
+   }
+  },
+  {
+   "id": "debt",
+   "label": "Handle debt with a plan",
+   "description": "Minimum payments, interest and choosing what to pay first.",
+   "start": {
+    "title": "Interest and the minimum-payment trap",
+    "description": "See what a balance really costs, then practise paying one down.",
+    "to": "/learn/lesson/pf-card-interest",
+    "lessonId": "pf-card-interest"
+   }
+  },
+  {
+   "id": "investing",
+   "label": "Start investing",
+   "description": "Stocks, bonds and funds, what they cost, and how to build a diversified portfolio.",
+   "start": {
+    "title": "Stocks, bonds and cash",
+    "description": "What you own with each, and why higher growth comes with bigger swings.",
+    "to": "/learn/lesson/inv-stocks-bonds",
+    "lessonId": "inv-stocks-bonds"
+   }
+  }
+ ],
+ "skills": [
+  {
+   "id": "income-literacy",
+   "label": "Income literacy",
+   "description": "Understanding gross pay, deductions and take-home pay."
+  },
+  {
+   "id": "budget-construction",
+   "label": "Budget construction",
+   "description": "Building a complete plan that gives every dollar a job."
+  },
+  {
+   "id": "cash-flow",
+   "label": "Cash-flow management",
+   "description": "Keeping outflows within income."
+  },
+  {
+   "id": "saving",
+   "label": "Saving & emergency planning",
+   "description": "Directing money to savings and sizing an emergency fund."
+  },
+  {
+   "id": "debt-prioritization",
+   "label": "Debt & prioritization",
+   "description": "Covering obligations first and weighing trade-offs."
+  },
+  {
+   "id": "financial-reasoning",
+   "label": "Financial reasoning",
+   "description": "Explaining the trade-offs behind decisions."
+  },
+  {
+   "id": "banking-operations",
+   "label": "Banking operations",
+   "description": "Using accounts, balances and transactions correctly."
+  },
+  {
+   "id": "credit-management",
+   "label": "Credit management",
+   "description": "Reading statements, avoiding interest and fees, and keeping utilization low."
+  },
+  {
+   "id": "investing-fundamentals",
+   "label": "Investing fundamentals",
+   "description": "Knowing what stocks, bonds and funds are, what they cost and how orders work."
+  },
+  {
+   "id": "portfolio-construction",
+   "label": "Portfolio construction",
+   "description": "Diversifying, matching an allocation to a risk profile and staying the course in a drop."
+  }
+ ],
+ "masteryLabels": {
+  "not_yet": "Not yet demonstrated",
+  "developing": "Developing",
+  "proficient": "Proficient",
+  "mastered": "Mastered"
+ },
+ "assetClassLabels": {
+  "us_equity": "U.S. stocks",
+  "international_equity": "International stocks",
+  "bonds": "Bonds",
+  "cash_equivalent": "Cash equivalents"
+ },
+ "exercises": {
+  "firstPaycheck": {
+   "id": "pf-first-paycheck-exercise",
+   "version": 1,
+   "moduleId": "pf-first-paycheck",
+   "title": "Managing Your First Paycheck",
+   "difficulty": "beginner",
+   "objectives": [
+    "Estimate take-home pay from a gross salary",
+    "Allocate monthly income across needs, debt, savings and wants",
+    "Plan an emergency fund and estimate how long it takes to build",
+    "Explain the trade-offs behind your choices"
+   ],
+   "prerequisites": [
+    "pf-gross-vs-net",
+    "pf-monthly-budget",
+    "pf-emergency-fund",
+    "pf-tradeoffs"
+   ],
+   "scenarioMode": "hypothetical",
+   "persona": {
+    "name": "Jordan",
+    "description": "Jordan (fictional) just started a first full-time job paying $65,000 a year, has a federal-style student loan, $300 in savings and a new credit card that has never been used."
+   },
+   "grossAnnual": 6500000,
+   "month": "2027-01",
+   "startDate": "2027-01-01",
+   "assumptions": [
+    "Take-home pay uses the simplified single-filer estimate shown in the lesson (not tax advice).",
+    "For simplicity, one month of take-home pay arrives on January 1 instead of two biweekly paychecks.",
+    "Housing and transportation options are fictional quotes for a mid-sized city.",
+    "The student loan accrues simple daily interest (actual/365). The credit card is only used if checking cannot cover a cost.",
+    "A single unexpected expense occurs mid-month. Its timing and size are fixed so attempts can be compared fairly.",
+    "This exercise uses isolated challenge accounts. Nothing here changes your persistent simulated profile."
+   ],
+   "startingSavings": 30000,
+   "studentLoan": {
+    "balance": 2200000,
+    "aprBps": 550,
+    "termMonths": 120,
+    "minimumPayment": 23876,
+    "interestPaidThrough": "2026-12-05"
+   },
+   "creditCard": {
+    "limit": 200000,
+    "aprBps": 2499
+   },
+   "surpriseExpense": {
+    "day": 18,
+    "amount": 65000,
+    "description": "Urgent dental visit (unexpected)"
+   },
+   "categories": [
+    {
+     "id": "housing",
+     "label": "Housing",
+     "group": "needs",
+     "description": "Rent including renter’s insurance.",
+     "hint": "A common benchmark keeps housing near 30% of gross income (about $1,625 here). Lower housing costs free money for goals; higher costs may buy space, privacy or a shorter commute.",
+     "options": [
+      {
+       "label": "Shared two-bedroom (your half)",
+       "amount": 95000,
+       "note": "Lowest cost; less privacy."
+      },
+      {
+       "label": "Studio apartment",
+       "amount": 125000,
+       "note": "Your own space at a moderate cost."
+      },
+      {
+       "label": "One-bedroom near downtown",
+       "amount": 155000,
+       "note": "More space and a short commute."
+      }
+     ]
+    },
+    {
+     "id": "utilities",
+     "label": "Utilities & phone",
+     "group": "needs",
+     "description": "Electricity, internet and mobile phone.",
+     "hint": "Single renters often spend $150–$250 a month on utilities and phone, depending on the climate and plans."
+    },
+    {
+     "id": "groceries",
+     "label": "Groceries",
+     "group": "needs",
+     "description": "Food and household basics cooked at home.",
+     "hint": "Cooking at home is usually far cheaper than eating out. Many single adults spend $300–$500 a month."
+    },
+    {
+     "id": "transportation",
+     "label": "Transportation",
+     "group": "needs",
+     "description": "Getting to work and around town.",
+     "hint": "Car costs include more than a loan payment: insurance, fuel, parking and maintenance.",
+     "options": [
+      {
+       "label": "Transit pass",
+       "amount": 9500,
+       "note": "Cheapest; depends on routes."
+      },
+      {
+       "label": "Bike + occasional rideshare",
+       "amount": 6000,
+       "note": "Low cost; weather-dependent."
+      },
+      {
+       "label": "Used car (payment, insurance, fuel)",
+       "amount": 54000,
+       "note": "Flexible; most expensive."
+      }
+     ]
+    },
+    {
+     "id": "debt",
+     "label": "Student loan payment",
+     "group": "debt",
+     "description": "Required minimum payment on the $22,000 loan at 5.50% APR.",
+     "hint": "The minimum payment is required. Anything above it reduces principal faster and saves interest."
+    },
+    {
+     "id": "emergency",
+     "label": "Emergency savings",
+     "group": "savings",
+     "description": "Transferred to savings at the start of the month (“pay yourself first”).",
+     "hint": "Saving first makes it happen before discretionary spending absorbs it."
+    },
+    {
+     "id": "discretionary",
+     "label": "Discretionary spending",
+     "group": "wants",
+     "description": "Dining out, entertainment, subscriptions, shopping, travel.",
+     "hint": "Wants are important for a sustainable plan — just decide on them deliberately."
+    }
+   ],
+   "reasoning": [
+    {
+     "id": "housing-tradeoff",
+     "skill": "financial-reasoning",
+     "prompt": "Jordan is choosing between the studio ($1,250) and the one-bedroom ($1,550). Which statement best describes the trade-off?",
+     "options": [
+      {
+       "id": "a",
+       "label": "The one-bedroom is always the wrong choice because it costs more",
+       "correct": false,
+       "feedback": "Not necessarily. Space and commute have real value — the question is what Jordan gives up to pay for them."
+      },
+      {
+       "id": "b",
+       "label": "The extra $300 a month ($3,600 a year) has to come from savings, debt payoff or wants",
+       "correct": true,
+       "feedback": "Exactly. Framing the difference as an annual opportunity cost makes the trade-off concrete."
+      },
+      {
+       "id": "c",
+       "label": "Rent does not matter as long as Jordan earns $65,000",
+       "correct": false,
+       "feedback": "Housing is usually the largest expense; it shapes everything else in the budget."
+      }
+     ]
+    },
+    {
+     "id": "surprise-expense",
+     "skill": "saving",
+     "prompt": "An unexpected $650 bill arrives and Jordan has no emergency savings. What is the most likely consequence?",
+     "options": [
+      {
+       "id": "a",
+       "label": "It goes on the credit card, where it may accrue interest at about 25% APR",
+       "correct": true,
+       "feedback": "Right. Without a cash buffer, surprises often become expensive debt."
+      },
+      {
+       "id": "b",
+       "label": "Nothing — surprise bills can always be postponed",
+       "correct": false,
+       "feedback": "Some bills can be negotiated, but many cannot be postponed without fees or consequences."
+      },
+      {
+       "id": "c",
+       "label": "The student loan payment covers it",
+       "correct": false,
+       "feedback": "Loan payments go to the lender; they cannot be redirected to other bills."
+      }
+     ]
+    },
+    {
+     "id": "gross-net",
+     "skill": "income-literacy",
+     "prompt": "Why can’t Jordan plan to spend $5,417 a month ($65,000 ÷ 12)?",
+     "options": [
+      {
+       "id": "a",
+       "label": "Because some of the salary is paid as a year-end bonus",
+       "correct": false,
+       "feedback": "The scenario has no bonus. The gap is due to withholding."
+      },
+      {
+       "id": "b",
+       "label": "Because taxes and payroll deductions are withheld before pay arrives",
+       "correct": true,
+       "feedback": "Correct. Jordan’s estimated take-home pay is about $4,359 a month."
+      },
+      {
+       "id": "c",
+       "label": "Because the employer pays only 11 months per year",
+       "correct": false,
+       "feedback": "Salaries are typically spread evenly across the year."
+      }
+     ]
+    }
+   ],
+   "rationaleMinLength": 60,
+   "hints": [
+    "Start with take-home pay, then fill in needs and the minimum loan payment before wants.",
+    "Use the “left to assign” figure to see whether your plan fits your income.",
+    "Essential expenses (housing, utilities, groceries, transportation and minimum debt payment) determine your emergency-fund target."
+   ]
+  },
+  "cardPaydown": {
+   "id": "pf-card-paydown-exercise",
+   "version": 1,
+   "moduleId": "pf-credit-cards",
+   "title": "Pay Down a Credit Card",
+   "difficulty": "beginner",
+   "objectives": [
+    "Never miss a minimum payment",
+    "Keep interest costs low while carrying a balance",
+    "Reduce the balance and the utilization that gets reported",
+    "Keep a cash cushion for the unexpected"
+   ],
+   "persona": {
+    "name": "Alex",
+    "description": "Alex (fictional) has $1,800 on a credit card after a costly move. The latest statement just arrived. Alex earns $3,400 a month after taxes and wants a plan for the next three months."
+   },
+   "assumptions": [
+    "Controlled hypothetical scenario: February to April 2027, with fictional figures.",
+    "Take-home pay of $3,400 arrives in checking on the 1st of each month.",
+    "Essentials of $2,350 (rent, utilities, phone, insurance and a loan payment) are paid from checking on the 3rd.",
+    "Groceries and fuel cost $450 a month, in three purchases on the 7th, 14th and 21st.",
+    "The card follows the same statement rules as your own simulated card: calendar-month cycles, payment due 25 days after the statement closes, interest on the average daily balance unless the previous statement was paid in full, and a $30 late fee capped at the minimum due.",
+    "No other surprises: this exercise isolates the card decision."
+   ],
+   "startDate": "2027-02-01",
+   "months": 3,
+   "card": {
+    "balance": 180000,
+    "limit": 300000,
+    "aprBps": 2499,
+    "minimumFloor": 3500
+   },
+   "startingChecking": 120000,
+   "monthlyTakeHome": 340000,
+   "monthlyEssentials": 235000,
+   "monthlyEveryday": 45000,
+   "reasoning": [
+    {
+     "id": "grace",
+     "prompt": "If Alex pays only part of a statement, why do new grocery purchases on the card start costing interest?",
+     "skill": "credit-management",
+     "options": [
+      {
+       "id": "a",
+       "label": "They don’t: new purchases are always interest-free until the next due date",
+       "correct": false,
+       "feedback": "Only while the previous statement was paid in full. Leave part unpaid and the grace period ends."
+      },
+      {
+       "id": "b",
+       "label": "Leaving part of the statement unpaid ends the grace period, so every day’s balance, purchases included, is charged interest",
+       "correct": true,
+       "feedback": "Right. That is why carrying a balance makes everyday card spending more expensive."
+      },
+      {
+       "id": "c",
+       "label": "Grocery purchases have a higher APR than other purchases",
+       "correct": false,
+       "feedback": "The card has one purchase APR. The cost comes from losing the grace period."
+      }
+     ]
+    },
+    {
+     "id": "timing",
+     "prompt": "When Alex is carrying a balance, why does paying soon after the statement arrives cost less than paying the same amount on the due date?",
+     "skill": "credit-management",
+     "options": [
+      {
+       "id": "a",
+       "label": "Interest is charged on the average daily balance, so a lower balance for more days of the cycle means less interest",
+       "correct": true,
+       "feedback": "Exactly. The same dollars, paid 20 days earlier, sit on the balance for 20 fewer days."
+      },
+      {
+       "id": "b",
+       "label": "Issuers give a discount for early payments",
+       "correct": false,
+       "feedback": "There is no discount. The saving comes from the daily balance being lower for longer."
+      },
+      {
+       "id": "c",
+       "label": "It doesn’t matter when you pay, only how much",
+       "correct": false,
+       "feedback": "With a balance carried, timing changes the average daily balance and so the interest."
+      }
+     ]
+    },
+    {
+     "id": "utilization",
+     "prompt": "Alex’s statement shows $1,800 owed on a $3,000 limit. What utilization is likely reported?",
+     "skill": "credit-management",
+     "options": [
+      {
+       "id": "a",
+       "label": "18%",
+       "correct": false,
+       "feedback": "$1,800 ÷ $3,000 = 0.60, which is 60%."
+      },
+      {
+       "id": "b",
+       "label": "60%",
+       "correct": true,
+       "feedback": "Right: well above the common 30% rule of thumb."
+      },
+      {
+       "id": "c",
+       "label": "30%",
+       "correct": false,
+       "feedback": "That would be $900 of $3,000."
+      }
+     ]
+    }
+   ],
+   "rationaleMinLength": 60,
+   "hints": [
+    "Every payment must be at least the minimum on time. That alone avoids late fees, but not interest.",
+    "Interest stops for good only once a full statement balance is paid by its due date.",
+    "Alex has about $600 a month left after essentials and everyday spending, plus $1,200 already in checking. How much of that can go to the card while keeping a cushion?"
+   ]
+  },
+  "portfolio": {
+   "id": "inv-portfolio-exercise",
+   "version": 1,
+   "moduleId": "inv-portfolio",
+   "title": "Build a Diversified Portfolio",
+   "difficulty": "intermediate",
+   "objectives": [
+    "Spread the money across asset classes, with no single company dominating",
+    "Match the mix of stocks and bonds to Jordan’s risk profile",
+    "Put the money to work instead of leaving it as idle cash",
+    "Decide in advance what to do when the market drops, and stick to it"
+   ],
+   "persona": {
+    "name": "Jordan",
+    "description": "Jordan (fictional) has $25,000 to invest from an inheritance. They already keep four months of expenses in savings and have no high-interest debt. The money is for a goal about 12 years away. Jordan says a 20% drop would be unpleasant, but they would not need to sell."
+   },
+   "riskProfile": {
+    "label": "Moderate",
+    "description": "A 10-plus-year horizon and a willingness to ride out a drop: roughly 50% to 70% in stocks, the rest in bonds and cash.",
+    "stockShareBps": {
+     "min": 5000,
+     "max": 7000
+    }
+   },
+   "assumptions": [
+    "Controlled hypothetical scenario: January to December 2027, with scripted prices for the simulator’s fictional funds and companies.",
+    "Everything is bought at the opening prices on January 4. There are no commissions, spreads or taxes.",
+    "Fund and company prices are total-return values: their dividends are folded into each month’s change. The money market fund stays at $1.00 and pays its interest (about 3.9% a year) in cash at each month-end.",
+    "Stocks fall about 24% between February and May. Bonds rise a little during the drop. What happens after May is not shown until you run the year.",
+    "Whatever you choose for the drop is carried out once, at the May 31 closing prices.",
+    "Uninvested money stays as brokerage cash and earns nothing."
+   ],
+   "startDate": "2027-01-04",
+   "capital": 2500000,
+   "instruments": [
+    {
+     "instrumentId": "SBXT",
+     "startPriceCents": 11800,
+     "monthlyReturnsBps": [
+      150,
+      80,
+      -600,
+      -1100,
+      -900,
+      700,
+      550,
+      450,
+      500,
+      350,
+      400,
+      450
+     ]
+    },
+    {
+     "instrumentId": "SBXL",
+     "startPriceCents": 25000,
+     "monthlyReturnsBps": [
+      160,
+      90,
+      -620,
+      -1120,
+      -880,
+      720,
+      550,
+      440,
+      500,
+      340,
+      400,
+      460
+     ]
+    },
+    {
+     "instrumentId": "SBXI",
+     "startPriceCents": 6200,
+     "monthlyReturnsBps": [
+      100,
+      60,
+      -700,
+      -1000,
+      -800,
+      650,
+      600,
+      400,
+      450,
+      350,
+      400,
+      400
+     ]
+    },
+    {
+     "instrumentId": "SBXB",
+     "startPriceCents": 4800,
+     "monthlyReturnsBps": [
+      40,
+      30,
+      120,
+      150,
+      100,
+      -20,
+      20,
+      30,
+      30,
+      20,
+      30,
+      30
+     ]
+    },
+    {
+     "instrumentId": "SBXM",
+     "startPriceCents": 100,
+     "monthlyReturnsBps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "monthlyPayoutBps": 32
+    },
+    {
+     "instrumentId": "LRKS",
+     "startPriceCents": 4000,
+     "monthlyReturnsBps": [
+      800,
+      500,
+      -1500,
+      -2000,
+      -1200,
+      900,
+      600,
+      -300,
+      400,
+      500,
+      -200,
+      600
+     ]
+    },
+    {
+     "instrumentId": "MDWB",
+     "startPriceCents": 7400,
+     "monthlyReturnsBps": [
+      100,
+      50,
+      -300,
+      -400,
+      -200,
+      200,
+      150,
+      100,
+      150,
+      100,
+      100,
+      150
+     ]
+    }
+   ],
+   "dropMonth": 5,
+   "reasoning": [
+    {
+     "id": "diversify",
+     "prompt": "Why does a total market index fund protect Jordan from one company’s bad news better than owning a few stocks?",
+     "skill": "portfolio-construction",
+     "options": [
+      {
+       "id": "a",
+       "label": "Index funds never lose value",
+       "correct": false,
+       "feedback": "They do: an index fund falls when the whole market falls. It protects against one company, not the market."
+      },
+      {
+       "id": "b",
+       "label": "Each company is a tiny slice of the fund, so one company’s fall barely moves it",
+       "correct": true,
+       "feedback": "Right. With thousands of holdings, any single company is a small fraction of the whole."
+      },
+      {
+       "id": "c",
+       "label": "Index funds only hold the safest companies",
+       "correct": false,
+       "feedback": "A total market fund holds nearly every company, risky ones included."
+      }
+     ]
+    },
+    {
+     "id": "panic",
+     "prompt": "Stocks are down 24% from their peak and Jordan’s goal is still 11 years away. What does selling all the stock funds now do?",
+     "skill": "portfolio-construction",
+     "options": [
+      {
+       "id": "a",
+       "label": "Locks in the loss and risks missing a recovery, which can come without warning",
+       "correct": true,
+       "feedback": "Right. A paper loss becomes a real one, and getting back in at the right time is very hard."
+      },
+      {
+       "id": "b",
+       "label": "Protects the money, because prices will keep falling",
+       "correct": false,
+       "feedback": "Nobody knows that in advance. Drops have often been followed by sharp recoveries."
+      },
+      {
+       "id": "c",
+       "label": "Nothing, as long as Jordan buys back later",
+       "correct": false,
+       "feedback": "Buying back usually happens after prices have already risen, at a higher cost."
+      }
+     ]
+    },
+    {
+     "id": "rebalance",
+     "prompt": "Jordan’s target is 60% stocks. After the drop the portfolio is 52% stocks. What does rebalancing do?",
+     "skill": "portfolio-construction",
+     "options": [
+      {
+       "id": "a",
+       "label": "Sells stocks to avoid more losses",
+       "correct": false,
+       "feedback": "That moves further from the target. Rebalancing restores it."
+      },
+      {
+       "id": "b",
+       "label": "Sells some bonds and buys stocks to get back to 60%",
+       "correct": true,
+       "feedback": "Right: it buys what has fallen, at lower prices, to restore the chosen risk level."
+      },
+      {
+       "id": "c",
+       "label": "Moves everything into the money market fund",
+       "correct": false,
+       "feedback": "That abandons the plan entirely."
+      }
+     ]
+    }
+   ],
+   "rationaleMinLength": 60,
+   "hints": [
+    "Jordan’s risk profile points to about 60% in stocks. Stock funds (SBXT, SBXL, SBXI) and single companies (LRKS, MDWB) all count as stocks.",
+    "Bonds (SBXB) usually move less than stocks and often rise when stocks fall. The money market fund (SBXM) barely moves at all.",
+    "A single company above about 10% of the portfolio adds a lot of risk for little benefit. Broad index funds already hold thousands of companies."
+   ]
+  },
+  "dropResponseLabels": {
+   "hold": "Hold everything and wait",
+   "rebalance": "Rebalance back to the starting mix",
+   "sell_to_cash": "Sell the stocks and move to the money market fund"
+  }
+ }
+}

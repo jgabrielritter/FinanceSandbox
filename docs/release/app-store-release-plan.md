@@ -1,5 +1,7 @@
 # App Store release plan (iPhone and iPad)
 
+> **2026-12-22:** the App Store submission is planned for the native Swift app; see [native-apple-app-store-release-plan.md](native-apple-app-store-release-plan.md). The Apple requirements researched below (Xcode 26 SDK, privacy manifest, age rating, account deletion, review access) apply to it as well. A Tauri build would only be submitted if the product owner decides to release before the native app reaches parity.
+
 Status: 2026-12-22. **Nothing has been registered, purchased, signed or uploaded.** Every step that costs money, creates an Apple record or distributes a build waits for the product owner. Requirements were checked against Apple's pages on 2026-12-22 (sources at the end); re-check them before each step, because Apple changes them every year.
 
 Related: [application identity and signing](application-identity-and-signing.md) (current identity, desktop signing, secrets handling) · [beta acceptance checklist](beta-acceptance-checklist.md) · [tester install guide](tester-install-guide.md) · [iOS device testing plan](../testing/ios-device-testing-plan.md).

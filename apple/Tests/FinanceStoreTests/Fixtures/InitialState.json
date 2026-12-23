@@ -1,0 +1,1692 @@
+{
+ "schemaVersion": 3,
+ "seedVersion": 1,
+ "clock": {
+  "today": "2026-12-01"
+ },
+ "ledger": {
+  "accounts": {
+   "sys:funding": {
+    "id": "sys:funding",
+    "name": "Virtual funds issued",
+    "class": "equity",
+    "kind": "funding",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:opening": {
+    "id": "sys:opening",
+    "name": "Opening balances",
+    "class": "equity",
+    "kind": "opening_equity",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01"
+   },
+   "sys:income:salary": {
+    "id": "sys:income:salary",
+    "name": "Salary & wages",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "salary"
+   },
+   "sys:income:interest": {
+    "id": "sys:income:interest",
+    "name": "Interest earned",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:income:dividends": {
+    "id": "sys:income:dividends",
+    "name": "Dividends",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dividends"
+   },
+   "sys:income:gains": {
+    "id": "sys:income:gains",
+    "name": "Realized investment gains",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "gains"
+   },
+   "sys:income:other": {
+    "id": "sys:income:other",
+    "name": "Other income",
+    "class": "income",
+    "kind": "income",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "sys:expense:interest": {
+    "id": "sys:expense:interest",
+    "name": "Interest charges",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "interest"
+   },
+   "sys:expense:fees": {
+    "id": "sys:expense:fees",
+    "name": "Fees",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "fees"
+   },
+   "sys:expense:losses": {
+    "id": "sys:expense:losses",
+    "name": "Realized investment losses",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "losses"
+   },
+   "sys:expense:housing": {
+    "id": "sys:expense:housing",
+    "name": "Housing",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "housing"
+   },
+   "sys:expense:utilities": {
+    "id": "sys:expense:utilities",
+    "name": "Utilities",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "utilities"
+   },
+   "sys:expense:groceries": {
+    "id": "sys:expense:groceries",
+    "name": "Groceries",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "groceries"
+   },
+   "sys:expense:transportation": {
+    "id": "sys:expense:transportation",
+    "name": "Transportation",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "transportation"
+   },
+   "sys:expense:dining": {
+    "id": "sys:expense:dining",
+    "name": "Dining out",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "dining"
+   },
+   "sys:expense:entertainment": {
+    "id": "sys:expense:entertainment",
+    "name": "Entertainment",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "entertainment"
+   },
+   "sys:expense:subscriptions": {
+    "id": "sys:expense:subscriptions",
+    "name": "Subscriptions",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "subscriptions"
+   },
+   "sys:expense:health": {
+    "id": "sys:expense:health",
+    "name": "Health",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "health"
+   },
+   "sys:expense:personal": {
+    "id": "sys:expense:personal",
+    "name": "Personal & shopping",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "personal"
+   },
+   "sys:expense:insurance": {
+    "id": "sys:expense:insurance",
+    "name": "Insurance",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "insurance"
+   },
+   "sys:expense:other": {
+    "id": "sys:expense:other",
+    "name": "Other spending",
+    "class": "expense",
+    "kind": "expense",
+    "scope": "system",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-01-01",
+    "category": "other"
+   },
+   "pf:checking": {
+    "id": "pf:checking",
+    "name": "Everyday Checking",
+    "class": "asset",
+    "kind": "checking",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Bank",
+    "mask": "4821"
+   },
+   "pf:savings": {
+    "id": "pf:savings",
+    "name": "High-Yield Savings",
+    "class": "asset",
+    "kind": "savings",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Bank",
+    "mask": "7730",
+    "terms": {
+     "type": "deposit",
+     "apyBps": 400
+    }
+   },
+   "pf:wallet": {
+    "id": "pf:wallet",
+    "name": "Cash on hand",
+    "class": "asset",
+    "kind": "cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Wallet"
+   },
+   "pf:card": {
+    "id": "pf:card",
+    "name": "Sandbox Rewards Card",
+    "class": "liability",
+    "kind": "credit_card",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Bank",
+    "mask": "1194",
+    "terms": {
+     "type": "credit_card",
+     "aprBps": 2299,
+     "creditLimit": 300000,
+     "minimumPayment": 3500
+    }
+   },
+   "pf:student-loan": {
+    "id": "pf:student-loan",
+    "name": "Student Loan",
+    "class": "liability",
+    "kind": "loan",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Lending",
+    "mask": "0057",
+    "terms": {
+     "type": "loan",
+     "aprBps": 550,
+     "originalPrincipal": 2200000,
+     "termMonths": 120,
+     "scheduledPayment": 23876,
+     "interestPaidThrough": "2026-11-05",
+     "loanType": "student"
+    }
+   },
+   "pf:retirement": {
+    "id": "pf:retirement",
+    "name": "Workplace Retirement Plan",
+    "class": "asset",
+    "kind": "retirement_cash",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Retirement Services",
+    "mask": "3310"
+   },
+   "pf:retirement:holdings": {
+    "id": "pf:retirement:holdings",
+    "name": "Workplace Retirement Plan — holdings",
+    "class": "asset",
+    "kind": "securities",
+    "scope": "profile",
+    "status": "open",
+    "currency": "USD",
+    "openedOn": "2026-10-01",
+    "institution": "Sandbox Retirement Services",
+    "parentAccountId": "pf:retirement"
+   }
+  },
+  "transactions": [
+   {
+    "id": "txn_000001",
+    "sequence": 1,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:1",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 264000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 264000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000002",
+    "sequence": 2,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:2",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 425000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 425000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000003",
+    "sequence": 3,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:3",
+    "entries": [
+     {
+      "accountId": "pf:wallet",
+      "direction": "debit",
+      "amount": 6000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 6000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000004",
+    "sequence": 4,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:4",
+    "entries": [
+     {
+      "accountId": "sys:opening",
+      "direction": "debit",
+      "amount": 41237
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 41237
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000005",
+    "sequence": 5,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:5",
+    "entries": [
+     {
+      "accountId": "sys:opening",
+      "direction": "debit",
+      "amount": 1865000
+     },
+     {
+      "accountId": "pf:student-loan",
+      "direction": "credit",
+      "amount": 1865000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000006",
+    "sequence": 6,
+    "type": "opening_balance",
+    "status": "posted",
+    "description": "Opening balance (prior contributions)",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:6",
+    "entries": [
+     {
+      "accountId": "pf:retirement",
+      "direction": "debit",
+      "amount": 360000
+     },
+     {
+      "accountId": "sys:opening",
+      "direction": "credit",
+      "amount": 360000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000007",
+    "sequence": 7,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy SBXT (fictional fund)",
+    "effectiveDate": "2026-11-02",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:7",
+    "entries": [
+     {
+      "accountId": "pf:retirement:holdings",
+      "direction": "debit",
+      "amount": 269760,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:retirement",
+      "direction": "credit",
+      "amount": 269760
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "instrumentId": "SBXT",
+     "quantityUnits": 240000,
+     "priceCents": 11240,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-02"
+   },
+   {
+    "id": "txn_000008",
+    "sequence": 8,
+    "type": "investment_buy",
+    "status": "posted",
+    "description": "Buy SBXB (fictional fund)",
+    "effectiveDate": "2026-11-02",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:8",
+    "entries": [
+     {
+      "accountId": "pf:retirement:holdings",
+      "direction": "debit",
+      "amount": 86580,
+      "memo": "Cost basis incl. fees"
+     },
+     {
+      "accountId": "pf:retirement",
+      "direction": "credit",
+      "amount": 86580
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "instrumentId": "SBXB",
+     "quantityUnits": 180000,
+     "priceCents": 4810,
+     "fee": 0
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-02"
+   },
+   {
+    "id": "txn_000009",
+    "sequence": 9,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Maplewood Apartments",
+    "effectiveDate": "2026-11-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:9",
+    "entries": [
+     {
+      "accountId": "sys:expense:housing",
+      "direction": "debit",
+      "amount": 145000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 145000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Maplewood Apartments",
+     "categoryAccountId": "sys:expense:housing"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-01"
+   },
+   {
+    "id": "txn_000010",
+    "sequence": 10,
+    "type": "transfer",
+    "status": "posted",
+    "description": "Monthly savings transfer",
+    "effectiveDate": "2026-11-02",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:10",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 30000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 30000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-02"
+   },
+   {
+    "id": "txn_000011",
+    "sequence": 11,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-03",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:11",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 8642
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 8642
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-03"
+   },
+   {
+    "id": "txn_000012",
+    "sequence": 12,
+    "type": "loan_payment",
+    "status": "posted",
+    "description": "Payment to Student Loan",
+    "effectiveDate": "2026-11-05",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:12",
+    "entries": [
+     {
+      "accountId": "pf:student-loan",
+      "direction": "debit",
+      "amount": 23876,
+      "memo": "Principal"
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 23876
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "principal": 23876,
+     "interest": 0,
+     "interestDays": 0,
+     "debtAccountId": "pf:student-loan"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-05"
+   },
+   {
+    "id": "txn_000013",
+    "sequence": 13,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Lumen Fiber Internet",
+    "effectiveDate": "2026-11-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:13",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 6499
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 6499
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Lumen Fiber Internet",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-06"
+   },
+   {
+    "id": "txn_000014",
+    "sequence": 14,
+    "type": "expense",
+    "status": "posted",
+    "description": "Corner Bistro",
+    "effectiveDate": "2026-11-07",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:14",
+    "entries": [
+     {
+      "accountId": "sys:expense:dining",
+      "direction": "debit",
+      "amount": 4218
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 4218
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Corner Bistro",
+     "categoryAccountId": "sys:expense:dining"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-07"
+   },
+   {
+    "id": "txn_000015",
+    "sequence": 15,
+    "type": "expense",
+    "status": "posted",
+    "description": "Metro Transit pass",
+    "effectiveDate": "2026-11-09",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:15",
+    "entries": [
+     {
+      "accountId": "sys:expense:transportation",
+      "direction": "debit",
+      "amount": 9500
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 9500
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Metro Transit pass",
+     "categoryAccountId": "sys:expense:transportation"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-09"
+   },
+   {
+    "id": "txn_000016",
+    "sequence": 16,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-10",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:16",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 10477
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 10477
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-10"
+   },
+   {
+    "id": "txn_000017",
+    "sequence": 17,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-11-14",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:17",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-14"
+   },
+   {
+    "id": "txn_000018",
+    "sequence": 18,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Northwind Mobile",
+    "effectiveDate": "2026-11-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:18",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 4800
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 4800
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Northwind Mobile",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-15"
+   },
+   {
+    "id": "txn_000019",
+    "sequence": 19,
+    "type": "expense",
+    "status": "posted",
+    "description": "Streamline Media",
+    "effectiveDate": "2026-11-15",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:19",
+    "entries": [
+     {
+      "accountId": "sys:expense:subscriptions",
+      "direction": "debit",
+      "amount": 1599
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 1599
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Streamline Media",
+     "categoryAccountId": "sys:expense:subscriptions"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-15"
+   },
+   {
+    "id": "txn_000020",
+    "sequence": 20,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Keystone Renters Insurance",
+    "effectiveDate": "2026-11-16",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:20",
+    "entries": [
+     {
+      "accountId": "sys:expense:insurance",
+      "direction": "debit",
+      "amount": 1850
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 1850
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Keystone Renters Insurance",
+     "categoryAccountId": "sys:expense:insurance"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-16"
+   },
+   {
+    "id": "txn_000021",
+    "sequence": 21,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-17",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:21",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 9136
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 9136
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-17"
+   },
+   {
+    "id": "txn_000022",
+    "sequence": 22,
+    "type": "expense",
+    "status": "posted",
+    "description": "Riverside Cinema",
+    "effectiveDate": "2026-11-20",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:22",
+    "entries": [
+     {
+      "accountId": "sys:expense:entertainment",
+      "direction": "debit",
+      "amount": 5840
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 5840
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Riverside Cinema",
+     "categoryAccountId": "sys:expense:entertainment"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-20"
+   },
+   {
+    "id": "txn_000023",
+    "sequence": 23,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Riverside Power & Light",
+    "effectiveDate": "2026-11-21",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:23",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 7213
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 7213
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Riverside Power & Light",
+     "categoryAccountId": "sys:expense:utilities"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-21"
+   },
+   {
+    "id": "txn_000024",
+    "sequence": 24,
+    "type": "credit_card_payment",
+    "status": "posted",
+    "description": "Card statement payment",
+    "effectiveDate": "2026-11-22",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:24",
+    "entries": [
+     {
+      "accountId": "pf:card",
+      "direction": "debit",
+      "amount": 41237
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 41237
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "debtAccountId": "pf:card"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-22"
+   },
+   {
+    "id": "txn_000025",
+    "sequence": 25,
+    "type": "expense",
+    "status": "posted",
+    "description": "Greenleaf Market",
+    "effectiveDate": "2026-11-24",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:25",
+    "entries": [
+     {
+      "accountId": "sys:expense:groceries",
+      "direction": "debit",
+      "amount": 11290
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 11290
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Greenleaf Market",
+     "categoryAccountId": "sys:expense:groceries"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-24"
+   },
+   {
+    "id": "txn_000026",
+    "sequence": 26,
+    "type": "expense",
+    "status": "posted",
+    "description": "Harvest Table",
+    "effectiveDate": "2026-11-26",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:26",
+    "entries": [
+     {
+      "accountId": "sys:expense:dining",
+      "direction": "debit",
+      "amount": 6425
+     },
+     {
+      "accountId": "pf:card",
+      "direction": "credit",
+      "amount": 6425
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Harvest Table",
+     "categoryAccountId": "sys:expense:dining"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-26"
+   },
+   {
+    "id": "txn_000027",
+    "sequence": 27,
+    "type": "income",
+    "status": "posted",
+    "description": "Payroll deposit",
+    "effectiveDate": "2026-11-28",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:27",
+    "entries": [
+     {
+      "accountId": "pf:checking",
+      "direction": "debit",
+      "amount": 201187
+     },
+     {
+      "accountId": "sys:income:salary",
+      "direction": "credit",
+      "amount": 201187
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Brightpath Analytics (fictional employer)"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-28"
+   },
+   {
+    "id": "txn_000028",
+    "sequence": 28,
+    "type": "expense",
+    "status": "posted",
+    "description": "Oak & Thread",
+    "effectiveDate": "2026-11-29",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:28",
+    "entries": [
+     {
+      "accountId": "sys:expense:personal",
+      "direction": "debit",
+      "amount": 3875
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 3875
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Oak & Thread",
+     "categoryAccountId": "sys:expense:personal"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-29"
+   },
+   {
+    "id": "txn_000029",
+    "sequence": 29,
+    "type": "interest_earned",
+    "status": "posted",
+    "description": "Monthly interest (4.00% APY, simplified)",
+    "effectiveDate": "2026-11-30",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:29",
+    "entries": [
+     {
+      "accountId": "pf:savings",
+      "direction": "debit",
+      "amount": 1415
+     },
+     {
+      "accountId": "sys:income:interest",
+      "direction": "credit",
+      "amount": 1415
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-11-30"
+   },
+   {
+    "id": "txn_000030",
+    "sequence": 30,
+    "type": "bill_payment",
+    "status": "posted",
+    "description": "Bill payment — Maplewood Apartments",
+    "effectiveDate": "2026-12-01",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:30",
+    "entries": [
+     {
+      "accountId": "sys:expense:housing",
+      "direction": "debit",
+      "amount": 145000
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 145000
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Maplewood Apartments",
+     "categoryAccountId": "sys:expense:housing"
+    },
+    "postedAt": "2026-12-14T12:00:00.000Z",
+    "postedOn": "2026-12-01"
+   },
+   {
+    "id": "txn_000031",
+    "sequence": 31,
+    "type": "bill_payment",
+    "status": "pending",
+    "description": "Bill payment — Lumen Fiber Internet",
+    "effectiveDate": "2026-12-06",
+    "recordedAt": "2026-12-14T12:00:00.000Z",
+    "idempotencyKey": "seed:1:31",
+    "entries": [
+     {
+      "accountId": "sys:expense:utilities",
+      "direction": "debit",
+      "amount": 6499
+     },
+     {
+      "accountId": "pf:checking",
+      "direction": "credit",
+      "amount": 6499
+     }
+    ],
+    "source": {
+     "context": "seed"
+    },
+    "details": {
+     "payee": "Lumen Fiber Internet",
+     "categoryAccountId": "sys:expense:utilities"
+    }
+   }
+  ],
+  "idempotency": {
+   "seed:1:1": {
+    "transactionId": "txn_000001",
+    "fingerprint": "e8b37d47"
+   },
+   "seed:1:2": {
+    "transactionId": "txn_000002",
+    "fingerprint": "342db412"
+   },
+   "seed:1:3": {
+    "transactionId": "txn_000003",
+    "fingerprint": "cca6a080"
+   },
+   "seed:1:4": {
+    "transactionId": "txn_000004",
+    "fingerprint": "ce9e74d1"
+   },
+   "seed:1:5": {
+    "transactionId": "txn_000005",
+    "fingerprint": "de24cb13"
+   },
+   "seed:1:6": {
+    "transactionId": "txn_000006",
+    "fingerprint": "6d38b586"
+   },
+   "seed:1:7": {
+    "transactionId": "txn_000007",
+    "fingerprint": "39d2b37f"
+   },
+   "seed:1:8": {
+    "transactionId": "txn_000008",
+    "fingerprint": "3be276c2"
+   },
+   "seed:1:9": {
+    "transactionId": "txn_000009",
+    "fingerprint": "4f0bb3e7"
+   },
+   "seed:1:10": {
+    "transactionId": "txn_000010",
+    "fingerprint": "ca45233c"
+   },
+   "seed:1:11": {
+    "transactionId": "txn_000011",
+    "fingerprint": "5d6ae2c4"
+   },
+   "seed:1:12": {
+    "transactionId": "txn_000012",
+    "fingerprint": "41e031b7"
+   },
+   "seed:1:13": {
+    "transactionId": "txn_000013",
+    "fingerprint": "0d5fdc51"
+   },
+   "seed:1:14": {
+    "transactionId": "txn_000014",
+    "fingerprint": "1a43cc35"
+   },
+   "seed:1:15": {
+    "transactionId": "txn_000015",
+    "fingerprint": "29e97837"
+   },
+   "seed:1:16": {
+    "transactionId": "txn_000016",
+    "fingerprint": "1c268c74"
+   },
+   "seed:1:17": {
+    "transactionId": "txn_000017",
+    "fingerprint": "8f9fd663"
+   },
+   "seed:1:18": {
+    "transactionId": "txn_000018",
+    "fingerprint": "3a0622ab"
+   },
+   "seed:1:19": {
+    "transactionId": "txn_000019",
+    "fingerprint": "4b81c2f7"
+   },
+   "seed:1:20": {
+    "transactionId": "txn_000020",
+    "fingerprint": "7342c76f"
+   },
+   "seed:1:21": {
+    "transactionId": "txn_000021",
+    "fingerprint": "d1fdc2d3"
+   },
+   "seed:1:22": {
+    "transactionId": "txn_000022",
+    "fingerprint": "160886b6"
+   },
+   "seed:1:23": {
+    "transactionId": "txn_000023",
+    "fingerprint": "2f5b0bba"
+   },
+   "seed:1:24": {
+    "transactionId": "txn_000024",
+    "fingerprint": "1a44dbdb"
+   },
+   "seed:1:25": {
+    "transactionId": "txn_000025",
+    "fingerprint": "95f079f3"
+   },
+   "seed:1:26": {
+    "transactionId": "txn_000026",
+    "fingerprint": "f2fcd168"
+   },
+   "seed:1:27": {
+    "transactionId": "txn_000027",
+    "fingerprint": "0a166ed9"
+   },
+   "seed:1:28": {
+    "transactionId": "txn_000028",
+    "fingerprint": "b4095bd2"
+   },
+   "seed:1:29": {
+    "transactionId": "txn_000029",
+    "fingerprint": "b88355d7"
+   },
+   "seed:1:30": {
+    "transactionId": "txn_000030",
+    "fingerprint": "cbb984ce"
+   },
+   "seed:1:31": {
+    "transactionId": "txn_000031",
+    "fingerprint": "61ddd301"
+   }
+  },
+  "projection": {
+   "postedNet": {
+    "sys:funding": 0,
+    "sys:opening": 851237,
+    "sys:income:salary": -402374,
+    "sys:income:interest": -1415,
+    "sys:income:dividends": 0,
+    "sys:income:gains": 0,
+    "sys:income:other": 0,
+    "sys:expense:interest": 0,
+    "sys:expense:fees": 0,
+    "sys:expense:losses": 0,
+    "sys:expense:housing": 290000,
+    "sys:expense:utilities": 18512,
+    "sys:expense:groceries": 39545,
+    "sys:expense:transportation": 9500,
+    "sys:expense:dining": 10643,
+    "sys:expense:entertainment": 5840,
+    "sys:expense:subscriptions": 1599,
+    "sys:expense:health": 0,
+    "sys:expense:personal": 3875,
+    "sys:expense:insurance": 1850,
+    "sys:expense:other": 0,
+    "pf:checking": 207979,
+    "pf:savings": 456415,
+    "pf:wallet": 6000,
+    "pf:card": -18082,
+    "pf:student-loan": -1841124,
+    "pf:retirement": 3660,
+    "pf:retirement:holdings": 356340
+   }
+  },
+  "nextSequence": 32
+ },
+ "budget": {
+  "categories": [
+   {
+    "id": "housing",
+    "name": "Housing",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:housing"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "utilities",
+    "name": "Utilities",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:utilities"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "groceries",
+    "name": "Groceries",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:groceries"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "transportation",
+    "name": "Transportation",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:transportation"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "insurance",
+    "name": "Insurance",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:insurance"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "health",
+    "name": "Health",
+    "group": "needs",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:health"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "dining",
+    "name": "Dining out",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:dining"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "entertainment",
+    "name": "Entertainment",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:entertainment"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "subscriptions",
+    "name": "Subscriptions",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:subscriptions"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "personal",
+    "name": "Personal & shopping",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:personal"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "other",
+    "name": "Other spending",
+    "group": "wants",
+    "target": {
+     "type": "spending",
+     "accountId": "sys:expense:other"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "emergency-savings",
+    "name": "Emergency savings",
+    "group": "savings",
+    "target": {
+     "type": "savings",
+     "accountId": "pf:savings"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "student-loan",
+    "name": "Student loan",
+    "group": "debt",
+    "target": {
+     "type": "debt",
+     "accountId": "pf:student-loan"
+    },
+    "builtIn": true
+   },
+   {
+    "id": "credit-card",
+    "name": "Credit card payment",
+    "group": "debt",
+    "target": {
+     "type": "debt",
+     "accountId": "pf:card"
+    },
+    "builtIn": true
+   }
+  ],
+  "plans": {
+   "2026-11": {
+    "month": "2026-11",
+    "plannedIncome": 402374,
+    "lines": [
+     {
+      "categoryId": "housing",
+      "planned": 145000
+     },
+     {
+      "categoryId": "utilities",
+      "planned": 19000
+     },
+     {
+      "categoryId": "groceries",
+      "planned": 42000
+     },
+     {
+      "categoryId": "transportation",
+      "planned": 9500
+     },
+     {
+      "categoryId": "insurance",
+      "planned": 2000
+     },
+     {
+      "categoryId": "dining",
+      "planned": 12000
+     },
+     {
+      "categoryId": "entertainment",
+      "planned": 8000
+     },
+     {
+      "categoryId": "subscriptions",
+      "planned": 2000
+     },
+     {
+      "categoryId": "personal",
+      "planned": 6000
+     },
+     {
+      "categoryId": "emergency-savings",
+      "planned": 30000
+     },
+     {
+      "categoryId": "student-loan",
+      "planned": 23876
+     },
+     {
+      "categoryId": "credit-card",
+      "planned": 41237
+     }
+    ],
+    "updatedAt": "2026-12-14T12:00:00.000Z"
+   }
+  }
+ },
+ "goals": [
+  {
+   "id": "goal-emergency",
+   "name": "Emergency fund",
+   "accountId": "pf:savings",
+   "target": 1000000,
+   "targetDate": "2027-12-31",
+   "createdOn": "2026-11-01"
+  }
+ ],
+ "recurring": [
+  {
+   "id": "payroll",
+   "description": "Payroll deposit",
+   "payer": "Brightpath Analytics (fictional employer)",
+   "accountId": "pf:checking",
+   "amount": 201187,
+   "anchorDate": "2026-11-14",
+   "everyDays": 14
+  }
+ ],
+ "learning": {
+  "lessons": {},
+  "attempts": [],
+  "milestones": {},
+  "drafts": {}
+ },
+ "investing": {
+  "orders": [],
+  "watchlist": [
+   "SBXT",
+   "SBXB"
+  ]
+ },
+ "profile": {
+  "displayName": "Learner",
+  "experienceLevel": "beginner",
+  "createdAt": "2026-12-14T12:00:00.000Z"
+ },
+ "settings": {
+  "mode": "guided",
+  "motion": "system",
+  "theme": "system",
+  "textSize": "default",
+  "confirmTransactions": true
+ },
+ "audit": [
+  {
+   "id": "audit-1",
+   "at": "2026-12-14T12:00:00.000Z",
+   "simDate": "2026-12-01",
+   "type": "profile.created",
+   "summary": "Simulated financial profile created with fictional seed data"
+  }
+ ]
+}

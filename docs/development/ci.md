@@ -4,7 +4,7 @@ Three workflows live in `.github/workflows/`.
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` (CI) | Pull requests into `main`, pushes to `main`, by hand | Typecheck, lint, unit tests, production build with the bundle budget, server build; server tests against a PostgreSQL 16 service container, plus applying all migrations to a fresh database with the release build; guest browser tests in Chromium and in WebKit (Mac, iPad and iPhone viewports); account browser tests (built app, API, Postgres); the Rust shell tests and the installed app on Linux (WebKitGTK, tauri-driver) |
+| `ci.yml` (CI) | Pull requests into `main`, pushes to `main`, by hand | Typecheck, lint, unit tests, production build with the bundle budget, server build; server tests against a PostgreSQL 16 service container, plus applying all migrations to a fresh database with the release build; guest browser tests in Chromium and in WebKit (Mac, iPad and iPhone viewports); account browser tests (built app, API, Postgres); the Rust shell tests and the installed app on Linux (WebKitGTK, tauri-driver); the native Swift package tests (`apple/`, engine conformance, SQLite saves, backups) in the official Swift container |
 | `app-shell.yml` (App shell) | By hand; pushes to `main` that change `src-tauri/`, `tooling/tauri.mjs` or the workflow | Shell tests and unsigned installers on macOS (`.dmg`) and Windows (NSIS `.exe`), uploaded for 7 days; compiles the shell's Rust library for iOS device and simulator (not an app build) |
 | `release-desktop.yml` (Release desktop, inactive) | By hand, with a typed confirmation | Signed and notarized macOS build once the secrets exist; stops with a clear message until then. Windows is a placeholder until a signing route is chosen |
 
