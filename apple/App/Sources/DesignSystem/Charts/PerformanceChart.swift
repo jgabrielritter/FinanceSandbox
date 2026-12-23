@@ -20,69 +20,116 @@ struct PerformanceChart: View {
     @Environment(\.reducedMotion) private var reducedMotion
     @State private var rawX: Int?
 
-    var body: some View {
-        let change = ChartSeries.change(points, upTo: selection)
-        let direction = ChartSeries.change(points)?.direction ?? .flat
-        let color = Palette.performance(direction)
-        let domain = ChartSeries.domain([points] + overlays.map(\.points)) ?? 0...1
+    private var lineColor: Color {
+        Palette.performance(ChartSeries.change(points)?.direction ?? .flat)
+    }
+
+    private var yDomain: ClosedRange<Double> {
+        ChartSeries.domain([points] + overlays.map(\.points)) ?? 0...1
+    }
+
+    private var xDomain: ClosedRange<Int> {
         let first = points.first?.x ?? 0
         let last = points.last?.x ?? 1
-        Chart {
-            if let start = points.first {
-                RuleMark(y: .value("Start", start.value))
-                    .foregroundStyle(Palette.textSecondary.opacity(0.5))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 4]))
+        return first...max(last, first + 1)
+    }
+
+    var body: some View {
+        chart
+            .chartXSelection(value: $rawX)
+            .frame(height: height)
+            .onChange(of: rawX) { _, x in
+                selection = x.flatMap { ChartSeries.nearest(points, toX: $0) }
             }
-            ForEach(points) { p in
-                AreaMark(x: .value("Date", p.x), yStart: .value("Base", domain.lowerBound), yEnd: .value("Value", p.value))
-                    .foregroundStyle(LinearGradient(colors: [color.opacity(0.22), color.opacity(0.0)], startPoint: .top, endPoint: .bottom))
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("Date", p.x), y: .value("Value", p.value), series: .value("Series", "value"))
-                    .foregroundStyle(color)
-                    .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
+            .onChange(of: points) { _, _ in selection = nil }
+            .appHaptic(.selection, trigger: selection?.x) { old, new in new != nil && old != new }
+            .animation(reducedMotion ? nil : Motion.chart, value: points)
+            .accessibilityElement()
+            .accessibilityLabel(accessibilityTitle)
+            .accessibilityValue(spokenValue(ChartSeries.change(points, upTo: selection)))
+            .accessibilityHint("Swipe up or down to move through the dates.")
+            .accessibilityAdjustableAction { direction in
+                adjust(direction)
             }
-            ForEach(Array(overlays.enumerated()), id: \.element.id) { index, average in
-                ForEach(average.points) { p in
-                    LineMark(x: .value("Date", p.x), y: .value("Average", p.value), series: .value("Series", average.label))
-                        .foregroundStyle(Palette.series[index % Palette.series.count])
-                        .lineStyle(StrokeStyle(lineWidth: 1.4, dash: index == 0 ? [] : [5, 3]))
-                }
-            }
-            if let selection {
-                RuleMark(x: .value("Selected", selection.x))
-                    .foregroundStyle(Palette.textSecondary)
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                PointMark(x: .value("Selected", selection.x), y: .value("Value", selection.value))
-                    .foregroundStyle(color)
-                    .symbolSize(90)
-            }
+    }
+
+    private var chart: some View {
+        let color = lineColor
+        let domain = yDomain
+        return Chart {
+            baseline
+            valueMarks(color: color, base: domain.lowerBound)
+            overlayMarks
+            selectionMarks(color: color)
         }
-        .chartXScale(domain: first...max(last, first + 1))
+        .chartXScale(domain: xDomain)
         .chartYScale(domain: domain)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
-        .chartXSelection(value: $rawX)
-        .frame(height: height)
-        .onChange(of: rawX) { _, x in
-            selection = x.flatMap { ChartSeries.nearest(points, toX: $0) }
+    }
+
+    @ChartContentBuilder
+    private var baseline: some ChartContent {
+        if let start = points.first {
+            RuleMark(y: .value("Start", start.value))
+                .foregroundStyle(Palette.textSecondary.opacity(0.5))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 4]))
         }
-        .onChange(of: points) { _, _ in selection = nil }
-        .appHaptic(.selection, trigger: selection?.x) { old, new in new != nil && old != new }
-        .animation(reducedMotion ? nil : Motion.chart, value: points)
-        .accessibilityElement()
-        .accessibilityLabel(accessibilityTitle)
-        .accessibilityValue(spokenValue(change))
-        .accessibilityHint("Swipe up or down to move through the dates.")
-        .accessibilityAdjustableAction { direction in
-            guard !points.isEmpty else { return }
-            let current = selection.flatMap { s in points.firstIndex { $0.x == s.x } } ?? (points.count - 1)
-            switch direction {
-            case .increment: selection = points[min(current + 1, points.count - 1)]
-            case .decrement: selection = points[max(current - 1, 0)]
-            @unknown default: break
-            }
+    }
+
+    @ChartContentBuilder
+    private func valueMarks(color: Color, base: Double) -> some ChartContent {
+        let fill = LinearGradient(colors: [color.opacity(0.22), color.opacity(0.0)], startPoint: .top, endPoint: .bottom)
+        let stroke = StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round)
+        ForEach(points) { (p: ChartPoint) in
+            AreaMark(x: .value("Date", p.x), yStart: .value("Base", base), yEnd: .value("Value", p.value))
+                .foregroundStyle(fill)
+                .interpolationMethod(.monotone)
+            LineMark(x: .value("Date", p.x), y: .value("Value", p.value), series: .value("Series", "value"))
+                .foregroundStyle(color)
+                .lineStyle(stroke)
+                .interpolationMethod(.monotone)
+        }
+    }
+
+    @ChartContentBuilder
+    private var overlayMarks: some ChartContent {
+        ForEach(overlays.indices, id: \.self) { (index: Int) in
+            overlayLine(overlays[index], index: index)
+        }
+    }
+
+    @ChartContentBuilder
+    private func overlayLine(_ average: MovingAverage, index: Int) -> some ChartContent {
+        let color = Palette.series[index % Palette.series.count]
+        let stroke = StrokeStyle(lineWidth: 1.4, dash: index == 0 ? [] : [5, 3])
+        ForEach(average.points) { (p: ChartPoint) in
+            LineMark(x: .value("Date", p.x), y: .value("Average", p.value), series: .value("Series", average.label))
+                .foregroundStyle(color)
+                .lineStyle(stroke)
+        }
+    }
+
+    @ChartContentBuilder
+    private func selectionMarks(color: Color) -> some ChartContent {
+        if let selection {
+            RuleMark(x: .value("Selected", selection.x))
+                .foregroundStyle(Palette.textSecondary)
+                .lineStyle(StrokeStyle(lineWidth: 1))
+            PointMark(x: .value("Selected", selection.x), y: .value("Value", selection.value))
+                .foregroundStyle(color)
+                .symbolSize(90)
+        }
+    }
+
+    private func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        guard !points.isEmpty else { return }
+        let current = selection.flatMap { s in points.firstIndex { $0.x == s.x } } ?? (points.count - 1)
+        switch direction {
+        case .increment: selection = points[min(current + 1, points.count - 1)]
+        case .decrement: selection = points[max(current - 1, 0)]
+        @unknown default: break
         }
     }
 
