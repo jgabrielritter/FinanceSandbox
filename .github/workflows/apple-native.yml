@@ -77,7 +77,7 @@ jobs:
             -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/iphone.xcresult \
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
             CODE_SIGNING_ALLOWED=NO > ../iphone.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed" ../iphone.log || true
+          grep -E "Test Case|error:|Executed|^ +t = " ../iphone.log || true
           exit $status
       - name: UI tests on ${{ steps.sims.outputs.ipad_name }}
         id: ipad
@@ -89,7 +89,7 @@ jobs:
             -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/ipad.xcresult \
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
             CODE_SIGNING_ALLOWED=NO > ../ipad.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed" ../ipad.log || true
+          grep -E "Test Case|error:|Executed|^ +t = " ../ipad.log || true
           exit $status
       - name: Export screenshots and failure details
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
@@ -102,6 +102,32 @@ jobs:
             xcrun xcresulttool get test-results tests --path "$bundle" > ../results/export/$device/tests.json || true
             grep -E "error:|XCTAssert|failed" ../$device.log | head -100 > ../results/export/$device/failures.txt || true
           done
+      - name: Print screenshots into the log (base64 JPEG)
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          # Screen captures are printed as text so they can be read from the job log as well as the artifact.
+          python3 - <<'PY'
+          import base64, json, os, re, subprocess
+          for device in ('iphone', 'ipad'):
+              folder = f'../results/export/{device}'
+              manifest = os.path.join(folder, 'manifest.json')
+              if not os.path.exists(manifest):
+                  continue
+              print(open(manifest).read()[:1200])
+              for test in json.load(open(manifest)):
+                  for item in test.get('attachments', []):
+                      name = item.get('suggestedHumanReadableName', '')
+                      if not re.match(r'(\d\d-|failure-)', name):
+                          continue
+                      source = os.path.join(folder, item['exportedFileName'])
+                      jpeg = f'/tmp/{device}-{os.path.splitext(name)[0]}.jpg'
+                      subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '60', '-Z', '1100', source, '--out', jpeg], check=True, capture_output=True)
+                      data = base64.b64encode(open(jpeg, 'rb').read()).decode()
+                      print(f'=====BEGIN {device}/{os.path.basename(jpeg)}=====')
+                      for i in range(0, len(data), 4000):
+                          print(data[i:i + 4000])
+                      print(f'=====END {device}/{os.path.basename(jpeg)}=====')
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
         with:

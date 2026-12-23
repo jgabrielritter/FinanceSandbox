@@ -1,4 +1,7 @@
 import XCTest
+#if os(iOS)
+import UIKit
+#endif
 
 /// End-to-end checks on a simulator or Mac. Run from Xcode or:
 ///   xcodebuild test -scheme FinanceSandbox -destination 'platform=iOS Simulator,name=iPhone 16'
@@ -12,7 +15,24 @@ final class FinanceSandboxUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Keeps a screenshot of the screen a failed test ended on, so a CI failure can be looked at.
+    nonisolated override func tearDown() {
+        MainActor.assumeIsolated {
+            if (testRun?.totalFailureCount ?? 0) > 0 {
+                let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                attachment.name = "failure-" + name.replacingOccurrences(of: " ", with: "_").filter { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+        }
+        super.tearDown()
+    }
+
     private func launch(library: String, reset: Bool = true) -> XCUIApplication {
+        #if os(iOS)
+        // iPads run in landscape, where the sidebar is shown next to the content.
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+        #endif
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing-library", library] + (reset ? ["--ui-testing-reset"] : [])
         app.launch()
@@ -41,7 +61,37 @@ final class FinanceSandboxUITests: XCTestCase {
             app.staticTexts[section].firstMatch.tap()
             return
         }
-        app.buttons[section].firstMatch.tap()
+        let row = app.descendants(matching: .any)["sidebar.\(section)"].firstMatch
+        if !row.waitForExistence(timeout: 2) {
+            let toggle = app.buttons["ToggleSidebar"].exists ? app.buttons["ToggleSidebar"] : app.buttons["Show Sidebar"].firstMatch
+            if toggle.exists { toggle.tap() }
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "No tab or sidebar row for \(section)")
+        row.tap()
+    }
+
+    /// Waits for a text, scrolling down when it is further down a long screen.
+    @discardableResult
+    private func find(_ app: XCUIApplication, _ text: String, timeout: TimeInterval = 5) -> Bool {
+        let element = app.staticTexts[text].firstMatch
+        if element.waitForExistence(timeout: timeout) { return true }
+        for _ in 0..<8 {
+            app.swipeUp()
+            if element.exists { return true }
+        }
+        return false
+    }
+
+    /// Any element whose accessibility label contains the text (rows that combine several texts).
+    private func element(_ app: XCUIApplication, containing text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// Scrolls until a control is on screen and can be tapped (below the fold or under the keyboard).
+    @discardableResult
+    private func reveal(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+        return element
     }
 
     func testFirstLaunchShowsOnlyNewGameAndSettings() {
@@ -56,7 +106,7 @@ final class FinanceSandboxUITests: XCTestCase {
         let app = launch(library: #function)
         startNewGame(app)
         XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Simulated"].exists || app.otherElements["Simulated money"].exists)
+        XCTAssertTrue(app.staticTexts["Simulated money"].firstMatch.waitForExistence(timeout: 5))
     }
 
     func testProfileIsStillThereAfterRelaunch() {
@@ -84,7 +134,7 @@ final class FinanceSandboxUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.clearAndType("Before payday")
         app.alerts.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["Before payday"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element(app, containing: "Before payday").waitForExistence(timeout: 5))
     }
 
     func testEverySectionOpens() {
@@ -93,7 +143,7 @@ final class FinanceSandboxUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
         for (section, marker) in [("Learn", "Learn"), ("Accounts", "Accounts"), ("Budget", "Add a spending category"), ("Investing", "Synthetic market data"), ("Settings", "Display & accessibility"), ("Overview", "Net worth")] {
             open(app, section: section)
-            XCTAssertTrue(app.staticTexts[marker].firstMatch.waitForExistence(timeout: 5), section)
+            XCTAssertTrue(find(app, marker), section)
         }
     }
 
@@ -111,14 +161,15 @@ final class FinanceSandboxUITests: XCTestCase {
         // Focus is required before continuing.
         app.buttons["Continue"].tap()
         XCTAssertTrue(app.staticTexts["Choose one to continue. You can change it later."].waitForExistence(timeout: 5))
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Build")).firstMatch.tap()
+        reveal(app, app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Build")).firstMatch).tap()
         app.buttons["Continue"].tap()
         app.buttons["Continue"].tap()
         app.buttons["Finish setup"].tap()
         XCTAssertTrue(app.staticTexts["Recommended first step"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         open(app, section: "Settings")
-        XCTAssertTrue(app.buttons["Run setup again"].waitForExistence(timeout: 5))
+        let rerun = app.buttons["Run setup again"]
+        XCTAssertTrue(rerun.waitForExistence(timeout: 5) || reveal(app, rerun).exists)
     }
 
     func testRecordingAPurchaseNeedsAValidAmount() {
@@ -130,7 +181,7 @@ final class FinanceSandboxUITests: XCTestCase {
         amount.tap()
         amount.typeText("12.345")
         app.buttons["Review"].tap()
-        XCTAssertTrue(app.staticTexts["Enter an amount greater than $0.00, with at most two decimal places"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element(app, containing: "with at most two decimal places").waitForExistence(timeout: 5))
     }
 
     /// Saves a screenshot of each main screen to the test results, so the app can be looked at
@@ -144,8 +195,10 @@ final class FinanceSandboxUITests: XCTestCase {
         snapshot(app, "02-overview")
         for (index, (section, marker)) in [("Learn", "Learn"), ("Accounts", "Accounts"), ("Budget", "Add a spending category"), ("Investing", "Synthetic market data"), ("Settings", "Display & accessibility")].enumerated() {
             open(app, section: section)
-            XCTAssertTrue(app.staticTexts[marker].firstMatch.waitForExistence(timeout: 5), section)
+            XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5), section)
+            sleep(1)
             snapshot(app, String(format: "%02d-%@", index + 3, section.lowercased()))
+            XCTAssertTrue(find(app, marker), section)
         }
     }
 
