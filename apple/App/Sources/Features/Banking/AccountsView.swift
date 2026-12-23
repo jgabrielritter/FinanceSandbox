@@ -25,6 +25,7 @@ struct AccountsView: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle("Accounts")
         .toolbar {
             Button { showingNewTransaction = true } label: { Label("New transaction", systemImage: "plus") }
@@ -107,6 +108,7 @@ struct AccountDetailView: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle(account?.name ?? "Account")
     }
 
@@ -158,6 +160,7 @@ struct TransactionDetailView: View {
                 Button("Reverse transaction", role: .destructive) { confirmReverse = true }
             }
         }
+        .themedList()
         .navigationTitle(transaction.description)
         // Seeing the balanced debit and credit entries earns "Ledger explorer", as in the web app.
         .onAppear { model.recordMilestone(AppDocument.Milestone.viewedLedgerEntries) }

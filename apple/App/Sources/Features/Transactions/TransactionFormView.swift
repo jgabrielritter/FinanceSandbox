@@ -27,6 +27,10 @@ struct TransactionFormView: View {
     @State private var confirming = false
     @State private var idempotencyKey = UUID().uuidString.lowercased()
 
+    init(kind: Kind = .purchase) {
+        _kind = State(initialValue: kind)
+    }
+
     var body: some View {
         NavigationStack {
             Form {

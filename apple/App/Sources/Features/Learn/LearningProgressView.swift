@@ -104,6 +104,7 @@ struct LearningProgressView: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle("My progress")
     }
 

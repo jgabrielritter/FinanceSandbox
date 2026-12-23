@@ -20,6 +20,7 @@ let package = Package(
         .library(name: "FinanceDomain", targets: ["FinanceDomain"]),
         .library(name: "FinancePersistence", targets: ["FinancePersistence"]),
         .library(name: "FinanceStore", targets: ["FinanceStore"]),
+        .library(name: "FinancePresentation", targets: ["FinancePresentation"]),
     ],
     dependencies: [
         // Apple's CryptoKit API for Linux, used only where CryptoKit itself is missing.
@@ -41,7 +42,13 @@ let package = Package(
             ]
         ),
 
+        // Presentation logic for the app's design system: theme tokens, accent colours, the U.S. exchange
+        // calendar for the Market Adaptive appearance, chart ranges, portfolio totals, search, trade
+        // amounts and the swipe confirmation. No SwiftUI, so it is tested on Linux with the engine.
+        .target(name: "FinancePresentation", dependencies: ["FinanceDomain"]),
+
         .testTarget(name: "FinanceDomainTests", dependencies: ["FinanceDomain"]),
+        .testTarget(name: "FinancePresentationTests", dependencies: ["FinancePresentation", "FinanceDomain", "FinancePersistence"]),
         // Golden vectors produced by the TypeScript engine (src/domain/testing/swiftVectors.test.ts).
         .testTarget(
             name: "ConformanceTests",

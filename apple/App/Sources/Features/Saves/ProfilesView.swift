@@ -45,6 +45,7 @@ struct ProfilesView: View {
         .overlay {
             if model.slots.isEmpty { ContentUnavailableView("No saved games", systemImage: "tray", description: Text("Start a new game from the start screen.")) }
         }
+        .themedList()
         .navigationTitle("Load Game")
         .alert("Rename profile", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)

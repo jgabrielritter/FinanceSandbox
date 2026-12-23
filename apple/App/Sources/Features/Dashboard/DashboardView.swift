@@ -1,96 +1,338 @@
 import SwiftUI
 import Charts
 import FinanceDomain
+import FinancePresentation
 
-/// Net worth, cash, cash flow, budget, goals and recent activity: every figure from the ledger.
+/// Home: the learner's whole simulated financial picture, most important first. Net worth leads;
+/// the investments chart, shortcuts, highlights, money, learning and discovery follow. Every figure
+/// comes from the ledger and the engine (`AppModel`), never from sample data.
 struct DashboardView: View {
     @Environment(AppModel.self) private var model
+    @Environment(AppRouter.self) private var router
     @State private var showingClock = false
-    @State private var showingNewTransaction = false
+    @State private var newTransaction: TransactionFormView.Kind?
+    @State private var ticket: TicketRequest?
+    @State private var transfer: TransferRequest?
+    @State private var range: ChartRange?
+    @State private var selection: ChartPoint?
+    @State private var message: String?
 
     var body: some View {
         let snapshot = model.snapshot
-        List {
+        let investing = model.investingSnapshot
+        let overview = investing.overview
+        CardPage {
             if let notice = model.notice {
-                Section {
-                    Label(notice, systemImage: "info.circle")
-                    Button("Dismiss") { model.notice = nil }
-                }
+                Banner(kind: .info, message: notice) { model.notice = nil }
             }
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Net worth").font(.headline)
-                        Spacer()
-                        SimulatedTag()
-                    }
-                    MoneyText(amount: snapshot.netWorth, font: .system(.largeTitle, design: .serif))
-                    Text("As of \(model.today.formatted())").font(.footnote).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                LabeledContent("Cash") { MoneyText(amount: snapshot.cash) }
-                LabeledContent("Checking") { MoneyText(amount: snapshot.checking) }
-                LabeledContent("Savings") { MoneyText(amount: snapshot.savings) }
-                LabeledContent("Investments (synthetic prices)") { MoneyText(amount: snapshot.investments) }
-                LabeledContent("Owed") { MoneyText(amount: snapshot.liabilities, style: .owed) }
-                if snapshot.pendingOutflows > .zero {
-                    LabeledContent("Scheduled to leave") { MoneyText(amount: snapshot.pendingOutflows) }
-                }
+            if let message {
+                Banner(kind: .success, message: message) { self.message = nil }
             }
-
-            Section("Cash flow (simulated)") {
-                CashFlowChart(history: model.cashFlowHistory)
-                    .frame(minHeight: 180)
+            AccountOverview(snapshot: snapshot, overview: overview, today: model.today)
+            if investing.combinedHistory.count >= 2 {
+                investmentsChart(investing.combinedHistory, latest: overview.totalValue)
             }
-
-            if let budget = model.budgetView {
-                Section("Budget, \(budget.month.formatted())") {
-                    LabeledContent("Planned") { MoneyText(amount: budget.totalPlanned) }
-                    LabeledContent("Spent and moved") { MoneyText(amount: budget.totalActual) }
-                    LabeledContent("Income so far") { MoneyText(amount: budget.actualIncome) }
-                }
-            }
-
-            LearningPathSection()
-
-            if !model.goals.isEmpty {
-                Section("Savings goals") {
-                    ForEach(model.goals, id: \.goal.id) { progress in
-                        VStack(alignment: .leading) {
-                            Text(progress.goal.name)
-                            ProgressView(value: Double(progress.progressBps), total: 10_000)
-                            Text("\(MoneyFormat.string(progress.saved)) of \(MoneyFormat.string(progress.goal.target))").font(.footnote).foregroundStyle(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            }
-
-            Section("Recent activity") {
-                if model.recent.isEmpty {
-                    Text("No transactions yet.").foregroundStyle(.secondary)
-                }
-                ForEach(model.recent) { transaction in
-                    NavigationLink { TransactionDetailView(transaction: transaction) } label: { TransactionRow(transaction: transaction) }
-                }
-            }
+            QuickActions(overview: overview,
+                         buy: { ticket = TicketRequest(account: preferredAccount(overview, selling: false), side: .buy) },
+                         sell: { ticket = TicketRequest(account: preferredAccount(overview, selling: true), side: .sell) },
+                         transfer: {
+                             if overview.accounts.contains(.brokerage) { transfer = TransferRequest(account: .brokerage, direction: .in) } else { newTransaction = .transfer }
+                         },
+                         record: { newTransaction = .purchase },
+                         clock: { showingClock = true },
+                         portfolio: { router.section = .investing })
+            Highlights(overview: overview)
+            MoneyCards(snapshot: snapshot)
+            LearningPathCard()
+            DiscoveryFeed(investing: investing)
         }
-        .navigationTitle("Overview")
+        .navigationTitle("Home")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { showingNewTransaction = true } label: { Label("New transaction", systemImage: "plus") }
+                Button { newTransaction = .purchase } label: { Label("New transaction", systemImage: "plus") }
             }
             ToolbarItem {
                 Button { showingClock = true } label: { Label("Move the clock", systemImage: "calendar.badge.clock") }
             }
+            ToolbarItem {
+                HideBalancesButton()
+            }
         }
-        .sheet(isPresented: $showingNewTransaction) { TransactionFormView() }
+        .sheet(item: $newTransaction) { kind in TransactionFormView(kind: kind) }
         .sheet(isPresented: $showingClock) { ClockSheet() }
-        .onReceive(NotificationCenter.default.publisher(for: .newTransaction)) { _ in showingNewTransaction = true }
+        .sheet(item: $ticket) { request in OrderTicketView(request: request) { message = $0 } }
+        .sheet(item: $transfer) { request in MoneyTransferView(request: request) { message = $0 } }
+        .onReceive(NotificationCenter.default.publisher(for: .newTransaction)) { _ in newTransaction = .purchase }
+        .announce(message)
+    }
+
+    private func investmentsChart(_ points: [ChartPoint], latest: Cents) -> some View {
+        let available = ChartRange.available(dates: points.map(\.date), today: model.today)
+        let preferred = ThemeManager.shared.preferences.defaultChartRange
+        let current = range.flatMap { available.contains($0) ? $0 : nil } ?? ChartRange.resolve(preferred, available: available) ?? .all
+        let visible = ChartSeries.slice(points, range: current, today: model.today)
+        return FinancialCard {
+            ChartHeader(title: "Investments", points: visible, selection: selection, range: current, latest: selection == nil ? latest : nil)
+            PerformanceChart(points: visible, selection: $selection, accessibilityTitle: "Investments value, \(current.spokenLabel)")
+            TimeframePicker(ranges: available, selection: Binding(get: { current }, set: { range = $0; selection = nil }))
+            Text("Your brokerage account and retirement plan at each weekday’s synthetic close. \(ChartRange.unavailableExplanation)")
+                .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+        }
+    }
+
+    private func preferredAccount(_ overview: PortfolioOverview, selling: Bool) -> InvestAccount {
+        if selling {
+            for account in [InvestAccount.brokerage, .retirement] where model.investingSnapshot.view(account)?.holdings.isEmpty == false { return account }
+        }
+        return overview.accounts.contains(.brokerage) ? .brokerage : .retirement
     }
 }
 
-/// Income and spending by month, with a spoken summary and an audio graph for VoiceOver.
+/// The eye button: masks balances everywhere until it is tapped again.
+struct HideBalancesButton: View {
+    var body: some View {
+        let hidden = ThemeManager.shared.hideBalances
+        Button {
+            ThemeManager.shared.update { $0.hideBalances.toggle() }
+        } label: {
+            Label(hidden ? "Show balances" : "Hide balances", systemImage: hidden ? "eye.slash" : "eye")
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .appHaptic(.selection, trigger: hidden)
+    }
+}
+
+/// Net worth first and largest, then today's investment move and the figures behind it.
+private struct AccountOverview: View {
+    let snapshot: FinancialSummary.Snapshot
+    let overview: PortfolioOverview
+    let today: SimDate
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(spacing: Spacing.s) {
+                    Text("Net worth").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                    SimulatedTag()
+                    Spacer()
+                    SimulatedMarketPill(today: today)
+                }
+                MoneyText(amount: snapshot.netWorth, font: AppFont.hero)
+                    .accessibilityIdentifier("home.netWorth")
+                if let change = overview.dayChange {
+                    PerformanceLabel(amount: change, bps: overview.dayChangeBps, caption: "investments since the previous close")
+                }
+                Text("As of \(today.formatted()) in the simulation").font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+            }
+            MetricGrid {
+                MetricTile(label: "Portfolio value", detail: overview.accounts.isEmpty ? "No investment account yet" : "Cash plus investments") {
+                    MoneyText(amount: overview.totalValue)
+                }
+                MetricTile(label: "Cash available", detail: "Checking, savings and cash") {
+                    MoneyText(amount: snapshot.cash)
+                }
+                MetricTile(label: "Overall return", detail: overview.totalReturnBps.map { "\(PerformanceText.percent(bps: $0)) on \(ThemeManager.shared.hideBalances ? "your" : MoneyFormat.string(overview.invested)) invested" } ?? "Nothing invested yet") {
+                    MoneyText(amount: overview.unrealizedGain, style: .signed)
+                }
+                MetricTile(label: "Owed", detail: snapshot.pendingOutflows > .zero ? "\(MoneyFormat.string(snapshot.pendingOutflows)) scheduled to leave" : "Cards and loans") {
+                    MoneyText(amount: snapshot.liabilities)
+                }
+            }
+        }
+    }
+}
+
+/// Shortcuts to things the app can do now. Buy and Sell appear only when an investment account is
+/// open (and Sell only with something to sell).
+private struct QuickActions: View {
+    let overview: PortfolioOverview
+    let buy: () -> Void
+    let sell: () -> Void
+    let transfer: () -> Void
+    let record: () -> Void
+    let clock: () -> Void
+    let portfolio: () -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: Spacing.m) {
+                if !overview.accounts.isEmpty {
+                    QuickActionButton(title: ContentStandards.Actions.buy, symbol: "plus", action: buy)
+                    if overview.holdingCount > 0 { QuickActionButton(title: ContentStandards.Actions.sell, symbol: "minus", action: sell) }
+                }
+                QuickActionButton(title: ContentStandards.Actions.transfer, symbol: "arrow.left.arrow.right", action: transfer)
+                NavigationLink { DiscoverView(initialFilter: .watchlist) } label: {
+                    QuickActionLabel(title: "Watchlist", symbol: "checkmark.circle")
+                }
+                .buttonStyle(PressableButtonStyle())
+                QuickActionButton(title: "Portfolio", symbol: "chart.pie", action: portfolio)
+                QuickActionButton(title: "Record", symbol: "square.and.pencil", action: record)
+                QuickActionButton(title: "Move clock", symbol: "calendar.badge.clock", action: clock)
+            }
+            .padding(.vertical, Spacing.xs)
+        }
+        .scrollClipDisabled()
+    }
+}
+
+/// The visual of a quick action, for use inside a NavigationLink.
+struct QuickActionLabel: View {
+    let title: String
+    let symbol: String
+
+    var body: some View {
+        VStack(spacing: Spacing.xs) {
+            Image(systemName: symbol)
+                .font(.system(.title3, weight: .semibold))
+                .frame(width: 52, height: 52)
+                .foregroundStyle(Palette.accent)
+                .background(Palette.accent.opacity(0.12), in: Circle())
+            Text(title).font(AppFont.caption.weight(.medium)).foregroundStyle(Palette.textPrimary)
+        }
+        .frame(minWidth: 64)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Top performer, biggest decliner, invested total, cash share and recent activity.
+private struct Highlights: View {
+    @Environment(AppModel.self) private var model
+    let overview: PortfolioOverview
+
+    var body: some View {
+        SectionHeader("Highlights")
+        MetricGrid {
+            moverTile("Top performer today", overview.topMover, empty: "No holding is up since the previous close")
+            moverTile("Biggest decliner today", overview.biggestDecliner, empty: "No holding is down since the previous close")
+            MetricTile(label: "Total invested", detail: overview.holdingCount == 0 ? ContentStandards.Empty.portfolio : "\(overview.holdingCount) holding\(overview.holdingCount == 1 ? "" : "s"), at cost") {
+                MoneyText(amount: overview.invested)
+            }
+            MetricTile(label: "Cash in investment accounts", detail: overview.cashShareBps.map { "\(MoneyMath.formatRate($0, digits: 1)) of the accounts" } ?? "No investment account yet") {
+                MoneyText(amount: overview.cash)
+            }
+        }
+        FinancialCard(title: "Recent activity") {
+            let recent = Array(model.recent.prefix(4))
+            if recent.isEmpty {
+                Text(ContentStandards.Empty.activity).font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+            }
+            ForEach(recent) { transaction in
+                NavigationLink { TransactionDetailView(transaction: transaction) } label: { TransactionRow(transaction: transaction) }
+                    .buttonStyle(.plain)
+            }
+            NavigationLink { AccountsView() } label: { Label("All accounts and activity", systemImage: "chevron.right").labelStyle(TrailingIconLabelStyle()) }
+                .font(AppFont.label)
+        }
+    }
+
+    @ViewBuilder private func moverTile(_ label: String, _ mover: PortfolioOverview.Mover?, empty: String) -> some View {
+        if let mover {
+            NavigationLink { SecurityView(instrumentId: mover.instrument.id) } label: {
+                MetricTile(label: label, detail: "\(mover.instrument.name)\(mover.account == .retirement ? " · retirement plan" : "")") {
+                    HStack(spacing: Spacing.xs) {
+                        Text(mover.instrument.symbol).foregroundStyle(Palette.textPrimary)
+                        ChangeText(bps: mover.dayChangeBps, digits: 2)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        } else {
+            MetricTile(label: label, detail: empty) { Text("—").foregroundStyle(Palette.textSecondary) }
+        }
+    }
+}
+
+/// Personal finance on Home: cash flow, this month's budget and savings goals.
+private struct MoneyCards: View {
+    @Environment(AppModel.self) private var model
+    @Environment(AppRouter.self) private var router
+    let snapshot: FinancialSummary.Snapshot
+
+    var body: some View {
+        SectionHeader(title: "Money") {
+            Button("Open Money") { router.section = .money }
+        }
+        FinancialCard(title: "Cash flow", subtitle: "Income and spending by month, simulated") {
+            CashFlowChart(history: model.cashFlowHistory).frame(height: Layout.compactChartHeight)
+        }
+        if let budget = model.budgetView {
+            NavigationLink { BudgetView() } label: { BudgetProgressCard(budget: budget) }
+                .buttonStyle(.plain)
+        }
+        if !model.goals.isEmpty {
+            FinancialCard(title: "Savings goals") {
+                ForEach(model.goals, id: \.goal.id) { GoalProgressRow(progress: $0) }
+            }
+        }
+    }
+}
+
+/// Planned versus spent for the month, with a bar that says over or under in words.
+struct BudgetProgressCard: View {
+    let budget: Budgeting.View
+
+    var body: some View {
+        let planned = budget.totalPlanned
+        let spent = budget.totalActual
+        let ratio = planned > .zero ? min(Double(spent.rawValue) / Double(planned.rawValue), 1.5) : 0
+        let over = planned > .zero && spent > planned
+        FinancialCard(title: "Budget, \(budget.month.formatted())") {
+            HStack(alignment: .firstTextBaseline) {
+                MoneyText(amount: spent, font: AppFont.metric)
+                Text("of \(ThemeManager.shared.hideBalances ? "••••" : MoneyFormat.string(planned)) planned").font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+                Spacer()
+                StatusPill(text: over ? "Over plan" : planned > .zero ? "On plan" : "No plan yet", symbol: over ? "exclamationmark.triangle.fill" : "checkmark", tone: over ? .warning : .neutral)
+            }
+            ProgressBar(fraction: ratio, tint: over ? Palette.warning : Palette.accent)
+                .accessibilityLabel("Budget used")
+                .accessibilityValue(planned > .zero ? "\(Int(ratio * 100)) percent of plan\(over ? ", over plan" : "")" : "No plan for this month")
+            HStack {
+                Text("Income so far").foregroundStyle(Palette.textSecondary)
+                Spacer()
+                MoneyText(amount: budget.actualIncome, font: AppFont.smallNumber)
+            }
+            .font(AppFont.detail)
+        }
+    }
+}
+
+struct GoalProgressRow: View {
+    let progress: FinancialSummary.GoalProgress
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack {
+                Text(progress.goal.name).font(AppFont.body)
+                Spacer()
+                Text(MoneyMath.formatRate(progress.progressBps, digits: 0)).font(AppFont.smallNumber).foregroundStyle(Palette.textSecondary)
+            }
+            ProgressBar(fraction: Double(progress.progressBps) / 10_000, tint: Palette.accent)
+            Text("\(ThemeManager.shared.hideBalances ? "••••" : MoneyFormat.string(progress.saved)) of \(MoneyFormat.string(progress.goal.target))")
+                .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A rounded progress bar in the design system's style.
+struct ProgressBar: View {
+    let fraction: Double
+    var tint: Color = Palette.accent
+    @Environment(\.reducedMotion) private var reducedMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.separator.opacity(0.6))
+                Capsule().fill(tint).frame(width: geo.size.width * CGFloat(min(max(fraction, 0), 1)))
+            }
+        }
+        .frame(height: 8)
+        .animation(reducedMotion ? nil : Motion.standard, value: fraction)
+    }
+}
+
+/// Income and spending by month, with a spoken summary for VoiceOver.
 struct CashFlowChart: View {
     let history: [MonthlyCashFlow]
 
@@ -100,12 +342,21 @@ struct CashFlowChart: View {
                 BarMark(x: .value("Month", month.month.formatted(.short)), y: .value("Dollars", Double(month.income.rawValue) / 100))
                     .foregroundStyle(by: .value("Series", "Income"))
                     .position(by: .value("Series", "Income"))
+                    .cornerRadius(3)
                 BarMark(x: .value("Month", month.month.formatted(.short)), y: .value("Dollars", Double(month.spending.rawValue) / 100))
                     .foregroundStyle(by: .value("Series", "Spending"))
                     .position(by: .value("Series", "Spending"))
+                    .cornerRadius(3)
             }
         }
         .chartForegroundStyleScale(["Income": Palette.series[0], "Spending": Palette.series[1]])
+        .chartYAxis {
+            AxisMarks(position: .trailing) { _ in
+                AxisGridLine().foregroundStyle(Palette.separator.opacity(0.5))
+                AxisValueLabel()
+            }
+        }
+        .chartLegend(position: .bottom, alignment: .leading)
         .accessibilityLabel("Income and spending by month, simulated")
         .accessibilityValue(summary)
     }
@@ -115,31 +366,8 @@ struct CashFlowChart: View {
     }
 }
 
-struct TransactionRow: View {
-    @Environment(AppModel.self) private var model
-    let transaction: LedgerTransaction
-
-    var body: some View {
-        let flow = FinancialSummary.displayFlow(model.ledger, transaction)
-        HStack {
-            VStack(alignment: .leading) {
-                Text(transaction.description)
-                HStack(spacing: 4) {
-                    Text(transaction.effectiveDate.formatted(.short))
-                    if transaction.status != .posted { Text("· \(transaction.status == .pending ? "Scheduled" : "Cancelled")") }
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            }
-            Spacer()
-            MoneyText(amount: flow.amount, style: flow.direction == .internalMove ? .plain : .signed)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// "Current learning path", "Recommended next" and "Skill progression", as on the web dashboard.
-private struct LearningPathSection: View {
+private struct LearningPathCard: View {
     @Environment(AppModel.self) private var model
     static let pathModuleId = "pf-first-paycheck"
 
@@ -149,46 +377,113 @@ private struct LearningPathSection: View {
         let completed = path.filter { learning.isCompleted($0.id) }.count
         let best = learning.attempts.map(\.evaluation.score).max()
         let evidenced = model.skills.filter(\.hasEvidence)
-        Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Managing Your First Paycheck").font(.system(.headline, design: .serif))
-                Text("\(completed) of \(path.count) lessons complete\(best.map { "; best challenge score \($0)/100" } ?? "")").font(.subheadline).foregroundStyle(.secondary)
-                ProgressView(value: Double(completed), total: Double(max(path.count, 1)))
-                    .accessibilityLabel("Learning path progress")
-                    .accessibilityValue("\(completed) of \(path.count) lessons")
-            }
+        SectionHeader("Learning")
+        FinancialCard(title: "Managing Your First Paycheck", subtitle: "Current learning path · Personal Finance") {
+            Text("\(completed) of \(path.count) lessons complete\(best.map { "; best challenge score \($0)/100" } ?? "")").font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+            ProgressBar(fraction: Double(completed) / Double(max(path.count, 1)))
+                .accessibilityLabel("Learning path progress")
+                .accessibilityValue("\(completed) of \(path.count) lessons")
             ForEach(path) { lesson in
                 let done = learning.isCompleted(lesson.id)
                 NavigationLink { LessonView(lessonId: lesson.id) } label: {
-                    Label { Text(lesson.title) } icon: {
-                        Image(systemName: done ? "checkmark" : "clock").foregroundStyle(done ? Palette.positive : .secondary)
+                    HStack(spacing: Spacing.m) {
+                        Image(systemName: done ? "checkmark.circle.fill" : "circle").foregroundStyle(done ? Palette.positive : Palette.textSecondary)
+                        Text(lesson.title).font(AppFont.body).foregroundStyle(Palette.textPrimary).multilineTextAlignment(.leading)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Palette.textSecondary)
                     }
+                    .padding(.vertical, Spacing.xxs)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
                     .accessibilityValue(done ? "Completed" : "Not started")
                 }
+                .buttonStyle(.plain)
             }
-        } header: {
-            Text("Current learning path")
-        } footer: {
-            Text("Personal Finance")
         }
-        Section("Recommended next") {
-            ForEach(model.recommendations) { RecommendationRow(recommendation: $0) }
+        if !model.recommendations.isEmpty {
+            FinancialCard(title: "Recommended next") {
+                ForEach(model.recommendations) { RecommendationRow(recommendation: $0) }
+            }
         }
-        Section {
+        FinancialCard(title: "Skill progression") {
             if evidenced.isEmpty {
-                Text("Skills appear here as you answer lesson checks and complete challenges. Progress reflects your reasoning, not simulated returns.").foregroundStyle(.secondary)
+                Text("Skills appear here as you answer lesson checks and complete challenges. Progress reflects your reasoning, not simulated returns.").font(AppFont.detail).foregroundStyle(Palette.textSecondary)
             }
             ForEach(evidenced) { s in
-                VStack(alignment: .leading, spacing: 4) {
-                    LabeledContent(s.label, value: s.level.title)
-                    ProgressView(value: Double(s.percent), total: 100)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack { Text(s.label); Spacer(); Text(s.level.title).foregroundStyle(Palette.textSecondary) }.font(AppFont.body)
+                    ProgressBar(fraction: Double(s.percent) / 100)
                         .accessibilityLabel(s.label)
                         .accessibilityValue("\(s.percent)%, \(s.level.title)")
                 }
             }
-            NavigationLink { LearningProgressView() } label: { Text("Details") }
-        } header: {
-            Text("Skill progression")
+            NavigationLink { LearningProgressView() } label: { Label("Details", systemImage: "chevron.right").labelStyle(TrailingIconLabelStyle()) }
+                .font(AppFont.label)
+        }
+    }
+}
+
+/// Modular cards from what the app already knows: portfolio observations from the engine, how
+/// the fictional market moved this month, and a way into Discover. Nothing here is live news.
+private struct DiscoveryFeed: View {
+    @Environment(AppModel.self) private var model
+    let investing: AppModel.InvestingSnapshot
+
+    var body: some View {
+        let quotes = model.quotes
+        let monthly = quotes.compactMap { $0.monthChange?.changeBps }
+        let up = monthly.filter { $0 > 0 }.count
+        let down = monthly.filter { $0 < 0 }.count
+        let insights = InvestAccount.allCases.compactMap { investing.view($0) }.filter(\.opened).flatMap(\.insights)
+        SectionHeader("Discover")
+        NavigationLink { DiscoverView() } label: {
+            FinancialCard {
+                HStack(spacing: Spacing.m) {
+                    Image(systemName: "magnifyingglass").font(.title3).foregroundStyle(Palette.accent)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Search investments and lessons").font(AppFont.headline).foregroundStyle(Palette.textPrimary)
+                        Text("\(quotes.count) fictional funds and companies · watchlist").font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(Palette.textSecondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        FinancialCard(title: "Market overview", subtitle: "Synthetic prices · past month") {
+            HStack(spacing: Spacing.l) {
+                Label("\(up) up", systemImage: PerformanceDirection.up.symbol).foregroundStyle(Palette.positive)
+                Label("\(down) down", systemImage: PerformanceDirection.down.symbol).foregroundStyle(Palette.negative)
+                if quotes.count - up - down > 0 { Label("\(quotes.count - up - down) unchanged", systemImage: PerformanceDirection.flat.symbol).foregroundStyle(Palette.neutral) }
+            }
+            .font(AppFont.label)
+            .accessibilityElement(children: .combine)
+            Text("Of the \(quotes.count) fictional investments in the simulator, measured from their closes a month apart. Generated for teaching; not real market data.")
+                .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+        }
+        if !insights.isEmpty {
+            FinancialCard(title: "Portfolio observations", subtitle: "About your simulated holdings, not advice") {
+                ForEach(insights.prefix(3)) { insight in
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(insight.title).font(AppFont.headline)
+                            Text(insight.body).font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+                        }
+                    } icon: {
+                        Image(systemName: insight.tone == .caution ? "exclamationmark.triangle" : "lightbulb").foregroundStyle(insight.tone == .caution ? Palette.warning : Palette.accent)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Title first, icon after (for "See all ›" links).
+struct TrailingIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Spacing.xs) {
+            configuration.title
+            configuration.icon.imageScale(.small)
         }
     }
 }

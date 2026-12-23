@@ -48,6 +48,7 @@ struct CheckpointsView: View {
             }
             if let message { Text(message).font(.footnote) }
         }
+        .themedList()
         .navigationTitle("Checkpoints")
         .onAppear(perform: reload)
         .alert("Save a checkpoint", isPresented: $creating) {

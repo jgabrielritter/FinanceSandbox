@@ -62,6 +62,7 @@ struct LessonView: View {
                     }
                 }
             }
+            .themedList()
             .navigationTitle(lesson.title)
             .announce(completedNotice)
             .onAppear { _ = model.startLesson(lesson.id) }

@@ -3,6 +3,7 @@ import Observation
 import FinanceDomain
 import FinancePersistence
 import FinanceStore
+import FinancePresentation
 
 /// The app's single owner of the open player profile.
 ///
@@ -31,6 +32,8 @@ final class AppModel {
 
     private(set) var phase: Phase = .loading
     private(set) var document: AppDocument?
+    /// Goes up whenever `document` is replaced, so derived figures are computed once per change.
+    private(set) var revision = 0
     private(set) var saveStatus: SaveStatus = .idle
     private(set) var slots: [ProfileSlot] = []
     private(set) var activeProfile: PlayerProfile?
@@ -129,6 +132,7 @@ final class AppModel {
                 do { try session.save(opened) } catch { opened = session.document }
             }
             document = opened
+            revision &+= 1
             activeProfile = session.profile
             saveStatus = .saved(session.profile.lastSavedAt)
             phase = .playing
@@ -148,6 +152,7 @@ final class AppModel {
         if let id = activeProfile?.id { library?.close(id) }
         session = nil
         document = nil
+        revision &+= 1
         activeProfile = nil
         saveStatus = .idle
         refreshSlots()
@@ -217,6 +222,7 @@ final class AppModel {
             saveStatus = .saving
             let doc = try library.restoreCheckpoint(checkpoint.profileId, checkpoint.id, keepCurrentAs: keepCurrentAs)
             document = doc
+            revision &+= 1
             saveStatus = .saved(Date())
             notice = "Restored “\(checkpoint.name)”. The ledger was checked and balances reconcile."
             return .success(())
@@ -258,7 +264,7 @@ final class AppModel {
         guard let library else { return .failure(.notFound) }
         do {
             let slot = try library.restore(entry, mode: mode)
-            if case .replace(let id, _) = mode, id == activeProfile?.id, let session { document = session.document }
+            if case .replace(let id, _) = mode, id == activeProfile?.id, let session { document = session.document; revision &+= 1 }
             refreshSlots()
             return .success(slot)
         } catch {
@@ -429,6 +435,43 @@ final class AppModel {
     func valueHistory(_ account: InvestAccount) -> [Portfolio.ValuePoint] { Portfolio.valueHistory(ledger, today: today, account: account) }
     var quotes: [Portfolio.Quote] { MarketData.instruments.map { Portfolio.quote($0, today: today) } }
 
+    /// Every investment figure the Home and Investing screens need, computed once per document change.
+    struct InvestingSnapshot {
+        var views: [InvestAccount: Portfolio.View]
+        var overview: PortfolioOverview
+        /// Value history per opened account, as chart points.
+        var histories: [InvestAccount: [ChartPoint]]
+        /// The opened accounts added up day by day.
+        var combinedHistory: [ChartPoint]
+        /// The engine's value history per opened account, with money added and time-weighted return.
+        var valueHistories: [InvestAccount: [Portfolio.ValuePoint]]
+
+        func view(_ account: InvestAccount) -> Portfolio.View? { views[account] }
+    }
+
+    @ObservationIgnored private var investingCache: (revision: Int, snapshot: InvestingSnapshot)?
+
+    var investingSnapshot: InvestingSnapshot {
+        let current = revision
+        if let cache = investingCache, cache.revision == current { return cache.snapshot }
+        var views: [InvestAccount: Portfolio.View] = [:]
+        var raw: [InvestAccount: [Portfolio.ValuePoint]] = [:]
+        for account in InvestAccount.allCases {
+            let view = portfolio(account)
+            views[account] = view
+            if view.opened { raw[account] = valueHistory(account) }
+        }
+        let snapshot = InvestingSnapshot(
+            views: views,
+            overview: PortfolioOverview(InvestAccount.allCases.compactMap { views[$0] }),
+            histories: raw.mapValues { $0.map { ChartPoint(date: $0.date, cents: $0.value) } },
+            combinedHistory: PortfolioOverview.combinedHistory(InvestAccount.allCases.compactMap { raw[$0] }),
+            valueHistories: raw
+        )
+        investingCache = (current, snapshot)
+        return snapshot
+    }
+
     @discardableResult
     func openBrokerage() -> DomainResult<Bool> { change { doc, now in doc.openBrokerage(now: now) } }
     func placeOrder(_ request: OrderRequest, key: String) -> DomainResult<Order> { change { doc, now in doc.placeOrder(request, key: key, now: now) } }
@@ -475,6 +518,7 @@ final class AppModel {
             return .failure(DomainError(.unavailable, "Your change was not saved: \(message)"))
         }
         document = doc
+        revision &+= 1
         saveStatus = .saved(Date())
         return .success(())
     }

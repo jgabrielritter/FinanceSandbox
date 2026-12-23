@@ -2,10 +2,12 @@ import SwiftUI
 import Charts
 import FinanceDomain
 import FinancePersistence
+import FinancePresentation
 
-/// The investing simulator, ported from `src/features/investing/InvestingPage.tsx`: the brokerage
-/// account and the workplace retirement plan, holdings, value over time, target mix and
-/// rebalancing, orders and the market list. Every figure comes from `Portfolio` and the ledger.
+/// The investing simulator: the brokerage account and the workplace retirement plan. Value over
+/// time with touch inspection, the figures behind it, an allocation ring, holdings with sorting,
+/// target mix and rebalancing, orders, and the way into Discover. Every figure comes from
+/// `Portfolio` and the ledger (through `AppModel.investingSnapshot`).
 struct InvestingView: View {
     @Environment(AppModel.self) private var model
     @State private var account: InvestAccount = .brokerage
@@ -13,98 +15,348 @@ struct InvestingView: View {
     @State private var transfer: TransferRequest?
     @State private var notice: String?
     @State private var error: String?
+    @State private var range: ChartRange?
+    @State private var selection: ChartPoint?
+    @State private var sort: HoldingSortOrder = .marketValue
 
     var body: some View {
+        let snapshot = model.investingSnapshot
         let hasPlan = model.hasInvestAccount(.retirement)
         let current: InvestAccount = hasPlan ? account : .brokerage
         let plan = current == .retirement
-        let portfolio = model.portfolio(current)
-        List {
-            Section {
-                DataNotice()
-                if hasPlan {
-                    Picker("Account", selection: $account) {
-                        Text("Brokerage account").tag(InvestAccount.brokerage)
-                        Text("Retirement plan").tag(InvestAccount.retirement)
-                    }
-                    .pickerStyle(.segmented)
+        let portfolio = snapshot.view(current) ?? model.portfolio(current)
+        CardPage {
+            if hasPlan {
+                Picker("Account", selection: $account) {
+                    Text("Brokerage account").tag(InvestAccount.brokerage)
+                    Text("Retirement plan").tag(InvestAccount.retirement)
                 }
+                .pickerStyle(.segmented)
+                .onChange(of: account) { selection = nil; range = nil }
             }
-            if let notice { Section { Label(notice, systemImage: "checkmark.circle").foregroundStyle(Palette.positive) } }
-            if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) } }
+            if let notice { Banner(kind: .success, message: notice) { self.notice = nil } }
+            if let error { Banner(kind: .error, message: error) { self.error = nil } }
             if !portfolio.opened {
-                Section {
-                    ContentUnavailableView {
-                        Label("Open a simulated brokerage account", systemImage: "chart.line.uptrend.xyaxis")
-                    } description: {
-                        Text("A brokerage account holds cash and investments. Opening one is free and moves no money; you then transfer cash in from checking or savings and place orders. Your workplace retirement plan stays separate.")
-                    } actions: {
-                        Button("Open a brokerage account") {
-                            switch model.openBrokerage() {
-                            case .success: notice = "Brokerage account opened. Add money from checking or savings to start investing."; error = nil
-                            case .failure(let e): error = "The account could not be opened: \(e.message)"
-                            }
+                FinancialCard {
+                    EmptyStateView(symbol: "chart.line.uptrend.xyaxis", title: "Open a simulated brokerage account",
+                                   message: "A brokerage account holds cash and investments. Opening one is free and moves no money; you then transfer cash in from checking or savings and place simulated orders. Your workplace retirement plan stays separate.",
+                                   actionTitle: "Open a brokerage account") {
+                        switch model.openBrokerage() {
+                        case .success: notice = "Brokerage account opened. Add money from checking or savings to start investing."; error = nil
+                        case .failure(let e): error = "The account could not be opened: \(e.message)"
                         }
-                        .buttonStyle(.borderedProminent)
                     }
                 }
             } else {
-                AccountSummarySection(portfolio: portfolio, plan: plan, transfer: { transfer = TransferRequest(account: current, direction: $0) })
-                let history = model.valueHistory(current)
-                if history.count >= 2 { ValueHistorySection(points: history, plan: plan) }
-                HoldingsSection(portfolio: portfolio, buy: { ticket = TicketRequest(account: current, side: .buy) }, addMoney: { transfer = TransferRequest(account: current, direction: .in) })
-                if portfolio.totalValue > .zero { TargetMixSection(account: current) }
-                if !portfolio.holdings.isEmpty {
-                    Section {
-                        ForEach(portfolio.allocation, id: \.key) { slice in
-                            VStack(alignment: .leading, spacing: 4) {
-                                LabeledContent(slice.label, value: "\(MoneyFormat.string(slice.value)) · \(MoneyMath.formatRate(slice.weightBps, digits: 0))")
-                                ProgressView(value: Double(slice.weightBps), total: 10_000)
-                                    .accessibilityLabel("\(slice.label) share of the account")
-                                    .accessibilityValue(MoneyMath.formatRate(slice.weightBps, digits: 0))
-                            }
-                        }
-                    } header: {
-                        Text("Allocation")
-                    } footer: {
-                        Text("Share of the account in each kind of asset.")
+                valueCard(portfolio: portfolio, history: snapshot.histories[current] ?? [], raw: snapshot.valueHistories[current] ?? [], plan: plan)
+                actions(portfolio: portfolio, current: current, plan: plan)
+                metrics(portfolio)
+                if !portfolio.allocation.isEmpty {
+                    FinancialCard(title: "Allocation", subtitle: "Share of the account in each kind of asset. Tap to inspect.") {
+                        AllocationRing(slices: portfolio.allocation.map { slice in
+                            RingSlice(id: Self.sliceId(slice.key), label: slice.label, value: slice.value, weightBps: slice.weightBps,
+                                      detail: Self.sliceDetail(slice.key, portfolio))
+                        }, totalLabel: plan ? "Plan value" : "Account value")
                     }
-                    ExplainSection(conceptId: "diversification")
-                    Section {
-                        if portfolio.insights.isEmpty { Text("Nothing stands out yet.").foregroundStyle(.secondary) }
+                }
+                holdings(portfolio, current: current)
+                FinancialCard {
+                    NavigationLink { TargetMixScreen(account: current) } label: {
+                        LinkRow(title: "Target mix and rebalancing", detail: model.investing.target(for: current)?.isEmpty == false ? "Compare with your target and rebalance" : "Set how much each investment should be", symbol: "scope")
+                    }
+                    Divider().overlay(Palette.separator)
+                    NavigationLink { OrdersScreen(account: current) } label: {
+                        LinkRow(title: "Orders", detail: portfolio.openOrders.isEmpty ? "\(portfolio.closedOrders.count) past order\(portfolio.closedOrders.count == 1 ? "" : "s")" : "\(portfolio.openOrders.count) open", symbol: "list.bullet.rectangle")
+                    }
+                    Divider().overlay(Palette.separator)
+                    NavigationLink { InvestingTermsScreen() } label: {
+                        LinkRow(title: "Investing terms explained", detail: "Unrealized gain, dividends, diversification, fund costs", symbol: "book")
+                    }
+                }
+                .buttonStyle(.plain)
+                if !portfolio.insights.isEmpty {
+                    FinancialCard(title: "What stands out", subtitle: "Observations about this portfolio, not advice") {
                         ForEach(portfolio.insights) { insight in
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(insight.title).font(.headline)
-                                    Text(insight.body)
+                                    Text(insight.title).font(AppFont.headline)
+                                    Text(insight.body).font(AppFont.detail).foregroundStyle(Palette.textSecondary)
                                 }
                             } icon: {
-                                Image(systemName: insight.tone == .caution ? "exclamationmark.triangle" : "info.circle").foregroundStyle(insight.tone == .caution ? Palette.warning : Palette.primary)
+                                Image(systemName: insight.tone == .caution ? "exclamationmark.triangle" : "info.circle").foregroundStyle(insight.tone == .caution ? Palette.warning : Palette.accent)
                             }
                         }
-                    } header: {
-                        Text("What stands out")
-                    } footer: {
-                        Text("Observations about this portfolio, not advice.")
                     }
-                    ExplainSection(conceptId: "expense-ratio")
                 }
-                OrdersSection(portfolio: portfolio, notice: $notice, error: $error)
             }
-            MarketsSection(account: current, canTrade: portfolio.opened) { ticket = TicketRequest(account: current, instrumentId: $0, side: .buy) }
+            WatchlistCard(account: current, canTrade: portfolio.opened) { ticket = TicketRequest(account: current, instrumentId: $0, side: .buy) }
+            FinancialCard { DataNotice() }
         }
         .navigationTitle("Investing")
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink { DiscoverView() } label: { Label("Search investments", systemImage: "magnifyingglass") }
+            }
             if portfolio.opened {
-                ToolbarItemGroup(placement: .primaryAction) {
+                ToolbarItem {
                     Button { ticket = TicketRequest(account: current, side: .buy) } label: { Label("Trade", systemImage: "arrow.left.arrow.right") }
-                    Button { transfer = TransferRequest(account: current, direction: .in) } label: { Label(plan ? "Contribute" : "Add money", systemImage: "arrow.down.to.line") }
                 }
             }
         }
         .sheet(item: $ticket) { request in OrderTicketView(request: request) { message in notice = message; error = nil } }
         .sheet(item: $transfer) { request in MoneyTransferView(request: request) { message in notice = message; error = nil } }
         .announce(notice)
+    }
+
+    // MARK: - Value and chart
+
+    private func valueCard(portfolio: Portfolio.View, history: [ChartPoint], raw: [Portfolio.ValuePoint], plan: Bool) -> some View {
+        let available = ChartRange.available(dates: history.map(\.date), today: model.today)
+        let current = range.flatMap { available.contains($0) ? $0 : nil } ?? ChartRange.resolve(ThemeManager.shared.preferences.defaultChartRange, available: available) ?? .all
+        let visible = ChartSeries.slice(history, range: current, today: model.today)
+        let last = raw.last
+        return FinancialCard {
+            HStack {
+                Text(plan ? "Your workplace retirement plan" : "Your brokerage account").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                Spacer()
+                SimulatedTag()
+            }
+            if visible.count >= 2 {
+                ChartHeader(title: "Account value", points: visible, selection: selection, range: current, latest: selection == nil ? portfolio.totalValue : nil)
+                PerformanceChart(points: visible, selection: $selection, accessibilityTitle: plan ? "Retirement plan value, \(current.spokenLabel)" : "Brokerage account value, \(current.spokenLabel)")
+                TimeframePicker(ranges: available, selection: Binding(get: { current }, set: { range = $0; selection = nil }))
+            } else {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("Account value").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                    MoneyText(amount: portfolio.totalValue, font: AppFont.hero)
+                    Text(ContentStandards.Empty.chart).font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                }
+            }
+            if let last, let first = raw.first, raw.count >= 2 {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    HStack(spacing: Spacing.xs) {
+                        Text("Time-weighted return since \(first.date.formatted()):").foregroundStyle(Palette.textSecondary)
+                        ChangeText(bps: last.returnBps).fontWeight(.semibold)
+                    }
+                    HStack(spacing: Spacing.xs) {
+                        Text("Gain over money added:").foregroundStyle(Palette.textSecondary)
+                        MoneyText(amount: last.value - last.contributed, style: .signed, font: AppFont.smallNumber)
+                    }
+                }
+                .font(AppFont.detail)
+                .accessibilityElement(children: .combine)
+                Text("The time-weighted return measures how the investments themselves did, leaving out when and how much money you moved in or out. It is not annualized. Values are at each weekday’s synthetic close, as of \(portfolio.asOf.formatted()).")
+                    .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+            }
+        }
+    }
+
+    private func actions(portfolio: Portfolio.View, current: InvestAccount, plan: Bool) -> some View {
+        HStack(spacing: Spacing.s) {
+            Button(ContentStandards.Actions.trade) { ticket = TicketRequest(account: current, side: .buy) }
+                .buttonStyle(PrimaryButtonStyle())
+            Button(plan ? "Contribute" : "Add money") { transfer = TransferRequest(account: current, direction: .in) }
+                .buttonStyle(SecondaryButtonStyle())
+            if !plan {
+                Menu {
+                    Button("Move money to bank", systemImage: "arrow.up.to.line") { transfer = TransferRequest(account: current, direction: .out) }
+                        .disabled(portfolio.buyingPower.available <= .zero)
+                } label: {
+                    Image(systemName: "ellipsis").font(.headline).frame(width: 50, height: 50)
+                        .foregroundStyle(Palette.accent).background(Palette.accent.opacity(0.12), in: Circle())
+                }
+                .accessibilityLabel("More money actions")
+            }
+        }
+    }
+
+    private func metrics(_ portfolio: Portfolio.View) -> some View {
+        let power = portfolio.buyingPower
+        let returnBps = portfolio.costBasis > .zero ? MoneyMath.ratioBps(portfolio.unrealizedGain, portfolio.costBasis) : nil
+        return MetricGrid {
+            MetricTile(label: "Buying power", detail: power.reserved > .zero ? "\(MoneyFormat.string(power.reserved)) held for open orders" : "Cash available to invest") {
+                MoneyText(amount: power.available)
+            }
+            MetricTile(label: "Total invested", detail: "What you paid for the shares you hold") {
+                MoneyText(amount: portfolio.costBasis)
+            }
+            MetricTile(label: "Unrealized gain or loss", detail: returnBps.map { "\(PerformanceText.percent(bps: $0)) overall return" } ?? "Nothing invested yet") {
+                MoneyText(amount: portfolio.unrealizedGain, style: .signed)
+            }
+            MetricTile(label: "Realized gain or loss", detail: "Locked in by sales") {
+                MoneyText(amount: portfolio.realizedGain, style: .signed)
+            }
+            MetricTile(label: "Cash balance", detail: "Uninvested cash in the account") {
+                MoneyText(amount: power.cash)
+            }
+            MetricTile(label: "Dividends received", detail: portfolio.estimatedAnnualIncome > .zero ? "About \(MoneyFormat.string(portfolio.estimatedAnnualIncome)) a year at current yields" : "Paid in cash by funds and some companies") {
+                MoneyText(amount: portfolio.dividendsReceived)
+            }
+        }
+    }
+
+    // MARK: - Holdings
+
+    private func holdings(_ portfolio: Portfolio.View, current: InvestAccount) -> some View {
+        FinancialCard {
+            HStack {
+                Text("Holdings").font(AppFont.sectionTitle).accessibilityAddTraits(.isHeader)
+                Spacer()
+                if portfolio.holdings.count > 1 {
+                    Menu {
+                        Picker("Sort holdings by", selection: $sort) {
+                            ForEach(HoldingSortOrder.allCases) { Text($0.title).tag($0) }
+                        }
+                    } label: {
+                        Label(sort.title, systemImage: "arrow.up.arrow.down").font(AppFont.label)
+                    }
+                    .accessibilityLabel("Sort holdings, currently by \(sort.title)")
+                }
+            }
+            if portfolio.holdings.isEmpty {
+                EmptyStateView(symbol: "tray", title: ContentStandards.Empty.portfolio,
+                               message: portfolio.buyingPower.cash > .zero ? "Choose a fund or company and place a simulated order." : "Add money from checking or savings, then choose an investment.",
+                               actionTitle: portfolio.buyingPower.cash > .zero ? "Place an order" : "Add money") {
+                    if portfolio.buyingPower.cash > .zero { ticket = TicketRequest(account: current, side: .buy) } else { transfer = TransferRequest(account: current, direction: .in) }
+                }
+            }
+            let rows = sort.sorted(portfolio.holdings)
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, h in
+                NavigationLink { SecurityView(instrumentId: h.instrument.id) } label: {
+                    AssetRow(instrument: h.instrument, price: h.price?.priceCents,
+                             changeBps: sort == .totalReturn ? HoldingSortOrder.totalReturnBps(h) : HoldingSortOrder.dayChangeBps(h),
+                             changeCaption: sort == .totalReturn ? "total return" : "today",
+                             detail: "\(Holdings.formatShares(h.quantityUnits)) shares · \(ThemeManager.shared.hideBalances ? "••••" : MoneyFormat.string(h.marketValue)) · \(MoneyMath.formatRate(h.weightBps, digits: 0))")
+                }
+                .buttonStyle(.plain)
+                if index < rows.count - 1 { Divider().overlay(Palette.separator) }
+            }
+        }
+        .animation(Motion.standard, value: sort)
+    }
+
+    static func sliceId(_ key: Portfolio.SliceKey) -> String {
+        switch key {
+        case .cash: return "cash"
+        case .assetClass(let c): return c.rawValue
+        }
+    }
+
+    static func sliceDetail(_ key: Portfolio.SliceKey, _ portfolio: Portfolio.View) -> String? {
+        switch key {
+        case .cash: return "Uninvested"
+        case .assetClass(let c):
+            let symbols = portfolio.holdings.filter { $0.instrument.assetClass == c }.map(\.instrument.symbol)
+            return symbols.isEmpty ? nil : symbols.joined(separator: ", ")
+        }
+    }
+}
+
+/// A navigation row inside a card.
+struct LinkRow: View {
+    let title: String
+    var detail: String?
+    var symbol: String?
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            if let symbol { Image(systemName: symbol).foregroundStyle(Palette.accent).frame(width: 24) }
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(title).font(AppFont.body).foregroundStyle(Palette.textPrimary)
+                if let detail { Text(detail).font(AppFont.caption).foregroundStyle(Palette.textSecondary) }
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.textSecondary)
+        }
+        .padding(.vertical, Spacing.xs)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The learner's watchlist, with a way into Discover for the full list.
+private struct WatchlistCard: View {
+    @Environment(AppModel.self) private var model
+    let account: InvestAccount
+    let canTrade: Bool
+    let trade: (String) -> Void
+
+    var body: some View {
+        let watchlist = model.investing.watchlist
+        let quotes = model.quotes.filter { watchlist.contains($0.instrument.id) }
+        FinancialCard {
+            HStack {
+                Text("Watchlist").font(AppFont.sectionTitle).accessibilityAddTraits(.isHeader)
+                Spacer()
+                NavigationLink { DiscoverView() } label: { Label("Discover", systemImage: "chevron.right").labelStyle(TrailingIconLabelStyle()) }
+                    .font(AppFont.label)
+            }
+            if quotes.isEmpty {
+                Text(ContentStandards.Empty.watchlist).font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+            }
+            ForEach(quotes, id: \.instrument.id) { q in
+                HStack(spacing: 0) {
+                    NavigationLink { SecurityView(instrumentId: q.instrument.id) } label: {
+                        AssetRow(instrument: q.instrument, price: q.price?.priceCents, changeBps: q.dayChange?.changeBps, changeCaption: "since the previous close",
+                                 trend: MonthTrend.values(q.instrument.id, today: model.today))
+                    }
+                    .buttonStyle(.plain)
+                    WatchButton(instrument: q.instrument)
+                }
+                .contextMenu {
+                    if canTrade && account.offers(q.instrument) { Button("Trade \(q.instrument.symbol)") { trade(q.instrument.id) } }
+                }
+            }
+        }
+    }
+}
+
+/// A month of synthetic closes for row sparklines.
+enum MonthTrend {
+    static func values(_ instrumentId: String, today: SimDate) -> [Double] {
+        MarketData.priceHistory(instrumentId, from: today.adding(days: -30), to: today).map { Double($0.priceCents.rawValue) }
+    }
+}
+
+/// Target mix and rebalancing, on its own screen.
+struct TargetMixScreen: View {
+    let account: InvestAccount
+
+    var body: some View {
+        List { TargetMixSection(account: account) }
+            .themedList()
+            .navigationTitle("Target mix")
+    }
+}
+
+/// Open and past orders for one account.
+struct OrdersScreen: View {
+    @Environment(AppModel.self) private var model
+    let account: InvestAccount
+    @State private var notice: String?
+    @State private var error: String?
+
+    var body: some View {
+        let portfolio = model.investingSnapshot.view(account) ?? model.portfolio(account)
+        List {
+            if let notice { Section { Label(notice, systemImage: "checkmark.circle").foregroundStyle(Palette.positive) } }
+            if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) } }
+            OrdersSection(portfolio: portfolio, notice: $notice, error: $error)
+        }
+        .themedList()
+        .navigationTitle("Orders")
+        .announce(notice)
+    }
+}
+
+/// The explanations that used to sit between the investing sections, collected in one place.
+struct InvestingTermsScreen: View {
+    var body: some View {
+        List {
+            ForEach(["unrealized-gain", "dividend", "diversification", "expense-ratio", "market-vs-limit"], id: \.self) { ExplainSection(conceptId: $0) }
+        }
+        .themedList()
+        .navigationTitle("Investing terms")
     }
 }
 
@@ -122,168 +374,7 @@ struct TransferRequest: Identifiable {
     var direction: Direction
 }
 
-/// Shown wherever prices appear: the data is synthetic and the instruments are fictional.
-struct DataNotice: View {
-    var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Synthetic market data").font(.headline)
-                Text("Every fund and company here is fictional, and every price is generated for teaching. Nothing here is real market data, a forecast or investment advice.").font(.subheadline)
-            }
-        } icon: {
-            Image(systemName: "info.circle").foregroundStyle(Palette.primary)
-        }
-    }
-}
-
-/// A percentage change with its sign written out, so colour is never the only cue.
-struct ChangeText: View {
-    let bps: Int
-
-    var body: some View {
-        Text("\(bps > 0 ? "+" : bps < 0 ? "−" : "")\(MoneyMath.formatRate(abs(bps), digits: 1))")
-            .monospacedDigit()
-            .foregroundStyle(bps > 0 ? Palette.positive : bps < 0 ? Palette.negative : .secondary)
-    }
-}
-
-struct WatchButton: View {
-    @Environment(AppModel.self) private var model
-    let instrument: MarketData.Instrument
-
-    var body: some View {
-        let watching = model.investing.watchlist.contains(instrument.id)
-        Button {
-            _ = model.setWatching(instrument.id, !watching)
-        } label: {
-            Image(systemName: watching ? "star.fill" : "star").foregroundStyle(watching ? Palette.primary : .secondary)
-        }
-        .buttonStyle(.borderless)
-        .accessibilityLabel("Watch \(instrument.symbol)")
-        .accessibilityAddTraits(watching ? .isSelected : [])
-    }
-}
-
-private struct AccountSummarySection: View {
-    let portfolio: Portfolio.View
-    let plan: Bool
-    let transfer: (TransferRequest.Direction) -> Void
-
-    var body: some View {
-        let gainBps = MoneyMath.ratioBps(portfolio.unrealizedGain, portfolio.costBasis)
-        let power = portfolio.buyingPower
-        Section {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack { Text("Account value").font(.headline); Spacer(); SimulatedTag() }
-                MoneyText(amount: portfolio.totalValue, font: .system(.largeTitle, design: .serif))
-                Text("Cash plus investments").font(.footnote).foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            metric("Available to invest", MoneyText(amount: power.available),
-                   power.reserved > .zero ? "\(MoneyFormat.string(power.reserved)) held for open orders" : plan ? "Cash in the plan" : "Brokerage cash")
-            metric("Unrealized gain or loss", MoneyText(amount: portfolio.unrealizedGain, style: .signed),
-                   portfolio.costBasis > .zero ? "\(gainBps >= 0 ? "+" : "−")\(MoneyMath.formatRate(abs(gainBps), digits: 1)) on \(MoneyFormat.string(portfolio.costBasis)) invested" : "Nothing invested yet")
-            metric("Realized gain or loss", MoneyText(amount: portfolio.realizedGain, style: .signed), "Locked in by sales")
-            metric("Dividends received", MoneyText(amount: portfolio.dividendsReceived),
-                   portfolio.estimatedAnnualIncome > .zero ? "About \(MoneyFormat.string(portfolio.estimatedAnnualIncome)) a year at current yields" : "Paid in cash by funds and some companies")
-            if !plan {
-                Button("Move money to bank") { transfer(.out) }.disabled(power.available <= .zero)
-            }
-        } header: {
-            Text(plan ? "Your workplace retirement plan" : "Your brokerage account")
-        } footer: {
-            Text("Valued at the latest synthetic close on or before \(portfolio.asOf.formatted()).\(plan ? " The plan offers funds only. Contributions go in from your bank; money can’t come back out before retirement, and withdrawals are not simulated." : "")")
-        }
-        ExplainSection(conceptId: "unrealized-gain")
-        ExplainSection(conceptId: "dividend")
-    }
-
-    private func metric(_ label: String, _ value: some View, _ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            LabeledContent(label) { value }
-            Text(detail).font(.caption).foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct ValueHistorySection: View {
-    let points: [Portfolio.ValuePoint]
-    let plan: Bool
-
-    var body: some View {
-        let first = points[0], last = points[points.count - 1]
-        Section {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 4) {
-                    Text("Time-weighted return since \(first.date.formatted()):")
-                    ChangeText(bps: last.returnBps).fontWeight(.medium)
-                }
-                HStack(spacing: 4) {
-                    Text("Gain over money added:").foregroundStyle(.secondary)
-                    MoneyText(amount: last.value - last.contributed, style: .signed)
-                }
-                Text("The time-weighted return measures how the investments themselves did, leaving out when and how much money you moved in or out. It is the figure funds publish, so you can compare with them. It is not annualized.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            .font(.subheadline)
-            Chart {
-                ForEach(points, id: \.date) { p in
-                    LineMark(x: .value("Date", p.date.dayNumber), y: .value("Account value", Double(p.value.rawValue) / 100), series: .value("Series", "Account value"))
-                        .foregroundStyle(Palette.primary)
-                    LineMark(x: .value("Date", p.date.dayNumber), y: .value("Money added", Double(p.contributed.rawValue) / 100), series: .value("Series", "Money added"))
-                        .foregroundStyle(.secondary)
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                }
-            }
-            .chartXAxis(.hidden)
-            .frame(minHeight: 180)
-            .accessibilityLabel(plan ? "Retirement plan value" : "Brokerage account value")
-            .accessibilityValue("\(MoneyFormat.string(last.value)) on \(last.date.formatted()), against \(MoneyFormat.string(last.contributed)) of money you added.")
-        } header: {
-            Text("Account value over time")
-        } footer: {
-            Text("Solid line: cash plus investments at each weekday’s synthetic close. Dashed line: money added. The gap between the lines is what market moves and dividends have done.")
-        }
-    }
-}
-
-private struct HoldingsSection: View {
-    let portfolio: Portfolio.View
-    let buy: () -> Void
-    let addMoney: () -> Void
-
-    var body: some View {
-        Section("Holdings") {
-            if portfolio.holdings.isEmpty {
-                Text(portfolio.buyingPower.cash > .zero ? "No investments yet. Choose a fund or company from the market list below and place an order." : "No investments yet. Add money from checking or savings, then choose an investment below.")
-                    .foregroundStyle(.secondary)
-                if portfolio.buyingPower.cash > .zero { Button("Place an order", action: buy) } else { Button("Add money", action: addMoney) }
-            }
-            ForEach(portfolio.holdings) { h in
-                NavigationLink { SecurityView(instrumentId: h.instrument.id) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(h.instrument.symbol).fontWeight(.medium)
-                            Spacer()
-                            Text(MoneyFormat.string(h.marketValue)).monospacedDigit()
-                        }
-                        HStack {
-                            Text("\(Holdings.formatShares(h.quantityUnits)) shares · \(h.price.map { MoneyFormat.string($0.priceCents) } ?? "—") · \(MoneyMath.formatRate(h.weightBps, digits: 0)) of account")
-                            Spacer()
-                            MoneyText(amount: h.unrealizedGain, style: .signed, font: .caption)
-                        }
-                        .font(.caption).foregroundStyle(.secondary)
-                        Text("\(h.instrument.name) · cost \(MoneyFormat.string(h.costBasis))").font(.caption).foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
-    }
-}
-
-private struct OrdersSection: View {
+struct OrdersSection: View {
     @Environment(AppModel.self) private var model
     let portfolio: Portfolio.View
     @Binding var notice: String?
@@ -348,48 +439,3 @@ private struct OrdersSection: View {
     }
 }
 
-private struct MarketsSection: View {
-    @Environment(AppModel.self) private var model
-    let account: InvestAccount
-    let canTrade: Bool
-    let trade: (String) -> Void
-
-    var body: some View {
-        let watchlist = model.investing.watchlist
-        let quotes = model.quotes
-        let ordered = quotes.filter { watchlist.contains($0.instrument.id) } + quotes.filter { !watchlist.contains($0.instrument.id) }
-        Section {
-            ForEach(ordered, id: \.instrument.id) { q in
-                HStack {
-                    WatchButton(instrument: q.instrument)
-                    NavigationLink { SecurityView(instrumentId: q.instrument.id) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack {
-                                Text(q.instrument.symbol).fontWeight(.medium)
-                                Spacer()
-                                Text(q.price.map { MoneyFormat.string($0.priceCents) } ?? "—").monospacedDigit()
-                            }
-                            HStack {
-                                Text("\(q.instrument.name) · \(q.instrument.typeLabel)\(q.instrument.distribution.map { " · yield \(MoneyMath.formatRate($0.yieldBps, digits: 2))" } ?? "")")
-                                Spacer()
-                                if let change = q.monthChange { Text("1 month").foregroundStyle(.secondary); ChangeText(bps: change.changeBps) } else { Text("—") }
-                            }
-                            .font(.caption).foregroundStyle(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                .swipeActions {
-                    if canTrade && account.offers(q.instrument) { Button("Trade") { trade(q.instrument.id) }.tint(Palette.primary) }
-                }
-                .contextMenu {
-                    if canTrade && account.offers(q.instrument) { Button("Trade \(q.instrument.symbol)") { trade(q.instrument.id) } }
-                }
-            }
-        } header: {
-            Text("Markets")
-        } footer: {
-            Text("Every investment here is fictional. Starred investments are on your watchlist. Swipe or press and hold a row to trade.")
-        }
-    }
-}

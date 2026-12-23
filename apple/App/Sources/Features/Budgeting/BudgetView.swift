@@ -60,6 +60,7 @@ struct BudgetView: View {
                 }
             }
         }
+        .themedList()
         .navigationTitle("Budget, \(model.today.monthKey.formatted())")
         .sheet(item: $editing) { line in PlanLineEditor(line: line) }
         .announce(created)
