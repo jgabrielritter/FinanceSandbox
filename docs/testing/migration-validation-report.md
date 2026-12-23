@@ -13,7 +13,7 @@ exercises, progress, drafts and recommendations to Swift, checked against TypeSc
 the Learn, lesson, exercise and progress screens. Phase 6 added the investing screens, first-run setup,
 custom budget categories and the display and learning settings, with their save operations tested on
 Linux. Every row below now has a native implementation, but none is verified in a running app: the
-SwiftUI code has never been compiled. Parity cannot be claimed until a Mac build and device runs, so
+SwiftUI code now compiles for the iOS Simulator and macOS in CI, but it has not run on a simulator, Mac or device. Parity cannot be claimed until it runs, so
 the React/Tauri app must stay.
 
 ## Feature parity checklist
@@ -62,7 +62,7 @@ No feature is **Blocked**. The app-level verification is waiting on a Mac build.
 | `npx vitest run src/domain/testing/swiftVectors.test.ts src/domain/testing/learningVectors.test.ts` | 16 passed (vectors current) |
 | `npm run typecheck`, `npm run lint` | clean (last run before this change set; no TS changed since) |
 | `swiftc -typecheck` of `AppModel.swift` and `ExerciseWork.swift` against the package on Linux | no errors |
-| SwiftUI views | not compiled (SwiftUI is unavailable on Linux) |
+| SwiftUI app and UI tests, `xcodebuild build-for-testing` unsigned (workflow `apple-native.yml`, macos-15, Xcode 16.4) | compile for the iOS Simulator (iPhone and iPad) and macOS with no errors or warnings (run 51212048254); not run on a simulator |
 | XCUITest | written, not run |
 | Simulators, physical devices | not run |
 
