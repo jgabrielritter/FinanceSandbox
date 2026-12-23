@@ -43,7 +43,7 @@ struct OrderTicketView: View {
                         LabeledContent("Investment", value: "\(instrument.symbol) · \(instrument.name)")
                         LabeledContent("Action", value: side == .buy ? "Buy" : "Sell")
                         LabeledContent("Order type", value: type == .limit ? "Limit at \(MoneyFormat.string(limitCents ?? .zero))" : "Market")
-                        LabeledContent("Shares", value: units.map(Orders.formatShares) ?? "—")
+                        LabeledContent("Shares", value: units.map(Holdings.formatShares) ?? "—")
                         LabeledContent(side == .buy ? "Estimated cost" : "Estimated proceeds", value: estimate.map { MoneyFormat.string($0) } ?? "—")
                         LabeledContent("When it fills", value: type == .limit
                             ? "At the first close at or \(side == .buy ? "below" : "above") your limit, within \(Orders.limitOrderDays) days"
@@ -65,7 +65,7 @@ struct OrderTicketView: View {
                             Text("Sell").tag(Order.Side.sell)
                         }
                         .pickerStyle(.segmented)
-                        Text(side == .buy ? "\(MoneyFormat.string(power.available)) available to invest" : shares.held > 0 ? "You can sell \(Orders.formatShares(shares.available)) shares" : "You don’t own \(instrument.symbol)")
+                        Text(side == .buy ? "\(MoneyFormat.string(power.available)) available to invest" : shares.held > 0 ? "You can sell \(Holdings.formatShares(shares.available)) shares" : "You don’t own \(instrument.symbol)")
                             .font(.footnote).foregroundStyle(.secondary)
                         Picker("Order type", selection: Binding(get: { type }, set: { type = $0; error = nil })) {
                             Text("Market: fill at the latest close").tag(Order.Kind.market)
@@ -83,7 +83,7 @@ struct OrderTicketView: View {
                         }
                         FieldError(error: error, field: "quantity")
                         if side == .sell && shares.available > 0 {
-                            Button("Sell all \(Orders.formatShares(shares.available)) shares") { quantity = Orders.formatShares(shares.available).replacingOccurrences(of: ",", with: ""); error = nil }
+                            Button("Sell all \(Holdings.formatShares(shares.available)) shares") { quantity = Holdings.formatShares(shares.available).replacingOccurrences(of: ",", with: ""); error = nil }
                         }
                         if type == .limit {
                             LabeledContent("Limit price per share") {
@@ -136,7 +136,7 @@ struct OrderTicketView: View {
                 error = DomainError(.validation, "Enter a number of shares, such as 2 or 1.5 (up to 4 decimal places)", field: "quantity"); return
             }
             if side == .sell && units! > shares.available {
-                error = DomainError(.validation, shares.held == 0 ? "You do not own any \(instrument.symbol)" : "You can sell up to \(Orders.formatShares(shares.available)) shares", field: "quantity"); return
+                error = DomainError(.validation, shares.held == 0 ? "You do not own any \(instrument.symbol)" : "You can sell up to \(Holdings.formatShares(shares.available)) shares", field: "quantity"); return
             }
             if type == .limit && (limitCents == nil || limitCents! <= .zero) {
                 error = DomainError(.validation, "Enter a limit price greater than $0", field: "limitPrice"); return
@@ -152,7 +152,7 @@ struct OrderTicketView: View {
         case .success(let placed):
             key = UUID().uuidString
             if placed.status == .filled {
-                done("\(placed.side == .buy ? "Bought" : "Sold") \(Orders.formatShares(placed.quantityUnits)) \(instrument.symbol). Filled at \(MoneyFormat.string(placed.fillPriceCents ?? .zero)) a share (\(placed.id)).")
+                done("\(placed.side == .buy ? "Bought" : "Sold") \(Holdings.formatShares(placed.quantityUnits)) \(instrument.symbol). Filled at \(MoneyFormat.string(placed.fillPriceCents ?? .zero)) a share (\(placed.id)).")
             } else if placed.status == .open {
                 done("Order \(placed.id) is open. " + (placed.type == .limit
                     ? "It fills at the first close at or \(placed.side == .buy ? "below" : "above") \(MoneyFormat.string(placed.limitPriceCents ?? .zero)), or expires on \(placed.expiresOn?.formatted() ?? "")."
@@ -487,7 +487,7 @@ struct SecurityView: View {
                     if !portfolio.opened {
                         Text("Open a brokerage account on the Investing screen to buy \(instrument.symbol).").foregroundStyle(.secondary)
                     } else if let holding {
-                        LabeledContent("Shares", value: Orders.formatShares(holding.quantityUnits))
+                        LabeledContent("Shares", value: Holdings.formatShares(holding.quantityUnits))
                         LabeledContent("Market value", value: MoneyFormat.string(holding.marketValue))
                         LabeledContent("Cost basis", value: MoneyFormat.string(holding.costBasis))
                         LabeledContent("Average cost per share", value: MoneyFormat.string(Cents(JS.round(Double(holding.costBasis.rawValue * Holdings.shareScale) / Double(holding.quantityUnits)))))

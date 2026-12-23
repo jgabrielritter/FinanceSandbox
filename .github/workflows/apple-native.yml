@@ -38,6 +38,8 @@ jobs:
           xcrun --sdk macosx --show-sdk-version
       - name: Generate the Xcode project
         run: |
+          # Report every file's errors in one run instead of stopping at the first failing file.
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
           brew install xcodegen
           xcodegen generate
       - name: Compile for the iOS Simulator (iPhone and iPad)

@@ -269,7 +269,7 @@ private struct HoldingsSection: View {
                             Text(MoneyFormat.string(h.marketValue)).monospacedDigit()
                         }
                         HStack {
-                            Text("\(Orders.formatShares(h.quantityUnits)) shares · \(h.price.map { MoneyFormat.string($0.priceCents) } ?? "—") · \(MoneyMath.formatRate(h.weightBps, digits: 0)) of account")
+                            Text("\(Holdings.formatShares(h.quantityUnits)) shares · \(h.price.map { MoneyFormat.string($0.priceCents) } ?? "—") · \(MoneyMath.formatRate(h.weightBps, digits: 0)) of account")
                             Spacer()
                             MoneyText(amount: h.unrealizedGain, style: .signed, font: .caption)
                         }

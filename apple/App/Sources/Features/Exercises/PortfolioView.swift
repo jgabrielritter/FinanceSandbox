@@ -326,7 +326,7 @@ private struct TradeRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text("\(trade.side == "buy" ? "Buy" : "Sell") \(PortfolioText.symbol(trade.instrumentId))").fontWeight(.medium)
-                Text("\(Orders.formatShares(trade.quantityUnits)) shares at \(MoneyFormat.string(trade.priceCents))").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                Text("\(Holdings.formatShares(trade.quantityUnits)) shares at \(MoneyFormat.string(trade.priceCents))").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             }
             Spacer()
             MoneyText(amount: trade.amount)
