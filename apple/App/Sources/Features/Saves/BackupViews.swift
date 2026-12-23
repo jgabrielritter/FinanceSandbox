@@ -118,7 +118,7 @@ struct ExportBackupView: View {
             file = BackupFile(data: data)
             exporting = true
         } catch {
-            message = (error as? CustomStringConvertible)?.description ?? error.localizedDescription
+            message = Self.text(for: error)
         }
     }
 }
@@ -199,7 +199,7 @@ struct ImportBackupView: View {
             choices = Dictionary(uniqueKeysWithValues: read.profiles.map { ($0.id, Choice.asNew) })
             message = nil
         } catch {
-            message = (error as? CustomStringConvertible)?.description ?? error.localizedDescription
+            message = Self.text(for: error)
         }
     }
 
@@ -232,4 +232,13 @@ struct BackupFile: FileDocument {
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
+extension View {
+    /// Our own errors carry learner-facing text; anything else falls back to the system description.
+    static func text(for error: Error) -> String {
+        if let e = error as? Backup.BackupError { return e.description }
+        if let e = error as? StoreError { return e.description }
+        return error.localizedDescription
+    }
 }

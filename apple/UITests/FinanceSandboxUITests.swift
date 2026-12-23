@@ -5,8 +5,10 @@ import XCTest
 ///
 /// Each test uses a scratch save library in the temporary folder (`--ui-testing-library`), so real
 /// saves on the machine are never read or changed.
+@MainActor
 final class FinanceSandboxUITests: XCTestCase {
-    override func setUp() {
+    nonisolated override func setUp() {
+        super.setUp()
         continueAfterFailure = false
     }
 
@@ -132,12 +134,12 @@ final class FinanceSandboxUITests: XCTestCase {
     }
 
     func testLaunchPerformance() {
-        measure(metrics: [XCTApplicationLaunchMetric()]) { XCUIApplication().launch() }
+        measure(metrics: [XCTApplicationLaunchMetric()]) { MainActor.assumeIsolated { XCUIApplication().launch() } }
     }
 }
 
 extension XCUIElement {
-    func clearAndType(_ text: String) {
+    @MainActor func clearAndType(_ text: String) {
         if let current = value as? String, !current.isEmpty {
             tap()
             typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
