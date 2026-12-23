@@ -70,13 +70,13 @@ struct PerformanceLabel: View {
     var body: some View {
         let direction = PerformanceDirection(cents: amount)
         let hidden = sensitive && ThemeManager.shared.hideBalances
-        HStack(spacing: Spacing.xs) {
-            Image(systemName: direction.symbol).imageScale(.small).accessibilityHidden(true)
-            Text(hidden ? (bps.map { PerformanceText.percent(bps: $0) } ?? "••••") : PerformanceText.change(amount, bps: bps))
-                .monospacedDigit()
-            if let caption { Text(caption).foregroundStyle(Palette.textSecondary) }
-        }
-        .font(font)
+        let value = Text(hidden ? (bps.map { PerformanceText.percent(bps: $0) } ?? "••••") : PerformanceText.change(amount, bps: bps))
+            .monospacedDigit()
+        // One run of text, so a long caption wraps under the figure instead of beside it.
+        let captionText = caption.map { Text(" \($0)").foregroundStyle(Palette.textSecondary) } ?? Text("")
+        (Text(Image(systemName: direction.symbol)) + Text(" ") + value + captionText)
+            .font(font)
+            .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(Palette.performance(direction))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(hidden ? "\(direction.spokenWord)\(bps.map { " \(MoneyMath.formatRate(abs($0), digits: 2))" } ?? "")\(caption.map { ", \($0)" } ?? "")"

@@ -61,16 +61,19 @@ struct RootView: View {
         #endif
     }
 
+    #if os(iOS)
+    /// The save status sits in the top bar on iPhone, so no extra strip appears above the tab bar.
     private var tabs: some View {
         @Bindable var router = router
         return TabView(selection: $router.section) {
             ForEach(AppSection.allCases) { item in
-                NavigationStack { item.destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
+                NavigationStack { item.destination.toolbar { ToolbarItem(placement: .topBarLeading) { SaveStatusView().labelStyle(.iconOnly) } } }
                     .tabItem { Label(item.title, systemImage: item.symbol) }
                     .tag(item)
             }
         }
     }
+    #endif
 
     private var split: some View {
         NavigationSplitView(columnVisibility: $columns) {
