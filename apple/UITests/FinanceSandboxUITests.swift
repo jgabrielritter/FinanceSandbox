@@ -32,9 +32,13 @@ final class FinanceSandboxUITests: XCTestCase {
     }
 
     private func startNewGame(_ app: XCUIApplication, name: String = "UI Test Profile") {
-        app.buttons["start.newGame"].tap()
+        let newGame = app.buttons["start.newGame"]
+        XCTAssertTrue(newGame.waitForExistence(timeout: 15))
+        newGame.tap()
         let field = app.textFields["newGame.name"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // A cold simulator can drop the first tap while the app is still settling after launch.
+        if !field.waitForExistence(timeout: 10), newGame.exists { newGame.tap() }
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.clearAndType(name)
         app.buttons["newGame.start"].tap()
