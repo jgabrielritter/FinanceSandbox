@@ -17,7 +17,7 @@ struct StartView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "chart.line.uptrend.xyaxis.circle.fill")
                         .font(.system(size: 64))
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(Palette.accent)
                         .accessibilityHidden(true)
                     Text("Finance Sandbox").font(.largeTitle.bold())
                     Text("Practice money decisions with fictional money. Everything is saved on this device.")
@@ -40,19 +40,21 @@ struct StartView: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButtonStyle())
                         .accessibilityIdentifier("start.continue")
                     }
-                    Button { showingNewGame = true } label: { Text("New Game").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("start.newGame")
+                    if model.lastActiveSlot == nil {
+                        newGameButton.buttonStyle(PrimaryButtonStyle())
+                    } else {
+                        newGameButton.buttonStyle(SecondaryButtonStyle())
+                    }
                     if !model.slots.isEmpty {
                         Button { showingLoad = true } label: { Text("Load Game").frame(maxWidth: .infinity) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(SecondaryButtonStyle())
                             .accessibilityIdentifier("start.loadGame")
                     }
                     Button { showingSettings = true } label: { Text("Settings").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("start.settings")
                 }
                 .controlSize(.large)
@@ -60,6 +62,8 @@ struct StartView: View {
                 Spacer()
             }
             .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.background.ignoresSafeArea())
             .sheet(isPresented: $showingNewGame) { NewGameView() }
             .navigationDestination(isPresented: $showingLoad) { ProfilesView() }
             .navigationDestination(isPresented: $showingSettings) { StartSettingsView() }
@@ -67,6 +71,13 @@ struct StartView: View {
                 Button("OK", role: .cancel) {}
             } message: { Text(error ?? "") }
         }
+    }
+}
+
+extension StartView {
+    fileprivate var newGameButton: some View {
+        Button { showingNewGame = true } label: { Text("New Game").frame(maxWidth: .infinity) }
+            .accessibilityIdentifier("start.newGame")
     }
 }
 
@@ -114,6 +125,7 @@ struct StartSettingsView: View {
 
     var body: some View {
         List {
+            AppearanceSettingsSection(profileTheme: nil)
             BackupSection(scopeProfile: nil)
             Section {
                 Button("Delete all data on this device…", role: .destructive) { confirmingDeleteAll = true }
@@ -122,6 +134,7 @@ struct StartSettingsView: View {
             }
             if let message { Text(message).font(.footnote) }
         }
+        .themedList()
         .navigationTitle("Settings")
         .confirmationDialog("Delete every profile on this device?", isPresented: $confirmingDeleteAll, titleVisibility: .visible) {
             Button("Delete all data", role: .destructive) {

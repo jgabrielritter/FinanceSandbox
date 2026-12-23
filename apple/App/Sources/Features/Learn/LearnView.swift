@@ -11,9 +11,15 @@ struct LearnView: View {
     var body: some View {
         List {
             Section {
-                Text("Short lessons that connect directly to practice in the simulators. Start with Personal Finance or Investing; more divisions arrive in later phases.")
-                    .foregroundStyle(.secondary)
+                LearnHeaderCard()
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 NavigationLink { LearningProgressView() } label: { Label("My progress", systemImage: "chart.bar") }
+            }
+            if let next = model.recommendations.first {
+                Section("Up next") {
+                    RecommendationRow(recommendation: next)
+                }
             }
             ForEach(catalog.divisions.filter { $0.status == "available" }) { division in
                 let progress = model.divisionProgress.first { $0.divisionId == division.id }
@@ -47,7 +53,43 @@ struct LearnView: View {
                 Text("These divisions share the same simulation engine and progress system. Their curricula are defined in the product documents but not yet built.")
             }
         }
+        .themedList()
         .navigationTitle("Learn")
+    }
+}
+
+/// The top of Learn: overall progress as a ring, lessons and challenges done, and what Learn is for.
+private struct LearnHeaderCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.reducedMotion) private var reducedMotion
+
+    var body: some View {
+        let divisions = model.divisionProgress
+        let done = divisions.reduce(0) { $0 + $1.lessonsCompleted }
+        let total = max(divisions.reduce(0) { $0 + $1.lessonsTotal }, 1)
+        let attempts = model.learning.attempts.count
+        let fraction = Double(done) / Double(total)
+        FinancialCard {
+            HStack(spacing: Spacing.l) {
+                ZStack {
+                    Circle().stroke(Palette.separator, lineWidth: 8)
+                    Circle().trim(from: 0, to: fraction)
+                        .stroke(Palette.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(reducedMotion ? nil : Motion.standard, value: fraction)
+                    Text("\(Int((fraction * 100).rounded()))%").font(AppFont.smallNumber)
+                }
+                .frame(width: 72, height: 72)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Your learning").font(AppFont.sectionTitle)
+                    Text("\(done) of \(total) lessons · \(attempts) challenge attempt\(attempts == 1 ? "" : "s")").font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+                    Text("Short lessons that connect directly to practice in the simulators.").font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Your learning: \(done) of \(total) lessons complete, \(attempts) challenge attempts")
+        }
     }
 }
 
@@ -120,6 +162,7 @@ struct PlannedDivisionView: View {
                 ForEach(division.modules) { ModuleRows(module: $0) }
             }
         }
+        .themedList()
         .navigationTitle(division.title)
     }
 }

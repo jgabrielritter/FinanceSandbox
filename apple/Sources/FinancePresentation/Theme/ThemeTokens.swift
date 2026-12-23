@@ -7,6 +7,9 @@ public enum ColorSchemeValue: String, Sendable, Hashable, Codable {
 
 /// Every colour role in Finance Sandbox Design System, for one appearance.
 ///
+/// Light: a near-white page with white cards. Dark: a black page with charcoal cards. The page and
+/// card colours match iOS grouped lists, so card screens and native lists sit together.
+///
 /// Performance colours are text-safe in every appearance: the default palette (#00C805 gains,
 /// #FF5000 losses) is used as-is on dark backgrounds, and on light backgrounds the same hues are
 /// darkened just enough to reach 4.5:1, because #00C805 on white is only 2.3:1.
@@ -27,8 +30,8 @@ public struct ThemeTokens: Hashable, Sendable {
     public var series: [ColorValue]
 
     public static let light = ThemeTokens(
-        background: ColorValue(hex: "#FFFFFF"),
-        surface: ColorValue(hex: "#F4F5F6"),
+        background: ColorValue(hex: "#F2F3F5"),
+        surface: ColorValue(hex: "#FFFFFF"),
         surfaceElevated: ColorValue(hex: "#FFFFFF"),
         separator: ColorValue(hex: "#E3E5E8"),
         textPrimary: ColorValue(hex: "#0B0D0F"),
@@ -58,8 +61,8 @@ public struct ThemeTokens: Hashable, Sendable {
 
     /// Increase Contrast, light: stronger text and separators, AAA performance colours.
     public static let lightHighContrast = ThemeTokens(
-        background: ColorValue(hex: "#FFFFFF"),
-        surface: ColorValue(hex: "#EEF0F2"),
+        background: ColorValue(hex: "#E9EBEE"),
+        surface: ColorValue(hex: "#FFFFFF"),
         surfaceElevated: ColorValue(hex: "#FFFFFF"),
         separator: ColorValue(hex: "#9AA1A9"),
         textPrimary: ColorValue(hex: "#000000"),

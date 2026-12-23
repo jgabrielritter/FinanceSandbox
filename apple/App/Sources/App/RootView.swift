@@ -1,24 +1,34 @@
 import SwiftUI
 import FinancePersistence
+import FinancePresentation
 
-/// Top-level navigation: a tab bar on iPhone, a sidebar split view on iPad and Mac.
+/// Which section is showing. Home's shortcuts use it to switch tabs.
+@MainActor
+@Observable
+final class AppRouter {
+    var section: AppSection = .home
+}
+
+/// Top-level navigation: five sections in a tab bar on iPhone and a sidebar on iPad and Mac.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var section: AppSection? = .dashboard
+    @State private var router = AppRouter()
     @State private var showingSetup = false
     /// The sidebar starts open on iPad and Mac, beside the content rather than over it, so picking a
     /// section in portrait does not leave a sidebar covering the screen. It can still be hidden.
     @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        phaseContent.appearance(model.phase == .playing ? model.settings : nil)
+        phaseContent
+            .environment(router)
+            .appearance(model.phase == .playing ? model.settings : nil)
     }
 
     @ViewBuilder private var phaseContent: some View {
         switch model.phase {
         case .loading:
-            ProgressView("Opening your saves…")
+            ProgressView(ContentStandards.Loading.saves)
         case .start:
             StartView()
         case .blocked(let message, let profile):
@@ -30,10 +40,15 @@ struct RootView: View {
                 .onChange(of: model.activeProfile?.id) { if model.needsOnboarding { showingSetup = true } }
                 .safeAreaInset(edge: .top) {
                     if case .failed(let message) = model.saveStatus {
-                        Label("Your last change was not saved: \(message)", systemImage: "exclamationmark.triangle.fill")
+                        Label("\(ContentStandards.Failure.notSaved) \(message)", systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote).padding(8).frame(maxWidth: .infinity)
-                            .background(.red.opacity(0.15))
+                            .foregroundStyle(Palette.negative)
+                            .background(Palette.negative.opacity(0.12))
                     }
+                }
+                .task(id: model.revision) {
+                    // The performance accent follows the day's direction of the learner's investments.
+                    ThemeManager.shared.todaysDirection = model.investingSnapshot.overview.todaysDirection
                 }
         }
     }
@@ -47,7 +62,8 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        TabView(selection: Binding(get: { section ?? .dashboard }, set: { section = $0 })) {
+        @Bindable var router = router
+        return TabView(selection: $router.section) {
             ForEach(AppSection.allCases) { item in
                 NavigationStack { item.destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
                     .tabItem { Label(item.title, systemImage: item.symbol) }
@@ -58,54 +74,52 @@ struct RootView: View {
 
     private var split: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            List(AppSection.allCases, selection: $section) { item in
+            List(AppSection.allCases, selection: Binding<AppSection?>(get: { router.section }, set: { if let s = $0 { router.section = s } })) { item in
                 Label(item.title, systemImage: item.symbol).tag(item)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("sidebar.\(item.title)")
             }
             .navigationTitle("Finance Sandbox")
         } detail: {
-            NavigationStack { (section ?? .dashboard).destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
+            NavigationStack { router.section.destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
+                .id(router.section)
         }
         .navigationSplitViewStyle(.balanced)
     }
 }
 
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
-    case dashboard, learn, accounts, budget, investing, settings
+    case home, investing, money, learn, profile
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .dashboard: return "Overview"
-        case .learn: return "Learn"
-        case .accounts: return "Accounts"
-        case .budget: return "Budget"
+        case .home: return "Home"
         case .investing: return "Investing"
-        case .settings: return "Settings"
+        case .money: return "Money"
+        case .learn: return "Learn"
+        case .profile: return "Profile"
         }
     }
 
     var symbol: String {
         switch self {
-        case .dashboard: return "chart.pie"
-        case .learn: return "graduationcap"
-        case .accounts: return "building.columns"
-        case .budget: return "list.bullet.rectangle"
+        case .home: return "house"
         case .investing: return "chart.line.uptrend.xyaxis"
-        case .settings: return "gearshape"
+        case .money: return "banknote"
+        case .learn: return "graduationcap"
+        case .profile: return "person.crop.circle"
         }
     }
 
     @MainActor @ViewBuilder var destination: some View {
         switch self {
-        case .dashboard: DashboardView()
-        case .learn: LearnView()
-        case .accounts: AccountsView()
-        case .budget: BudgetView()
+        case .home: DashboardView()
         case .investing: InvestingView()
-        case .settings: SettingsView()
+        case .money: MoneyView()
+        case .learn: LearnView()
+        case .profile: SettingsView()
         }
     }
 }
@@ -132,26 +146,36 @@ struct BlockedView: View {
     }
 }
 
-/// Theme, text size and motion from the open profile's settings, as the web app applies them.
-/// "Match system" leaves the device setting in charge. Text size sets a minimum, so a larger
-/// system text size still wins.
+/// Appearance for the whole app: colour scheme (profile theme, or Market Adaptive from the device
+/// preferences), accent tint, text size and motion. "Match system" leaves the device in charge.
+/// Text size sets a minimum, so a larger system text size still wins.
 struct AppearanceModifier: ViewModifier {
     let settings: FinancePersistence.Settings?
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
+        let theme = ThemeManager.shared
+        let reduced = systemReduceMotion || settings?.motion == .reduce
         content
-            .preferredColorScheme(colorScheme)
+            .preferredColorScheme(theme.colorScheme(profileTheme: profileTheme))
+            .tint(Palette.accent)
             .dynamicTypeSize(typeRange)
+            .environment(\.reducedMotion, reduced)
             .transaction { transaction in
                 if settings?.motion == .reduce { transaction.disablesAnimations = true; transaction.animation = nil }
             }
+            .animation(reduced ? nil : Motion.standard, value: theme.preferences.accent)
+            .task(id: theme.preferences.appearance) { theme.startMarketClock() }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { theme.startMarketClock() } }
     }
 
-    private var colorScheme: ColorScheme? {
+    private var profileTheme: AppearancePreference? {
         switch settings?.theme {
-        case .light: return .light
-        case .dark: return .dark
-        default: return nil
+        case .light?: return .light
+        case .dark?: return .dark
+        case .system?: return .system
+        case nil: return nil
         }
     }
 

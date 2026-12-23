@@ -2,24 +2,41 @@ import SwiftUI
 import Charts
 import FinanceDomain
 import FinancePersistence
+import FinancePresentation
 
-/// Buy or sell a fictional investment (`OrderTicketDialog.tsx`). The engine checks buying power and
-/// holdings and decides whether the order fills now. The key is kept until an order is placed, so a
-/// double tap or a retry places one order.
+/// Buy or sell a fictional investment (`OrderTicketDialog.tsx`), redesigned as a simulated trade
+/// ticket: asset and latest close, buy or sell, market or limit, shares or dollars, buying power,
+/// an estimate, then a review with a swipe-up confirmation (and a button that does the same), and
+/// a result screen. The engine checks buying power and holdings and decides whether the order fills
+/// now. The idempotency key is kept until an order is placed, so a double tap, a swipe plus a tap,
+/// or a retry places one order.
 struct OrderTicketView: View {
     @Environment(AppModel.self) private var model
+    @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
     let request: TicketRequest
     let done: (String) -> Void
 
+    private enum Stage { case edit, review, result(ResultInfo) }
+    private struct ResultInfo {
+        var outcome: ResultStateView.Outcome
+        var title: String
+        var message: String
+        var details: [(String, String)]
+    }
+
     @State private var instrumentId = ""
     @State private var side: Order.Side = .buy
     @State private var type: Order.Kind = .market
+    @State private var mode: TradeInputMode = .shares
     @State private var quantity = ""
     @State private var limit = ""
     @State private var error: DomainError?
-    @State private var reviewing = false
+    @State private var stage: Stage = .edit
     @State private var key = UUID().uuidString
+    @State private var submitting = false
+    /// A new confirmation control after a failed attempt, so the learner can try again.
+    @State private var attempt = 0
 
     var body: some View {
         let account = request.account
@@ -28,98 +45,41 @@ struct OrderTicketView: View {
         let instrument = MarketData.instrument(id) ?? offered[0]
         let today = model.today
         let quote = MarketData.latestPrice(id, today)
-        let units = Holdings.parseShares(quantity)
         let limitCents = MoneyMath.parse(limit)
+        let priceForEstimate = type == .limit ? limitCents : quote?.priceCents
+        let parsed = TradeAmount.units(quantity, mode: mode, price: priceForEstimate)
+        let units: Int? = { if case .success(let u) = parsed { return u } else { return nil } }()
         let power = Orders.buyingPower(model.ledger, model.investing.orders, today: today, account: account)
         let shares = Orders.sharesAvailable(model.ledger, model.investing.orders, instrumentId: id, account: account)
-        let priceForEstimate = type == .limit ? limitCents : quote?.priceCents
-        let estimate: Cents? = (units.map { $0 > 0 } ?? false) && (priceForEstimate.map { $0 > .zero } ?? false) ? Holdings.extendedValue(quantityUnits: units!, priceCents: priceForEstimate!) : nil
+        let estimate: Cents? = units.flatMap { u in priceForEstimate.flatMap { $0 > .zero ? Holdings.extendedValue(quantityUnits: u, priceCents: $0) : nil } }
         let marketOpen = MarketData.isTradingDay(today)
+        let fillText = type == .limit
+            ? "At the first close at or \(side == .buy ? "below" : "above") your limit, within \(Orders.limitOrderDays) days"
+            : marketOpen ? "Now, at the latest close (\(quote.map { MoneyFormat.string($0.priceCents) } ?? "—"))" : "At the close on \(MarketData.nextTradingDay(today).formatted())"
         NavigationStack {
-            Form {
-                if reviewing {
-                    Section {
-                        if account == .retirement { LabeledContent("Account", value: "Workplace retirement plan") }
-                        LabeledContent("Investment", value: "\(instrument.symbol) · \(instrument.name)")
-                        LabeledContent("Action", value: side == .buy ? "Buy" : "Sell")
-                        LabeledContent("Order type", value: type == .limit ? "Limit at \(MoneyFormat.string(limitCents ?? .zero))" : "Market")
-                        LabeledContent("Shares", value: units.map(Holdings.formatShares) ?? "—")
-                        LabeledContent(side == .buy ? "Estimated cost" : "Estimated proceeds", value: estimate.map { MoneyFormat.string($0) } ?? "—")
-                        LabeledContent("When it fills", value: type == .limit
-                            ? "At the first close at or \(side == .buy ? "below" : "above") your limit, within \(Orders.limitOrderDays) days"
-                            : marketOpen ? "Now, at the latest close (\(quote.map { MoneyFormat.string($0.priceCents) } ?? "—"))" : "At the close on \(MarketData.nextTradingDay(today).formatted())")
-                    } footer: {
-                        Text("Check the order. A filled order can’t be undone, only offset by a new order in the other direction.")
-                    }
-                } else {
-                    if let error, error.field == nil || !["quantity", "limitPrice", "instrumentId"].contains(error.field!) {
-                        Section { Label(error.message, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) }
-                    }
-                    Section {
-                        Picker("Investment", selection: Binding(get: { id }, set: { instrumentId = $0; error = nil })) {
-                            ForEach(offered) { Text("\($0.symbol) · \($0.name)").tag($0.id) }
-                        }
-                        FieldError(error: error, field: "instrumentId")
-                        Picker("Action", selection: Binding(get: { side }, set: { side = $0; error = nil })) {
-                            Text("Buy").tag(Order.Side.buy)
-                            Text("Sell").tag(Order.Side.sell)
-                        }
-                        .pickerStyle(.segmented)
-                        Text(side == .buy ? "\(MoneyFormat.string(power.available)) available to invest" : shares.held > 0 ? "You can sell \(Holdings.formatShares(shares.available)) shares" : "You don’t own \(instrument.symbol)")
-                            .font(.footnote).foregroundStyle(.secondary)
-                        Picker("Order type", selection: Binding(get: { type }, set: { type = $0; error = nil })) {
-                            Text("Market: fill at the latest close").tag(Order.Kind.market)
-                            Text("Limit: fill only at my price or better").tag(Order.Kind.limit)
-                        }
-                    }
-                    Section {
-                        LabeledContent("Shares") {
-                            TextField("Shares", text: $quantity, prompt: Text("0"))
-                                .multilineTextAlignment(.trailing).monospacedDigit()
-                                #if os(iOS)
-                                .keyboardType(.decimalPad)
-                                #endif
-                                .onChange(of: quantity) { error = nil }
-                        }
-                        FieldError(error: error, field: "quantity")
-                        if side == .sell && shares.available > 0 {
-                            Button("Sell all \(Holdings.formatShares(shares.available)) shares") { quantity = Holdings.formatShares(shares.available).replacingOccurrences(of: ",", with: ""); error = nil }
-                        }
-                        if type == .limit {
-                            LabeledContent("Limit price per share") {
-                                TextField("Limit price per share", text: $limit, prompt: Text(quote.map { MoneyMath.toDecimalString($0.priceCents) } ?? "0.00"))
-                                    .multilineTextAlignment(.trailing).monospacedDigit()
-                                    #if os(iOS)
-                                    .keyboardType(.decimalPad)
-                                    #endif
-                                    .onChange(of: limit) { error = nil }
-                            }
-                            FieldError(error: error, field: "limitPrice")
-                        }
-                    } footer: {
-                        Text(type == .limit
-                             ? "Fractional shares are allowed, up to 4 decimal places. \(side == .buy ? "Buys at this price or lower" : "Sells at this price or higher"). Expires after \(Orders.limitOrderDays) days if it doesn’t fill."
-                             : "Fractional shares are allowed, up to 4 decimal places.")
-                    }
-                    Section {
-                        LabeledContent("Latest close", value: quote.map { "\(MoneyFormat.string($0.priceCents)) on \($0.asOf.formatted())" } ?? "No price yet")
-                        LabeledContent(side == .buy ? "Estimated cost" : "Estimated proceeds", value: estimate.map { MoneyFormat.string($0) } ?? "—")
-                        LabeledContent("Commission", value: "$0.00")
-                        if !marketOpen && type == .market {
-                            Label("Markets are closed at the weekend. A market order placed now fills at the close on \(MarketData.nextTradingDay(today).formatted()).", systemImage: "info.circle")
-                        }
-                    }
-                    ExplainSection(conceptId: "market-vs-limit")
+            Group {
+                switch stage {
+                case .edit:
+                    editForm(account: account, offered: offered, id: id, instrument: instrument, quote: quote, units: units, estimate: estimate,
+                             power: power, shares: shares, marketOpen: marketOpen, fillText: fillText)
+                case .review:
+                    review(account: account, instrument: instrument, units: units, limitCents: limitCents, estimate: estimate, fillText: fillText, shares: shares, power: power)
+                case .result(let info):
+                    ResultStateView(outcome: info.outcome, title: info.title, message: info.message, details: info.details,
+                                    primaryTitle: ContentStandards.Actions.viewPortfolio, primary: { router.section = .investing; dismiss() },
+                                    secondaryTitle: ContentStandards.Actions.done, secondary: { dismiss() })
                 }
             }
-            .navigationTitle("\(side == .buy ? "Buy" : "Sell") \(account == .retirement ? "in your retirement plan" : "an investment")")
+            .navigationTitle(title(account: account, instrument: instrument))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if reviewing { Button("Edit order") { reviewing = false } } else { Button("Cancel") { dismiss() } }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(reviewing ? "Confirm order" : model.settings.confirmTransactions ? "Review order" : side == .buy ? "Place buy order" : "Place sell order") {
-                        submit(instrument: instrument, units: units, limitCents: limitCents, shares: shares)
+                    switch stage {
+                    case .edit: Button("Cancel") { dismiss() }
+                    case .review: Button("Edit order") { stage = .edit }
+                    case .result: EmptyView()
                     }
                 }
             }
@@ -128,39 +88,243 @@ struct OrderTicketView: View {
                 side = request.side
             }
         }
+        .interactiveDismissDisabled(submitting)
     }
 
-    private func submit(instrument: MarketData.Instrument, units: Int?, limitCents: Cents?, shares: Orders.SharesAvailable) {
-        if !reviewing {
-            if units == nil || units! <= 0 {
-                error = DomainError(.validation, "Enter a number of shares, such as 2 or 1.5 (up to 4 decimal places)", field: "quantity"); return
+    private func title(account: InvestAccount, instrument: MarketData.Instrument) -> String {
+        if case .result = stage { return "Simulated order" }
+        return "\(side == .buy ? "Buy" : "Sell") \(instrument.symbol)\(account == .retirement ? " · retirement plan" : "")"
+    }
+
+    // MARK: - Edit
+
+    @ViewBuilder
+    private func editForm(account: InvestAccount, offered: [MarketData.Instrument], id: String, instrument: MarketData.Instrument, quote: MarketData.PriceObservation?,
+                          units: Int?, estimate: Cents?, power: Orders.BuyingPower, shares: Orders.SharesAvailable, marketOpen: Bool, fillText: String) -> some View {
+        CardPage {
+            FinancialCard {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Menu {
+                            Picker("Investment", selection: Binding(get: { id }, set: { instrumentId = $0; error = nil })) {
+                                ForEach(offered) { Text("\($0.symbol) · \($0.name)").tag($0.id) }
+                            }
+                        } label: {
+                            HStack(spacing: Spacing.xs) {
+                                Text(instrument.symbol).font(AppFont.title)
+                                Image(systemName: "chevron.up.chevron.down").font(.caption)
+                            }
+                        }
+                        .accessibilityLabel("Investment: \(instrument.symbol), \(instrument.name). Change investment")
+                        Text(instrument.name).font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: Spacing.xxs) {
+                        Text(quote.map { MoneyFormat.string($0.priceCents) } ?? "No price yet").font(AppFont.metric)
+                        Text(quote.map { "Latest close, \($0.asOf.formatted(.short))" } ?? "").font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                FieldError(error: error, field: "instrumentId")
+                Picker("Action", selection: Binding(get: { side }, set: { side = $0; error = nil })) {
+                    Text(ContentStandards.Actions.buy).tag(Order.Side.buy)
+                    Text(ContentStandards.Actions.sell).tag(Order.Side.sell)
+                }
+                .pickerStyle(.segmented)
+                HStack {
+                    Text("Order type").font(AppFont.body)
+                    Spacer()
+                    Picker("Order type", selection: Binding(get: { type }, set: { type = $0; error = nil })) {
+                        Text("Market").tag(Order.Kind.market)
+                        Text("Limit").tag(Order.Kind.limit)
+                    }
+                    .pickerStyle(.menu)
+                }
+                Text(type == .limit ? "Limit: fills only at your price or better." : "Market: fills at the latest synthetic close.")
+                    .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
             }
-            if side == .sell && units! > shares.available {
-                error = DomainError(.validation, shares.held == 0 ? "You do not own any \(instrument.symbol)" : "You can sell up to \(Holdings.formatShares(shares.available)) shares", field: "quantity"); return
+            if let error, error.field == nil || !["quantity", "limitPrice", "instrumentId"].contains(error.field!) {
+                Banner(kind: .error, message: "\(error.message) \(ContentStandards.Failure.inputKept)")
             }
-            if type == .limit && (limitCents == nil || limitCents! <= .zero) {
-                error = DomainError(.validation, "Enter a limit price greater than $0", field: "limitPrice"); return
+            FinancialCard {
+                Picker("Enter the order in", selection: Binding(get: { mode }, set: { mode = $0; quantity = ""; error = nil })) {
+                    ForEach(TradeInputMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                VStack(spacing: Spacing.xs) {
+                    TextField(mode == .shares ? "Shares" : "Amount", text: $quantity, prompt: Text(mode == .shares ? "0" : "$0"))
+                        .font(AppFont.hero)
+                        .multilineTextAlignment(.center)
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                        .accessibilityLabel(mode == .shares ? "Number of shares" : "Amount in dollars")
+                        .accessibilityIdentifier("ticket.quantity")
+                        .onChange(of: quantity) { error = nil }
+                    Text(conversion(units: units, estimate: estimate, instrument: instrument))
+                        .font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                FieldError(error: error, field: "quantity")
+                if side == .sell && shares.available > 0 {
+                    Button("Sell all \(Holdings.formatShares(shares.available)) shares") {
+                        mode = .shares
+                        quantity = Holdings.formatShares(shares.available).replacingOccurrences(of: ",", with: "")
+                        error = nil
+                    }
+                    .font(AppFont.label)
+                }
+                if type == .limit {
+                    HStack {
+                        Text("Limit price per share")
+                        Spacer()
+                        TextField("Limit price per share", text: $limit, prompt: Text(quote.map { MoneyMath.toDecimalString($0.priceCents) } ?? "0.00"))
+                            .multilineTextAlignment(.trailing).monospacedDigit()
+                            #if os(iOS)
+                            .keyboardType(.decimalPad)
+                            #endif
+                            .onChange(of: limit) { error = nil }
+                    }
+                    FieldError(error: error, field: "limitPrice")
+                }
+                Text(type == .limit
+                     ? "Fractional shares are allowed, up to 4 decimal places. \(side == .buy ? "Buys at this price or lower" : "Sells at this price or higher"). Expires after \(Orders.limitOrderDays) days if it doesn’t fill."
+                     : "Fractional shares are allowed, up to 4 decimal places. A dollar amount is turned into the shares it covers, rounded down.")
+                    .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
             }
-            if model.settings.confirmTransactions { reviewing = true; return }
+            FinancialCard {
+                if side == .buy {
+                    ValueRow(label: "Available buying power", detail: power.reserved > .zero ? "\(MoneyFormat.string(power.reserved)) held for open orders" : nil) {
+                        MoneyText(amount: power.available, sensitive: false)
+                    }
+                } else {
+                    ValueRow(label: "Shares you can sell") {
+                        Text(shares.held > 0 ? Holdings.formatShares(shares.available) : "None")
+                    }
+                }
+                ValueRow(label: side == .buy ? "Estimated cost" : "Estimated proceeds") { Text(estimate.map { MoneyFormat.string($0) } ?? "—") }
+                ValueRow(label: "Commission") { Text("$0.00") }
+                ValueRow(label: "When it fills") { Text(fillText).font(AppFont.detail) }
+                if !marketOpen && type == .market {
+                    Label("The simulated market is closed at the weekend. A market order placed now fills at the close on \(MarketData.nextTradingDay(model.today).formatted()).", systemImage: "moon")
+                        .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                }
+            }
+            if let e = LearningCatalog.standard.explanations["market-vs-limit"] {
+                FinancialCard { ExplainDisclosure(explanation: e) }
+            }
+            Button(model.settings.confirmTransactions ? ContentStandards.Actions.review : ContentStandards.Actions.placeOrder) {
+                proceed(instrument: instrument, units: units, estimate: estimate, power: power, shares: shares)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(submitting)
+            .accessibilityIdentifier("ticket.continue")
         }
-        guard let units else { return }
-        let order = OrderRequest(account: request.account == .retirement ? .retirement : nil, instrumentId: instrument.id, side: side, type: type, quantityUnits: units, limitPriceCents: type == .limit ? limitCents : nil)
+    }
+
+    private func conversion(units: Int?, estimate: Cents?, instrument: MarketData.Instrument) -> String {
+        guard let units else { return mode == .shares ? "Shares of \(instrument.symbol)" : "Dollars of \(instrument.symbol)" }
+        switch mode {
+        case .shares: return estimate.map { "About \(MoneyFormat.string($0))" } ?? "\(Holdings.formatShares(units)) shares"
+        case .dollars: return "About \(Holdings.formatShares(units)) shares\(estimate.map { " for \(MoneyFormat.string($0))" } ?? "")"
+        }
+    }
+
+    // MARK: - Review
+
+    private func review(account: InvestAccount, instrument: MarketData.Instrument, units: Int?, limitCents: Cents?, estimate: Cents?, fillText: String,
+                        shares: Orders.SharesAvailable, power: Orders.BuyingPower) -> some View {
+        CardPage {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Review your simulated order").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                Text("\(side == .buy ? "Buy" : "Sell") \(units.map(Holdings.formatShares) ?? "—") \(instrument.symbol)").font(AppFont.title)
+                Text(estimate.map { "\(side == .buy ? "Estimated cost" : "Estimated proceeds") \(MoneyFormat.string($0))" } ?? "").font(AppFont.metric)
+            }
+            .accessibilityElement(children: .combine)
+            FinancialCard {
+                if account == .retirement { ValueRow(label: "Account") { Text("Workplace retirement plan") } }
+                ValueRow(label: "Investment") { Text("\(instrument.symbol) · \(instrument.name)") }
+                ValueRow(label: "Action") { Text(side == .buy ? "Buy" : "Sell") }
+                ValueRow(label: "Order type") { Text(type == .limit ? "Limit at \(MoneyFormat.string(limitCents ?? .zero))" : "Market") }
+                ValueRow(label: "Shares") { Text(units.map(Holdings.formatShares) ?? "—") }
+                ValueRow(label: side == .buy ? "Estimated cost" : "Estimated proceeds") { Text(estimate.map { MoneyFormat.string($0) } ?? "—") }
+                ValueRow(label: "Commission") { Text("$0.00") }
+                ValueRow(label: "When it fills") { Text(fillText).font(AppFont.detail) }
+            }
+            Text("A filled order can’t be undone, only offset by a new order in the other direction. This is a simulation: no real money or securities are involved.")
+                .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+            SwipeToConfirm(title: ContentStandards.Actions.swipeToPlace, buttonTitle: ContentStandards.Actions.placeOrder,
+                           allowsSwipe: ThemeManager.shared.preferences.swipeToConfirm, isEnabled: !submitting) {
+                place(instrument: instrument, units: units, limitCents: limitCents, account: account)
+            }
+            .id(attempt)
+        }
+    }
+
+    // MARK: - Actions
+
+    private func proceed(instrument: MarketData.Instrument, units: Int?, estimate: Cents?, power: Orders.BuyingPower, shares: Orders.SharesAvailable) {
+        let limitCents = MoneyMath.parse(limit)
+        if type == .limit && (limitCents == nil || limitCents! <= .zero) {
+            error = DomainError(.validation, ContentStandards.Validation.invalidLimit, field: "limitPrice"); return
+        }
+        let priceForEstimate = type == .limit ? limitCents : MarketData.latestPrice(instrument.id, model.today)?.priceCents
+        switch TradeAmount.units(quantity, mode: mode, price: priceForEstimate) {
+        case .failure(let problem):
+            error = DomainError(.validation, problem.message, field: "quantity"); return
+        case .success(let u):
+            if let problem = TradeAmount.precheck(side: side, units: u, estimate: estimate, buyingPower: power.available,
+                                                  sharesAvailable: shares.available, sharesHeld: shares.held, isMarketOrder: type == .market) {
+                error = DomainError(.validation, problem.message, field: "quantity"); return
+            }
+        }
+        if model.settings.confirmTransactions {
+            stage = .review
+        } else {
+            place(instrument: instrument, units: units, limitCents: limitCents, account: request.account)
+        }
+    }
+
+    private func place(instrument: MarketData.Instrument, units: Int?, limitCents: Cents?, account: InvestAccount) {
+        guard let units, !submitting else { return }
+        submitting = true
+        defer { submitting = false }
+        let order = OrderRequest(account: account == .retirement ? .retirement : nil, instrumentId: instrument.id, side: side, type: type,
+                                 quantityUnits: units, limitPriceCents: type == .limit ? limitCents : nil)
         switch model.placeOrder(order, key: key) {
         case .failure(let e):
-            reviewing = false
+            // Keep everything the learner entered and go back to the form with the reason.
             error = e
+            attempt += 1
+            stage = .edit
         case .success(let placed):
             key = UUID().uuidString
-            if placed.status == .filled {
-                done("\(placed.side == .buy ? "Bought" : "Sold") \(Holdings.formatShares(placed.quantityUnits)) \(instrument.symbol). Filled at \(MoneyFormat.string(placed.fillPriceCents ?? .zero)) a share (\(placed.id)).")
-            } else if placed.status == .open {
-                done("Order \(placed.id) is open. " + (placed.type == .limit
+            var details: [(String, String)] = [
+                ("Order", placed.id),
+                ("Investment", instrument.symbol),
+                ("Action", placed.side == .buy ? "Buy" : "Sell"),
+                ("Shares", Holdings.formatShares(placed.quantityUnits)),
+            ]
+            switch placed.status {
+            case .filled:
+                let price = placed.fillPriceCents ?? .zero
+                details.append(("Filled at", MoneyFormat.string(price)))
+                details.append((placed.side == .buy ? "Total cost" : "Proceeds", MoneyFormat.string(Holdings.extendedValue(quantityUnits: placed.quantityUnits, priceCents: price))))
+                let message = "\(placed.side == .buy ? "Bought" : "Sold") \(Holdings.formatShares(placed.quantityUnits)) \(instrument.symbol). Filled at \(MoneyFormat.string(price)) a share (\(placed.id))."
+                done(message)
+                stage = .result(ResultInfo(outcome: .success, title: ContentStandards.Success.order, message: message, details: details))
+            case .open:
+                let message = "Order \(placed.id) is open. " + (placed.type == .limit
                     ? "It fills at the first close at or \(placed.side == .buy ? "below" : "above") \(MoneyFormat.string(placed.limitPriceCents ?? .zero)), or expires on \(placed.expiresOn?.formatted() ?? "")."
-                    : "It fills at the next close."))
-            } else {
-                done("Order \(placed.id) was \(placed.status.rawValue): \(placed.reason ?? "it did not fill")")
+                    : "It fills at the next simulated close.")
+                done(message)
+                stage = .result(ResultInfo(outcome: .pending, title: ContentStandards.Success.orderOpen, message: message, details: details))
+            default:
+                let message = "Order \(placed.id) was \(placed.status.rawValue): \(placed.reason ?? "it did not fill")"
+                done(message)
+                stage = .result(ResultInfo(outcome: .failure, title: ContentStandards.Failure.orderTitle, message: message, details: details))
             }
-            dismiss()
         }
     }
 }
@@ -412,109 +576,183 @@ private struct RebalanceSheet: View {
     }
 }
 
-/// One fictional investment: price, chart, facts and the learner's position (`SecurityPage.tsx`).
+/// One fictional investment (`SecurityPage.tsx`): name and ticker, latest close, change over the
+/// chosen range, an interactive chart, the learner's position in each account, the facts, related
+/// explanations, and a single Trade button that reveals Buy and Sell.
 struct SecurityView: View {
     @Environment(AppModel.self) private var model
     let instrumentId: String
-    @State private var rangeDays = 91
+    @State private var range: ChartRange?
+    @State private var selection: ChartPoint?
+    @State private var style: ChartStyle?
     @State private var ticket: TicketRequest?
     @State private var notice: String?
-
-    struct Range: Identifiable {
-        var id: Int { days }
-        var days: Int
-        var label: String
-    }
-    private static let ranges = [Range(days: 30, label: "1 month"), Range(days: 91, label: "3 months"), Range(days: 365, label: "1 year")]
+    @State private var choosingTrade = false
 
     var body: some View {
         if let instrument = MarketData.instrument(instrumentId) {
-            let today = model.today
-            let candidate = today.adding(days: -rangeDays)
-            let from = candidate < MarketData.historyStart ? MarketData.historyStart : candidate
-            let history = MarketData.priceHistory(instrumentId, from: from, to: today)
-            let latest = history.last
-            let rangeChange = MarketData.priceChange(instrumentId, from: from, to: today)
-            let dayChange = latest.flatMap { MarketData.priceChange(instrumentId, from: $0.asOf.adding(days: -1), to: $0.asOf) }
-            let yearChange = MarketData.priceChange(instrumentId, from: today.adding(days: -365), to: today)
-            let portfolio = model.portfolio(.brokerage)
-            let holding = portfolio.holdings.first { $0.instrument.id == instrumentId }
-            let openOrders = portfolio.openOrders.filter { $0.instrumentId == instrumentId }
-            let rangeLabel = Self.ranges.first { $0.days == rangeDays }?.label ?? ""
-            List {
-                Section {
-                    Text(instrument.description)
-                    HStack {
-                        SimulatedTag()
-                        Text("\(instrument.typeLabel) · \(instrument.assetClass.label) · \(Self.riskLabel(instrument.risk))").font(.caption).foregroundStyle(instrument.risk == .higher ? Palette.warning : .secondary)
-                    }
-                    DataNotice()
+            content(instrument)
+        } else {
+            ContentUnavailableView("Investment not found", systemImage: "questionmark.circle")
+        }
+    }
+
+    private func content(_ instrument: MarketData.Instrument) -> some View {
+        let today = model.today
+        let full = MarketData.priceHistory(instrumentId, from: MarketData.historyStart, to: today).map { ChartPoint(date: $0.asOf, cents: $0.priceCents) }
+        let available = ChartRange.available(dates: full.map(\.date), today: today)
+        let current = range.flatMap { available.contains($0) ? $0 : nil } ?? ChartRange.resolve(ThemeManager.shared.preferences.defaultChartRange, available: available) ?? .all
+        let visible = ChartSeries.slice(full, range: current, today: today)
+        let chartStyle = style ?? ThemeManager.shared.preferences.chartStyle
+        let overlays = chartStyle == .advanced ? ChartSeries.movingAverages(full, visible: visible) : []
+        let latest = MarketData.latestPrice(instrumentId, today)
+        let dayChange = latest.flatMap { MarketData.priceChange(instrumentId, from: $0.asOf.adding(days: -1), to: $0.asOf) }
+        let yearChange = MarketData.priceChange(instrumentId, from: today.adding(days: -365), to: today)
+        let snapshot = model.investingSnapshot
+        let positions: [(InvestAccount, Portfolio.Holding)] = InvestAccount.allCases.compactMap { a in
+            snapshot.view(a)?.holdings.first { $0.instrument.id == instrumentId }.map { (a, $0) }
+        }
+        let openOrders = InvestAccount.allCases.compactMap { snapshot.view($0) }.flatMap(\.openOrders).filter { $0.instrumentId == instrumentId }
+        let tradeAccounts = InvestAccount.allCases.filter { snapshot.view($0)?.opened == true && $0.offers(instrument) }
+        return CardPage {
+            if let notice { Banner(kind: .success, message: notice) { self.notice = nil } }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(spacing: Spacing.s) {
+                    Text(instrument.symbol).font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                    SimulatedTag()
+                    Spacer()
+                    SimulatedMarketPill(today: today)
                 }
-                if let notice { Section { Label(notice, systemImage: "checkmark.circle").foregroundStyle(Palette.positive) } }
-                Section("Price") {
-                    LabeledContent("Latest close", value: latest.map { "\(MoneyFormat.string($0.priceCents)) on \($0.asOf.formatted())" } ?? "No price yet")
-                    LabeledContent("Since the previous close") { if let dayChange { ChangeText(bps: dayChange.changeBps) } else { Text("—") } }
-                    LabeledContent("Over \(rangeLabel)") { if let rangeChange { ChangeText(bps: rangeChange.changeBps) } else { Text("—") } }
-                    LabeledContent("Over 1 year") { if let yearChange { ChangeText(bps: yearChange.changeBps) } else { Text("—") } }
-                    Picker("Chart range", selection: $rangeDays) {
-                        ForEach(Self.ranges) { Text($0.label).tag($0.days) }
-                    }
-                    .pickerStyle(.segmented)
-                    Chart(history, id: \.asOf) { p in
-                        LineMark(x: .value("Date", p.asOf.dayNumber), y: .value("Close", Double(p.priceCents.rawValue) / 100))
-                            .foregroundStyle(Palette.primary)
-                    }
-                    .chartXAxis(.hidden)
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .frame(minHeight: 180)
-                    .accessibilityLabel("\(instrument.symbol) closing price, \(rangeLabel)")
-                    .accessibilityValue(rangeChange.map { "From \(MoneyFormat.string($0.from.priceCents)) on \($0.from.asOf.formatted()) to \(MoneyFormat.string($0.to.priceCents)) on \($0.to.asOf.formatted())." } ?? "No prices in this range.")
-                    Text("Synthetic closing prices on weekdays. Past movement in a simulation says nothing about the future.").font(.caption).foregroundStyle(.secondary)
+                Text(instrument.name).font(AppFont.title)
+            }
+            FinancialCard {
+                if visible.count >= 2 {
+                    ChartHeader(title: "Latest close", points: visible, selection: selection, range: current,
+                                latest: selection == nil ? latest?.priceCents : nil, sensitive: false)
+                    PerformanceChart(points: visible, selection: $selection, overlays: overlays, accessibilityTitle: "\(instrument.symbol) closing price, \(current.spokenLabel)")
+                    TimeframePicker(ranges: available, selection: Binding(get: { current }, set: { range = $0; selection = nil }))
+                } else {
+                    Text(latest.map { MoneyFormat.string($0.priceCents) } ?? "No price yet").font(AppFont.hero)
+                    Text(ContentStandards.Empty.chart).font(AppFont.caption).foregroundStyle(Palette.textSecondary)
                 }
-                Section("About this investment") {
-                    LabeledContent("Type", value: instrument.typeLabel)
-                    LabeledContent("Asset class", value: instrument.assetClass.label)
-                    LabeledContent("What it holds", value: instrument.holdingsSummary)
-                    LabeledContent("Yearly cost (expense ratio)", value: instrument.expenseRatioBps.map { MoneyMath.formatRate($0) } ?? "None: a single stock has no fund cost")
-                    LabeledContent("Commission per trade", value: "$0.00")
-                    LabeledContent("Dividends", value: instrument.distribution.map { d in
+                Picker("Chart style", selection: Binding(get: { chartStyle }, set: { style = $0 })) {
+                    ForEach(ChartStyle.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                if chartStyle == .advanced {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        ForEach(Array(overlays.enumerated()), id: \.element.id) { index, average in
+                            Label(average.label, systemImage: index == 0 ? "line.diagonal" : "line.diagonal.arrow")
+                                .foregroundStyle(Palette.series[index % Palette.series.count])
+                        }
+                        if overlays.isEmpty { Text("Not enough closes in this range for a 20-day average.") }
+                        Text("Averages are calculated from the synthetic closing prices. Candlesticks and volume aren’t shown because the simulator generates one closing price per weekday, with no open, high, low or trading volume.")
+                            .foregroundStyle(Palette.textSecondary)
+                    }
+                    .font(AppFont.caption)
+                }
+            }
+            MetricGrid {
+                MetricTile(label: "Since the previous close") { if let dayChange { ChangeText(bps: dayChange.changeBps, digits: 2) } else { Text("—") } }
+                MetricTile(label: "Over 1 year") { if let yearChange { ChangeText(bps: yearChange.changeBps, digits: 2) } else { Text("—") } }
+            }
+            positionCard(instrument, positions: positions, openOrders: openOrders, opened: !tradeAccounts.isEmpty || snapshot.view(.brokerage)?.opened == true)
+            FinancialCard(title: "About \(instrument.symbol)") {
+                Text(instrument.description).font(AppFont.body)
+                ValueRow(label: "Type") { Text(instrument.typeLabel) }
+                ValueRow(label: "Asset class") { Text(instrument.assetClass.label) }
+                ValueRow(label: "Risk") { Text(Self.riskLabel(instrument.risk)).foregroundStyle(instrument.risk == .higher ? Palette.warning : Palette.textPrimary) }
+                ValueRow(label: "What it holds") { Text(instrument.holdingsSummary) }
+                ValueRow(label: "Yearly cost (expense ratio)") { Text(instrument.expenseRatioBps.map { MoneyMath.formatRate($0) } ?? "None: a single stock has no fund cost") }
+                ValueRow(label: "Commission per trade") { Text("$0.00") }
+                ValueRow(label: "Dividends") {
+                    Text(instrument.distribution.map { d in
                         let next = Distributions.nextPayoutDate(instrument, after: today)
                         return "\(MoneyMath.formatRate(d.yieldBps)) a year, paid \(d.frequency == .monthly ? "monthly" : "quarterly")\(next.map { "; next on \($0.formatted())" } ?? "")"
                     } ?? "None: this company keeps its profits to grow")
                 }
-                ExplainSection(conceptId: instrument.expenseRatioBps != nil ? "expense-ratio" : "diversification")
-                Section("Your position") {
-                    if !portfolio.opened {
-                        Text("Open a brokerage account on the Investing screen to buy \(instrument.symbol).").foregroundStyle(.secondary)
-                    } else if let holding {
-                        LabeledContent("Shares", value: Holdings.formatShares(holding.quantityUnits))
-                        LabeledContent("Market value", value: MoneyFormat.string(holding.marketValue))
-                        LabeledContent("Cost basis", value: MoneyFormat.string(holding.costBasis))
-                        LabeledContent("Average cost per share", value: MoneyFormat.string(Cents(JS.round(Double(holding.costBasis.rawValue * Holdings.shareScale) / Double(holding.quantityUnits)))))
-                        LabeledContent("Unrealized gain or loss") { MoneyText(amount: holding.unrealizedGain, style: .signed) }
-                        if instrument.distribution != nil {
-                            LabeledContent("Expected dividends", value: "About \(MoneyFormat.string(Distributions.estimatedAnnualIncome(instrument, marketValue: holding.marketValue))) a year")
+                DataNotice(compact: true)
+            }
+            FinancialCard(title: "Learn") {
+                if let e = LearningCatalog.standard.explanations[instrument.expenseRatioBps != nil ? "expense-ratio" : "diversification"] {
+                    ExplainDisclosure(explanation: e)
+                }
+                if let e = LearningCatalog.standard.explanations["market-vs-limit"] {
+                    ExplainDisclosure(explanation: e)
+                }
+            }
+        }
+        .navigationTitle(instrument.symbol)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { WatchButton(instrument: instrument) }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !tradeAccounts.isEmpty {
+                Button(ContentStandards.Actions.trade) { choosingTrade = true }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.horizontal, Layout.screenPadding)
+                    .padding(.vertical, Spacing.s)
+                    .frame(maxWidth: Layout.readableWidth)
+                    .frame(maxWidth: .infinity)
+                    .background(.bar)
+                    .accessibilityIdentifier("security.trade")
+            }
+        }
+        .confirmationDialog("Trade \(instrument.symbol)", isPresented: $choosingTrade, titleVisibility: .visible) {
+            ForEach(tradeAccounts, id: \.self) { account in
+                let suffix = tradeAccounts.count > 1 ? (account == .retirement ? " in retirement plan" : " in brokerage") : ""
+                Button("\(ContentStandards.Actions.buy)\(suffix)") { ticket = TicketRequest(account: account, instrumentId: instrumentId, side: .buy) }
+                if positions.contains(where: { $0.0 == account }) {
+                    Button("\(ContentStandards.Actions.sell)\(suffix)") { ticket = TicketRequest(account: account, instrumentId: instrumentId, side: .sell) }
+                }
+            }
+        } message: {
+            Text("Simulated orders fill at synthetic closing prices.")
+        }
+        .sheet(item: $ticket) { request in OrderTicketView(request: request) { message in notice = message } }
+        .announce(notice)
+    }
+
+    private func positionCard(_ instrument: MarketData.Instrument, positions: [(InvestAccount, Portfolio.Holding)], openOrders: [Order], opened: Bool) -> some View {
+        FinancialCard(title: "Your position") {
+            if !opened {
+                Text("Open a brokerage account on the Investing screen to buy \(instrument.symbol).").font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+            } else if positions.isEmpty {
+                Text("You don’t own \(instrument.symbol).").font(AppFont.detail).foregroundStyle(Palette.textSecondary)
+            }
+            ForEach(positions.indices, id: \.self) { index in
+                let account = positions[index].0
+                let holding = positions[index].1
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    if positions.count > 1 || account == .retirement {
+                        Text(account == .retirement ? "Retirement plan" : "Brokerage account").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                    }
+                    MetricGrid {
+                        MetricTile(label: "Shares") { Text(Holdings.formatShares(holding.quantityUnits)) }
+                        MetricTile(label: "Market value") { MoneyText(amount: holding.marketValue) }
+                        MetricTile(label: "Average cost per share") {
+                            MoneyText(amount: Cents(JS.round(Double(holding.costBasis.rawValue * Holdings.shareScale) / Double(holding.quantityUnits))))
                         }
-                    } else {
-                        Text("You don’t own \(instrument.symbol).").foregroundStyle(.secondary)
-                    }
-                    ForEach(openOrders) { o in Text("Open order \(o.id): \(Orders.describe(o))").font(.footnote).foregroundStyle(.secondary) }
-                }
-            }
-            .navigationTitle("\(instrument.symbol) · \(instrument.name)")
-            .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    WatchButton(instrument: instrument)
-                    if portfolio.opened {
-                        Button("Buy") { ticket = TicketRequest(account: .brokerage, instrumentId: instrumentId, side: .buy) }
-                        if holding != nil { Button("Sell") { ticket = TicketRequest(account: .brokerage, instrumentId: instrumentId, side: .sell) } }
+                        MetricTile(label: "Unrealized gain or loss", detail: HoldingSortOrder.totalReturnBps(holding).map { "\(PerformanceText.percent(bps: $0)) total return" }) {
+                            MoneyText(amount: holding.unrealizedGain, style: .signed)
+                        }
+                        if let day = holding.dayChange {
+                            MetricTile(label: "Today’s change") { MoneyText(amount: day, style: .signed) }
+                        }
+                        if instrument.distribution != nil {
+                            MetricTile(label: "Expected dividends", detail: "A year, at the current yield") {
+                                MoneyText(amount: Distributions.estimatedAnnualIncome(instrument, marketValue: holding.marketValue))
+                            }
+                        }
                     }
                 }
             }
-            .sheet(item: $ticket) { request in OrderTicketView(request: request) { message in notice = message } }
-            .announce(notice)
-        } else {
-            ContentUnavailableView("Investment not found", systemImage: "questionmark.circle")
+            ForEach(openOrders) { o in
+                Label("Open order \(o.id): \(Orders.describe(o))", systemImage: "clock").font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+            }
         }
     }
 
