@@ -23,7 +23,8 @@ concurrency:
 jobs:
   build:
     name: Compile the native app (iOS Simulator and macOS, unsigned)
-    runs-on: macos-26
+    # macos-15 (default Xcode 16, iOS 18 and macOS 15 SDKs) has had machines free more often than macos-26.
+    runs-on: macos-15
     timeout-minutes: 45
     defaults:
       run:
