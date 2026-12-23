@@ -36,7 +36,9 @@ struct TransactionFormView: View {
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
+                        .accessibilityLabel("Amount")
                         .accessibilityHint("In dollars, for example 24.99")
+                        .accessibilityIdentifier("transaction.amount")
                     FieldError(error: error, field: "amount")
                     accountPicker("From", selection: $from, kinds: fromKinds)
                     FieldError(error: error, field: "fromAccountId")

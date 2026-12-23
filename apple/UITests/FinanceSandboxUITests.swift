@@ -1,7 +1,4 @@
 import XCTest
-#if os(iOS)
-import UIKit
-#endif
 
 /// End-to-end checks on a simulator or Mac. Run from Xcode or:
 ///   xcodebuild test -scheme FinanceSandbox -destination 'platform=iOS Simulator,name=iPhone 16'
@@ -28,10 +25,6 @@ final class FinanceSandboxUITests: XCTestCase {
     }
 
     private func launch(library: String, reset: Bool = true) -> XCUIApplication {
-        #if os(iOS)
-        // iPads run in landscape, where the sidebar is shown next to the content.
-        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
-        #endif
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing-library", library] + (reset ? ["--ui-testing-reset"] : [])
         app.launch()
@@ -60,19 +53,21 @@ final class FinanceSandboxUITests: XCTestCase {
             app.staticTexts[section].firstMatch.tap()
             return
         }
+        // iPad in portrait keeps the sidebar hidden until it is shown.
         let row = app.descendants(matching: .any)["sidebar.\(section)"].firstMatch
-        if !row.waitForExistence(timeout: 2) {
+        if !(row.waitForExistence(timeout: 2) && row.isHittable) {
             let toggle = app.buttons["ToggleSidebar"].exists ? app.buttons["ToggleSidebar"] : app.buttons["Show Sidebar"].firstMatch
-            if toggle.exists { toggle.tap() }
+            if toggle.exists { toggle.tap(); sleep(1) }
         }
         XCTAssertTrue(row.waitForExistence(timeout: 5), "No tab or sidebar row for \(section)")
-        row.tap()
+        if row.isHittable { row.tap() } else { row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     }
 
-    /// Waits for a text, scrolling down when it is further down a long screen.
+    /// Waits for a text, scrolling down when it is further down a long screen. Case is ignored,
+    /// because list section headers are read back in capitals.
     @discardableResult
     private func find(_ app: XCUIApplication, _ text: String, timeout: TimeInterval = 5) -> Bool {
-        let element = app.staticTexts[text].firstMatch
+        let element = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch
         if element.waitForExistence(timeout: timeout) { return true }
         for _ in 0..<8 {
             app.swipeUp()
@@ -164,7 +159,7 @@ final class FinanceSandboxUITests: XCTestCase {
         app.buttons["Continue"].tap()
         app.buttons["Continue"].tap()
         app.buttons["Finish setup"].tap()
-        XCTAssertTrue(app.staticTexts["Recommended first step"].waitForExistence(timeout: 5))
+        XCTAssertTrue(find(app, "Recommended first step"))
         app.buttons["Done"].tap()
         open(app, section: "Settings")
         let rerun = app.buttons["Run setup again"]
@@ -175,7 +170,7 @@ final class FinanceSandboxUITests: XCTestCase {
         let app = launch(library: #function)
         startNewGame(app)
         app.buttons["New transaction"].firstMatch.tap()
-        let amount = app.textFields["Amount"]
+        let amount = app.textFields["transaction.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
         amount.tap()
         amount.typeText("12.345")

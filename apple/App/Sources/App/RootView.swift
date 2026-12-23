@@ -57,6 +57,7 @@ struct RootView: View {
         NavigationSplitView {
             List(AppSection.allCases, selection: $section) { item in
                 Label(item.title, systemImage: item.symbol).tag(item)
+                    .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("sidebar.\(item.title)")
             }
             .navigationTitle("Finance Sandbox")
