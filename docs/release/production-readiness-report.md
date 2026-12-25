@@ -39,7 +39,7 @@ Ready until those exist and the device checks in section 8 pass.
 | Investing: orders, holdings, cost basis, realized vs unrealized | 1 | conformance vectors; new investment workflow test checks realized and unrealized separately after a relaunch |
 | Discover, search, watchlist, trade ticket, swipe confirm | 2 | `FinancePresentation` tests; ticket validation UI test; no buy-then-sell UI test |
 | Lessons (15), exercises (3), progress, drafts | 1 | conformance vectors; `progressSurvivesSavingAndReopeningAProfile` |
-| Planned divisions shown in Learn | 3 | listed as "Coming in later phases" with "Not built yet" pages (see H1) |
+| Planned divisions shown in Learn | 1 | hidden in Release builds, still in Debug builds (see H1) |
 | Local saves (SQLite per profile, WAL, synchronous FULL) | 1 | `ProfileDatabase`, `PersistenceEdgeTests` (uncommitted write leaves save intact, newer-version save refused) |
 | Relaunch recovery | 1 | UI test `testProfileIsStillThereAfterRelaunch`; new workflow tests reopen and compare |
 | Schema migrations | 1 | `DocumentMigrations`, saved-document upgrade vectors |
@@ -85,7 +85,7 @@ Ready until those exist and the device checks in section 8 pass.
 | B4 | Release Blocker | Xcode 26 Release job passing | Upload requirement | Result of the new CI job; fix any Swift 6.2 errors it reports |
 | B5 | Release Blocker | Export compliance answer | `ITSAppUsesNonExemptEncryption = false` while backups use AES-GCM via CryptoKit. Apple treats OS-provided encryption as typically exempt, but an annual self-classification report may apply | Gabriel to confirm in App Store Connect |
 | B6 | Release Blocker | Age rating questionnaire and audience | The new age-rating questions are mandatory; audience policy doc is still a decision | Gabriel |
-| H1 | High | "Coming in later phases" divisions with "Not built yet" pages | App Review 2.1 flags placeholder content | Recommend hiding them from the release build; I have not removed them because the brief says not to remove content without approval |
+| H1 | Done on branch | "Coming in later phases" divisions, "Not built yet" pages and planned modules (such as Taxes) | App Review 2.1 flags placeholder content | Hidden in Release builds only (`showsPlannedContent` in `LearnView.swift`); still listed in Debug builds and kept in the catalogue. Set the flag to `true` to show them again |
 | H2 | High | Device test pass: airplane mode, kill and relaunch mid-save, low storage, upgrade from a TestFlight build | Simulator runs cannot prove these | B2 |
 | H3 | High | VoiceOver and Dynamic Type (AX5) walkthrough of trade ticket and swipe confirm | Accessible transaction confirmation is an acceptance criterion | A device or simulator session with a Mac |
 | H4 | High | UI tests for budgeting, credit payment, backup export/import, lesson completion across relaunch, buy then sell | Spec's UI workflows; engine is covered, screens are not | About a day, runs on the existing CI |
@@ -110,8 +110,7 @@ or data-loss defect is known.
 
 1. Merge this branch once the Xcode 26 job is green (fixes B4 or shows what to fix).
 2. Gabriel: Apple Developer account, team ID, bundle ID, export-compliance and age answers (B1, B5, B6).
-3. Decide on H1 (hide planned divisions for 1.0).
-4. Publish privacy policy and support pages (B3).
-5. Signed archive and TestFlight internal build; device pass (B2, H2, H3).
-6. UI test gaps and documentation (H4, H6) in parallel with step 5.
-7. Metadata and screenshots from the TestFlight build (H5), then submission.
+3. Publish privacy policy and support pages (B3).
+4. Signed archive and TestFlight internal build; device pass (B2, H2, H3).
+5. UI test gaps and documentation (H4, H6) in parallel with step 4.
+6. Metadata and screenshots from the TestFlight build (H5), then submission.

@@ -55,7 +55,7 @@ struct LearningProgressView: View {
                 ForEach(recommendations) { RecommendationRow(recommendation: $0) }
             }
             Section("Division progress") {
-                ForEach(model.divisionProgress) { d in
+                ForEach(model.divisionProgress.filter { showsPlannedContent || $0.status != "planned" }) { d in
                     LabeledContent(d.title, value: d.status == "planned" ? "Planned" : "\(d.lessonsCompleted)/\(d.lessonsTotal) lessons")
                 }
             }

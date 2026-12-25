@@ -32,14 +32,14 @@ struct LearnView: View {
                         .accessibilityLabel("\(division.title) lessons completed")
                         .accessibilityValue("\(progress.lessonsCompleted) of \(progress.lessonsTotal)")
                     }
-                    ForEach(division.modules) { module in ModuleRows(module: module) }
+                    ForEach(division.modules.filter { showsPlannedContent || $0.isAvailable }) { module in ModuleRows(module: module) }
                 } header: {
                     Text(division.title)
                 } footer: {
                     Text(division.description)
                 }
             }
-            Section {
+            if showsPlannedContent { Section {
                 ForEach(catalog.divisions.filter { $0.status == "planned" }) { division in
                     NavigationLink { PlannedDivisionView(division: division) } label: {
                         VStack(alignment: .leading) {
@@ -52,7 +52,7 @@ struct LearnView: View {
                 Text("Coming in later phases")
             } footer: {
                 Text("These divisions share the same simulation engine and progress system. Their curricula are defined in the product documents but not yet built.")
-            }
+            } }
         }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Learn")
@@ -92,6 +92,15 @@ private struct LearnHeaderCard: View {
         }
     }
 }
+
+/// Planned divisions and modules (not built yet) are listed only in debug builds. Release builds,
+/// which App Review and players see, show only what works. The catalogue keeps them either way;
+/// set this to `true` to list them in release builds again.
+#if DEBUG
+let showsPlannedContent = true
+#else
+let showsPlannedContent = false
+#endif
 
 private let levelLabels = ["beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced", "expert": "Expert"]
 
