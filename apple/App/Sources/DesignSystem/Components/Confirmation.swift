@@ -13,6 +13,8 @@ struct SwipeToConfirm: View {
     let onConfirm: () -> Void
 
     @State private var state = SwipeConfirmation()
+    /// Nudges the chevron once when the control appears, to show which way to swipe.
+    @State private var hinted = false
     @Environment(\.reducedMotion) private var reducedMotion
     private let trackHeight: CGFloat = 132
     private let knob: CGFloat = 56
@@ -28,7 +30,8 @@ struct SwipeToConfirm: View {
                 confirmButton.buttonStyle(PrimaryButtonStyle())
             }
         }
-        .appHaptic(.success, trigger: state.isLocked) { _, new in new }
+        // No success haptic here: the order is not placed yet. The result screen plays success or
+        // error once the engine has decided.
     }
 
     private var confirmButton: some View {
@@ -45,38 +48,49 @@ struct SwipeToConfirm: View {
                     .fill(Palette.accent.opacity(0.1))
                 VStack(spacing: Spacing.xs) {
                     Image(systemName: "chevron.up").font(.caption.weight(.bold))
-                    Text(title).font(AppFont.label)
+                        .symbolEffect(.bounce.up, options: .repeat(2), value: hinted)
+                    Text(state.isLocked ? "Submitting" : title).font(AppFont.label)
                 }
                 .foregroundStyle(Palette.accent)
-                .opacity(1 - state.progress)
+                .opacity(state.isLocked ? 1 : 1 - state.progress)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .padding(.top, Spacing.m)
                 Circle()
                     .fill(Palette.accent)
                     .frame(width: knob, height: knob)
-                    .overlay(Image(systemName: state.isLocked ? "checkmark" : "arrow.up").font(.title3.weight(.bold)).foregroundStyle(Palette.onAccent))
+                    .overlay(
+                        Image(systemName: state.isLocked ? "checkmark" : "arrow.up")
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(Palette.onAccent)
+                            .contentTransition(.symbolEffect(.replace))
+                    )
+                    .shadow(color: Palette.accent.opacity(state.progress > 0 ? 0.35 : 0), radius: 8, y: 2)
                     .padding(.bottom, Spacing.s)
                     .offset(y: -travel * state.progress)
                     .gesture(
                         DragGesture(minimumDistance: 4)
                             .onChanged { value in
                                 guard isEnabled else { return }
-                                state.drag(to: Double(-value.translation.height / max(travel, 1)))
+                                // Follows the finger directly; no easing while dragging.
+                                withAnimation(reducedMotion ? nil : Motion.interactive) {
+                                    _ = state.drag(to: Double(-value.translation.height / max(travel, 1)))
+                                }
                             }
                             .onEnded { _ in
                                 guard isEnabled else { return }
-                                let fired = state.release()
+                                // Short of the threshold the knob springs back; past it, it settles at the top.
+                                let fired = withMotion(Motion.card, reduced: reducedMotion) { state.release() }
                                 if fired { onConfirm() }
                             }
                     )
-                    .animation(reducedMotion ? nil : Motion.quick, value: state.progress)
             }
+            .onAppear { if !reducedMotion { hinted = true } }
         }
         .frame(height: trackHeight)
         .frame(maxWidth: 160)
         .frame(maxWidth: .infinity)
         .opacity(isEnabled ? 1 : 0.4)
-        .appHaptic(.impact(weight: .medium), trigger: state.progress >= SwipeConfirmation.threshold) { _, new in new }
+        .haptic(.importantConfirmation, trigger: state.progress >= SwipeConfirmation.threshold) { _, new in new }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(buttonTitle)
         .accessibilityAddTraits(.isButton)
@@ -108,7 +122,7 @@ struct ResultStateView: View {
                 .foregroundStyle(color)
                 .symbolEffect(.bounce, value: appeared && !reducedMotion)
                 .scaleEffect(appeared || reducedMotion ? 1 : 0.6)
-                .opacity(appeared || reducedMotion ? 1 : 0)
+                .opacity(appeared ? 1 : 0)
                 .accessibilityHidden(true)
             VStack(spacing: Spacing.s) {
                 Text(title).font(AppFont.title).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
@@ -128,6 +142,9 @@ struct ResultStateView: View {
                 }
                 .padding(Spacing.l)
                 .cardSurface()
+                // The summary follows the mark up, on the same spring.
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared || reducedMotion ? 0 : CGFloat(MotionScale.entranceOffset) * 2)
             }
             Spacer()
             VStack(spacing: Spacing.s) {
@@ -141,10 +158,11 @@ struct ResultStateView: View {
         .frame(maxWidth: Layout.readableWidth)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.background.ignoresSafeArea())
-        .appHaptic(outcome == .failure ? .error : .success, trigger: appeared) { _, new in new }
+        // Shown only after the engine has decided, so the haptic never claims success early.
+        .haptic(outcome == .failure ? .transactionFailure : .transactionSuccess, trigger: appeared) { _, new in new }
         .onAppear {
-            withAnimation(reducedMotion ? nil : Motion.emphasis) { appeared = true }
-            AccessibilityNotification.Announcement("\(title). \(message)").post()
+            withMotion(Motion.success, reduced: reducedMotion) { appeared = true }
+            AccessibilityAnnouncer.announce("\(title). \(message)")
         }
     }
 

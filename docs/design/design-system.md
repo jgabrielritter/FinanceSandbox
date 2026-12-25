@@ -100,11 +100,11 @@ iPad and Mac; minimum touch target 44.
 
 ## Motion and haptics
 
-`Motion` tokens: quick 0.18 s, standard 0.32 s, chart 0.4 s, emphasis spring. Every animation
-checks `reducedMotion` (device Reduce Motion or the profile's Reduce motion). Haptics use
-`sensoryFeedback` through `appHaptic`, which respects the Haptics setting: selection on chart
-scrubbing, timeframe and filter changes; light impact on watchlist changes; success on confirmed
-orders.
+See [motion-system.md](motion-system.md): tokens (`MotionToken`), presets (`Motion.*`),
+transitions, haptic events, press styles and the Reduce Motion rules. In short: every animation
+uses a token through `.motion`, `withMotion` or `.motionTransition`, which apply Reduce Motion;
+haptics go through `.haptic(_:trigger:)`, which respects the Haptics setting; and nothing claims
+success before the engine has confirmed it.
 
 ## Content standards
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import FinancePresentation
 import FinanceDomain
 import FinancePersistence
 
@@ -9,6 +10,7 @@ struct LessonView: View {
     let lessonId: String
     @State private var completedNotice: String?
     @State private var error: String?
+    @Environment(\.reducedMotion) private var reducedMotion
     private let catalog = LearningCatalog.standard
 
     var body: some View {
@@ -43,17 +45,25 @@ struct LessonView: View {
                 }
                 Section {
                     if completed {
-                        Label("You’ve completed this lesson.", systemImage: "checkmark.circle.fill").foregroundStyle(Palette.positive)
+                        Label {
+                            Text("You’ve completed this lesson.")
+                        } icon: {
+                            Image(systemName: "checkmark.circle.fill")
+                                .symbolEffect(.bounce, value: completedNotice != nil && !reducedMotion)
+                        }
+                        .foregroundStyle(Palette.positive)
+                        .motionTransition(.feedback)
                     } else {
                         Button("Mark lesson complete", systemImage: "checkmark") {
-                            switch model.completeLesson(lesson.id) {
+                            let result = withMotion(Motion.card, reduced: reducedMotion) { model.completeLesson(lesson.id) }
+                            switch result {
                             case .success: completedNotice = next.map { "Lesson completed. Up next: \($0.title)" } ?? "Lesson completed. You finished this module’s lessons."
                             case .failure(let e): error = e.message
                             }
                         }
                         .buttonStyle(.borderedProminent)
                     }
-                    if let completedNotice { Text(completedNotice).foregroundStyle(Palette.textSecondary) }
+                    if let completedNotice { Text(completedNotice).foregroundStyle(Palette.textSecondary).motionTransition(.feedback) }
                     if let error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) }
                     if let next {
                         NavigationLink { LessonView(lessonId: next.id) } label: { Text("Next lesson: \(next.title)") }
@@ -64,6 +74,7 @@ struct LessonView: View {
             }.listRowBackground(Palette.surface) }
             .themedList()
             .navigationTitle(lesson.title)
+            .haptic(.exerciseCompletion, trigger: completedNotice) { _, new in new != nil }
             .announce(completedNotice)
             .onAppear { _ = model.startLesson(lesson.id) }
         } else {
@@ -132,6 +143,14 @@ struct KnowledgeCheckSection: View {
     @State private var choice: String?
     @State private var result: (correct: Bool, feedback: String)?
     @State private var error: String?
+    /// Each checked answer, for the haptic: success when right, a gentle warning when not.
+    @State private var checked: Checked?
+    @Environment(\.reducedMotion) private var reducedMotion
+
+    private struct Checked: Equatable {
+        var count: Int
+        var correct: Bool
+    }
 
     var body: some View {
         Section {
@@ -146,6 +165,7 @@ struct KnowledgeCheckSection: View {
             #endif
             .labelsHidden()
             if let error { Label(error, systemImage: "exclamationmark.circle").foregroundStyle(Palette.negative) }
+            // Feedback appears only after "Check answer": nothing in the options hints at the right one.
             if let result {
                 Label {
                     VStack(alignment: .leading) {
@@ -154,12 +174,16 @@ struct KnowledgeCheckSection: View {
                     }
                 } icon: {
                     Image(systemName: result.correct ? "checkmark.circle.fill" : "exclamationmark.triangle.fill").foregroundStyle(result.correct ? Palette.positive : Palette.warning)
+                        .symbolEffect(.bounce, value: reducedMotion ? 0 : (checked?.count ?? 0))
                 }
+                .motionTransition(.feedback)
             }
             Button("Check answer") {
                 guard let choice, !choice.isEmpty else { error = "Choose an answer first"; return }
                 switch model.answerLessonCheck(lessonId, optionId: choice) {
-                case .success(let r): result = r
+                case .success(let r):
+                    withMotion(Motion.card, reduced: reducedMotion) { result = r }
+                    checked = Checked(count: (checked?.count ?? 0) + 1, correct: r.correct)
                 case .failure(let e): error = e.message
                 }
             }
@@ -169,6 +193,7 @@ struct KnowledgeCheckSection: View {
             Text(check.question)
         }
         .onAppear { if choice == nil { choice = model.learning.lessons[lessonId]?.checkAnswer } }
+        .haptic(trigger: checked) { _, new in new.map { $0.correct ? HapticEvent.answerCorrect : HapticEvent.answerIncorrect } }
         .announce(result.map { "\($0.correct ? "Correct" : "Not quite"). \($0.feedback)" })
     }
 }

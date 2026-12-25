@@ -1,4 +1,5 @@
 import SwiftUI
+import FinancePresentation
 
 /// The basic building block: a rounded surface with an optional title row.
 struct FinancialCard<Content: View>: View {
@@ -95,18 +96,32 @@ struct ValueRow<Value: View>: View {
 }
 
 /// A full-width themed scroll page of cards, constrained to a readable width on iPad and Mac.
+///
+/// The cards rise in once, the first time the page appears; never again on scroll or when the
+/// learner returns to the tab. Pages inside a flow that has its own stage transition (the order
+/// ticket) turn this off.
 struct CardPage<Content: View>: View {
+    var animatesEntrance = true
     @ViewBuilder var content: Content
+    @Environment(\.reducedMotion) private var reducedMotion
+    @State private var appeared = false
 
     var body: some View {
+        let shown = appeared || !animatesEntrance
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) { content }
                 .padding(.horizontal, Layout.screenPadding)
                 .padding(.bottom, Spacing.xl)
                 .frame(maxWidth: Layout.readableWidth)
                 .frame(maxWidth: .infinity)
+                .opacity(shown ? 1 : 0)
+                .offset(y: shown || reducedMotion ? 0 : CGFloat(MotionScale.entranceOffset))
         }
         .background(Palette.background.ignoresSafeArea())
+        .onAppear {
+            guard !appeared else { return }
+            withMotion(Motion.card, reduced: reducedMotion) { appeared = true }
+        }
     }
 }
 

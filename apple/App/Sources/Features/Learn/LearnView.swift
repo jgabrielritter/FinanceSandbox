@@ -1,4 +1,5 @@
 import SwiftUI
+import FinancePresentation
 import FinanceDomain
 import FinancePersistence
 
@@ -61,7 +62,6 @@ struct LearnView: View {
 /// The top of Learn: overall progress as a ring, lessons and challenges done, and what Learn is for.
 private struct LearnHeaderCard: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
         let divisions = model.divisionProgress
@@ -76,7 +76,7 @@ private struct LearnHeaderCard: View {
                     Circle().trim(from: 0, to: fraction)
                         .stroke(Palette.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(reducedMotion ? nil : Motion.standard, value: fraction)
+                        .motion(Motion.value, value: fraction)
                     Text("\(Int((fraction * 100).rounded()))%").font(AppFont.smallNumber)
                 }
                 .frame(width: 72, height: 72)
@@ -219,9 +219,10 @@ struct ExplainSection: View {
 struct ExplainDisclosure: View {
     let explanation: Explanation
     @State private var open = false
+    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
-        DisclosureGroup(isExpanded: $open) {
+        DisclosureGroup(isExpanded: $open.motion(Motion.card, reduced: reducedMotion)) {
             VStack(alignment: .leading, spacing: 8) {
                 part("What is it?", explanation.what)
                 part("Why it matters", explanation.why)

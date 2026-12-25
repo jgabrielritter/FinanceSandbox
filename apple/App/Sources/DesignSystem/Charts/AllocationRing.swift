@@ -15,11 +15,16 @@ struct RingSlice: Identifiable, Hashable {
 /// An animated ring of slices. Tap a slice (or a row in the legend below it) to inspect it; the
 /// centre shows the selected slice, or the total. The legend is always there, so nothing depends
 /// on reading colours or hitting a thin ring.
+///
+/// Motion: the ring sweeps in clockwise the first time it appears, the selected slice steps out
+/// while the others dim, and new allocations animate between the real before and after values.
 struct AllocationRing: View {
     let slices: [RingSlice]
     var totalLabel = "Total"
     @State private var selectedId: String?
     @State private var angle: Double?
+    /// 0 before the first appearance, 1 once the ring has swept in.
+    @State private var drawn = 0.0
     @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
@@ -36,18 +41,19 @@ struct AllocationRing: View {
             }
             .chartLegend(.hidden)
             .chartAngleSelection(value: $angle)
-            .chartBackground { proxy in
+            .mask { RingSweep(progress: drawn) }
+            // The centre label sits over the ring rather than in it, so the sweep doesn't cut it up.
+            .overlay {
                 GeometryReader { geo in
-                    if let anchor = proxy.plotFrame {
-                        let frame = geo[anchor]
-                        VStack(spacing: Spacing.xxs) {
-                            Text(selected?.label ?? totalLabel).font(AppFont.caption).foregroundStyle(Palette.textSecondary).lineLimit(2).multilineTextAlignment(.center)
-                            MoneyText(amount: selected?.value ?? total, font: AppFont.metric)
-                            if let selected { Text(MoneyMath.formatRate(selected.weightBps, digits: 1)).font(AppFont.caption).foregroundStyle(Palette.textSecondary) }
-                        }
-                        .frame(width: frame.width * 0.56)
-                        .position(x: frame.midX, y: frame.midY)
+                    VStack(spacing: Spacing.xxs) {
+                        Text(selected?.label ?? totalLabel).font(AppFont.caption).foregroundStyle(Palette.textSecondary).lineLimit(2).multilineTextAlignment(.center)
+                        MoneyText(amount: selected?.value ?? total, font: AppFont.metric)
+                        if let selected { Text(MoneyMath.formatRate(selected.weightBps, digits: 1)).font(AppFont.caption).foregroundStyle(Palette.textSecondary) }
                     }
+                    .frame(width: min(geo.size.width, geo.size.height) * 0.56)
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .opacity(drawn)
+                    .allowsHitTesting(false)
                 }
             }
             .frame(height: 220)
@@ -59,8 +65,12 @@ struct AllocationRing: View {
                     if value <= running { select(slice.id); return }
                 }
             }
-            .animation(reducedMotion ? nil : Motion.standard, value: slices)
+            .animation(reducedMotion ? nil : Motion.chart.animation, value: slices)
             .accessibilityHidden(true)
+            .onAppear {
+                guard drawn == 0 else { return }
+                if reducedMotion { drawn = 1 } else { withAnimation(Motion.chart.animation) { drawn = 1 } }
+            }
 
             VStack(spacing: 0) {
                 ForEach(Array(slices.enumerated()), id: \.element.id) { index, slice in
@@ -89,10 +99,32 @@ struct AllocationRing: View {
                 }
             }
         }
-        .appHaptic(.selection, trigger: selectedId)
+        .haptic(.selectionChange, trigger: selectedId)
     }
 
     private func select(_ id: String) {
-        withAnimation(reducedMotion ? nil : Motion.quick) { selectedId = selectedId == id ? nil : id }
+        withMotion(Motion.interaction, reduced: reducedMotion) { selectedId = selectedId == id ? nil : id }
+    }
+}
+
+/// A wedge from the centre that opens clockwise from twelve o'clock: masks the ring as it draws in.
+private struct RingSweep: Shape {
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // Fully drawn: no mask at all, so the stepped-out slice is never clipped.
+        if progress >= 1 { return Path(rect.insetBy(dx: -40, dy: -40)) }
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let radius = hypot(rect.width, rect.height)
+        var path = Path()
+        path.move(to: center)
+        path.addArc(center: center, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * progress), clockwise: false)
+        path.closeSubpath()
+        return path
     }
 }

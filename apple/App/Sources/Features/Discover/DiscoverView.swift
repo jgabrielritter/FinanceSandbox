@@ -12,6 +12,8 @@ struct DiscoverView: View {
     @State private var filter: AssetFilter?
     @State private var ticket: TicketRequest?
     @State private var notice: String?
+    @Namespace private var filterIndicator
+    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
         let active = filter ?? initialFilter
@@ -30,8 +32,8 @@ struct DiscoverView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Spacing.s) {
                         ForEach(AssetFilter.available()) { option in
-                            Button(option.title) { filter = option }
-                                .buttonStyle(ChipButtonStyle(selected: option == active))
+                            Button(option.title) { withMotion(Motion.interaction, reduced: reducedMotion) { filter = option } }
+                                .buttonStyle(ChipButtonStyle(selected: option == active, namespace: filterIndicator))
                                 .accessibilityAddTraits(option == active ? .isSelected : [])
                         }
                     }
@@ -39,7 +41,7 @@ struct DiscoverView: View {
                 }
                 .listRowInsets(EdgeInsets(top: 0, leading: Layout.screenPadding, bottom: 0, trailing: Layout.screenPadding))
                 .listRowBackground(Color.clear)
-                .appHaptic(.selection, trigger: active)
+                .haptic(.selectionChange, trigger: active)
             }
             if let notice {
                 Section { Label(notice, systemImage: "checkmark.circle").foregroundStyle(Palette.positive) }
@@ -48,6 +50,7 @@ struct DiscoverView: View {
                 if results.isEmpty {
                     Text(active == .watchlist && query.isEmpty ? ContentStandards.Empty.watchlist : ContentStandards.Empty.searchResults)
                         .foregroundStyle(Palette.textSecondary)
+                        .motionTransition(.fade)
                 }
                 ForEach(results) { instrument in
                     let quote = quotes[instrument.id]
@@ -87,6 +90,10 @@ struct DiscoverView: View {
         .themedList()
         .navigationTitle("Discover")
         .searchable(text: $query, prompt: "Ticker, name or lesson")
+        // Results slide into place as the query or filter narrows them. Short, so fast typing stays
+        // responsive; the search itself is synchronous and never waits on the animation.
+        .motion(Motion.interaction, value: results.map(\.id))
+        .motion(Motion.modal, value: notice)
         .sheet(item: $ticket) { request in OrderTicketView(request: request) { notice = $0 } }
         .announce(notice)
     }

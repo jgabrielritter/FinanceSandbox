@@ -3,7 +3,7 @@ import FinanceDomain
 import FinancePresentation
 
 /// A money amount: tabular figures, a sign or "owed" word (never colour alone), a full spoken
-/// value, and a rolling-digit transition when it changes. Masked when Hide balances is on.
+/// value, and a rolling-digit transition when it changes (see `MotionToken.value`). Masked when Hide balances is on.
 struct MoneyText: View {
     enum Style { case plain, signed, owed }
     let amount: Cents
@@ -11,6 +11,8 @@ struct MoneyText: View {
     var font: Font = .body
     /// Balances are masked by Hide balances; prices and form values are not.
     var sensitive: Bool = true
+    /// Off while a chart is being scrubbed, so the figure follows the finger without lag.
+    var animated: Bool = true
     @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
@@ -18,8 +20,10 @@ struct MoneyText: View {
         Text(hidden ? "••••••" : text)
             .font(font.monospacedDigit())
             .foregroundStyle(hidden ? Palette.textSecondary : color)
-            .contentTransition(reducedMotion ? .identity : .numericText(value: Double(amount.rawValue)))
-            .animation(reducedMotion ? nil : Motion.standard, value: amount)
+            // Digits roll to the new value; no counting through intermediate amounts. With Reduce
+            // Motion (or while scrubbing) the new value simply appears.
+            .contentTransition(reducedMotion || !animated ? .identity : .numericText(value: Double(amount.rawValue)))
+            .animation(animated ? Motion.value.animation(reduced: reducedMotion) : nil, value: amount)
             .accessibilityLabel(hidden ? "Hidden" : spoken)
     }
 

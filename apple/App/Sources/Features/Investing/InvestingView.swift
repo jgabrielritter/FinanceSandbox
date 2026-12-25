@@ -28,7 +28,7 @@ struct InvestingView: View {
         let portfolio = snapshot.view(current) ?? model.portfolio(current)
         CardPage {
             if hasPlan {
-                Picker("Account", selection: $account) {
+                Picker("Account", selection: $account.motion(Motion.navigation, reduced: reducedMotion)) {
                     Text("Brokerage account").tag(InvestAccount.brokerage)
                     Text("Retirement plan").tag(InvestAccount.retirement)
                 }
@@ -74,7 +74,7 @@ struct InvestingView: View {
                         LinkRow(title: "Investing terms explained", detail: "Unrealized gain, dividends, diversification, fund costs", symbol: "book")
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 if !portfolio.insights.isEmpty {
                     FinancialCard(title: "What stands out", subtitle: "Observations about this portfolio, not advice") {
                         ForEach(portfolio.insights) { insight in
@@ -106,6 +106,8 @@ struct InvestingView: View {
         }
         .sheet(item: $ticket) { request in OrderTicketView(request: request) { message in notice = message; error = nil } }
         .sheet(item: $transfer) { request in MoneyTransferView(request: request) { message in notice = message; error = nil } }
+        .motion(Motion.modal, value: notice)
+        .motion(Motion.modal, value: error)
         .announce(notice)
     }
 
@@ -228,11 +230,11 @@ struct InvestingView: View {
                              changeCaption: sort == .totalReturn ? "total return" : "today",
                              detail: "\(Holdings.formatShares(h.quantityUnits)) shares · \(ThemeManager.shared.hideBalances ? "••••" : MoneyFormat.string(h.marketValue)) · \(MoneyMath.formatRate(h.weightBps, digits: 0))")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
                 if index < rows.count - 1 { Divider().overlay(Palette.separator) }
             }
         }
-        .animate(Motion.standard, value: sort, reduced: reducedMotion)
+        .motion(Motion.card, value: sort)
     }
 
     static func sliceId(_ key: Portfolio.SliceKey) -> String {
@@ -300,9 +302,10 @@ private struct WatchlistCard: View {
                         AssetRow(instrument: q.instrument, price: q.price?.priceCents, changeBps: q.dayChange?.changeBps, changeCaption: "since the previous close",
                                  trend: MonthTrend.values(q.instrument.id, today: model.today))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
                     WatchButton(instrument: q.instrument)
                 }
+                .motionTransition(.fade)
                 .contextMenu {
                     if canTrade && account.offers(q.instrument) { Button("Trade \(q.instrument.symbol)") { trade(q.instrument.id) } }
                 }

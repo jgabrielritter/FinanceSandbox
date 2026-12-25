@@ -63,6 +63,8 @@ struct DashboardView: View {
         .sheet(item: $ticket) { request in OrderTicketView(request: request) { message = $0 } }
         .sheet(item: $transfer) { request in MoneyTransferView(request: request) { message = $0 } }
         .onReceive(NotificationCenter.default.publisher(for: .newTransaction)) { _ in newTransaction = .purchase }
+        .motion(Motion.modal, value: message)
+        .motion(Motion.modal, value: model.notice)
         .announce(message)
     }
 
@@ -98,7 +100,7 @@ struct HideBalancesButton: View {
             Label(hidden ? "Show balances" : "Hide balances", systemImage: hidden ? "eye.slash" : "eye")
                 .contentTransition(.symbolEffect(.replace))
         }
-        .appHaptic(.selection, trigger: hidden)
+        .haptic(.selectionChange, trigger: hidden)
     }
 }
 
@@ -118,6 +120,7 @@ private struct AccountOverview: View {
                     SimulatedMarketPill(today: today)
                 }
                 MoneyText(amount: snapshot.netWorth, font: AppFont.hero)
+                    .valueChangeHighlight(snapshot.netWorth.rawValue)
                     .accessibilityIdentifier("home.netWorth")
                 if let change = overview.dayChange {
                     PerformanceLabel(amount: change, bps: overview.dayChangeBps, caption: "investments since the previous close")
@@ -214,7 +217,7 @@ private struct Highlights: View {
             }
             ForEach(recent) { transaction in
                 NavigationLink { TransactionDetailView(transaction: transaction) } label: { TransactionRow(transaction: transaction) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressableRow)
             }
             NavigationLink { AccountsView() } label: { Label("All accounts and activity", systemImage: "chevron.right").labelStyle(TrailingIconLabelStyle()) }
                 .font(AppFont.label)
@@ -231,7 +234,7 @@ private struct Highlights: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressableCard(cornerRadius: Radius.control))
         } else {
             MetricTile(label: label, detail: empty) { Text("—").foregroundStyle(Palette.textSecondary) }
         }
@@ -253,7 +256,7 @@ private struct MoneyCards: View {
         }
         if let budget = model.budgetView {
             NavigationLink { BudgetView() } label: { BudgetProgressCard(budget: budget) }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableCard)
         }
         if !model.goals.isEmpty {
             FinancialCard(title: "Savings goals") {
@@ -314,7 +317,6 @@ struct GoalProgressRow: View {
 struct ProgressBar: View {
     let fraction: Double
     var tint: Color = Palette.accent
-    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
         GeometryReader { geo in
@@ -324,7 +326,7 @@ struct ProgressBar: View {
             }
         }
         .frame(height: 8)
-        .animation(reducedMotion ? nil : Motion.standard, value: fraction)
+        .motion(Motion.value, value: fraction)
     }
 }
 
@@ -393,7 +395,7 @@ private struct LearningPathCard: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(done ? "Completed" : "Not started")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressableRow)
             }
         }
         if !model.recommendations.isEmpty {
@@ -445,7 +447,7 @@ private struct DiscoveryFeed: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressableCard)
         FinancialCard(title: "Market overview", subtitle: "Synthetic prices · past month") {
             HStack(spacing: Spacing.l) {
                 Label("\(up) up", systemImage: PerformanceDirection.up.symbol).foregroundStyle(Palette.positive)

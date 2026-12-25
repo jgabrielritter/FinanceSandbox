@@ -211,9 +211,11 @@ private struct AccentSwatch: View {
                         if selected {
                             Image(systemName: "checkmark").font(.caption.weight(.bold))
                                 .foregroundStyle(Color.dynamic(light: accent.foreground(for: .light), dark: accent.foreground(for: .dark)))
+                                .transition(.scale(scale: 0.5).combined(with: .opacity))
                         }
                     }
                     .overlay(Circle().strokeBorder(selected ? Palette.textPrimary : Color.clear, lineWidth: 2).padding(-4))
+                    .motion(Motion.interaction, value: selected)
                 Text(accent.title).font(.caption2).foregroundStyle(Palette.textPrimary).lineLimit(2).multilineTextAlignment(.center)
             }
             .frame(minWidth: Layout.minTouch, minHeight: Layout.minTouch)
@@ -222,7 +224,7 @@ private struct AccentSwatch: View {
         .buttonStyle(.plain)
         .accessibilityLabel(accent.title)
         .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
-        .appHaptic(.selection, trigger: selected) { _, new in new }
+        .haptic(.selectionChange, trigger: selected) { _, new in new }
     }
 }
 
