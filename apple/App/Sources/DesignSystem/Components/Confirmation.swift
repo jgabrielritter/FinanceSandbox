@@ -127,7 +127,7 @@ struct ResultStateView: View {
                     }
                 }
                 .padding(Spacing.l)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                .cardSurface()
             }
             Spacer()
             VStack(spacing: Spacing.s) {

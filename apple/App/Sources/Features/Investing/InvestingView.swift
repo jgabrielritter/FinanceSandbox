@@ -323,7 +323,7 @@ struct TargetMixScreen: View {
     let account: InvestAccount
 
     var body: some View {
-        List { TargetMixSection(account: account) }
+        List { Group { TargetMixSection(account: account) }.listRowBackground(Palette.surface) }
             .themedList()
             .navigationTitle("Target mix")
     }
@@ -338,11 +338,11 @@ struct OrdersScreen: View {
 
     var body: some View {
         let portfolio = model.investingSnapshot.view(account) ?? model.portfolio(account)
-        List {
+        List { Group {
             if let notice { Section { Label(notice, systemImage: "checkmark.circle").foregroundStyle(Palette.positive) } }
             if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) } }
             OrdersSection(portfolio: portfolio, notice: $notice, error: $error)
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Orders")
         .announce(notice)
@@ -352,9 +352,9 @@ struct OrdersScreen: View {
 /// The explanations that used to sit between the investing sections, collected in one place.
 struct InvestingTermsScreen: View {
     var body: some View {
-        List {
+        List { Group {
             ForEach(["unrealized-gain", "dividend", "diversification", "expense-ratio", "market-vs-limit"], id: \.self) { ExplainSection(conceptId: $0) }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Investing terms")
     }
@@ -382,12 +382,12 @@ struct OrdersSection: View {
 
     var body: some View {
         Section {
-            if portfolio.openOrders.isEmpty && portfolio.closedOrders.isEmpty { Text("No orders yet.").foregroundStyle(.secondary) }
+            if portfolio.openOrders.isEmpty && portfolio.closedOrders.isEmpty { Text("No orders yet.").foregroundStyle(Palette.textSecondary) }
             ForEach(portfolio.openOrders) { o in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Orders.describe(o))
-                        Text("\(o.id) · placed \(o.placedOn.formatted())\(o.expiresOn.map { " · expires \($0.formatted())" } ?? "")").font(.caption).foregroundStyle(.secondary)
+                        Text("\(o.id) · placed \(o.placedOn.formatted())\(o.expiresOn.map { " · expires \($0.formatted())" } ?? "")").font(.caption).foregroundStyle(Palette.textSecondary)
                     }
                     Spacer()
                     Button("Cancel") {
@@ -404,7 +404,7 @@ struct OrdersSection: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Orders.describe(o))
-                        Text("\(o.id) · \(o.closedOn?.formatted() ?? "")\(o.fillPriceCents.map { " · filled at \(MoneyFormat.string($0))" } ?? "")\(o.reason.map { " · \($0)" } ?? "")").font(.caption).foregroundStyle(.secondary)
+                        Text("\(o.id) · \(o.closedOn?.formatted() ?? "")\(o.fillPriceCents.map { " · filled at \(MoneyFormat.string($0))" } ?? "")\(o.reason.map { " · \($0)" } ?? "")").font(.caption).foregroundStyle(Palette.textSecondary)
                     }
                     Spacer()
                     Text(Self.statusText(o.status)).font(.caption).fontWeight(.medium).foregroundStyle(Self.statusColor(o.status))
@@ -434,7 +434,7 @@ struct OrdersSection: View {
         case .expired: return Palette.warning
         case .rejected: return Palette.negative
         case .open: return Palette.primary
-        case .cancelled: return .secondary
+        case .cancelled: return Palette.textSecondary
         }
     }
 }

@@ -32,13 +32,13 @@ struct OnboardingView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     Label("Everything in Finance Sandbox is simulated with fictional data. No real money is involved.", systemImage: "info.circle")
                         .font(.footnote)
                 }
                 if done { finished } else { current }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(done ? (rerun ? "Setup updated" : "You’re set up") : "Set up: \(Self.steps[step])")
             .toolbar {
                 if !done {
@@ -114,7 +114,7 @@ struct OnboardingView: View {
                 FieldError(error: error, field: "emergencyFundTarget")
                 if let essentials = model.plannedEssentials {
                     Text("This profile’s \(essentials.month.formatted()) plan has \(MoneyFormat.string(essentials.amount)) a month of essentials (needs and debt payments).")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Palette.textSecondary)
                     ForEach([3, 6], id: \.self) { n in
                         let amount = Self.months(essentials.amount, n)
                         Button("Use \(n) months: \(MoneyFormat.string(amount, wholeDollars: true))") { targetText = MoneyMath.toDecimalString(amount); error = nil }
@@ -154,7 +154,7 @@ struct OnboardingView: View {
             Section("Recommended first step") {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(option.start.title).font(.headline)
-                    Text(option.start.description).foregroundStyle(.secondary)
+                    Text(option.start.description).foregroundStyle(Palette.textSecondary)
                 }
                 RouteLink(to: option.start.to) { Label("Start this lesson", systemImage: "play.circle") }
             }
@@ -174,7 +174,7 @@ struct OnboardingView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(option.label).foregroundStyle(.primary)
-                        Text(option.detail).font(.subheadline).foregroundStyle(.secondary)
+                        Text(option.detail).font(.subheadline).foregroundStyle(Palette.textSecondary)
                     }
                     Spacer()
                     if selection.wrappedValue == option.id { Image(systemName: "checkmark").foregroundStyle(Palette.primary) }

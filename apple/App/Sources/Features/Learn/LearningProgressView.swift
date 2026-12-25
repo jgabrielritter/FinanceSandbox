@@ -17,7 +17,7 @@ struct LearningProgressView: View {
         let best = learning.attempts.map(\.evaluation.score).max()
         let practice = skills.filter { $0.hasEvidence && $0.percent < 80 }
         let recommendations = model.recommendations
-        List {
+        List { Group {
             Section {
                 LabeledContent("Lessons completed", value: "\(LearningProgress.completedLessonCount(learning)) of \(catalog.lessons.count)")
                 LabeledContent("Exercise attempts", value: "\(learning.attempts.count)")
@@ -32,12 +32,12 @@ struct LearningProgressView: View {
                         HStack {
                             Text(s.label).fontWeight(.medium)
                             Spacer()
-                            Text(s.hasEvidence ? "\(s.percent)% · \(s.level.title)" : "No evidence yet").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                            Text(s.hasEvidence ? "\(s.percent)% · \(s.level.title)" : "No evidence yet").font(.subheadline).foregroundStyle(Palette.textSecondary).monospacedDigit()
                         }
                         ProgressView(value: Double(s.percent), total: 100).tint(s.percent >= 80 ? Palette.positive : Palette.primary)
                             .accessibilityLabel(s.label)
                             .accessibilityValue(s.hasEvidence ? "\(s.percent)%, \(s.level.title)" : "No evidence yet")
-                        Text(s.hasEvidence ? "Based on: \(Self.lastDistinct(s.evidence, 2).joined(separator: "; "))" : s.description).font(.caption).foregroundStyle(.secondary)
+                        Text(s.hasEvidence ? "Based on: \(Self.lastDistinct(s.evidence, 2).joined(separator: "; "))" : s.description).font(.caption).foregroundStyle(Palette.textSecondary)
                     }
                 }
             } header: {
@@ -47,7 +47,7 @@ struct LearningProgressView: View {
             }
             Section("Areas to practice") {
                 if practice.isEmpty && recommendations.isEmpty {
-                    Text("Nothing pending. Try comparing an alternative plan in the challenge.").foregroundStyle(.secondary)
+                    Text("Nothing pending. Try comparing an alternative plan in the challenge.").foregroundStyle(Palette.textSecondary)
                 }
                 ForEach(practice) { s in
                     Label("\(s.label) is at \(s.percent)% — below proficiency.", systemImage: "exclamationmark.triangle").foregroundStyle(Palette.warning)
@@ -64,11 +64,11 @@ struct LearningProgressView: View {
                     Label {
                         VStack(alignment: .leading) {
                             Text(a.title).fontWeight(.medium)
-                            Text(a.description).font(.subheadline).foregroundStyle(.secondary)
-                            Text(a.earnedAt.map { "Earned \(Self.day($0))" } ?? "Not yet earned").font(.caption).foregroundStyle(.secondary)
+                            Text(a.description).font(.subheadline).foregroundStyle(Palette.textSecondary)
+                            Text(a.earnedAt.map { "Earned \(Self.day($0))" } ?? "Not yet earned").font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                     } icon: {
-                        Image(systemName: a.earnedAt != nil ? "star.fill" : "lock").foregroundStyle(a.earnedAt != nil ? Palette.stamp : .secondary)
+                        Image(systemName: a.earnedAt != nil ? "star.fill" : "lock").foregroundStyle(a.earnedAt != nil ? Palette.stamp : Palette.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -87,23 +87,23 @@ struct LearningProgressView: View {
             }
             Section("Exercise history") {
                 if learning.attempts.isEmpty {
-                    Text("No attempts yet. Run a challenge to get scored feedback.").foregroundStyle(.secondary)
+                    Text("No attempts yet. Run a challenge to get scored feedback.").foregroundStyle(Palette.textSecondary)
                 }
                 ForEach(learning.attempts.reversed()) { a in
                     LabeledContent {
                         VStack(alignment: .trailing) {
                             Text("\(a.evaluation.score)/\(a.evaluation.maxScore)").monospacedDigit()
-                            Text(a.evaluation.level.title).font(.caption).foregroundStyle(.secondary)
+                            Text(a.evaluation.level.title).font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                     } label: {
                         VStack(alignment: .leading) {
                             Text("\(Self.exerciseNames[a.exerciseId] ?? a.exerciseId), attempt \(a.number)")
-                            Text(Self.day(a.submittedAt)).font(.caption).foregroundStyle(.secondary)
+                            Text(Self.day(a.submittedAt)).font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                     }
                 }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("My progress")
     }
@@ -127,7 +127,7 @@ struct RecommendationRow: View {
             Label {
                 VStack(alignment: .leading) {
                     Text(recommendation.title).fontWeight(.medium)
-                    Text(recommendation.description).font(.subheadline).foregroundStyle(.secondary)
+                    Text(recommendation.description).font(.subheadline).foregroundStyle(Palette.textSecondary)
                 }
             } icon: {
                 Image(systemName: recommendation.kind == .lesson ? "book" : recommendation.kind == .simulation ? "slider.horizontal.3" : "star")

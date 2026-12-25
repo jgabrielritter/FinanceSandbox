@@ -71,7 +71,7 @@ struct ChoiceList: View {
                         Image(systemName: selection == option.value ? "largecircle.fill.circle" : "circle")
                         VStack(alignment: .leading) {
                             Text(option.label).fontWeight(.medium)
-                            Text(option.description).font(.subheadline).foregroundStyle(.secondary)
+                            Text(option.description).font(.subheadline).foregroundStyle(Palette.textSecondary)
                         }
                     }
                 }
@@ -99,7 +99,7 @@ private struct CardPaydownScreen: View {
     }
 
     var body: some View {
-        Form {
+        Form { Group {
             if let viewing = work.viewing, let a = viewing.cardPaydown {
                 CardPaydownResults(number: viewing.number, evaluation: a.evaluation, outcome: a.outcome)
             } else {
@@ -107,13 +107,13 @@ private struct CardPaydownScreen: View {
             }
             AttemptHistorySection(attempts: attempts, description: "Every attempt is saved with its plan, its three simulated statements and its feedback.",
                                   view: { work.view($0) }, revise: { a in if let s = a.cardPaydown?.submission { work.revise(a, plan: s) } }, rows: compareRows)
-        }
+        }.listRowBackground(Palette.surface) }.themedList()
         .modifier(ExerciseChrome(work: work, revisePlan: { $0.cardPaydown?.submission }))
     }
 
     @ViewBuilder private var planSections: some View {
         Section {
-            Text("A controlled hypothetical scenario. Your plan runs through three simulated statement cycles in isolated challenge accounts.").foregroundStyle(.secondary)
+            Text("A controlled hypothetical scenario. Your plan runs through three simulated statement cycles in isolated challenge accounts.").foregroundStyle(Palette.textSecondary)
             if let restored = work.restored {
                 RestoredDraftBanner(draft: restored, stepName: Self.steps[min(max(restored.step, 0), Self.steps.count - 1)], onContinue: { work.restored = nil }, onStartOver: { work.startOver() })
             }
@@ -146,7 +146,7 @@ private struct CardPaydownScreen: View {
             LabeledContent("Checking today") { MoneyText(amount: def.startingChecking) }
         }
         Section {
-            DisclosureGroup("Scenario assumptions") { ForEach(def.assumptions, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.secondary) } }
+            DisclosureGroup("Scenario assumptions") { ForEach(def.assumptions, id: \.self) { Text($0).font(.subheadline).foregroundStyle(Palette.textSecondary) } }
             Label("There is more than one good plan. You are evaluated on avoiding fees, keeping interest low, bringing utilization down and keeping a cash cushion, and on explaining your choices.", systemImage: "info.circle")
         }
     }
@@ -240,7 +240,7 @@ private struct CardPaydownScreen: View {
                     Text("Before you run the three months").font(.headline)
                     if !unanswered.isEmpty { Text("• \(unanswered.count) reasoning question\(unanswered.count == 1 ? "" : "s") unanswered.") }
                     if rationaleShort { Text("• Your explanation is shorter than \(def.rationaleMinLength) characters.") }
-                    Text("You can still run it. The feedback will show the consequences.").foregroundStyle(.secondary)
+                    Text("You can still run it. The feedback will show the consequences.").foregroundStyle(Palette.textSecondary)
                 }
             } else {
                 Label("Your plan is complete. Run three statement cycles to see what happens.", systemImage: "checkmark.circle").foregroundStyle(Palette.positive)
@@ -295,7 +295,7 @@ struct CardPaydownResults: View {
                         Spacer()
                         Text(s.status == .open ? "Final statement" : CardPlanText.status(s.status)).font(.caption.weight(.semibold))
                     }
-                    Text("Due \(s.due.formatted(.short))").font(.caption).foregroundStyle(.secondary)
+                    Text("Due \(s.due.formatted(.short))").font(.caption).foregroundStyle(Palette.textSecondary)
                     LabeledContent("Balance") { MoneyText(amount: s.closingBalance) }
                     LabeledContent("Interest") { MoneyText(amount: s.interest) }
                     LabeledContent("Fees") { MoneyText(amount: s.fees) }
@@ -313,10 +313,10 @@ struct CardPaydownResults: View {
         Section {
             ForEach(Array(outcome.timeline.enumerated()), id: \.offset) { _, e in
                 HStack(alignment: .top) {
-                    Text(e.date.formatted(.short)).font(.subheadline).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+                    Text(e.date.formatted(.short)).font(.subheadline).foregroundStyle(Palette.textSecondary).frame(width: 64, alignment: .leading)
                     VStack(alignment: .leading) {
                         Text(e.label).fontWeight(.medium)
-                        Text(e.explanation).font(.subheadline).foregroundStyle(.secondary)
+                        Text(e.explanation).font(.subheadline).foregroundStyle(Palette.textSecondary)
                     }
                     Spacer()
                     VStack(alignment: .trailing) {

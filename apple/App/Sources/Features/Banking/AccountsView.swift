@@ -7,7 +7,7 @@ struct AccountsView: View {
     @State private var showingNewTransaction = false
 
     var body: some View {
-        List {
+        List { Group {
             ForEach(model.snapshot.accounts) { view in
                 NavigationLink { AccountDetailView(accountId: view.account.id) } label: {
                     HStack {
@@ -15,7 +15,7 @@ struct AccountsView: View {
                             VStack(alignment: .leading) {
                                 Text(view.account.name)
                                 Text([view.account.institution, view.account.mask.map { "•• \($0)" }].compactMap { $0 }.joined(separator: " "))
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(Palette.textSecondary)
                             }
                         } icon: { Image(systemName: view.account.kind.symbol) }
                         Spacer()
@@ -24,7 +24,7 @@ struct AccountsView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Accounts")
         .toolbar {
@@ -43,7 +43,7 @@ struct AccountDetailView: View {
         let balance = Ledger.balance(model.ledger, accountId)
         let rows = Ledger.runningBalances(model.ledger, accountId).reversed()
         let scheduled = model.ledger.transactions.filter { $0.status == .pending && $0.entries.contains { $0.accountId == accountId } }
-        List {
+        List { Group {
             if let account, let balance {
                 Section {
                     LabeledContent("Balance") { MoneyText(amount: balance.posted, style: account.accountClass == .liability ? .owed : .plain) }
@@ -71,7 +71,7 @@ struct AccountDetailView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(s.carriedIn ? "Opening balance" : s.month.formatted())
                                 Text("Closing \(MoneyFormat.string(s.closingBalance)) · minimum \(MoneyFormat.string(s.minimumDue)) due \(s.due.formatted(.short))")
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.footnote).foregroundStyle(Palette.textSecondary)
                                 Text(statusText(s.status)).font(.footnote)
                             }
                             .accessibilityElement(children: .combine)
@@ -94,7 +94,7 @@ struct AccountDetailView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(row.transaction.description)
-                                    Text(row.transaction.effectiveDate.formatted(.short)).font(.footnote).foregroundStyle(.secondary)
+                                    Text(row.transaction.effectiveDate.formatted(.short)).font(.footnote).foregroundStyle(Palette.textSecondary)
                                 }
                                 Spacer()
                                 VStack(alignment: .trailing) {
@@ -107,7 +107,7 @@ struct AccountDetailView: View {
                     }
                 }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle(account?.name ?? "Account")
     }
@@ -133,7 +133,7 @@ struct TransactionDetailView: View {
     @State private var reversalKey = UUID().uuidString.lowercased()
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 LabeledContent("Date", value: transaction.effectiveDate.formatted())
                 LabeledContent("Status", value: transaction.status.rawValue.capitalized)
@@ -145,7 +145,7 @@ struct TransactionDetailView: View {
                     HStack {
                         Text(model.ledger.accounts[entry.accountId]?.name ?? entry.accountId)
                         Spacer()
-                        Text(entry.direction == .debit ? "Debit" : "Credit").foregroundStyle(.secondary)
+                        Text(entry.direction == .debit ? "Debit" : "Credit").foregroundStyle(Palette.textSecondary)
                         MoneyText(amount: entry.amount)
                     }
                     .accessibilityElement(children: .combine)
@@ -159,7 +159,7 @@ struct TransactionDetailView: View {
             } else if case .success = Ledger.canReverse(model.ledger, transaction) {
                 Button("Reverse transaction", role: .destructive) { confirmReverse = true }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle(transaction.description)
         // Seeing the balanced debit and credit entries earns "Ledger explorer", as in the web app.

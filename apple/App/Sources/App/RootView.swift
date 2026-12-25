@@ -169,6 +169,8 @@ struct AppearanceModifier: ViewModifier {
                 if settings?.motion == .reduce { transaction.disablesAnimations = true; transaction.animation = nil }
             }
             .animation(reduced ? nil : Motion.standard, value: theme.preferences.accent)
+            // Light and dark cross-fade instead of snapping; Reduce Motion switches instantly.
+            .animation(reduced ? nil : Motion.standard, value: theme.colorScheme(profileTheme: profileTheme))
             .task(id: theme.preferences.appearance) { theme.startMarketClock() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { theme.startMarketClock() } }
     }

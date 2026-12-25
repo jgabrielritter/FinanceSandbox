@@ -59,7 +59,7 @@ private struct PortfolioScreen: View {
     private var overBudget: Bool { total > def.capital.rawValue }
 
     var body: some View {
-        Form {
+        Form { Group {
             if let viewing = work.viewing, let a = viewing.portfolio {
                 PortfolioResults(number: viewing.number, submission: a.submission, evaluation: a.evaluation, outcome: a.outcome)
             } else {
@@ -67,13 +67,13 @@ private struct PortfolioScreen: View {
             }
             AttemptHistorySection(attempts: attempts, description: "Every attempt is saved with its portfolio, its simulated year and its feedback.",
                                   view: { work.view($0) }, revise: { a in if let s = a.portfolio?.submission { work.revise(a, plan: s) } }, rows: compareRows)
-        }
+        }.listRowBackground(Palette.surface) }.themedList()
         .modifier(ExerciseChrome(work: work, revisePlan: { $0.portfolio?.submission }))
     }
 
     @ViewBuilder private var planSections: some View {
         Section {
-            Text("A controlled hypothetical scenario. Your portfolio is bought in isolated challenge accounts and run through a year that includes a market drop.").foregroundStyle(.secondary)
+            Text("A controlled hypothetical scenario. Your portfolio is bought in isolated challenge accounts and run through a year that includes a market drop.").foregroundStyle(Palette.textSecondary)
             if let restored = work.restored {
                 RestoredDraftBanner(draft: restored, stepName: Self.steps[min(max(restored.step, 0), Self.steps.count - 1)], onContinue: { work.restored = nil }, onStartOver: { work.startOver() })
             }
@@ -104,7 +104,7 @@ private struct PortfolioScreen: View {
             LabeledContent("Time horizon", value: "About 12 years")
         }
         Section {
-            DisclosureGroup("Scenario assumptions") { ForEach(def.assumptions, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.secondary) } }
+            DisclosureGroup("Scenario assumptions") { ForEach(def.assumptions, id: \.self) { Text($0).font(.subheadline).foregroundStyle(Palette.textSecondary) } }
             Label("There is more than one good portfolio. You are evaluated on diversification, fit to Jordan’s risk profile, putting the money to work and what you do in the drop, and on explaining your choices. This is a teaching scenario, not investment advice.", systemImage: "info.circle")
         }
     }
@@ -119,8 +119,8 @@ private struct PortfolioScreen: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(instrument.symbol) · \(instrument.name)").fontWeight(.medium)
                         Text("\(PortfolioText.typeLabels[instrument.type] ?? "") · \(PortfolioText.assetClass(instrument.assetClass)) · \(instrument.risk.rawValue) risk · \(instrument.expenseRatioBps.map { "\(MoneyMath.formatRate($0, digits: 2)) a year" } ?? "no fund cost")")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        Text(instrument.holdingsSummary).font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(Palette.textSecondary)
+                        Text(instrument.holdingsSummary).font(.subheadline).foregroundStyle(Palette.textSecondary)
                     }
                     CentsField(label: "Amount in \(instrument.symbol)", max: PortfolioChallenge.draftLineMax, value: work.plan.allocations[si.instrumentId] ?? .zero) { v in
                         work.update { $0.allocations[si.instrumentId] = v > .zero ? v : nil }
@@ -184,7 +184,7 @@ private struct PortfolioScreen: View {
                     Text("Before you run the year").font(.headline)
                     if !unanswered.isEmpty { Text("• \(unanswered.count) reasoning question\(unanswered.count == 1 ? "" : "s") unanswered.") }
                     if rationaleShort { Text("• Your explanation is shorter than \(def.rationaleMinLength) characters.") }
-                    Text("You can still run it. The feedback will show the consequences.").foregroundStyle(.secondary)
+                    Text("You can still run it. The feedback will show the consequences.").foregroundStyle(Palette.textSecondary)
                 }
             } else {
                 Label("Your plan is complete. Run the year to see what happens.", systemImage: "checkmark.circle").foregroundStyle(Palette.positive)
@@ -238,7 +238,7 @@ private struct MixSummarySection: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack { Text(label); Spacer(); Text(pct(bps)).monospacedDigit() }
             ProgressView(value: Double(bps), total: 10_000).tint(tint).accessibilityLabel("\(label) share").accessibilityValue(pct(bps))
-            Text(hint).font(.caption).foregroundStyle(.secondary)
+            Text(hint).font(.caption).foregroundStyle(Palette.textSecondary)
         }
     }
 }
@@ -299,7 +299,7 @@ struct PortfolioResults: View {
             }
         }
         Section {
-            if outcome.purchases.isEmpty { Text("Nothing was bought.").foregroundStyle(.secondary) }
+            if outcome.purchases.isEmpty { Text("Nothing was bought.").foregroundStyle(Palette.textSecondary) }
             ForEach(outcome.purchases, id: \.transactionId) { TradeRow(trade: $0) }
         } header: {
             Text("Opening purchases")
@@ -307,7 +307,7 @@ struct PortfolioResults: View {
             Text("Bought on \(def.startDate.formatted()). \(outcome.uninvested > .zero ? "\(MoneyFormat.string(outcome.uninvested)) stayed as cash." : "Every dollar was invested.")")
         }
         Section {
-            if outcome.dropTrades.isEmpty { Text("No trades: the portfolio was left as it was.").foregroundStyle(.secondary) }
+            if outcome.dropTrades.isEmpty { Text("No trades: the portfolio was left as it was.").foregroundStyle(Palette.textSecondary) }
             ForEach(outcome.dropTrades, id: \.transactionId) { TradeRow(trade: $0) }
         } header: {
             Text("Trades at the low point")
@@ -326,7 +326,7 @@ private struct TradeRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text("\(trade.side == "buy" ? "Buy" : "Sell") \(PortfolioText.symbol(trade.instrumentId))").fontWeight(.medium)
-                Text("\(Holdings.formatShares(trade.quantityUnits)) shares at \(MoneyFormat.string(trade.priceCents))").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                Text("\(Holdings.formatShares(trade.quantityUnits)) shares at \(MoneyFormat.string(trade.priceCents))").font(.subheadline).foregroundStyle(Palette.textSecondary).monospacedDigit()
             }
             Spacer()
             MoneyText(amount: trade.amount)

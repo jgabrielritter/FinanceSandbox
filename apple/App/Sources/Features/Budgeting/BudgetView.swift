@@ -12,7 +12,7 @@ struct BudgetView: View {
     @State private var created: String?
 
     var body: some View {
-        List {
+        List { Group {
             if let view = model.budgetView {
                 Section {
                     LabeledContent("Planned income") { MoneyText(amount: view.plannedIncome) }
@@ -52,14 +52,14 @@ struct BudgetView: View {
                         Text("Wants").tag(BudgetGroup.wants)
                     }
                     Button("Add category", systemImage: "plus", action: addCategory)
-                    if let created { Text(created).font(.footnote).foregroundStyle(.secondary) }
+                    if let created { Text(created).font(.footnote).foregroundStyle(Palette.textSecondary) }
                 } header: {
                     Text("Add a spending category")
                 } footer: {
                     Text("Custom categories get their own ledger expense account, so their actuals are tracked automatically.")
                 }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Budget, \(model.today.monthKey.formatted())")
         .sheet(item: $editing) { line in PlanLineEditor(line: line) }
@@ -92,7 +92,7 @@ struct BudgetLineRow: View {
                 ProgressView(value: Double(min(line.utilizationBps, 10_000)), total: 10_000)
                     .tint(line.status == .over ? Palette.negative : line.status == .nearLimit ? Palette.warning : Palette.primary)
             }
-            Text(statusText).font(.footnote).foregroundStyle(.secondary)
+            Text(statusText).font(.footnote).foregroundStyle(Palette.textSecondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -117,13 +117,13 @@ struct PlanLineEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 TextField("Planned amount", text: $text, prompt: Text(MoneyMath.toDecimalString(line.planned)))
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
                 FieldError(error: error, field: "amount")
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(line.category.name)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

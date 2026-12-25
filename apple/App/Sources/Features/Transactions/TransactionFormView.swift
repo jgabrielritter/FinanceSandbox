@@ -33,7 +33,7 @@ struct TransactionFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Picker("Type", selection: $kind) { ForEach(Kind.allCases) { Text($0.rawValue).tag($0) } }
                 Section {
                     TextField("Amount", text: $amountText, prompt: Text("0.00"))
@@ -58,8 +58,8 @@ struct TransactionFormView: View {
                     }
                 }
                 if let error, error.field == nil { Section { FieldError(error: error, field: "") } }
-                Section { Text("All money here is simulated.").font(.footnote).foregroundStyle(.secondary) }
-            }
+                Section { Text("All money here is simulated.").font(.footnote).foregroundStyle(Palette.textSecondary) }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("New transaction")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -141,7 +141,7 @@ struct ClockSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     LabeledContent("Today in the simulation", value: model.today.formatted())
                     Stepper("Move forward \(days) day\(days == 1 ? "" : "s")", value: $days, in: 1...SimulationClock.maxDaysPerAdvance)
@@ -149,7 +149,7 @@ struct ClockSheet: View {
                 }
                 if let error { Section { FieldError(error: error, field: "") } }
                 if let result { Section { Text(result) } }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("Move the clock")
             .announce(result)
             .toolbar {

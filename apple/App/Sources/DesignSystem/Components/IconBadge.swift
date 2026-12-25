@@ -21,7 +21,7 @@ struct IconBadge: View {
             .font(size == .small ? .system(.subheadline, weight: .semibold) : .system(.title3, weight: .semibold))
             .frame(width: diameter, height: diameter)
             .foregroundStyle(neutral ? Palette.textSecondary : tint)
-            .background(neutral ? Palette.background : tint.opacity(0.12), in: Circle())
+            .background(neutral ? Palette.surfaceSecondary : tint.opacity(0.12), in: Circle())
             .accessibilityHidden(true)
     }
 }
