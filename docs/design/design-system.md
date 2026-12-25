@@ -10,20 +10,53 @@ light, dark, light with Increase Contrast, dark with Increase Contrast. Screens 
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| background | #F2F3F5 | #000000 | Page |
-| surface | #FFFFFF | #16181A | Cards, list rows |
-| separator | #E3E5E8 | #2A2D31 | Dividers |
-| textPrimary | #0B0D0F | #FFFFFF | Text |
-| textSecondary | #5F6670 | #A1A7AE | Labels, captions |
+| background | #F2F3F5 | #000000 | Page (true black on OLED) |
+| backgroundSecondary | #F2F3F5 | #080808 | Behind grouped content |
+| surface | #FFFFFF | #111111 | Cards, list rows |
+| surfaceSecondary | #F2F3F5 | #181818 | Wells inside cards: tiles, icon circles |
+| surfaceElevated | #FFFFFF | #202020 | Sheets, menus |
+| border | #FFFFFF (none) | #292929 | Card outline |
+| separator | #E3E5E8 | #222222 | Dividers |
+| textPrimary | #0B0D0F | #FFFFFF | Text, balances |
+| textSecondary | #5F6670 | #A1A1AA | Labels, captions |
+| textMuted | #5F6670 | #8A8A93 | Footnotes, timestamps |
 | positive | #007E05 | #00C805 | Gains |
 | negative | #C23700 | #FF5000 | Losses |
-| neutral | #5F6670 | #A1A7AE | No movement |
+| neutral | #5F6670 | #A1A1AA | No movement |
 | warning | #A15C00 | #FFB020 | Caution |
+| info | #0066D6 | #60A5FA | Notes |
 | stamp | #6B4FBB | #B9A6F2 | "Simulated" mark |
 
 The default performance palette (#00C805 / #FF5000) is used as-is on dark. On light the same hues
 are darkened to reach 4.5:1, because #00C805 on white is 2.3:1. Tests check every text role
 reaches 4.5:1 (7:1 for text with Increase Contrast) on every surface, and chart series reach 3:1.
+
+### Premium dark
+
+Dark is designed on its own, not inverted from light:
+
+- **Canvas and layers.** The page is pure black. Charcoal is kept for raised things, and each layer
+  is a step lighter than the one below: page #000000, cards #111111, wells #181818, sheets #202020.
+- **Outlines, not glow.** Dark cards carry a 1 pt #292929 border (`cardSurface()`), because a
+  shadow is invisible on black. Light cards have no outline (the border token is the card colour),
+  so light mode looks exactly as before.
+- **Native lists match the cards.** Every `List` and `Form` puts its rows on `surface` and its page
+  on `background`, so Profile, lessons and forms use the same charcoal as the cards, not the
+  system grey.
+- **Figures.** Balances are white; labels are #A1A1AA; gains #00C805 and losses #FF5000, always with
+  a sign, arrow or word as well.
+- **Charts.** No grid or axes, a dotted baseline at the range's start, a vivid line in the range's
+  performance colour over a soft fade, and a thin crosshair. The selected value is shown in the
+  header in white.
+- **Materials.** Only where content scrolls under chrome: the tab bar, navigation bar, and the
+  asset page's Trade bar use the system's translucent material. Cards are opaque so figures stay
+  readable.
+- **Muted text.** The brief suggests #71717A; that is 3.4:1 on sheets (#202020), so muted text is
+  #8A8A93, which stays at 4.5:1 or better on every dark layer.
+- **Increase Contrast** keeps the black canvas, brightens secondary text to #D4D4D8 and makes
+  borders and dividers clearly visible (3:1 or better).
+- **Switching.** Light and dark cross-fade when the appearance changes; with Reduce Motion they
+  switch instantly. The choice and the accent are stored on the device and restored on launch.
 
 ### Accents
 

@@ -50,6 +50,24 @@ token and component reference is in [design-system.md](design-system.md).
    - The holdings sort animation now respects Reduce Motion, like every other animation.
    - New UI test: Hide balances masks net worth, persists across a relaunch, and turns off again.
 
+## Premium dark mode
+
+An extension of the redesign, using the same `ThemeTokens`, `ThemeManager` and components (no
+second theme system). See "Premium dark" in [design-system.md](design-system.md).
+
+- Dark tokens: black canvas, charcoal layers (#111111, #181818, #202020), #292929 card outlines,
+  #A1A1AA secondary text, info #60A5FA. Light tokens unchanged (pinned by a test).
+- Cards: `cardSurface()` adds the dark outline. Tiles and icon circles use the secondary surface.
+- Lists and forms on every screen (lessons, exercises, budgets, accounts, backups, onboarding,
+  order forms, settings) now use the card colour for rows and the page colour behind them.
+- Remaining system colours on older screens replaced with tokens.
+- Theme changes cross-fade; Reduce Motion switches instantly.
+- The selected allocation slice steps out; the order review shows a Buy or Sell pill with a symbol.
+- Tests: the dark palette, layer order, light stability, every accent on every dark layer,
+  appearance resolution including Market Adaptive at weekends, and persistence of Always Dark with
+  an accent. UI tests capture every main screen and the investing flow in dark, a purple-accent
+  dark check, and Always Dark surviving a relaunch.
+
 ## Tests
 
 - `swift test` on Linux (Swift 6.2.3): 131 tests in 35 suites pass, 29 of them new in
