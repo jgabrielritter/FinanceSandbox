@@ -26,7 +26,8 @@ or advertising identifier is collected. There is no sign-in.
 ## Privacy manifest
 
 `apple/App/Resources/PrivacyInfo.xcprivacy`: `NSPrivacyTracking = false`, no tracking domains, no
-collected data types, no required-reason APIs (no `UserDefaults`, no file timestamp reads). The App
+collected data types. One required-reason API: `UserDefaults`, declared with reason `CA92.1`
+(appearance preferences read only by this app). No file timestamp, boot time or disk space reads. The App
 Store privacy label should be **Data Not Collected**, subject to the owner's review.
 
 ## Protection at rest

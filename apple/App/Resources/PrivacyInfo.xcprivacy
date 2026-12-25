@@ -14,7 +14,17 @@
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
-		<!-- File timestamps are not read. UserDefaults is not used. Add entries here if that changes. -->
+		<!-- Appearance preferences (theme, accent, display options) are kept in UserDefaults by
+		     ThemePreferencesStore and read only by this app: reason CA92.1. File timestamps, system
+		     boot time and disk space are not read. Add entries here if that changes. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>
