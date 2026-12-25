@@ -19,7 +19,7 @@ struct FinancialCard<Content: View>: View {
         }
         .padding(padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .cardSurface()
     }
 }
 
@@ -59,7 +59,7 @@ struct MetricTile<Value: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.m)
-        .background(Palette.background.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .background(Palette.surfaceSecondary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -111,6 +111,14 @@ struct CardPage<Content: View>: View {
 }
 
 extension View {
+    /// A card: the surface colour, continuous corners and, in dark, a fine outline so charcoal cards
+    /// separate from the black page without glow or heavy shadow.
+    func cardSurface(cornerRadius: CGFloat = Radius.card) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return background(Palette.surface, in: shape)
+            .overlay(shape.strokeBorder(Palette.border, lineWidth: 1))
+    }
+
     /// Native lists and forms on the design system's page colour.
     func themedList() -> some View {
         scrollContentBackground(.hidden)

@@ -10,14 +10,20 @@ import AppKit
 /// and the two Increase Contrast variants (`ThemeTokens`), so the same view is right in every
 /// appearance without checking the colour scheme itself.
 enum ColorRole: Sendable, Hashable {
-    case background, surface, surfaceElevated, separator, textPrimary, textSecondary
-    case positive, negative, neutral, warning, stamp
+    case background, backgroundSecondary, surface, surfaceSecondary, surfaceElevated, separator, border
+    case textPrimary, textSecondary, textMuted
+    case positive, negative, neutral, warning, info, stamp
     case series(Int)
 
     func value(in tokens: ThemeTokens) -> ColorValue {
         switch self {
         case .background: return tokens.background
+        case .backgroundSecondary: return tokens.backgroundSecondary
         case .surface: return tokens.surface
+        case .surfaceSecondary: return tokens.surfaceSecondary
+        case .border: return tokens.border
+        case .textMuted: return tokens.textMuted
+        case .info: return tokens.info
         case .surfaceElevated: return tokens.surfaceElevated
         case .separator: return tokens.separator
         case .textPrimary: return tokens.textPrimary

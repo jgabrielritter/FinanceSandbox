@@ -21,12 +21,23 @@ enum Palette {
     /// The "Simulated" stamp.
     static let stamp = Color.token(.stamp)
 
+    static let info = Color.token(.info)
+
+    /// The page: pure black in dark.
     static let background = Color.token(.background)
+    static let backgroundSecondary = Color.token(.backgroundSecondary)
+    /// Cards and list rows: charcoal #111111 in dark.
     static let surface = Color.token(.surface)
+    /// Wells inside a card (tiles, inputs, inactive chips): #181818 in dark.
+    static let surfaceSecondary = Color.token(.surfaceSecondary)
+    /// Sheets, menus and popovers: #202020 in dark.
     static let surfaceElevated = Color.token(.surfaceElevated)
     static let separator = Color.token(.separator)
+    /// A card's outline: invisible in light, a fine #292929 line in dark.
+    static let border = Color.token(.border)
     static let textPrimary = Color.token(.textPrimary)
     static let textSecondary = Color.token(.textSecondary)
+    static let textMuted = Color.token(.textMuted)
 
     /// Categorical chart colours, in fixed order. Not for gains and losses.
     static let series: [Color] = (0..<6).map { Color.token(.series($0)) }

@@ -20,7 +20,7 @@ struct SettingsView: View {
 
     var body: some View {
         let settings = model.settings
-        List {
+        List { Group {
             Section("Profile") {
                 TextField("Display name", text: $name)
                     .onChange(of: name) { nameError = nil; nameSaved = false }
@@ -97,7 +97,7 @@ struct SettingsView: View {
                 Text("Deletion removes the profile’s files from this app. It is not a forensic erase of the device’s storage.")
             }
             if let message { Text(message).font(.footnote) }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Profile")
         .onAppear { if name.isEmpty { name = model.document?.profile.displayName ?? "" } }
@@ -292,7 +292,7 @@ struct SaveStatusView: View {
         case .saved:
             Label(model.saveStatus.label, systemImage: "checkmark.circle")
                 .symbolRenderingMode(.hierarchical)
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Palette.textSecondary)
                 .accessibilityLabel("All changes saved on this device")
         case .failed(let message):
             Label("Save failed", systemImage: "exclamationmark.triangle.fill")

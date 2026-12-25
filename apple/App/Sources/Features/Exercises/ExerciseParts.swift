@@ -59,7 +59,7 @@ struct CentsField: View {
             } label: {
                 Text(label)
             }
-            if let hint { Text(hint).font(.footnote).foregroundStyle(.secondary) }
+            if let hint { Text(hint).font(.footnote).foregroundStyle(Palette.textSecondary) }
             if let error {
                 Label(error, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(Palette.negative)
             }
@@ -156,7 +156,7 @@ struct DraftStatusView: View {
             }
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.textSecondary)
     }
 }
 
@@ -234,18 +234,18 @@ struct ResultSummaryView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Challenge").font(.caption.weight(.semibold)).foregroundStyle(Palette.stamp)
-                Text("Attempt \(number)").font(.caption).foregroundStyle(.secondary)
+                Text("Attempt \(number)").font(.caption).foregroundStyle(Palette.textSecondary)
                 Spacer()
                 if passed { Label("Proficient", systemImage: "seal.fill").font(.caption.weight(.semibold)).foregroundStyle(Palette.positive) }
             }
             HStack(alignment: .firstTextBaseline) {
                 Text("\(score)").font(.system(size: 48, weight: .semibold, design: .serif)).monospacedDigit()
-                Text("/\(maxScore)").font(.title3).foregroundStyle(.secondary).monospacedDigit()
+                Text("/\(maxScore)").font(.title3).foregroundStyle(Palette.textSecondary).monospacedDigit()
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Score \(score) out of \(maxScore)")
             Text(headline).font(.title3.weight(.semibold))
-            Text("Mastery level: \(level.title). \(rule)").foregroundStyle(.secondary)
+            Text("Mastery level: \(level.title). \(rule)").foregroundStyle(Palette.textSecondary)
         }
         .padding(.vertical, 4)
     }
@@ -310,7 +310,7 @@ struct ReasoningResultsSection: View {
                         .foregroundStyle(r.correct ? Palette.positive : Palette.warning)
                         .accessibilityLabel("\(r.correct ? "Correct" : "Incorrect"): \(q?.prompt ?? "")")
                     if let selected = q?.options.first(where: { $0.id == r.selected }) {
-                        Text("Your answer: \(selected.label)").font(.subheadline).foregroundStyle(.secondary)
+                        Text("Your answer: \(selected.label)").font(.subheadline).foregroundStyle(Palette.textSecondary)
                     }
                     Text(r.feedback).font(.subheadline)
                 }
@@ -336,7 +336,7 @@ struct AttemptHistorySection: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text("Attempt \(a.number)").font(.headline)
-                            Text("\(a.evaluation.score)/\(a.evaluation.maxScore), \(a.evaluation.level.title)").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                            Text("\(a.evaluation.score)/\(a.evaluation.maxScore), \(a.evaluation.level.title)").font(.subheadline).foregroundStyle(Palette.textSecondary).monospacedDigit()
                         }
                         Spacer()
                         Menu("Actions") {
@@ -365,7 +365,7 @@ struct AttemptHistorySection: View {
                         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                             let va = row.1(a), vb = row.1(b)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(row.0).font(.subheadline).foregroundStyle(.secondary)
+                                Text(row.0).font(.subheadline).foregroundStyle(Palette.textSecondary)
                                 HStack {
                                     Text("Attempt \(a.number): \(va)").monospacedDigit()
                                     Spacer()

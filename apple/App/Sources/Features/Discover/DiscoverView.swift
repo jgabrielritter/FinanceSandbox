@@ -25,7 +25,7 @@ struct DiscoverView: View {
             AssetSearch.matches($0.title, query: query) || AssetSearch.matches($0.summary, query: query)
         }
         let brokerageOpen = snapshot.view(.brokerage)?.opened == true
-        List {
+        List { Group {
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Spacing.s) {
@@ -83,7 +83,7 @@ struct DiscoverView: View {
                 }
             }
             Section { DataNotice(compact: true) }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Discover")
         .searchable(text: $query, prompt: "Ticker, name or lesson")

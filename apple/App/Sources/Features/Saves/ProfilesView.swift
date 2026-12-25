@@ -11,7 +11,7 @@ struct ProfilesView: View {
     @State private var error: String?
 
     var body: some View {
-        List {
+        List { Group {
             ForEach(model.slots) { slot in
                 Button {
                     if case .failure(let e) = model.play(slot.id) { error = e.description }
@@ -41,7 +41,7 @@ struct ProfilesView: View {
                     }
                 }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .overlay {
             if model.slots.isEmpty { ContentUnavailableView("No saved games", systemImage: "tray", description: Text("Start a new game from the start screen.")) }
         }
@@ -79,10 +79,10 @@ struct ProfileRow: View {
                 Text("Net worth \(MoneyFormat.string(s.netWorth)) · simulated date \(s.simulationDate.formatted())")
                     .font(.subheadline)
                 Text("\(s.lessonsCompleted) lessons completed · \(slot.checkpointCount) checkpoints")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Palette.textSecondary)
             }
             Text("Last played \(slot.profile.lastPlayedAt.formatted(date: .abbreviated, time: .shortened))")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Palette.textSecondary)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

@@ -61,16 +61,19 @@ struct RootView: View {
         #endif
     }
 
+    #if os(iOS)
+    /// The save status sits in the top bar on iPhone, so no extra strip appears above the tab bar.
     private var tabs: some View {
         @Bindable var router = router
         return TabView(selection: $router.section) {
             ForEach(AppSection.allCases) { item in
-                NavigationStack { item.destination.toolbar { ToolbarItem(placement: .status) { SaveStatusView() } } }
+                NavigationStack { item.destination.toolbar { ToolbarItem(placement: .topBarLeading) { SaveStatusView().labelStyle(.iconOnly) } } }
                     .tabItem { Label(item.title, systemImage: item.symbol) }
                     .tag(item)
             }
         }
     }
+    #endif
 
     private var split: some View {
         NavigationSplitView(columnVisibility: $columns) {
@@ -166,6 +169,8 @@ struct AppearanceModifier: ViewModifier {
                 if settings?.motion == .reduce { transaction.disablesAnimations = true; transaction.animation = nil }
             }
             .animation(reduced ? nil : Motion.standard, value: theme.preferences.accent)
+            // Light and dark cross-fade instead of snapping; Reduce Motion switches instantly.
+            .animation(reduced ? nil : Motion.standard, value: theme.colorScheme(profileTheme: profileTheme))
             .task(id: theme.preferences.appearance) { theme.startMarketClock() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { theme.startMarketClock() } }
     }

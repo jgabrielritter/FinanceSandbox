@@ -32,9 +32,13 @@ final class FinanceSandboxUITests: XCTestCase {
     }
 
     private func startNewGame(_ app: XCUIApplication, name: String = "UI Test Profile") {
-        app.buttons["start.newGame"].tap()
+        let newGame = app.buttons["start.newGame"]
+        XCTAssertTrue(newGame.waitForExistence(timeout: 15))
+        newGame.tap()
         let field = app.textFields["newGame.name"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // A cold simulator can drop the first tap while the app is still settling after launch.
+        if !field.waitForExistence(timeout: 10), newGame.exists { newGame.tap() }
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.clearAndType(name)
         app.buttons["newGame.start"].tap()
@@ -79,6 +83,11 @@ final class FinanceSandboxUITests: XCTestCase {
     /// Any element whose accessibility label contains the text (rows that combine several texts).
     private func element(_ app: XCUIApplication, containing text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// A menu picker reports its choice in its label or its value, depending on the OS version.
+    private func shows(_ element: XCUIElement, _ text: String) -> Bool {
+        element.label.contains(text) || ((element.value as? String)?.contains(text) ?? false)
     }
 
     /// Scrolls until a control is on screen and can be tapped (below the fold or under the keyboard).
@@ -141,6 +150,57 @@ final class FinanceSandboxUITests: XCTestCase {
         }
     }
 
+    /// Hide balances masks money on Home, survives a relaunch, and can be turned off again.
+    func testHideBalancesMasksNetWorthAndPersists() {
+        var app = launch(library: #function)
+        startNewGame(app)
+        let netWorth = app.staticTexts["home.netWorth"]
+        XCTAssertTrue(netWorth.waitForExistence(timeout: 10))
+        XCTAssertNotEqual(netWorth.label, "Hidden")
+
+        app.buttons["Hide balances"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Show balances"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(netWorth.label, "Hidden")
+
+        app.terminate()
+        app = launch(library: #function, reset: false)
+        let again = app.staticTexts["home.netWorth"]
+        if !again.waitForExistence(timeout: 10) { startNewGame(app) }
+        XCTAssertTrue(again.waitForExistence(timeout: 10))
+        XCTAssertEqual(again.label, "Hidden")
+
+        app.buttons["Show balances"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Hide balances"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(again.label, "Hidden")
+    }
+
+    /// Always Dark chosen in Profile is still chosen after the app restarts.
+    func testAlwaysDarkPersistsAfterRelaunch() {
+        let library = #function
+        var app = launch(library: library)
+        startNewGame(app, name: "Dark Check")
+        XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
+        open(app, section: "Profile")
+        let picker = reveal(app, app.buttons["settings.appearance"].firstMatch)
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.tap()
+        let dark = app.buttons["Always Dark"].firstMatch
+        XCTAssertTrue(dark.waitForExistence(timeout: 5))
+        dark.tap()
+        XCTAssertTrue(shows(app.buttons["settings.appearance"].firstMatch, "Always Dark"))
+
+        app.terminate()
+        app = launch(library: library, reset: false)
+        let continueButton = app.buttons["start.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 10))
+        continueButton.tap()
+        XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
+        open(app, section: "Profile")
+        let again = reveal(app, app.buttons["settings.appearance"].firstMatch)
+        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        XCTAssertTrue(shows(again, "Always Dark"), "\(again.label) \(String(describing: again.value))")
+    }
+
     func testFirstRunSetupCanBeCompletedAndRunAgain() {
         let app = launch(library: #function)
         app.buttons["start.newGame"].tap()
@@ -184,9 +244,22 @@ final class FinanceSandboxUITests: XCTestCase {
         captureMainScreens(prefix: "")
     }
 
-    /// The same screens in the dark appearance with another accent, to check both themes.
+    /// The same screens in the premium dark appearance with the default green accent.
     func testCaptureMainScreensDark() {
-        captureMainScreens(prefix: "dark-", extra: ["--ui-testing-appearance", "dark", "--ui-testing-accent", "oceanBlue"])
+        captureMainScreens(prefix: "dark-", extra: ["--ui-testing-appearance", "dark"])
+    }
+
+    /// Dark with another accent, to check accents on the black canvas.
+    func testCaptureDarkWithPurpleAccent() {
+        let app = launch(library: #function, extra: ["--ui-testing-appearance", "dark", "--ui-testing-accent", "electricPurple"])
+        startNewGame(app, name: "Accent Profile")
+        XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
+        sleep(1)
+        snapshot(app, "12-dark-purple-home")
+        open(app, section: "Profile")
+        XCTAssertTrue(find(app, "Appearance"))
+        sleep(1)
+        snapshot(app, "13-dark-purple-profile")
     }
 
     private func captureMainScreens(prefix: String, extra: [String] = []) {
@@ -209,7 +282,16 @@ final class FinanceSandboxUITests: XCTestCase {
     /// Investing flow: retirement plan holdings, an asset's detail page, the order ticket, the
     /// review with the swipe confirmation, and the result. Screenshots of each step.
     func testCaptureInvestingFlow() {
-        let app = launch(library: #function)
+        captureInvestingFlow(prefix: "")
+    }
+
+    /// The investing flow in dark: asset detail, ticket, review and result on the black canvas.
+    func testCaptureInvestingFlowDark() {
+        captureInvestingFlow(prefix: "dark-", extra: ["--ui-testing-appearance", "dark"])
+    }
+
+    private func captureInvestingFlow(prefix: String, extra: [String] = []) {
+        let app = launch(library: #function + prefix, extra: extra)
         startNewGame(app, name: "Trading Profile")
         XCTAssertTrue(app.staticTexts["Net worth"].waitForExistence(timeout: 10))
         open(app, section: "Investing")
@@ -217,14 +299,14 @@ final class FinanceSandboxUITests: XCTestCase {
         XCTAssertTrue(plan.waitForExistence(timeout: 5))
         plan.tap()
         sleep(1)
-        snapshot(app, "07-investing-plan")
+        snapshot(app, "07-\(prefix)investing-plan")
         let holding = element(app, containing: " shares")
         XCTAssertTrue(reveal(app, holding).waitForExistence(timeout: 5), "A holding row")
         holding.tap()
         let trade = app.buttons["security.trade"]
         XCTAssertTrue(trade.waitForExistence(timeout: 5))
         sleep(1)
-        snapshot(app, "08-asset-detail")
+        snapshot(app, "08-\(prefix)asset-detail")
         trade.tap()
         let sell = app.buttons["Sell"].firstMatch
         XCTAssertTrue(sell.waitForExistence(timeout: 5))
@@ -233,15 +315,15 @@ final class FinanceSandboxUITests: XCTestCase {
         XCTAssertTrue(quantity.waitForExistence(timeout: 5))
         quantity.tap()
         quantity.typeText("0.1")
-        snapshot(app, "09-order-ticket")
+        snapshot(app, "09-\(prefix)order-ticket")
         reveal(app, app.buttons["ticket.continue"]).tap()
         let confirm = app.buttons["confirm.button"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        snapshot(app, "10-order-review")
+        snapshot(app, "10-\(prefix)order-review")
         reveal(app, confirm).tap()
         XCTAssertTrue(app.buttons["View portfolio"].waitForExistence(timeout: 10))
         sleep(1)
-        snapshot(app, "11-order-result")
+        snapshot(app, "11-\(prefix)order-result")
     }
 
     /// The order ticket explains a quantity it can't use and keeps the entry.

@@ -47,11 +47,7 @@ struct QuickActionButton: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: Spacing.xs) {
-                Image(systemName: symbol)
-                    .font(.system(.title3, weight: .semibold))
-                    .frame(width: 52, height: 52)
-                    .foregroundStyle(Palette.accent)
-                    .background(Palette.accent.opacity(0.12), in: Circle())
+                IconBadge(symbol: symbol, size: .large)
                 Text(title)
                     .font(AppFont.caption.weight(.medium))
                     .foregroundStyle(Palette.textPrimary)

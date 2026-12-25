@@ -237,7 +237,13 @@ struct OrderTicketView: View {
                         shares: Orders.SharesAvailable, power: Orders.BuyingPower) -> some View {
         CardPage {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Review your simulated order").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                HStack {
+                    Text("Review your simulated order").font(AppFont.label).foregroundStyle(Palette.textSecondary)
+                    Spacer()
+                    // Buy and sell look different at a glance, with words and a symbol as well as colour.
+                    StatusPill(text: side == .buy ? "Buy" : "Sell", symbol: side == .buy ? "plus.circle.fill" : "minus.circle.fill",
+                               tone: side == .buy ? .positive : .negative)
+                }
                 Text("\(side == .buy ? "Buy" : "Sell") \(units.map(Holdings.formatShares) ?? "—") \(instrument.symbol)").font(AppFont.title)
                 Text(estimate.map { "\(side == .buy ? "Estimated cost" : "Estimated proceeds") \(MoneyFormat.string($0))" } ?? "").font(AppFont.metric)
             }
@@ -347,7 +353,7 @@ struct MoneyTransferView: View {
         let banks = model.snapshot.accounts.filter { $0.account.kind == .checking || $0.account.kind == .savings }
         let power = Orders.buyingPower(model.ledger, model.investing.orders, today: model.today, account: request.account)
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     CentsTextField(label: "Amount", text: $amount).onChange(of: amount) { error = nil }
                     FieldError(error: error, field: "amount")
@@ -366,7 +372,7 @@ struct MoneyTransferView: View {
                 if let error, error.field != "amount" {
                     Section { Label(error.message, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) }
                 }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(plan ? "Contribute to your retirement plan" : request.direction == .in ? "Add money to invest" : "Move money to your bank")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -424,9 +430,9 @@ struct TargetMixSection: View {
                         }
                     } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.warning) }
                 } else if plan.orders.isEmpty {
-                    Text("On target. Nothing to trade.").foregroundStyle(.secondary)
+                    Text("On target. Nothing to trade.").foregroundStyle(Palette.textSecondary)
                 } else {
-                    Text("Within \(Self.percent(plan.maxDriftBps)) of target.").foregroundStyle(.secondary)
+                    Text("Within \(Self.percent(plan.maxDriftBps)) of target.").foregroundStyle(Palette.textSecondary)
                 }
                 ForEach(plan.lines, id: \.instrumentId) { line in
                     let symbol = MarketData.instrument(line.instrumentId)?.symbol ?? line.instrumentId
@@ -438,13 +444,13 @@ struct TargetMixSection: View {
                         }
                         ProgressView(value: Double(min(line.currentBps, Rebalancing.fullWeight)), total: Double(Rebalancing.fullWeight))
                         Text(abs(line.gap.rawValue) < 100 ? "No trade needed" : "\(line.gap > .zero ? "Buy" : "Sell") about \(MoneyFormat.string(Cents(abs(line.gap.rawValue))))")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Palette.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
                 Button("Rebalance") { reviewing = true }.disabled(plan.orders.isEmpty)
             } else {
-                Text("No target yet. A common starting point is a mix of a broad stock fund and a bond fund, such as 60% and 40%.").foregroundStyle(.secondary)
+                Text("No target yet. A common starting point is a mix of a broad stock fund and a bond fund, such as 60% and 40%.").foregroundStyle(Palette.textSecondary)
             }
             Button(plan == nil ? "Set a target" : "Change target") { editing = true }
         } header: {
@@ -479,7 +485,7 @@ private struct TargetEditor: View {
         }
         let total = parsed.compactMap { $0?.weightBps }.reduce(0, +)
         NavigationStack {
-            Form {
+            Form { Group {
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) } }
                 Section {
                     ForEach(offered) { i in
@@ -493,12 +499,12 @@ private struct TargetEditor: View {
                     }
                 } footer: {
                     Text("Total: \(TargetMixSection.percent(total)) of 100%. Give each investment a share of the account and leave the rest blank. This is your plan, not a recommendation.")
-                        .foregroundStyle(total == Rebalancing.fullWeight ? Palette.positive : .secondary)
+                        .foregroundStyle(total == Rebalancing.fullWeight ? Palette.positive : Palette.textSecondary)
                 }
                 if !current.isEmpty {
                     Section { Button("Clear target", role: .destructive) { save([]) } }
                 }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("Set a target mix")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -543,13 +549,13 @@ private struct RebalanceSheet: View {
         let plan = Rebalancing.plan(model.ledger, model.investing.orders, account: account, target: model.investing.target(for: account) ?? [], today: today)
         let marketOpen = MarketData.isTradingDay(today)
         NavigationStack {
-            Form {
+            Form { Group {
                 if let error { Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) } }
                 if !marketOpen {
                     Section { Label("Markets are closed today. Rebalance on \(MarketData.nextTradingDay(today).formatted()) or another weekday, so the sells fill before the buys.", systemImage: "info.circle") }
                 }
                 Section {
-                    if plan.orders.isEmpty { Text("The account is already on target.").foregroundStyle(.secondary) }
+                    if plan.orders.isEmpty { Text("The account is already on target.").foregroundStyle(Palette.textSecondary) }
                     ForEach(Array(plan.orders.enumerated()), id: \.offset) { _, o in
                         let price = MarketData.latestPrice(o.instrumentId, today)?.priceCents ?? .zero
                         LabeledContent(Orders.describe(side: o.side, type: o.type, quantityUnits: o.quantityUnits, instrumentId: o.instrumentId, limitPriceCents: o.limitPriceCents, account: o.account),
@@ -558,7 +564,7 @@ private struct RebalanceSheet: View {
                 } footer: {
                     Text("Market orders at the latest close: sells first, then buys with the proceeds and your available cash. Every order fills or none does. Shares are rounded down to 1/10,000, so a few cents may stay in cash. Selling in a real taxable account can mean tax on gains; taxes are not simulated here.")
                 }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("Rebalance to your target")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

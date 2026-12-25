@@ -42,7 +42,7 @@ private struct FirstPaycheckScreen: View {
     private var attempts: [ExerciseAttempt] { model.learning.attempts(for: FirstPaycheck.exerciseId) }
 
     var body: some View {
-        Form {
+        Form { Group {
             if let viewing = work.viewing, let a = viewing.firstPaycheck {
                 FirstPaycheckResults(number: viewing.number, evaluation: a.evaluation, outcome: a.outcome, month: def.month)
             } else {
@@ -50,13 +50,13 @@ private struct FirstPaycheckScreen: View {
             }
             AttemptHistorySection(attempts: attempts, description: "Every attempt is saved with its plan, its simulated month and its feedback.",
                                   view: { work.view($0) }, revise: { a in if let s = a.firstPaycheck?.submission { work.revise(a, plan: s) } }, rows: compareRows)
-        }
+        }.listRowBackground(Palette.surface) }.themedList()
         .modifier(ExerciseChrome(work: work, revisePlan: { $0.firstPaycheck?.submission }))
     }
 
     @ViewBuilder private var planSections: some View {
         Section {
-            Text("A controlled hypothetical scenario. Your plan runs through one simulated month in isolated challenge accounts.").foregroundStyle(.secondary)
+            Text("A controlled hypothetical scenario. Your plan runs through one simulated month in isolated challenge accounts.").foregroundStyle(Palette.textSecondary)
             if let restored = work.restored {
                 RestoredDraftBanner(draft: restored, stepName: Self.steps[min(max(restored.step, 0), Self.steps.count - 1)], onContinue: { work.restored = nil }, onStartOver: { work.startOver() })
             }
@@ -88,7 +88,7 @@ private struct FirstPaycheckScreen: View {
         }
         Section {
             DisclosureGroup("Scenario assumptions") {
-                ForEach(def.assumptions, id: \.self) { Text($0).font(.subheadline).foregroundStyle(.secondary) }
+                ForEach(def.assumptions, id: \.self) { Text($0).font(.subheadline).foregroundStyle(Palette.textSecondary) }
             }
             Label("There is no single correct lifestyle. Your plan is evaluated on whether it fits your income, covers obligations, builds savings and explains its trade-offs.", systemImage: "info.circle")
         }
@@ -212,7 +212,7 @@ private struct FirstPaycheckScreen: View {
                     if plan.surplus < .zero { Text("• Your plan spends \(MoneyFormat.string(-plan.surplus)) more than take-home pay.") }
                     if !unanswered.isEmpty { Text("• \(unanswered.count) reasoning question\(unanswered.count == 1 ? "" : "s") unanswered.") }
                     if rationaleShort { Text("• Your trade-off explanation is shorter than \(def.rationaleMinLength) characters.") }
-                    Text("You can still run it — the feedback will show the consequences.").foregroundStyle(.secondary)
+                    Text("You can still run it — the feedback will show the consequences.").foregroundStyle(Palette.textSecondary)
                 }
             } else {
                 Label("Your plan is complete. Run the month to see what happens.", systemImage: "checkmark.circle").foregroundStyle(Palette.positive)
@@ -282,7 +282,7 @@ private struct OptionPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(category.label).font(.headline)
-            Text(category.description).font(.subheadline).foregroundStyle(.secondary)
+            Text(category.description).font(.subheadline).foregroundStyle(Palette.textSecondary)
             ForEach(options, id: \.label) { o in
                 let checked = !custom && value == o.amount
                 Button { custom = false; onChange(o.amount) } label: {
@@ -291,7 +291,7 @@ private struct OptionPicker: View {
                         VStack(alignment: .leading) {
                             Text(o.label).fontWeight(.medium)
                             Text("\(MoneyFormat.string(o.amount))/mo").monospacedDigit()
-                            Text(o.note).font(.caption).foregroundStyle(.secondary)
+                            Text(o.note).font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                     }
                 }
@@ -327,10 +327,10 @@ struct FirstPaycheckResults: View {
         Section {
             ForEach(Array(outcome.timeline.enumerated()), id: \.offset) { _, e in
                 HStack(alignment: .top) {
-                    Text(e.date.formatted(.short)).font(.subheadline).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+                    Text(e.date.formatted(.short)).font(.subheadline).foregroundStyle(Palette.textSecondary).frame(width: 64, alignment: .leading)
                     VStack(alignment: .leading) {
                         Text(e.label).fontWeight(.medium)
-                        Text(e.explanation).font(.subheadline).foregroundStyle(.secondary)
+                        Text(e.explanation).font(.subheadline).foregroundStyle(Palette.textSecondary)
                     }
                     Spacer()
                     VStack(alignment: .trailing) {

@@ -9,6 +9,7 @@ struct StartView: View {
     @State private var showingLoad = false
     @State private var showingSettings = false
     @State private var error: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 64
 
     var body: some View {
         NavigationStack {
@@ -16,13 +17,13 @@ struct StartView: View {
                 Spacer()
                 VStack(spacing: 8) {
                     Image(systemName: "chart.line.uptrend.xyaxis.circle.fill")
-                        .font(.system(size: 64))
+                        .font(.system(size: logoSize))
                         .foregroundStyle(Palette.accent)
                         .accessibilityHidden(true)
                     Text("Finance Sandbox").font(.largeTitle.bold())
                     Text("Practice money decisions with fictional money. Everything is saved on this device.")
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 if let notice = model.notice {
@@ -90,15 +91,15 @@ struct NewGameView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     TextField("Profile name", text: $name)
                         .accessibilityIdentifier("newGame.name")
                 } footer: {
                     Text("You start with the standard fictional profile: a paycheck, a checking and savings account, a credit card, a student loan and bills. Nothing here is real money, and nothing leaves this device.")
                 }
-                if let error { Text(error).foregroundStyle(.red) }
-            }
+                if let error { Text(error).foregroundStyle(Palette.negative) }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("New Game")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -124,7 +125,7 @@ struct StartSettingsView: View {
     @State private var message: String?
 
     var body: some View {
-        List {
+        List { Group {
             AppearanceSettingsSection(profileTheme: nil)
             BackupSection(scopeProfile: nil)
             Section {
@@ -133,7 +134,7 @@ struct StartSettingsView: View {
                 Text("Removes every profile, checkpoint and recovery copy from this app. Backup files you exported are not touched. The files are deleted through the system; this is not a forensic erase.")
             }
             if let message { Text(message).font(.footnote) }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Settings")
         .confirmationDialog("Delete every profile on this device?", isPresented: $confirmingDeleteAll, titleVisibility: .visible) {

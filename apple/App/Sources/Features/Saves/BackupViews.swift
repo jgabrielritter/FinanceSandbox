@@ -77,13 +77,13 @@ struct ExportBackupView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     Toggle("Protect with a password", isOn: $usePassword)
                     if usePassword {
                         SecureField("Password", text: $password)
                         SecureField("Confirm password", text: $confirmation)
-                        if let passwordProblem, !password.isEmpty { Label(passwordProblem, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(.red) }
+                        if let passwordProblem, !password.isEmpty { Label(passwordProblem, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(Palette.negative) }
                     }
                 } footer: {
                     Text(usePassword
@@ -91,7 +91,7 @@ struct ExportBackupView: View {
                          : "This backup will not be encrypted. It contains only fictional practice data, but anyone with the file can open it.")
                 }
                 if let message { Text(message).font(.footnote) }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("Back up")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -140,7 +140,7 @@ struct ImportBackupView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 if let result {
                     Section {
                         LabeledContent("Encrypted", value: result.encrypted ? "Yes" : "No")
@@ -170,7 +170,7 @@ struct ImportBackupView: View {
                     } footer: { Text("This backup is encrypted.") }
                 }
                 if let message { Text(message).font(.footnote) }
-            }
+            }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("Restore backup")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

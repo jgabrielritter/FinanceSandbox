@@ -9,7 +9,7 @@ struct LearnView: View {
     private let catalog = LearningCatalog.standard
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 LearnHeaderCard()
                     .listRowInsets(EdgeInsets())
@@ -43,7 +43,7 @@ struct LearnView: View {
                     NavigationLink { PlannedDivisionView(division: division) } label: {
                         VStack(alignment: .leading) {
                             Text(division.title)
-                            Text("Planned for phase \(division.plannedPhase)").font(.caption).foregroundStyle(.secondary)
+                            Text("Planned for phase \(division.plannedPhase)").font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                     }
                 }
@@ -52,7 +52,7 @@ struct LearnView: View {
             } footer: {
                 Text("These divisions share the same simulation engine and progress system. Their curricula are defined in the product documents but not yet built.")
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Learn")
     }
@@ -107,10 +107,10 @@ struct ModuleRows: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(module.title).font(.headline)
             Text(module.isAvailable ? "\(levelLabels[module.level] ?? module.level) · \(done) of \(lessons.count) lessons done" : "\(levelLabels[module.level] ?? module.level) · Planned for phase \(module.plannedPhase ?? 0)")
-                .font(.caption).foregroundStyle(.secondary)
-            Text(module.summary).font(.subheadline).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Palette.textSecondary)
+            Text(module.summary).font(.subheadline).foregroundStyle(Palette.textSecondary)
             if !module.isAvailable, let topics = module.topics, !topics.isEmpty {
-                Text("Topics: \(topics.joined(separator: "; ")).").font(.caption).foregroundStyle(.secondary)
+                Text("Topics: \(topics.joined(separator: "; ")).").font(.caption).foregroundStyle(Palette.textSecondary)
             }
         }
         if module.isAvailable {
@@ -119,14 +119,14 @@ struct ModuleRows: View {
                 NavigationLink { LessonView(lessonId: lesson.id) } label: {
                     HStack(spacing: 12) {
                         Image(systemName: status == .completed ? "checkmark.circle.fill" : "\(index + 1).circle")
-                            .foregroundStyle(status == .completed ? Palette.primary : .secondary)
+                            .foregroundStyle(status == .completed ? Palette.primary : Palette.textSecondary)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading) {
                             Text(lesson.title)
-                            Text(lesson.summary).font(.caption).foregroundStyle(.secondary)
+                            Text(lesson.summary).font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                         Spacer()
-                        Text("\(lesson.estimatedMinutes) min").font(.caption).foregroundStyle(.secondary)
+                        Text("\(lesson.estimatedMinutes) min").font(.caption).foregroundStyle(Palette.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(status == .completed ? "Completed" : status == .inProgress ? "In progress" : "Not started")
@@ -139,7 +139,7 @@ struct ModuleRows: View {
                     Label {
                         VStack(alignment: .leading) {
                             Text(attempts.isEmpty ? "Start challenge" : "Open challenge").fontWeight(.medium)
-                            Text("Module challenge: \(blurb)\(attempts.isEmpty ? "" : " Best score so far: \(best)/100.")").font(.caption).foregroundStyle(.secondary)
+                            Text("Module challenge: \(blurb)\(attempts.isEmpty ? "" : " Best score so far: \(best)/100.")").font(.caption).foregroundStyle(Palette.textSecondary)
                         }
                     } icon: { Image(systemName: "star").foregroundStyle(Palette.stamp) }
                 }
@@ -153,7 +153,7 @@ struct PlannedDivisionView: View {
     let division: Division
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 Text(division.description)
                 Label("Not built yet. This division is part of the roadmap. Its simulated environment will be: \(division.environment.lowercased()). It will reuse the same ledger, accounts and progress tracking as Personal Finance.", systemImage: "info.circle")
@@ -161,7 +161,7 @@ struct PlannedDivisionView: View {
             Section("Modules") {
                 ForEach(division.modules) { ModuleRows(module: $0) }
             }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle(division.title)
     }
@@ -240,7 +240,7 @@ struct ExplainDisclosure: View {
     private func part(_ title: String, _ body: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).fontWeight(.medium)
-            Text(body).foregroundStyle(.secondary)
+            Text(body).foregroundStyle(Palette.textSecondary)
         }
     }
 }

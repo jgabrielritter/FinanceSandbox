@@ -18,11 +18,11 @@ struct LessonView: View {
             let next = index + 1 < siblings.count ? siblings[index + 1] : nil
             let module = catalog.module(lesson.moduleId)
             let completed = model.learning.isCompleted(lesson.id)
-            List {
+            List { Group {
                 Section {
-                    if let module { Text(module.title).font(.subheadline).foregroundStyle(.secondary) }
+                    if let module { Text(module.title).font(.subheadline).foregroundStyle(Palette.textSecondary) }
                     Text(lesson.summary).font(.title3)
-                    Text("Lesson \(index + 1) of \(siblings.count) · \(lesson.estimatedMinutes) min\(completed ? " · Completed" : "")").font(.caption).foregroundStyle(.secondary)
+                    Text("Lesson \(index + 1) of \(siblings.count) · \(lesson.estimatedMinutes) min\(completed ? " · Completed" : "")").font(.caption).foregroundStyle(Palette.textSecondary)
                 }
                 Section("You will be able to") {
                     ForEach(lesson.objectives, id: \.self) { Text("• \($0)") }
@@ -53,7 +53,7 @@ struct LessonView: View {
                         }
                         .buttonStyle(.borderedProminent)
                     }
-                    if let completedNotice { Text(completedNotice).foregroundStyle(.secondary) }
+                    if let completedNotice { Text(completedNotice).foregroundStyle(Palette.textSecondary) }
                     if let error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) }
                     if let next {
                         NavigationLink { LessonView(lessonId: next.id) } label: { Text("Next lesson: \(next.title)") }
@@ -61,7 +61,7 @@ struct LessonView: View {
                         NavigationLink { LearningDestination(route: .challenge(exerciseId)) } label: { Text("Go to the module challenge") }
                     }
                 }
-            }
+            }.listRowBackground(Palette.surface) }
             .themedList()
             .navigationTitle(lesson.title)
             .announce(completedNotice)
@@ -194,7 +194,7 @@ struct TakeHomeDemoSection: View {
                     LabeledContent(line.label) {
                         Text("−\(MoneyFormat.string(line.annual)) · −\(MoneyFormat.string(Cents(JS.round(Double(line.annual.rawValue) / 12))))/mo").monospacedDigit().foregroundStyle(Palette.negative)
                     }
-                    Text(line.explanation).font(.caption).foregroundStyle(.secondary)
+                    Text(line.explanation).font(.caption).foregroundStyle(Palette.textSecondary)
                 }
             }
             LabeledContent("Take-home pay") {
@@ -239,7 +239,7 @@ struct PayoffDemoView: View {
             row("Minimum payments only", minimum)
             row("Fixed \(MoneyFormat.string(payment)) a month", fixed)
             Text("Assumes no new purchases and interest at APR ÷ 12 each month (a simplification of daily interest). The minimum is the larger of \(MoneyFormat.string(minimumFloor)) or 1% of the balance plus that month’s interest.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Palette.textSecondary)
         }
         .onAppear {
             if balanceText.isEmpty { balanceText = MoneyMath.toDecimalString(balance) }
@@ -251,7 +251,7 @@ struct PayoffDemoView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).fontWeight(.medium)
             Text("First payment \(MoneyFormat.string(p.firstPayment)) · \(Self.duration(p)) · \(p.months == nil ? "Keeps growing" : "\(MoneyFormat.string(p.totalInterest)) interest")")
-                .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                .font(.subheadline).foregroundStyle(Palette.textSecondary).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

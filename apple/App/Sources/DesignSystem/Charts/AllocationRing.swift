@@ -27,7 +27,9 @@ struct AllocationRing: View {
         let selected = slices.first { $0.id == selectedId }
         VStack(alignment: .leading, spacing: Spacing.l) {
             Chart(Array(slices.enumerated()), id: \.element.id) { index, slice in
-                SectorMark(angle: .value("Value", Double(slice.value.rawValue)), innerRadius: .ratio(0.64), angularInset: 1.5)
+                SectorMark(angle: .value("Value", Double(slice.value.rawValue)), innerRadius: .ratio(0.64),
+                           // The selected slice steps out a little; the rest stay in place.
+                           outerRadius: .ratio(selectedId == slice.id ? 1 : 0.94), angularInset: 1.5)
                     .cornerRadius(3)
                     .foregroundStyle(Palette.series[index % Palette.series.count])
                     .opacity(selectedId == nil || selectedId == slice.id ? 1 : 0.3)

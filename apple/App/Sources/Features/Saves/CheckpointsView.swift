@@ -15,7 +15,7 @@ struct CheckpointsView: View {
     @State private var message: String?
 
     var body: some View {
-        List {
+        List { Group {
             Section {
                 Button("Save a checkpoint…") { name = defaultName(); creating = true }
                     .accessibilityIdentifier("checkpoints.create")
@@ -27,7 +27,7 @@ struct CheckpointsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(c.name).font(.headline)
                         Text("Saved \(c.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(model.activeProfile?.displayName ?? "")")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Palette.textSecondary)
                         if let s = c.summary {
                             Text("Net worth \(MoneyFormat.string(s.netWorth)) on \(s.simulationDate.formatted()) · \(s.lessonsCompleted) lessons completed")
                                 .font(.caption)
@@ -41,13 +41,13 @@ struct CheckpointsView: View {
                     }
                     .swipeActions {
                         Button("Delete", role: .destructive) { deleting = c }
-                        Button("Restore") { keepCurrent = true; restoring = c }.tint(.blue)
+                        Button("Restore") { keepCurrent = true; restoring = c }.tint(Palette.accent)
                     }
                 }
-                if checkpoints.isEmpty { Text("No checkpoints yet.").foregroundStyle(.secondary) }
+                if checkpoints.isEmpty { Text("No checkpoints yet.").foregroundStyle(Palette.textSecondary) }
             }
             if let message { Text(message).font(.footnote) }
-        }
+        }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Checkpoints")
         .onAppear(perform: reload)
@@ -73,12 +73,12 @@ struct CheckpointsView: View {
         }
         .sheet(item: $restoring) { c in
             NavigationStack {
-                Form {
+                Form { Group {
                     Section {
                         Text("Restoring puts this profile back to how it was at “\(c.name)”. Transactions, lessons and progress after that point will no longer be in the profile.")
                         Toggle("Keep my current progress as a checkpoint first", isOn: $keepCurrent)
                     }
-                }
+                }.listRowBackground(Palette.surface) }.themedList()
                 .navigationTitle("Restore checkpoint?")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { restoring = nil } }
