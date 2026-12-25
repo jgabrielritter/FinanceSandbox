@@ -72,11 +72,19 @@ public struct AppDocument: Sendable, Equatable {
 
     /// The document as JSON, with every key that was read.
     public func jsonObject() throws -> [String: JSONValue] {
+        var out = try jsonObjectWithoutLedger()
+        out["ledger"] = try JSONValue.from(ledger)
+        return out
+    }
+
+    /// Everything except `ledger`. The profile database keeps accounts, transactions and
+    /// idempotency records in their own tables, so a save does not re-encode the whole history.
+    public func jsonObjectWithoutLedger() throws -> [String: JSONValue] {
         var out = raw
+        out["ledger"] = nil
         out["schemaVersion"] = .int(schemaVersion)
         out["seedVersion"] = .int(seedVersion)
         out["clock"] = try JSONValue.from(Clock(today: today))
-        out["ledger"] = try JSONValue.from(ledger)
         out["budget"] = try JSONValue.from(budget)
         out["goals"] = try JSONValue.from(goals)
         out["recurring"] = try JSONValue.from(recurring)
