@@ -58,6 +58,7 @@ struct FieldError: View {
                 .font(.footnote)
                 .foregroundStyle(Palette.negative)
                 .accessibilityAddTraits(.isStaticText)
+                .motionTransition(.feedback)
         }
     }
 }
@@ -84,6 +85,8 @@ struct Banner: View {
         .padding(Spacing.m)
         .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         .accessibilityElement(children: .combine)
+        // Slides down a few points as it appears, when the page animates the change (`.motion`).
+        .motionTransition(.banner)
     }
 
     private var symbol: String {
@@ -128,6 +131,7 @@ struct EmptyStateView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.xl)
         .padding(.horizontal, Spacing.l)
+        .motionTransition(.card)
     }
 }
 

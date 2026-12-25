@@ -59,17 +59,25 @@ extension AssetRow where Accessory == EmptyView {
 }
 
 /// Add to or remove from the watchlist: a plus when not saved, a checkmark when saved. Saves to the
-/// profile at once through the engine, with a haptic and a short symbol transition.
+/// profile at once through the engine, with a haptic, a spoken confirmation and the plus turning
+/// into a checkmark (a symbol replace, so it never jumps).
 struct WatchButton: View {
     @Environment(AppModel.self) private var model
     let instrument: MarketData.Instrument
     var showsLabel = false
     @State private var failed = false
+    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
         let watching = model.investing.watchlist.contains(instrument.id)
         Button {
-            if case .failure = model.setWatching(instrument.id, !watching) { failed = true }
+            // The engine saves at once; the animation only moves rows in lists that show the watchlist.
+            let result = withMotion(Motion.card, reduced: reducedMotion) { model.setWatching(instrument.id, !watching) }
+            switch result {
+            case .failure: failed = true
+            case .success:
+                AccessibilityAnnouncer.announce(watching ? "\(instrument.symbol) removed from your watchlist" : "\(instrument.symbol) added to your watchlist")
+            }
         } label: {
             Group {
                 if showsLabel {
@@ -87,7 +95,7 @@ struct WatchButton: View {
         .buttonStyle(.borderless)
         .accessibilityLabel(watching ? "\(ContentStandards.Actions.removeFromWatchlist): \(instrument.symbol)" : "\(ContentStandards.Actions.addToWatchlist): \(instrument.symbol)")
         .accessibilityAddTraits(watching ? .isSelected : [])
-        .appHaptic(.impact(weight: .light), trigger: watching)
+        .haptic(.watchlistToggle, trigger: watching)
         .alert("The watchlist could not be saved", isPresented: $failed) { Button("OK", role: .cancel) {} }
     }
 }

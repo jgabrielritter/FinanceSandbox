@@ -1,4 +1,5 @@
 import SwiftUI
+import FinancePresentation
 import FinanceDomain
 import FinancePersistence
 
@@ -184,6 +185,7 @@ struct StepPicker: View {
     let current: Int
     let maxReachable: Int
     let select: (Int) -> Void
+    @Namespace private var indicator
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -193,7 +195,12 @@ struct StepPicker: View {
                         Text("\(index + 1). \(name)")
                             .font(.subheadline.weight(index == current ? .semibold : .regular))
                             .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(index == current ? Palette.primary.opacity(0.15) : Color.clear, in: Capsule())
+                            .background {
+                                // The highlight slides to the current step.
+                                if index == current {
+                                    Capsule().fill(Palette.primary.opacity(0.15)).matchedGeometryEffect(id: "step", in: indicator)
+                                }
+                            }
                     }
                     .buttonStyle(.plain)
                     .disabled(index > maxReachable)
@@ -390,6 +397,15 @@ struct ExerciseChrome<Plan: Hashable & Sendable>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // Moving between steps, and from the plan to its results, animates as one flow.
+            .motion(Motion.navigation, value: work.step)
+            .motion(Motion.navigation, value: work.viewing?.number)
+            // Only a submission the engine accepted earns the success haptic; viewing an old
+            // attempt does not.
+            .haptic(.exerciseCompletion, trigger: work.completions)
+            .onChange(of: work.completions) { _, _ in
+                if let attempt = work.viewing { AccessibilityAnnouncer.announce("Attempt \(attempt.number) submitted. Your results are below.") }
+            }
             .toolbar {
                 if let viewing = work.viewing {
                     ToolbarItemGroup(placement: .primaryAction) {

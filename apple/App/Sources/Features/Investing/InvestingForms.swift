@@ -37,6 +37,19 @@ struct OrderTicketView: View {
     @State private var submitting = false
     /// A new confirmation control after a failed attempt, so the learner can try again.
     @State private var attempt = 0
+    /// Counts refusals (validation or engine), for the error haptic and the field's shake.
+    @State private var errorPulse = 0
+    @FocusState private var quantityFocused: Bool
+    @Environment(\.reducedMotion) private var reducedMotion
+
+    /// Which stage is showing, for the stage transition.
+    private var stageKey: Int {
+        switch stage {
+        case .edit: return 0
+        case .review: return 1
+        case .result: return 2
+        }
+    }
 
     var body: some View {
         let account = request.account
@@ -62,14 +75,19 @@ struct OrderTicketView: View {
                 case .edit:
                     editForm(account: account, offered: offered, id: id, instrument: instrument, quote: quote, units: units, estimate: estimate,
                              power: power, shares: shares, marketOpen: marketOpen, fillText: fillText)
+                        .motionTransition(.stage)
                 case .review:
                     review(account: account, instrument: instrument, units: units, limitCents: limitCents, estimate: estimate, fillText: fillText, shares: shares, power: power)
+                        .motionTransition(.stage)
                 case .result(let info):
                     ResultStateView(outcome: info.outcome, title: info.title, message: info.message, details: info.details,
                                     primaryTitle: ContentStandards.Actions.viewPortfolio, primary: { router.section = .investing; dismiss() },
                                     secondaryTitle: ContentStandards.Actions.done, secondary: { dismiss() })
+                        .motionTransition(.fade)
                 }
             }
+            // Edit, review and result move like pages of one flow.
+            .motion(Motion.navigation, value: stageKey)
             .navigationTitle(title(account: account, instrument: instrument))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -89,6 +107,13 @@ struct OrderTicketView: View {
             }
         }
         .interactiveDismissDisabled(submitting)
+        .haptic(.transactionFailure, trigger: errorPulse)
+    }
+
+    /// Shows a refusal: the reason in words, an error haptic and a short shake of the amount.
+    private func fail(_ problem: DomainError) {
+        error = problem
+        errorPulse += 1
     }
 
     private func title(account: InvestAccount, instrument: MarketData.Instrument) -> String {
@@ -101,7 +126,7 @@ struct OrderTicketView: View {
     @ViewBuilder
     private func editForm(account: InvestAccount, offered: [MarketData.Instrument], id: String, instrument: MarketData.Instrument, quote: MarketData.PriceObservation?,
                           units: Int?, estimate: Cents?, power: Orders.BuyingPower, shares: Orders.SharesAvailable, marketOpen: Bool, fillText: String) -> some View {
-        CardPage {
+        CardPage(animatesEntrance: false) {
             FinancialCard {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -126,11 +151,7 @@ struct OrderTicketView: View {
                     .accessibilityElement(children: .combine)
                 }
                 FieldError(error: error, field: "instrumentId")
-                Picker("Action", selection: Binding(get: { side }, set: { side = $0; error = nil })) {
-                    Text(ContentStandards.Actions.buy).tag(Order.Side.buy)
-                    Text(ContentStandards.Actions.sell).tag(Order.Side.sell)
-                }
-                .pickerStyle(.segmented)
+                TradeSideSelector(side: Binding(get: { side }, set: { side = $0; error = nil }))
                 HStack {
                     Text("Order type").font(AppFont.body)
                     Spacer()
@@ -160,12 +181,28 @@ struct OrderTicketView: View {
                         #endif
                         .accessibilityLabel(mode == .shares ? "Number of shares" : "Amount in dollars")
                         .accessibilityIdentifier("ticket.quantity")
+                        .focused($quantityFocused)
                         .onChange(of: quantity) { error = nil }
                     Text(conversion(units: units, estimate: estimate, instrument: instrument))
                         .font(AppFont.detail).foregroundStyle(Palette.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
+                .padding(.vertical, Spacing.s)
+                .background {
+                    // The amount is the heart of the ticket: it is outlined while being typed in,
+                    // and in the loss colour when it was refused.
+                    let invalid = error?.field == "quantity"
+                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                        .fill(Palette.surfaceSecondary.opacity(quantityFocused || invalid ? 0.6 : 0))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                                .strokeBorder(invalid ? Palette.negative : quantityFocused ? Palette.accent : Color.clear, lineWidth: 1.5)
+                        }
+                }
+                .motion(Motion.interaction, value: quantityFocused)
+                .motion(Motion.interaction, value: error?.field)
+                .shake(trigger: errorPulse)
                 FieldError(error: error, field: "quantity")
                 if side == .sell && shares.available > 0 {
                     Button("Sell all \(Holdings.formatShares(shares.available)) shares") {
@@ -235,7 +272,7 @@ struct OrderTicketView: View {
 
     private func review(account: InvestAccount, instrument: MarketData.Instrument, units: Int?, limitCents: Cents?, estimate: Cents?, fillText: String,
                         shares: Orders.SharesAvailable, power: Orders.BuyingPower) -> some View {
-        CardPage {
+        CardPage(animatesEntrance: false) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack {
                     Text("Review your simulated order").font(AppFont.label).foregroundStyle(Palette.textSecondary)
@@ -273,16 +310,16 @@ struct OrderTicketView: View {
     private func proceed(instrument: MarketData.Instrument, units: Int?, estimate: Cents?, power: Orders.BuyingPower, shares: Orders.SharesAvailable) {
         let limitCents = MoneyMath.parse(limit)
         if type == .limit && (limitCents == nil || limitCents! <= .zero) {
-            error = DomainError(.validation, ContentStandards.Validation.invalidLimit, field: "limitPrice"); return
+            fail(DomainError(.validation, ContentStandards.Validation.invalidLimit, field: "limitPrice")); return
         }
         let priceForEstimate = type == .limit ? limitCents : MarketData.latestPrice(instrument.id, model.today)?.priceCents
         switch TradeAmount.units(quantity, mode: mode, price: priceForEstimate) {
         case .failure(let problem):
-            error = DomainError(.validation, problem.message, field: "quantity"); return
+            fail(DomainError(.validation, problem.message, field: "quantity")); return
         case .success(let u):
             if let problem = TradeAmount.precheck(side: side, units: u, estimate: estimate, buyingPower: power.available,
                                                   sharesAvailable: shares.available, sharesHeld: shares.held, isMarketOrder: type == .market) {
-                error = DomainError(.validation, problem.message, field: "quantity"); return
+                fail(DomainError(.validation, problem.message, field: "quantity")); return
             }
         }
         if model.settings.confirmTransactions {
@@ -301,7 +338,7 @@ struct OrderTicketView: View {
         switch model.placeOrder(order, key: key) {
         case .failure(let e):
             // Keep everything the learner entered and go back to the form with the reason.
-            error = e
+            fail(e)
             attempt += 1
             stage = .edit
         case .success(let placed):
@@ -332,6 +369,55 @@ struct OrderTicketView: View {
                 stage = .result(ResultInfo(outcome: .failure, title: ContentStandards.Failure.orderTitle, message: message, details: details))
             }
         }
+    }
+}
+
+/// Buy or sell, as two large labelled choices. The selected one is tinted with its colour (gain
+/// colour for buy, loss colour for sell) and the tint slides across, so the change of direction is
+/// felt as well as read. Words and symbols carry the meaning; colour only reinforces it.
+struct TradeSideSelector: View {
+    @Binding var side: Order.Side
+    @Namespace private var indicator
+    /// Counts the learner's own changes, so a side set by the screen opening plays no haptic.
+    @State private var changes = 0
+    @Environment(\.reducedMotion) private var reducedMotion
+
+    var body: some View {
+        HStack(spacing: Spacing.xxs) {
+            option(.buy, title: ContentStandards.Actions.buy, symbol: "plus.circle.fill", color: Palette.positive)
+            option(.sell, title: ContentStandards.Actions.sell, symbol: "minus.circle.fill", color: Palette.negative)
+        }
+        .padding(Spacing.xxs)
+        .background(Palette.surfaceSecondary, in: Capsule())
+        .haptic(.selectionChange, trigger: changes)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Action")
+    }
+
+    private func option(_ value: Order.Side, title: String, symbol: String, color: Color) -> some View {
+        let selected = side == value
+        return Button {
+            guard side != value else { return }
+            changes += 1
+            withMotion(Motion.interaction, reduced: reducedMotion) { side = value }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(AppFont.headline)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .foregroundStyle(selected ? color : Palette.textSecondary)
+                .background {
+                    if selected {
+                        Capsule()
+                            .fill(color.opacity(0.14))
+                            .overlay(Capsule().strokeBorder(color.opacity(0.5), lineWidth: 1))
+                            .matchedGeometryEffect(id: "side", in: indicator)
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -382,6 +468,7 @@ struct MoneyTransferView: View {
             }
             .onAppear { if bankId.isEmpty { bankId = banks.first?.account.id ?? "" } }
         }
+        .haptic(.transactionFailure, trigger: error?.message) { _, new in new != nil }
     }
 
     private func submit(power: Orders.BuyingPower, plan: Bool) {
@@ -594,6 +681,7 @@ struct SecurityView: View {
     @State private var ticket: TicketRequest?
     @State private var notice: String?
     @State private var choosingTrade = false
+    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
         if let instrument = MarketData.instrument(instrumentId) {
@@ -641,7 +729,7 @@ struct SecurityView: View {
                     Text(latest.map { MoneyFormat.string($0.priceCents) } ?? "No price yet").font(AppFont.hero)
                     Text(ContentStandards.Empty.chart).font(AppFont.caption).foregroundStyle(Palette.textSecondary)
                 }
-                Picker("Chart style", selection: Binding(get: { chartStyle }, set: { style = $0 })) {
+                Picker("Chart style", selection: Binding(get: { chartStyle }, set: { new in withMotion(Motion.card, reduced: reducedMotion) { style = new } })) {
                     ForEach(ChartStyle.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -719,6 +807,7 @@ struct SecurityView: View {
             Text("Simulated orders fill at synthetic closing prices.")
         }
         .sheet(item: $ticket) { request in OrderTicketView(request: request) { message in notice = message } }
+        .motion(Motion.modal, value: notice)
         .announce(notice)
     }
 

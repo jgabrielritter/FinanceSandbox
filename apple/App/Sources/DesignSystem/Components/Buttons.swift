@@ -1,4 +1,5 @@
 import SwiftUI
+import FinancePresentation
 
 /// The main action on a screen: a filled accent capsule.
 struct PrimaryButtonStyle: ButtonStyle {
@@ -13,8 +14,9 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 50)
             .foregroundStyle(Palette.onAccent)
             .background(Palette.accent.opacity(isEnabled ? 1 : 0.4), in: Capsule())
-            .scaleEffect(configuration.isPressed && !reducedMotion ? 0.97 : 1)
-            .animation(reducedMotion ? nil : Motion.quick, value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reducedMotion ? MotionScale.buttonPressed : 1)
+            .opacity(configuration.isPressed ? MotionScale.pressedOpacity : 1)
+            .animation(Motion.press.animation(reduced: reducedMotion), value: configuration.isPressed)
             .contentShape(Capsule())
     }
 }
@@ -32,8 +34,9 @@ struct SecondaryButtonStyle: ButtonStyle {
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 50)
             .foregroundStyle(Palette.accent.opacity(isEnabled ? 1 : 0.4))
             .background(Palette.accent.opacity(0.12), in: Capsule())
-            .scaleEffect(configuration.isPressed && !reducedMotion ? 0.97 : 1)
-            .animation(reducedMotion ? nil : Motion.quick, value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reducedMotion ? MotionScale.buttonPressed : 1)
+            .opacity(configuration.isPressed ? MotionScale.pressedOpacity : 1)
+            .animation(Motion.press.animation(reduced: reducedMotion), value: configuration.isPressed)
             .contentShape(Capsule())
     }
 }
@@ -63,9 +66,12 @@ struct QuickActionButton: View {
     }
 }
 
-/// Small text chips (timeframes, filters). Selected is filled with the accent.
+/// Small text chips (timeframes, filters). Selected is filled with the accent. Give the row a
+/// shared `namespace` and the fill slides from the old chip to the new one instead of jumping.
 struct ChipButtonStyle: ButtonStyle {
     var selected: Bool
+    var namespace: Namespace.ID?
+    @Environment(\.reducedMotion) private var reducedMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -73,9 +79,18 @@ struct ChipButtonStyle: ButtonStyle {
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: 32)
             .foregroundStyle(selected ? Palette.onAccent : Palette.textPrimary)
-            .background(selected ? Palette.accent : Palette.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(selected ? Color.clear : Palette.separator, lineWidth: 1))
+            .background {
+                ZStack {
+                    Capsule().fill(Palette.surface)
+                    Capsule().strokeBorder(selected ? Color.clear : Palette.separator, lineWidth: 1)
+                    if selected {
+                        if let namespace { ChipSelectionIndicator(namespace: namespace) } else { Capsule().fill(Palette.accent) }
+                    }
+                }
+            }
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reducedMotion ? MotionScale.buttonPressed : 1)
+            .animation(Motion.press.animation(reduced: reducedMotion), value: configuration.isPressed)
             .contentShape(Capsule())
     }
 }

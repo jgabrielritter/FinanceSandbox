@@ -21,6 +21,8 @@ struct RootView: View {
 
     var body: some View {
         phaseContent
+            // Start screen, game and blocked states cross-fade rather than cut.
+            .motion(Motion.navigation, value: model.phase)
             .environment(router)
             .appearance(model.phase == .playing ? model.settings : nil)
     }
@@ -29,12 +31,16 @@ struct RootView: View {
         switch model.phase {
         case .loading:
             ProgressView(ContentStandards.Loading.saves)
+                .transition(.opacity)
         case .start:
             StartView()
+                .transition(.opacity)
         case .blocked(let message, let profile):
             BlockedView(message: message, profile: profile)
+                .transition(.opacity)
         case .playing:
             content
+                .transition(.opacity)
                 .sheet(isPresented: $showingSetup) { OnboardingView(rerun: false) }
                 .onAppear { if model.needsOnboarding { showingSetup = true } }
                 .onChange(of: model.activeProfile?.id) { if model.needsOnboarding { showingSetup = true } }
@@ -168,9 +174,11 @@ struct AppearanceModifier: ViewModifier {
             .transaction { transaction in
                 if settings?.motion == .reduce { transaction.disablesAnimations = true; transaction.animation = nil }
             }
-            .animation(reduced ? nil : Motion.standard, value: theme.preferences.accent)
-            // Light and dark cross-fade instead of snapping; Reduce Motion switches instantly.
-            .animation(reduced ? nil : Motion.standard, value: theme.colorScheme(profileTheme: profileTheme))
+            // The accent, and light and dark, cross-fade across every surface at once instead of
+            // snapping; Reduce Motion switches instantly. Colours change together, so there is no
+            // moment where cards and text disagree.
+            .animation(reduced ? nil : Motion.navigation.animation, value: theme.preferences.accent)
+            .animation(reduced ? nil : Motion.navigation.animation, value: theme.colorScheme(profileTheme: profileTheme))
             .task(id: theme.preferences.appearance) { theme.startMarketClock() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { theme.startMarketClock() } }
     }

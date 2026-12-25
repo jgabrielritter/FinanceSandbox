@@ -39,6 +39,8 @@ final class ExerciseWork<Plan: Hashable & Sendable> {
     var viewing: ExerciseAttempt?
     var replaceRequest: ReplaceRequest?
     private(set) var unsaved = false
+    /// Counts successful submissions, for the completion haptic and announcement.
+    private(set) var completions = 0
     private var saveTask: Task<Void, Never>?
     private var submitting = false
 
@@ -128,6 +130,7 @@ final class ExerciseWork<Plan: Hashable & Sendable> {
             restored = nil
             basedOnAttempt = nil
             viewing = attempt
+            completions += 1
         }
         return result
     }

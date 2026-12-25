@@ -8,6 +8,11 @@ import FinancePresentation
 /// Minimal by default: no grid, no axes, a dotted line at the range's starting value, the line and
 /// a soft fill in the performance colour of the range. Dragging (or VoiceOver's adjust gesture)
 /// selects a point; the owner shows the selected value and date in its header.
+///
+/// Motion: the line draws in from the left the first time the chart appears; a new timeframe
+/// cross-fades to the new data (never morphing one range into another, which would draw prices that
+/// never existed); a new close added to the same range animates in place. Scrubbing gives a
+/// selection tick on touch-down, every twelfth or so of the chart, and at the ends, never one per point.
 struct PerformanceChart: View {
     let points: [ChartPoint]
     @Binding var selection: ChartPoint?
@@ -19,6 +24,10 @@ struct PerformanceChart: View {
 
     @Environment(\.reducedMotion) private var reducedMotion
     @State private var rawX: Int?
+    /// False until the first appearance has drawn the line in.
+    @State private var revealed = false
+    @State private var scrubHaptics = ChartScrubHaptics()
+    @State private var scrubTicks = 0
 
     private var lineColor: Color {
         Palette.performance(ChartSeries.change(points)?.direction ?? .flat)
@@ -34,23 +43,51 @@ struct PerformanceChart: View {
         return first...max(last, first + 1)
     }
 
+    /// Changes when the range changes (its first close moves), not when a close is added.
+    private var rangeIdentity: Int? { points.first?.x }
+
     var body: some View {
-        chart
-            .chartXSelection(value: $rawX)
-            .frame(height: height)
-            .onChange(of: rawX) { _, x in
-                selection = x.flatMap { ChartSeries.nearest(points, toX: $0) }
+        ZStack {
+            chart
+                .chartXSelection(value: $rawX)
+                .id(rangeIdentity)
+                .transition(.opacity)
+        }
+        .frame(height: height)
+        .mask(alignment: .leading) {
+            // Draws the line in from the left on first appearance. Slightly larger than the chart so
+            // the line's caps and the selected point are never clipped.
+            GeometryReader { geo in
+                Rectangle()
+                    .frame(width: revealed ? geo.size.width + 24 : 0, height: geo.size.height + 24)
+                    .offset(x: -12, y: -12)
             }
-            .onChange(of: points) { _, _ in selection = nil }
-            .appHaptic(.selection, trigger: selection?.x) { old, new in new != nil && old != new }
-            .animation(reducedMotion ? nil : Motion.chart, value: points)
-            .accessibilityElement()
-            .accessibilityLabel(accessibilityTitle)
-            .accessibilityValue(spokenValue(ChartSeries.change(points, upTo: selection)))
-            .accessibilityHint("Swipe up or down to move through the dates.")
-            .accessibilityAdjustableAction { direction in
-                adjust(direction)
-            }
+        }
+        .onAppear {
+            guard !revealed else { return }
+            // With Reduce Motion the line is simply there; the page's own fade covers its arrival.
+            if reducedMotion { revealed = true; return }
+            withAnimation(Motion.chart.animation) { revealed = true }
+        }
+        .onChange(of: rawX) { _, x in
+            selection = x.flatMap { ChartSeries.nearest(points, toX: $0) }
+        }
+        .onChange(of: points) { _, _ in selection = nil }
+        .onChange(of: selection?.x) { _, x in
+            let index = x.flatMap { x in points.firstIndex { $0.x == x } }
+            if scrubHaptics.select(index: index, count: points.count) { scrubTicks += 1 }
+        }
+        .haptic(.chartSelection, trigger: scrubTicks)
+        .motion(Motion.chart, value: rangeIdentity)
+        // A close added to the same range moves the line in place; with Reduce Motion it just updates.
+        .animation(reducedMotion ? nil : Motion.chart.animation, value: points)
+        .accessibilityElement()
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityValue(spokenValue(ChartSeries.change(points, upTo: selection)))
+        .accessibilityHint("Swipe up or down to move through the dates.")
+        .accessibilityAdjustableAction { direction in
+            adjust(direction)
+        }
     }
 
     private var chart: some View {
@@ -117,6 +154,10 @@ struct PerformanceChart: View {
             RuleMark(x: .value("Selected", selection.x))
                 .foregroundStyle(Palette.textSecondary)
                 .lineStyle(StrokeStyle(lineWidth: 1))
+            // A soft halo under the point, so the selection reads at a glance on light and dark.
+            PointMark(x: .value("Selected", selection.x), y: .value("Value", selection.value))
+                .foregroundStyle(color.opacity(0.22))
+                .symbolSize(420)
             PointMark(x: .value("Selected", selection.x), y: .value("Value", selection.value))
                 .foregroundStyle(color)
                 .symbolSize(90)
@@ -141,22 +182,27 @@ struct PerformanceChart: View {
     }
 }
 
-/// Timeframe chips. Only ranges the data covers are listed; 1D is explained, not faked.
+/// Timeframe chips. Only ranges the data covers are listed; 1D is explained, not faked. The
+/// selected fill slides to the new chip.
 struct TimeframePicker: View {
     let ranges: [ChartRange]
     @Binding var selection: ChartRange
+    @Namespace private var indicator
+    @Environment(\.reducedMotion) private var reducedMotion
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
             ForEach(ranges) { range in
-                Button(range.label) { selection = range }
-                    .buttonStyle(ChipButtonStyle(selected: range == selection))
+                Button(range.label) {
+                    withMotion(Motion.interaction, reduced: reducedMotion) { selection = range }
+                }
+                    .buttonStyle(ChipButtonStyle(selected: range == selection, namespace: indicator))
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(range.spokenLabel)
                     .accessibilityAddTraits(range == selection ? .isSelected : [])
             }
         }
-        .appHaptic(.selection, trigger: selection)
+        .haptic(.selectionChange, trigger: selection)
     }
 }
 
@@ -175,7 +221,8 @@ struct ChartHeader: View {
         let change = ChartSeries.change(points, upTo: selection)
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(title).font(AppFont.label).foregroundStyle(Palette.textSecondary)
-            MoneyText(amount: selection.map { Cents(Int(($0.value * 100).rounded())) } ?? latest ?? change.map(\.end.amountCentsValue) ?? .zero, font: AppFont.hero, sensitive: sensitive)
+            MoneyText(amount: selection.map { Cents(Int(($0.value * 100).rounded())) } ?? latest ?? change.map(\.end.amountCentsValue) ?? .zero, font: AppFont.hero, sensitive: sensitive,
+                      animated: selection == nil)
             if let change {
                 PerformanceLabel(amount: change.amountCents, bps: change.bps,
                                  caption: selection.map { $0.date.formatted() } ?? range.caption, sensitive: sensitive)
