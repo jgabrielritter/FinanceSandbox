@@ -246,7 +246,11 @@ final class ProfileDatabase {
         let oldAccounts = previous?.ledger.accounts ?? [:]
         var oldTransactions: [TransactionId: LedgerTransaction] = [:]
         for t in previous?.ledger.transactions ?? [] { oldTransactions[t.id] = t }
-        let raw = try doc.jsonObject()
+        // The ledger's accounts, transactions and idempotency records are written as rows below;
+        // only its projection and next sequence number go in `parts`. Encoding the whole ledger on
+        // every save made each save slower as the history grew.
+        let raw = try doc.jsonObjectWithoutLedger()
+        let projection = try JSONValue.from(doc.ledger.projection)
 
         do {
             try connection.transaction {
@@ -289,11 +293,8 @@ final class ProfileDatabase {
                 }
                 // Everything outside the ledger tables, kept exactly as the engine wrote it.
                 var parts = raw
-                if case .object(let ledger)? = raw["ledger"] {
-                    parts["ledger"] = nil
-                    parts["ledger.projection"] = ledger["projection"]
-                    parts["ledger.nextSequence"] = ledger["nextSequence"]
-                }
+                parts["ledger.projection"] = projection
+                parts["ledger.nextSequence"] = .int(doc.ledger.nextSequence)
                 for (name, value) in parts.sorted(by: { $0.key < $1.key }) {
                     try connection.run("INSERT INTO parts(name, json) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET json = excluded.json", [.text(name), .text(try Self.text(value))])
                 }

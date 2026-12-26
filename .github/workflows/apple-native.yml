@@ -142,3 +142,44 @@ jobs:
       - name: Compiler errors
         if: ${{ failure() }}
         run: grep -h "error:" ../ios.log ../macos.log | sort -u | head -200 || true
+
+  release-sdk:
+    name: Release build with the App Store SDK (Xcode 26, unsigned)
+    # App Store Connect accepts only builds made with Xcode 26 and an iOS 26 SDK (since 28 April 2026).
+    # This job builds the Release configuration for a generic iPhone/iPad the way an archive does,
+    # without signing, and checks the bundle has what an upload needs: the app icon, the privacy
+    # manifest and the version keys. It does not upload anything.
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode and SDK in use
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build Release for iOS devices
+        run: |
+          set -o pipefail
+          xcodebuild build -project FinanceSandbox.xcodeproj -scheme FinanceSandbox -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath ../build/release \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee ../release.log
+      - name: The bundle has an icon, a privacy manifest and version keys
+        run: |
+          app="../build/release/Build/Products/Release-iphoneos/Finance Sandbox.app"
+          test -f "$app/PrivacyInfo.xcprivacy"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist"
+          xcrun --sdk iphoneos assetutil --info "$app/Assets.car" | grep -q '"Name" : "AppIcon"'
+      - name: Compiler errors
+        if: ${{ failure() }}
+        run: grep -h "error:" ../release.log | sort -u | head -200 || true
