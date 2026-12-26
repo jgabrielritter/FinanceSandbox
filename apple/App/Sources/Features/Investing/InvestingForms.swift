@@ -89,6 +89,7 @@ struct OrderTicketView: View {
             // Edit, review and result move like pages of one flow.
             .motion(Motion.navigation, value: stageKey)
             .navigationTitle(title(account: account, instrument: instrument))
+            .keyboardDoneButton()
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -460,6 +461,7 @@ struct MoneyTransferView: View {
                 }
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(plan ? "Contribute to your retirement plan" : request.direction == .in ? "Add money to invest" : "Move money to your bank")
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -593,6 +595,7 @@ private struct TargetEditor: View {
                 }
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("Set a target mix")
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

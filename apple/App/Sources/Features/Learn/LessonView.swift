@@ -62,6 +62,7 @@ struct LessonView: View {
                             }
                         }
                         .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("lesson.complete")
                     }
                     if let completedNotice { Text(completedNotice).foregroundStyle(Palette.textSecondary).motionTransition(.feedback) }
                     if let error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) }
@@ -74,6 +75,7 @@ struct LessonView: View {
             }.listRowBackground(Palette.surface) }
             .themedList()
             .navigationTitle(lesson.title)
+            .keyboardDoneButton()
             .haptic(.exerciseCompletion, trigger: completedNotice) { _, new in new != nil }
             .announce(completedNotice)
             .onAppear { _ = model.startLesson(lesson.id) }

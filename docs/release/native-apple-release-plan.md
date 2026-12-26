@@ -1,3 +1,5 @@
+> **Superseded (2026-12-26).** The release procedure for v1 is [v1-release-runbook.md](v1-release-runbook.md), and status is tracked in [v1-release-tracker.md](v1-release-tracker.md). This document is kept as a historical record.
+
 # Native Apple release plan (local-only)
 
 Replaces [native-apple-app-store-release-plan.md](native-apple-app-store-release-plan.md), which

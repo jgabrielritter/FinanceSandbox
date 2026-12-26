@@ -47,6 +47,9 @@ public enum ContentStandards {
         public static let syntheticPrices = "Every fund and company here is fictional, and every price is generated for teaching. Nothing here is real market data, a forecast or investment advice."
         public static let simulatedMarket = "Simulated market"
         public static let realExchange = "U.S. exchanges (real time)"
+        /// Shown under a negative net worth. The starting scenario owes more on its student loan and
+        /// card than it holds, so a new player starts below zero; this says that it is expected.
+        public static let negativeNetWorth = "Below zero because the fictional starting scenario includes a student loan and a card balance. That’s expected at the start: paying down debt and saving move it up."
     }
 
     public enum Actions {
