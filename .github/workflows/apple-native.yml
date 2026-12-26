@@ -83,7 +83,7 @@ jobs:
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
             -skip-testing:FinanceSandboxUITests/AppStoreScreenshotTests \
             CODE_SIGNING_ALLOWED=NO > ../iphone.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed|^ +t = " ../iphone.log || true
+          grep -E "Test Case|error:|Executed|ACCESSIBILITY FINDINGS|^(FAIL|note) |^ +t = " ../iphone.log || true
           exit $status
       - name: UI tests on ${{ steps.sims.outputs.ipad_name }}
         id: ipad
@@ -96,7 +96,7 @@ jobs:
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
             -skip-testing:FinanceSandboxUITests/AppStoreScreenshotTests \
             CODE_SIGNING_ALLOWED=NO > ../ipad.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed|^ +t = " ../ipad.log || true
+          grep -E "Test Case|error:|Executed|ACCESSIBILITY FINDINGS|^(FAIL|note) |^ +t = " ../ipad.log || true
           exit $status
       - name: UI tests on the compact ${{ steps.sims.outputs.compact_name }}
         id: compact
@@ -112,7 +112,7 @@ jobs:
             -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testCaptureMainScreens \
             -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testCaptureInvestingFlow \
             CODE_SIGNING_ALLOWED=NO > ../compact.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed|^ +t = " ../compact.log || true
+          grep -E "Test Case|error:|Executed|ACCESSIBILITY FINDINGS|^(FAIL|note) |^ +t = " ../compact.log || true
           exit $status
       - name: Export screenshots and failure details
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
@@ -274,7 +274,7 @@ jobs:
             -destination "id=${{ steps.sims.outputs.iphone }}" -derivedDataPath ../build/ios -resultBundlePath ../results/iphone26.xcresult \
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
             CODE_SIGNING_ALLOWED=NO > ../iphone26.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed|^ +t = " ../iphone26.log || true
+          grep -E "Test Case|error:|Executed|ACCESSIBILITY FINDINGS|^(FAIL|note) |^ +t = " ../iphone26.log || true
           exit $status
       - name: Workflows and screenshots on ${{ steps.sims.outputs.ipad_name }}
         id: ipad
@@ -287,7 +287,7 @@ jobs:
             -only-testing:FinanceSandboxUITests/AppStoreScreenshotTests \
             -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testEverySectionOpens \
             CODE_SIGNING_ALLOWED=NO > ../ipad26.log 2>&1 && status=0 || status=$?
-          grep -E "Test Case|error:|Executed|^ +t = " ../ipad26.log || true
+          grep -E "Test Case|error:|Executed|ACCESSIBILITY FINDINGS|^(FAIL|note) |^ +t = " ../ipad26.log || true
           exit $status
       - name: Export App Store screenshots at full resolution
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
