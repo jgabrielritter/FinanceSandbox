@@ -1,14 +1,12 @@
 # Finance Sandbox for iPhone, iPad and Mac (native Swift)
 
-This folder is the native SwiftUI client that is replacing the React/Tauri client on Apple
-platforms. It is local-only: no account, no server, no network access. Each learner plays a local
-player profile with automatic saves, checkpoints and encrypted backup files. It is a migration in
-progress: read
-[`docs/testing/migration-validation-report.md`](../docs/testing/migration-validation-report.md)
-for what is ported and what is not, and
-[`docs/migration/swift-local-first-architecture.md`](../docs/migration/swift-local-first-architecture.md)
-for the design. Until it reaches parity, the React/Tauri app in the
-repository root remains the shipping app.
+This folder is the Finance Sandbox app: native SwiftUI for iPhone and iPad (and a Mac build that is
+not distributed yet). It is local-only: no account, no server, no network access. Each learner plays
+a local player profile with automatic saves, checkpoints and encrypted backup files. Version 1.0 is
+being prepared for the App Store: see
+[`docs/release/v1-release-tracker.md`](../docs/release/v1-release-tracker.md) and
+[`docs/release/v1-release-runbook.md`](../docs/release/v1-release-runbook.md). The React/Tauri app
+in the repository root is legacy and no longer the shipping app.
 
 ```
 apple/

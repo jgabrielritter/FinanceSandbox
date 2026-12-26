@@ -1,3 +1,5 @@
+> **Superseded (2026-12-26).** The release procedure for v1 is [v1-release-runbook.md](v1-release-runbook.md), and status is tracked in [v1-release-tracker.md](v1-release-tracker.md). This document is kept as a historical record.
+
 # App Store release plan (iPhone and iPad)
 
 > **2026-12-22:** the App Store submission is planned for the native Swift app; see [native-apple-app-store-release-plan.md](native-apple-app-store-release-plan.md). The Apple requirements researched below (Xcode 26 SDK, privacy manifest, age rating, account deletion, review access) apply to it as well. A Tauri build would only be submitted if the product owner decides to release before the native app reaches parity.

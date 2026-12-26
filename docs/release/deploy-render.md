@@ -1,3 +1,5 @@
+> **Legacy (2026-12-26).** This deploys the earlier React web app and Node server, which are not part of the native iPhone and iPad app. Kept as a historical record.
+
 # Deploying the API server on Render
 
 Status: ready to use once the hosting and email decisions are approved (docs/development/hosting-and-email-options.md). Nothing has been deployed yet. The Blueprint is `render.yaml` at the repository root; every variable is described in [production-configuration.md](production-configuration.md).
