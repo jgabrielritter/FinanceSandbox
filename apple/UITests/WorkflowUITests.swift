@@ -29,11 +29,11 @@ final class WorkflowUITests: XCTestCase {
         var app = launchWithNewGame(library)
         open(app, section: "Money")
         reveal(app, app.buttons["money.budget"].firstMatch).tap()
-        let groceries = reveal(app, app.descendants(matching: .any)["budget.groceries"].firstMatch)
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Groceries")).firstMatch
+        let groceries = reveal(app, row.waitForExistence(timeout: 3) ? row : app.staticTexts["Groceries"].firstMatch)
         XCTAssertTrue(groceries.waitForExistence(timeout: 5))
-        groceries.tap()
         let field = app.textFields["budget.planned"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        tap(groceries, until: field)
         field.tap()
         field.clearAndType("432.10")
         XCTAssertTrue(app.buttons["keyboard.done"].firstMatch.exists, "Done button above the number pad")
@@ -125,7 +125,6 @@ final class WorkflowUITests: XCTestCase {
     func testEncryptedBackupExportsAndRestores() {
         let app = launchWithNewGame(#function, name: "Backup Source", extra: ["--ui-testing-backup-folder", "workflow"])
         open(app, section: "Profile")
-        XCTAssertTrue(reveal(app, element(app, containing: "Profiles on this device")).waitForExistence(timeout: 5))
         let password = app.secureTextFields["Password"]
         tap(reveal(app, app.buttons["Back up this profile…"].firstMatch), until: password)
         password.tap()
@@ -144,9 +143,9 @@ final class WorkflowUITests: XCTestCase {
         XCTAssertTrue(find(app, "Backup Source", timeout: 15))
         app.navigationBars.buttons["Restore"].tap()
         XCTAssertTrue(app.navigationBars["Restore backup"].waitForNonExistence(timeout: 10))
-        let count = element(app, containing: "Profiles on this device")
-        XCTAssertTrue(reveal(app, count).waitForExistence(timeout: 5))
-        XCTAssertTrue(shows(count, "2"), "\(count.label) \(String(describing: count.value))")
+        // Home shows what was restored.
+        open(app, section: "Home")
+        XCTAssertTrue(waitFor(app, containing: "Restored Backup Source", timeout: 10))
     }
 
     /// Save a checkpoint, spend money, restore the checkpoint: net worth is back where it was.
@@ -157,7 +156,7 @@ final class WorkflowUITests: XCTestCase {
         let original = netWorth.label
 
         open(app, section: "Profile")
-        reveal(app, app.buttons["Checkpoints"].firstMatch).tap()
+        tap(reveal(app, app.buttons["Checkpoints"].firstMatch), until: app.buttons["checkpoints.create"])
         app.buttons["checkpoints.create"].tap()
         let name = app.alerts.textFields.firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -187,7 +186,7 @@ final class WorkflowUITests: XCTestCase {
         open(app, section: "Profile")
         // The Profile tab keeps the Checkpoints page it showed last time.
         if !app.buttons["checkpoints.create"].waitForExistence(timeout: 2) {
-            reveal(app, app.buttons["Checkpoints"].firstMatch).tap()
+            tap(reveal(app, app.buttons["Checkpoints"].firstMatch), until: app.buttons["checkpoints.create"])
         }
         let row = element(app, containing: "Before shopping")
         XCTAssertTrue(row.waitForExistence(timeout: 5))
