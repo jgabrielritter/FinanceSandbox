@@ -23,7 +23,7 @@ public enum AccentChoice: String, CaseIterable, Identifiable, Codable, Sendable 
     public var dark: ColorValue {
         switch self {
         case .green: return ColorValue(hex: "#00C805")
-        case .oceanBlue: return ColorValue(hex: "#0A84FF")
+        case .oceanBlue: return ColorValue(hex: "#409CFF")
         case .electricPurple: return ColorValue(hex: "#BF5AF2")
         case .emerald: return ColorValue(hex: "#10B981")
         case .amber: return ColorValue(hex: "#FFB020")
