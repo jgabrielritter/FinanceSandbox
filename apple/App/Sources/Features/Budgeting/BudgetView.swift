@@ -31,6 +31,7 @@ struct BudgetView: View {
                                 Button { editing = line } label: { BudgetLineRow(line: line) }
                                     .buttonStyle(.plain)
                                     .accessibilityHint("Change the planned amount")
+                                    .accessibilityIdentifier("budget.\(line.category.id)")
                             }
                         }
                     }
@@ -122,6 +123,7 @@ struct PlanLineEditor: View {
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
+                    .accessibilityIdentifier("budget.planned")
                 FieldError(error: error, field: "amount")
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(line.category.name)

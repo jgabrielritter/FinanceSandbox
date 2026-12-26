@@ -67,6 +67,7 @@ struct GoalEditorView: View {
                     guard let existing else { return }
                     if case .failure(let e) = model.deleteGoal(existing) { error = e } else { dismiss() }
                 }
+                .accessibilityIdentifier("goal.delete.confirm")
                 Button("Keep goal", role: .cancel) {}
             } message: {
                 Text("The goal is removed. The account and its money are not affected.")

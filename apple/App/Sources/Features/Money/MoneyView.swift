@@ -65,12 +65,14 @@ struct MoneyView: View {
                         .accessibilityElement(children: .combine)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("account.\(view.account.id)")
                     if index < snapshot.accounts.count - 1 { Divider().overlay(Palette.separator) }
                 }
             }
             if let budget = model.budgetView {
                 NavigationLink { BudgetView() } label: { BudgetProgressCard(budget: budget) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("money.budget")
                 BudgetGroupsCard(budget: budget)
             }
             if let job = model.employment {

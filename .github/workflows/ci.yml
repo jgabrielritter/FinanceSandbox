@@ -57,6 +57,15 @@ jobs:
       - run: swift test
         working-directory: apple
 
+  apple-release-checks:
+    name: Native app release checks (version, privacy manifest, no network or tracking, no secrets)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The Swift tests run in the job above and the Xcode checks in apple-native.yml.
+      - run: scripts/apple/verify-release.sh --quick
+
   server:
     name: Server tests (PostgreSQL 16)
     runs-on: ubuntu-24.04

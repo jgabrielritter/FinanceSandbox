@@ -1,6 +1,8 @@
 # Compiles the native SwiftUI app in apple/ for the iOS Simulator (iPhone and iPad) and for macOS,
-# unsigned, from the XcodeGen definition (apple/project.yml), then runs the UI tests on an iPhone and
-# an iPad simulator and keeps their screenshots as a workflow artifact. Nothing is signed or published.
+# unsigned, from the XcodeGen definition (apple/project.yml), then runs the UI tests on iOS 18 (a
+# large iPhone, a compact iPhone and an iPad) and on iOS 26 (a 6.9-inch iPhone and a 13-inch iPad),
+# keeps their screenshots, and takes the App Store screenshots at full resolution. The Release job
+# builds with the App Store SDK and runs the static analyzer. Nothing is signed or published.
 #
 # Runs on pull requests that change apple/, and by hand. Public repositories do not pay for
 # GitHub-hosted macOS minutes.
@@ -25,7 +27,7 @@ jobs:
     name: Compile the native app (iOS Simulator and macOS, unsigned)
     # macos-15 (default Xcode 16, iOS 18 and macOS 15 SDKs) has had machines free more often than macos-26.
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: apple
@@ -65,7 +67,10 @@ jobs:
           devices = [d for runtime, ds in json.load(open('../sims.json'))['devices'].items() if 'iOS' in runtime for d in ds]
           phone = next(d for d in reversed(devices) if d['name'].startswith('iPhone 16'))
           pad = next(d for d in reversed(devices) if d['name'].startswith('iPad'))
+          # The smallest screen the app supports: iPhone SE (4.7-inch), else a mini, else the 16e.
+          compact = next((d for name in ('iPhone SE', 'mini', 'iPhone 16e') for d in reversed(devices) if name in d['name']), phone)
           print(f"iphone={phone['udid']}\niphone_name={phone['name']}\nipad={pad['udid']}\nipad_name={pad['name']}")
+          print(f"compact={compact['udid']}\ncompact_name={compact['name']}")
           PY
       - name: UI tests on ${{ steps.sims.outputs.iphone_name }}
         id: iphone
@@ -76,6 +81,7 @@ jobs:
           xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
             -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/iphone.xcresult \
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
+            -skip-testing:FinanceSandboxUITests/AppStoreScreenshotTests \
             CODE_SIGNING_ALLOWED=NO > ../iphone.log 2>&1 && status=0 || status=$?
           grep -E "Test Case|error:|Executed|^ +t = " ../iphone.log || true
           exit $status
@@ -88,13 +94,30 @@ jobs:
           xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
             -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/ipad.xcresult \
             -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
+            -skip-testing:FinanceSandboxUITests/AppStoreScreenshotTests \
             CODE_SIGNING_ALLOWED=NO > ../ipad.log 2>&1 && status=0 || status=$?
           grep -E "Test Case|error:|Executed|^ +t = " ../ipad.log || true
+          exit $status
+      - name: UI tests on the compact ${{ steps.sims.outputs.compact_name }}
+        id: compact
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          # The workflows, every section and the main screens on the smallest supported screen.
+          DEVICE=${{ steps.sims.outputs.compact }}
+          xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination "id=$DEVICE" -derivedDataPath ../build/ios -resultBundlePath ../results/compact.xcresult \
+            -only-testing:FinanceSandboxUITests/WorkflowUITests \
+            -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testEverySectionOpens \
+            -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testCaptureMainScreens \
+            -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testCaptureInvestingFlow \
+            CODE_SIGNING_ALLOWED=NO > ../compact.log 2>&1 && status=0 || status=$?
+          grep -E "Test Case|error:|Executed|^ +t = " ../compact.log || true
           exit $status
       - name: Export screenshots and failure details
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
         run: |
-          for device in iphone ipad; do
+          for device in iphone ipad compact; do
             bundle=../results/$device.xcresult
             [ -d "$bundle" ] || continue
             mkdir -p ../results/export/$device
@@ -108,7 +131,7 @@ jobs:
           # Screen captures are printed as text so they can be read from the job log as well as the artifact.
           python3 - <<'PY'
           import base64, json, os, re, subprocess
-          for device in ('iphone', 'ipad'):
+          for device in ('iphone', 'ipad', 'compact'):
               folder = f'../results/export/{device}'
               manifest = os.path.join(folder, 'manifest.json')
               if not os.path.exists(manifest):
@@ -137,8 +160,8 @@ jobs:
       - name: UI test result
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
         run: |
-          echo "iPhone: ${{ steps.iphone.outcome }}  iPad: ${{ steps.ipad.outcome }}"
-          test "${{ steps.iphone.outcome }}" = success && test "${{ steps.ipad.outcome }}" = success
+          echo "iPhone: ${{ steps.iphone.outcome }}  iPad: ${{ steps.ipad.outcome }}  compact iPhone: ${{ steps.compact.outcome }}"
+          test "${{ steps.iphone.outcome }}" = success && test "${{ steps.ipad.outcome }}" = success && test "${{ steps.compact.outcome }}" = success
       - name: Compiler errors
         if: ${{ failure() }}
         run: grep -h "error:" ../ios.log ../macos.log | sort -u | head -200 || true
@@ -180,6 +203,139 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist"
           xcrun --sdk iphoneos assetutil --info "$app/Assets.car" | grep -q '"Name" : "AppIcon"'
+      - name: Static analyzer (Release, iOS)
+        run: |
+          # The Clang static analyzer checks C and Objective-C; for Swift, analyze runs the compiler's
+          # own diagnostics. Any analyzer finding or compiler warning fails the step.
+          set -o pipefail
+          xcodebuild analyze -project FinanceSandbox.xcodeproj -scheme FinanceSandbox -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath ../build/analyze \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../analyze.log | grep -E "warning:|error:|ANALYZE|\*\* ANALYZE" || true
+          grep -q "ANALYZE SUCCEEDED" ../analyze.log
+          warnings=$(grep -E "^/.*(warning|error):" ../analyze.log | sort -u | tee ../analyze-findings.txt | wc -l | tr -d ' ')
+          echo "Analyzer findings and warnings: $warnings"
+          test "$warnings" = 0
       - name: Compiler errors
         if: ${{ failure() }}
-        run: grep -h "error:" ../release.log | sort -u | head -200 || true
+        run: grep -h "error:" ../release.log ../analyze.log 2>/dev/null | sort -u | head -200 || true
+
+  ios26-ui:
+    name: UI tests and App Store screenshots on iOS 26 (Xcode 26)
+    # The OS most App Store users and App Review run. Also takes the product page screenshots at the
+    # sizes App Store Connect asks for: 6.9-inch iPhone (1320 x 2868) and 13-inch iPad (2064 x 2752).
+    runs-on: macos-26
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode and SDK in use
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Compile for the iOS Simulator
+        id: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath ../build/ios \
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee ../ios.log
+      - name: Pick a 6.9-inch iPhone and a 13-inch iPad on iOS 26
+        id: sims
+        run: |
+          xcrun simctl list devices available -j > ../sims.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          runtimes = [(r, ds) for r, ds in json.load(open('../sims.json'))['devices'].items() if 'iOS-26' in r]
+          devices = [d for r, ds in sorted(runtimes) for d in ds]
+          phone = next(d for d in reversed(devices) if d['name'].startswith('iPhone') and 'Pro Max' in d['name'])
+          pad = next(d for d in reversed(devices) if d['name'].startswith('iPad Pro') and '13-inch' in d['name'])
+          print(f"iphone={phone['udid']}\niphone_name={phone['name']}\nipad={pad['udid']}\nipad_name={pad['name']}")
+          PY
+      - name: Boot the simulators with a clean status bar
+        run: |
+          for device in ${{ steps.sims.outputs.iphone }} ${{ steps.sims.outputs.ipad }}; do
+            xcrun simctl boot "$device" || true
+            xcrun simctl bootstatus "$device" -b
+            xcrun simctl status_bar "$device" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          done
+      - name: UI tests and screenshots on ${{ steps.sims.outputs.iphone_name }}
+        id: iphone
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination "id=${{ steps.sims.outputs.iphone }}" -derivedDataPath ../build/ios -resultBundlePath ../results/iphone26.xcresult \
+            -skip-testing:FinanceSandboxUITests/FinanceSandboxUITests/testLaunchPerformance \
+            CODE_SIGNING_ALLOWED=NO > ../iphone26.log 2>&1 && status=0 || status=$?
+          grep -E "Test Case|error:|Executed|^ +t = " ../iphone26.log || true
+          exit $status
+      - name: Workflows and screenshots on ${{ steps.sims.outputs.ipad_name }}
+        id: ipad
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          xcodebuild test-without-building -project FinanceSandbox.xcodeproj -scheme FinanceSandbox \
+            -destination "id=${{ steps.sims.outputs.ipad }}" -derivedDataPath ../build/ios -resultBundlePath ../results/ipad26.xcresult \
+            -only-testing:FinanceSandboxUITests/WorkflowUITests \
+            -only-testing:FinanceSandboxUITests/AppStoreScreenshotTests \
+            -only-testing:FinanceSandboxUITests/FinanceSandboxUITests/testEverySectionOpens \
+            CODE_SIGNING_ALLOWED=NO > ../ipad26.log 2>&1 && status=0 || status=$?
+          grep -E "Test Case|error:|Executed|^ +t = " ../ipad26.log || true
+          exit $status
+      - name: Export App Store screenshots at full resolution
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          mkdir -p ../appstore
+          for device in iphone26 ipad26; do
+            bundle=../results/$device.xcresult
+            [ -d "$bundle" ] || continue
+            mkdir -p ../results/export/$device
+            xcrun xcresulttool export attachments --path "$bundle" --output-path ../results/export/$device || true
+            grep -E "error:|XCTAssert|failed" ../$device.log | head -100 > ../results/export/$device/failures.txt || true
+          done
+          python3 - <<'PY'
+          import json, os, shutil, subprocess
+          for device, label in (('iphone26', 'iPhone-6.9in'), ('ipad26', 'iPad-13in')):
+              folder = f'../results/export/{device}'
+              manifest = os.path.join(folder, 'manifest.json')
+              if not os.path.exists(manifest):
+                  continue
+              for test in json.load(open(manifest)):
+                  for item in test.get('attachments', []):
+                      name = item.get('suggestedHumanReadableName', '')
+                      if not name.startswith('appstore-'):
+                          continue
+                      base = name.split('_')[0].removesuffix('.png')
+                      target = f'../appstore/{label}/{base}.png'
+                      os.makedirs(os.path.dirname(target), exist_ok=True)
+                      shutil.copy(os.path.join(folder, item['exportedFileName']), target)
+                      size = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', target], capture_output=True, text=True).stdout.split()
+                      print(target, size[-3], size[-1])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        with:
+          name: app-store-screenshots
+          path: appstore
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        with:
+          name: ios26-ui-test-results
+          path: results/export
+          retention-days: 14
+      - name: UI test result
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          echo "iPhone (iOS 26): ${{ steps.iphone.outcome }}  iPad (iOS 26): ${{ steps.ipad.outcome }}"
+          test "${{ steps.iphone.outcome }}" = success && test "${{ steps.ipad.outcome }}" = success
+      - name: Compiler errors
+        if: ${{ failure() }}
+        run: grep -h "error:" ../ios.log | sort -u | head -200 || true

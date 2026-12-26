@@ -35,6 +35,7 @@ struct TransactionFormView: View {
         NavigationStack {
             Form { Group {
                 Picker("Type", selection: $kind) { ForEach(Kind.allCases) { Text($0.rawValue).tag($0) } }
+                    .accessibilityIdentifier("transaction.kind")
                 Section {
                     TextField("Amount", text: $amountText, prompt: Text("0.00"))
                         #if os(iOS)
@@ -44,9 +45,9 @@ struct TransactionFormView: View {
                         .accessibilityHint("In dollars, for example 24.99")
                         .accessibilityIdentifier("transaction.amount")
                     FieldError(error: error, field: "amount")
-                    accountPicker("From", selection: $from, kinds: fromKinds)
+                    accountPicker("From", selection: $from, kinds: fromKinds).accessibilityIdentifier("transaction.from")
                     FieldError(error: error, field: "fromAccountId")
-                    if let toKinds { accountPicker(kind == .card ? "Card" : kind == .loan ? "Loan" : "To", selection: $to, kinds: toKinds) }
+                    if let toKinds { accountPicker(kind == .card ? "Card" : kind == .loan ? "Loan" : "To", selection: $to, kinds: toKinds).accessibilityIdentifier("transaction.to") }
                     if kind == .purchase || kind == .bill {
                         Picker("Category", selection: $category) { ForEach(model.spendingCategories) { Text($0.name).tag($0.id) } }
                         TextField(kind == .bill ? "Payee" : "Paid to", text: $payee)

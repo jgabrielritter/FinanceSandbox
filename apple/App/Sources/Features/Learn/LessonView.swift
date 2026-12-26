@@ -62,6 +62,7 @@ struct LessonView: View {
                             }
                         }
                         .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("lesson.complete")
                     }
                     if let completedNotice { Text(completedNotice).foregroundStyle(Palette.textSecondary).motionTransition(.feedback) }
                     if let error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.negative) }

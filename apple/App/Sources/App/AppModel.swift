@@ -54,7 +54,7 @@ final class AppModel {
         do {
             let library = try ProfileLibrary(root: try Self.libraryRoot())
             self.library = library
-            if library.profiles().isEmpty, !ProcessInfo.processInfo.arguments.contains("--ui-testing-library"), let previous = PreviousAppData.find(), let data = previous.state {
+            if library.profiles().isEmpty, !Self.usesUITestLibrary, let previous = PreviousAppData.find(), let data = previous.state {
                 // The earlier app's guest save on this device becomes the first profile. Its file is left as it was.
                 if let read = try? Backup.read(data, password: nil, now: now()), let entry = read.profiles.first {
                     try library.restore(entry, mode: .asNewProfile(name: "My Financial Journey"))
@@ -66,6 +66,16 @@ final class AppModel {
         } catch {
             phase = .blocked("This device's storage could not be opened: \(error.localizedDescription)", profile: nil)
         }
+    }
+
+    /// True when a UI test supplies its own scratch library, so the earlier app's save is not imported.
+    /// Always false in Release builds.
+    private static var usesUITestLibrary: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--ui-testing-library")
+        #else
+        return false
+        #endif
     }
 
     /// UI tests pass `--ui-testing-library <name>` (and `--ui-testing-reset`) to use a scratch library
