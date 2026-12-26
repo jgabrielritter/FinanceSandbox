@@ -29,7 +29,7 @@ final class WorkflowUITests: XCTestCase {
         var app = launchWithNewGame(library)
         open(app, section: "Money")
         reveal(app, app.buttons["money.budget"].firstMatch).tap()
-        let groceries = reveal(app, app.buttons["budget.groceries"].firstMatch)
+        let groceries = reveal(app, app.descendants(matching: .any)["budget.groceries"].firstMatch)
         XCTAssertTrue(groceries.waitForExistence(timeout: 5))
         groceries.tap()
         let field = app.textFields["budget.planned"]
@@ -108,7 +108,7 @@ final class WorkflowUITests: XCTestCase {
         XCTAssertTrue(shows(lesson, "Not started"), "\(lesson.label) \(String(describing: lesson.value))")
         lesson.tap()
         reveal(app, app.buttons["lesson.complete"].firstMatch).tap()
-        XCTAssertTrue(find(app, "You’ve completed this lesson."))
+        XCTAssertTrue(reveal(app, element(app, containing: "completed this lesson")).waitForExistence(timeout: 5))
 
         app = relaunchAndContinue(app, library: library)
         open(app, section: "Learn")
@@ -116,7 +116,7 @@ final class WorkflowUITests: XCTestCase {
         XCTAssertTrue(again.waitForExistence(timeout: 5))
         XCTAssertTrue(shows(again, "Completed"), "\(again.label) \(String(describing: again.value))")
         again.tap()
-        XCTAssertTrue(find(app, "You’ve completed this lesson."))
+        XCTAssertTrue(reveal(app, element(app, containing: "completed this lesson")).waitForExistence(timeout: 5))
     }
 
     /// Back up the profile with a password, then restore it as a second profile. The system Files
@@ -126,9 +126,8 @@ final class WorkflowUITests: XCTestCase {
         let app = launchWithNewGame(#function, name: "Backup Source", extra: ["--ui-testing-backup-folder", "workflow"])
         open(app, section: "Profile")
         XCTAssertTrue(reveal(app, element(app, containing: "Profiles on this device")).waitForExistence(timeout: 5))
-        reveal(app, app.buttons["Back up this profile…"].firstMatch).tap()
         let password = app.secureTextFields["Password"]
-        XCTAssertTrue(password.waitForExistence(timeout: 5))
+        tap(reveal(app, app.buttons["Back up this profile…"].firstMatch), until: password)
         password.tap()
         password.typeText("practice-1234")
         let confirm = app.secureTextFields["Confirm password"]
@@ -137,9 +136,8 @@ final class WorkflowUITests: XCTestCase {
         app.navigationBars.buttons["Create file"].tap()
         XCTAssertTrue(app.navigationBars["Back up"].waitForNonExistence(timeout: 15), "Export sheet closes once the file is written")
 
-        reveal(app, app.buttons["Restore from a backup file…"].firstMatch).tap()
         let backupPassword = app.secureTextFields["Backup password"]
-        XCTAssertTrue(backupPassword.waitForExistence(timeout: 5))
+        tap(reveal(app, app.buttons["Restore from a backup file…"].firstMatch), until: backupPassword)
         backupPassword.tap()
         backupPassword.typeText("practice-1234")
         app.navigationBars.buttons["Open"].tap()
@@ -187,7 +185,10 @@ final class WorkflowUITests: XCTestCase {
         waitForExpectations(timeout: 8)
 
         open(app, section: "Profile")
-        reveal(app, app.buttons["Checkpoints"].firstMatch).tap()
+        // The Profile tab keeps the Checkpoints page it showed last time.
+        if !app.buttons["checkpoints.create"].waitForExistence(timeout: 2) {
+            reveal(app, app.buttons["Checkpoints"].firstMatch).tap()
+        }
         let row = element(app, containing: "Before shopping")
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.swipeLeft()
@@ -250,7 +251,7 @@ final class WorkflowUITests: XCTestCase {
         amount.clearAndType("2400")
         app.navigationBars.buttons["job.save"].firstMatch.tap()
         XCTAssertTrue(waitFor(app, containing: "Your next paycheck on"))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        goBack(app)
         let after = reveal(app, app.buttons["money.paycheck"].firstMatch)
         expectation(for: NSPredicate(format: "label CONTAINS %@", "2,400.00"), evaluatedWith: after)
         waitForExpectations(timeout: 8)
@@ -278,9 +279,7 @@ final class WorkflowUITests: XCTestCase {
         XCTAssertTrue(portfolio.waitForExistence(timeout: 10))
         portfolio.tap()
         // Back from the asset's page to the plan's holdings.
-        if app.buttons["security.trade"].waitForExistence(timeout: 3) {
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
+        if app.buttons["security.trade"].waitForExistence(timeout: 3) { goBack(app) }
         XCTAssertTrue(app.buttons["Retirement plan"].firstMatch.waitForExistence(timeout: 5))
     }
 

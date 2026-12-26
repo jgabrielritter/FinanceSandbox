@@ -70,10 +70,28 @@ extension XCTestCase {
     }
 
     /// Scrolls until a control is on screen and can be tapped (below the fold or under the keyboard).
+    /// Short, slow swipes so a row near the top isn't scrolled past; tries upwards too if needed.
     @discardableResult
     func reveal(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
+        if element.waitForExistence(timeout: 1), element.isHittable { return element }
+        for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
         return element
+    }
+
+    /// The navigation back button (on iPad the first bar button can be the sidebar toggle).
+    func goBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
+        if back.waitForExistence(timeout: 3) { back.tap(); return }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+    }
+
+    /// Taps a control that opens a sheet or screen, and taps again once if the first tap landed
+    /// while a list was still scrolling.
+    func tap(_ element: XCUIElement, until opened: XCUIElement, timeout: TimeInterval = 4) {
+        element.tap()
+        if !opened.waitForExistence(timeout: timeout), element.exists, element.isHittable { element.tap() }
+        XCTAssertTrue(opened.waitForExistence(timeout: timeout), "Tapping \(element) did not open \(opened)")
     }
 
     func snapshot(_ app: XCUIApplication, _ name: String) {
@@ -120,10 +138,12 @@ extension XCTestCase {
 }
 
 extension XCUIElement {
+    /// Replaces a field's text. Taps at the field's trailing end first so the cursor is after the
+    /// existing text (right-aligned form fields otherwise put it at the start).
     @MainActor func clearAndType(_ text: String) {
-        if let current = value as? String, !current.isEmpty {
-            tap()
-            typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        if let current = value as? String, !current.isEmpty, current != placeholderValue {
+            coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+            typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 2))
         }
         typeText(text)
     }

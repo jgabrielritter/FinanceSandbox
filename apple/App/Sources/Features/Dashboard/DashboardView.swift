@@ -496,5 +496,8 @@ struct TrailingIconLabelStyle: LabelStyle {
             configuration.title
             configuration.icon.imageScale(.small)
         }
+        // Used for small text links ("All accounts", "Discover"): keep a 44-point tap target.
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
