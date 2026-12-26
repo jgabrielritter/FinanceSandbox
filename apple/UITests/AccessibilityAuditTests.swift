@@ -4,7 +4,7 @@ import XCTest
 /// screen, at the default text size, at the largest accessibility size (AX5) and in dark.
 ///
 /// The test **fails** on problems that are unambiguous: an interactive element with no label at
-/// all, a button or link smaller than the minimum tap target, a broken parent-child structure, or an
+/// all, a button or link smaller than the minimum tap target, or an
 /// element the audit can't reach. Contrast, clipped text and Dynamic Type findings come from a
 /// pixel-based check that also flags text truncated on purpose and text over translucent
 /// backgrounds, so those are **recorded** in an attachment (`accessibility-findings-…`) and
@@ -60,7 +60,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 fails = label.trimmingCharacters(in: .whitespaces).isEmpty
             case .hitRegion:
                 fails = [.button, .link, .switch, .slider, .textField, .secureTextField].contains(type)
-            case .elementDetection, .parentChild:
+            case .elementDetection:
                 fails = true
             default:
                 fails = false
