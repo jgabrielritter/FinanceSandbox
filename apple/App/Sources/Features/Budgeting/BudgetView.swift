@@ -125,6 +125,7 @@ struct PlanLineEditor: View {
                 FieldError(error: error, field: "amount")
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(line.category.name)
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

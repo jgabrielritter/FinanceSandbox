@@ -74,6 +74,7 @@ struct LessonView: View {
             }.listRowBackground(Palette.surface) }
             .themedList()
             .navigationTitle(lesson.title)
+            .keyboardDoneButton()
             .haptic(.exerciseCompletion, trigger: completedNotice) { _, new in new != nil }
             .announce(completedNotice)
             .onAppear { _ = model.startLesson(lesson.id) }

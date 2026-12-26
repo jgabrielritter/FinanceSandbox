@@ -422,6 +422,30 @@ final class AppModel {
         change { doc, now in doc.createBudgetCategory(name: name, group: group, now: now) }
     }
 
+    // MARK: - Job and paychecks (changes apply from the next payday)
+
+    var employment: AppDocument.Employment? { document?.employment }
+
+    func updateEmployment(employer: String, takeHomePerPaycheck: Cents, schedule: AppDocument.PaySchedule) -> DomainResult<AppDocument.Employment> {
+        change { doc, now in doc.updateEmployment(employer: employer, takeHomePerPaycheck: takeHomePerPaycheck, schedule: schedule, now: now) }
+    }
+
+    // MARK: - Savings goals (progress always comes from the ledger)
+
+    var goalAccounts: [Account] { document?.goalAccounts ?? [] }
+
+    func createGoal(name: String, accountId: AccountId, target: Cents) -> DomainResult<SavingsGoal> {
+        change { doc, now in doc.createGoal(name: name, accountId: accountId, target: target, now: now) }
+    }
+
+    func updateGoal(_ goal: SavingsGoal, name: String, accountId: AccountId, target: Cents) -> DomainResult<SavingsGoal> {
+        change { doc, now in doc.updateGoal(goal.id, name: name, accountId: accountId, target: target, targetDate: goal.targetDate, now: now) }
+    }
+
+    func deleteGoal(_ goal: SavingsGoal) -> DomainResult<Void> {
+        change { doc, now in doc.deleteGoal(goal.id, now: now) }
+    }
+
     private func syncProfileName() {
         guard let id = activeProfile?.id, let name = document?.profile.displayName, name != activeProfile?.displayName else { return }
         _ = renameProfile(id, to: name)

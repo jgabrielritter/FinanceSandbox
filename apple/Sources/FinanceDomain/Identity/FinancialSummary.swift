@@ -45,6 +45,15 @@ public struct SavingsGoal: Codable, Hashable, Sendable, Identifiable {
     public var target: Cents
     public var targetDate: SimDate?
     public var createdOn: SimDate
+
+    public init(id: String, name: String, accountId: AccountId, target: Cents, targetDate: SimDate? = nil, createdOn: SimDate) {
+        self.id = id
+        self.name = name
+        self.accountId = accountId
+        self.target = target
+        self.targetDate = targetDate
+        self.createdOn = createdOn
+    }
 }
 
 /// A price for valuing holdings.

@@ -61,6 +61,7 @@ struct TransactionFormView: View {
                 Section { Text("All money here is simulated.").font(.footnote).foregroundStyle(Palette.textSecondary) }
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle("New transaction")
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Review") { review() } }

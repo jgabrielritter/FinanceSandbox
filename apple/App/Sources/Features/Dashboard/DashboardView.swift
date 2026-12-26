@@ -126,6 +126,11 @@ private struct AccountOverview: View {
                     PerformanceLabel(amount: change, bps: overview.dayChangeBps, caption: "investments since the previous close")
                 }
                 Text("As of \(today.formatted()) in the simulation").font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                if snapshot.netWorth < .zero {
+                    Label(ContentStandards.Simulation.negativeNetWorth, systemImage: "info.circle")
+                        .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                        .accessibilityIdentifier("home.negativeNetWorthNote")
+                }
             }
             MetricGrid {
                 MetricTile(label: "Portfolio value", detail: overview.accounts.isEmpty ? "No investment account yet" : "Cash plus investments") {
@@ -297,6 +302,10 @@ struct BudgetProgressCard: View {
 
 struct GoalProgressRow: View {
     let progress: FinancialSummary.GoalProgress
+    /// The account whose balance the goal tracks, shown when given.
+    var accountName: String? = nil
+    /// How many other goals track the same account (they share its balance; nothing is split).
+    var sharedWith: Int = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -308,6 +317,10 @@ struct GoalProgressRow: View {
             ProgressBar(fraction: Double(progress.progressBps) / 10_000, tint: Palette.accent)
             Text("\(ThemeManager.shared.hideBalances ? "••••" : MoneyFormat.string(progress.saved)) of \(MoneyFormat.string(progress.goal.target))")
                 .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+            if let accountName {
+                Text(sharedWith > 0 ? "Tracks your \(accountName) balance, shared with \(sharedWith) other goal\(sharedWith == 1 ? "" : "s")" : "Tracks your \(accountName) balance")
+                    .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }
