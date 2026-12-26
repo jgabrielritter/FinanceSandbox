@@ -91,7 +91,10 @@ struct DateConformance {
         for text in ["2026-02-29", "2026-13-01", "2026-1-01", "26-01-01", "2026-04-31", "abcd-ef-gh", ""] {
             #expect(SimDate(text) == nil, "\(text)")
         }
-        #expect(SimDate("2024-02-29") != nil)
+        // Through the failable `init?(_: String)`: a bare literal would pick the non-failable
+        // `ExpressibleByStringLiteral` initializer and the check would always pass.
+        let leapDay: String = "2024-02-29"
+        #expect(SimDate(leapDay)?.description == "2024-02-29")
     }
 }
 
