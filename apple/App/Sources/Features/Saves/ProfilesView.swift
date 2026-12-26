@@ -16,7 +16,7 @@ struct ProfilesView: View {
                 Button {
                     if case .failure(let e) = model.play(slot.id) { error = e.description }
                 } label: {
-                    ProfileRow(slot: slot)
+                    ProfileRow(slot: slot).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .contextMenu {

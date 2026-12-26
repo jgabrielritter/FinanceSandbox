@@ -95,6 +95,9 @@ struct BudgetLineRow: View {
             }
             Text(statusText).font(.footnote).foregroundStyle(Palette.textSecondary)
         }
+        // A plain-style button only reacts where something is drawn; without this, tapping the
+        // empty middle of the row (between the name and the amounts) did nothing.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
