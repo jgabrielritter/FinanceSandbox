@@ -212,7 +212,7 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath ../build/analyze \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../analyze.log | grep -E "warning:|error:|ANALYZE|\*\* ANALYZE" || true
           grep -q "ANALYZE SUCCEEDED" ../analyze.log
-          warnings=$(grep -E "^/.*(warning|error):" ../analyze.log | sort -u | tee ../analyze-findings.txt | wc -l | tr -d ' ')
+          warnings=$( (grep -E "^/.*(warning|error):" ../analyze.log || true) | sort -u | tee ../analyze-findings.txt | wc -l | tr -d ' ')
           echo "Analyzer findings and warnings: $warnings"
           test "$warnings" = 0
       - name: Compiler errors
