@@ -54,7 +54,7 @@ final class AppModel {
         do {
             let library = try ProfileLibrary(root: try Self.libraryRoot())
             self.library = library
-            if library.profiles().isEmpty, !ProcessInfo.processInfo.arguments.contains("--ui-testing-library"), let previous = PreviousAppData.find(), let data = previous.state {
+            if library.profiles().isEmpty, !Self.usesUITestLibrary, let previous = PreviousAppData.find(), let data = previous.state {
                 // The earlier app's guest save on this device becomes the first profile. Its file is left as it was.
                 if let read = try? Backup.read(data, password: nil, now: now()), let entry = read.profiles.first {
                     try library.restore(entry, mode: .asNewProfile(name: "My Financial Journey"))
@@ -66,6 +66,16 @@ final class AppModel {
         } catch {
             phase = .blocked("This device's storage could not be opened: \(error.localizedDescription)", profile: nil)
         }
+    }
+
+    /// True when a UI test supplies its own scratch library, so the earlier app's save is not imported.
+    /// Always false in Release builds.
+    private static var usesUITestLibrary: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--ui-testing-library")
+        #else
+        return false
+        #endif
     }
 
     /// UI tests pass `--ui-testing-library <name>` (and `--ui-testing-reset`) to use a scratch library
@@ -420,6 +430,30 @@ final class AppModel {
 
     func createBudgetCategory(name: String, group: BudgetGroup) -> DomainResult<BudgetCategory> {
         change { doc, now in doc.createBudgetCategory(name: name, group: group, now: now) }
+    }
+
+    // MARK: - Job and paychecks (changes apply from the next payday)
+
+    var employment: AppDocument.Employment? { document?.employment }
+
+    func updateEmployment(employer: String, takeHomePerPaycheck: Cents, schedule: AppDocument.PaySchedule) -> DomainResult<AppDocument.Employment> {
+        change { doc, now in doc.updateEmployment(employer: employer, takeHomePerPaycheck: takeHomePerPaycheck, schedule: schedule, now: now) }
+    }
+
+    // MARK: - Savings goals (progress always comes from the ledger)
+
+    var goalAccounts: [Account] { document?.goalAccounts ?? [] }
+
+    func createGoal(name: String, accountId: AccountId, target: Cents) -> DomainResult<SavingsGoal> {
+        change { doc, now in doc.createGoal(name: name, accountId: accountId, target: target, now: now) }
+    }
+
+    func updateGoal(_ goal: SavingsGoal, name: String, accountId: AccountId, target: Cents) -> DomainResult<SavingsGoal> {
+        change { doc, now in doc.updateGoal(goal.id, name: name, accountId: accountId, target: target, targetDate: goal.targetDate, now: now) }
+    }
+
+    func deleteGoal(_ goal: SavingsGoal) -> DomainResult<Void> {
+        change { doc, now in doc.deleteGoal(goal.id, now: now) }
     }
 
     private func syncProfileName() {

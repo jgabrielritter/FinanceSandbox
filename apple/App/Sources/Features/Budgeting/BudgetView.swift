@@ -31,6 +31,7 @@ struct BudgetView: View {
                                 Button { editing = line } label: { BudgetLineRow(line: line) }
                                     .buttonStyle(.plain)
                                     .accessibilityHint("Change the planned amount")
+                                    .accessibilityIdentifier("budget.\(line.category.id)")
                             }
                         }
                     }
@@ -94,6 +95,9 @@ struct BudgetLineRow: View {
             }
             Text(statusText).font(.footnote).foregroundStyle(Palette.textSecondary)
         }
+        // A plain-style button only reacts where something is drawn; without this, tapping the
+        // empty middle of the row (between the name and the amounts) did nothing.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
@@ -122,9 +126,11 @@ struct PlanLineEditor: View {
                     #if os(iOS)
                     .keyboardType(.decimalPad)
                     #endif
+                    .accessibilityIdentifier("budget.planned")
                 FieldError(error: error, field: "amount")
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(line.category.name)
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

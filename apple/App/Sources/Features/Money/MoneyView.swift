@@ -1,5 +1,6 @@
 import SwiftUI
 import FinanceDomain
+import FinancePersistence
 import FinancePresentation
 
 /// Personal finance in one place: net worth and what makes it up, every account, this month's
@@ -8,6 +9,7 @@ struct MoneyView: View {
     @Environment(AppModel.self) private var model
     @State private var newTransaction: TransactionFormView.Kind?
     @State private var showingClock = false
+    @State private var editingGoal: GoalEditorView.Mode?
 
     var body: some View {
         let snapshot = model.snapshot
@@ -63,17 +65,51 @@ struct MoneyView: View {
                         .accessibilityElement(children: .combine)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("account.\(view.account.id)")
                     if index < snapshot.accounts.count - 1 { Divider().overlay(Palette.separator) }
                 }
             }
             if let budget = model.budgetView {
                 NavigationLink { BudgetView() } label: { BudgetProgressCard(budget: budget) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("money.budget")
                 BudgetGroupsCard(budget: budget)
+            }
+            if let job = model.employment {
+                NavigationLink { EmploymentView() } label: {
+                    FinancialCard(title: "Paycheck") {
+                        HStack {
+                            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                                Text(job.employer).font(AppFont.body)
+                                Text("\(job.schedule?.label ?? "Every \(job.everyDays) days") · next payday \(job.nextPayday.formatted())")
+                                    .font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                            }
+                            Spacer()
+                            MoneyText(amount: job.takeHomePerPaycheck)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.textSecondary).accessibilityHidden(true)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("See and change your job and pay")
+                .accessibilityIdentifier("money.paycheck")
             }
             FinancialCard(title: "Savings goals") {
                 if model.goals.isEmpty { Text(ContentStandards.Empty.goals).font(AppFont.detail).foregroundStyle(Palette.textSecondary) }
-                ForEach(model.goals, id: \.goal.id) { GoalProgressRow(progress: $0) }
+                ForEach(model.goals, id: \.goal.id) { progress in
+                    Button { editingGoal = .edit(progress.goal) } label: {
+                        GoalProgressRow(progress: progress, accountName: model.ledger.accounts[progress.goal.accountId]?.name,
+                                        sharedWith: model.goals.filter { $0.goal.accountId == progress.goal.accountId }.count - 1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Edit this goal")
+                    .accessibilityIdentifier("goal.\(progress.goal.id)")
+                }
+                if model.goals.count < AppDocument.maxGoals {
+                    Button { editingGoal = .new } label: { Label("Add a goal", systemImage: "plus.circle") }
+                        .accessibilityIdentifier("goal.add")
+                }
             }
             FinancialCard(title: "Cash flow", subtitle: "Income and spending by month, simulated") {
                 CashFlowChart(history: history).frame(height: Layout.compactChartHeight)
@@ -94,6 +130,7 @@ struct MoneyView: View {
         }
         .sheet(item: $newTransaction) { kind in TransactionFormView(kind: kind) }
         .sheet(isPresented: $showingClock) { ClockSheet() }
+        .sheet(item: $editingGoal) { mode in GoalEditorView(mode: mode) }
     }
 }
 

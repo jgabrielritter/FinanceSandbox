@@ -95,9 +95,10 @@ private struct LearnHeaderCard: View {
 
 /// Planned divisions and modules (not built yet) are listed only in debug builds. Release builds,
 /// which App Review and players see, show only what works. The catalogue keeps them either way;
-/// set this to `true` to list them in release builds again.
+/// set this to `true` to list them in release builds again. UI tests that take App Store screenshots
+/// pass `--ui-testing-release-content` to see what a release build shows.
 #if DEBUG
-let showsPlannedContent = true
+let showsPlannedContent = !ProcessInfo.processInfo.arguments.contains("--ui-testing-release-content")
 #else
 let showsPlannedContent = false
 #endif
@@ -140,6 +141,7 @@ struct ModuleRows: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(status == .completed ? "Completed" : status == .inProgress ? "In progress" : "Not started")
                 }
+                .accessibilityIdentifier("lesson.\(lesson.id)")
             }
             if let exerciseId = module.exerciseId, let blurb = LearningRoute.challengeBlurb(exerciseId) {
                 let attempts = learning.attempts(for: exerciseId)

@@ -40,6 +40,7 @@ struct OnboardingView: View {
                 if done { finished } else { current }
             }.listRowBackground(Palette.surface) }.themedList()
             .navigationTitle(done ? (rerun ? "Setup updated" : "You’re set up") : "Set up: \(Self.steps[step])")
+            .keyboardDoneButton()
             .toolbar {
                 if !done {
                     ToolbarItem(placement: .cancellationAction) {

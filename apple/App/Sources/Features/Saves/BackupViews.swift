@@ -8,6 +8,26 @@ extension UTType {
     static let financeSandboxBackup = UTType(filenameExtension: Backup.fileExtension, conformingTo: .data) ?? .data
 }
 
+/// UI tests pass `--ui-testing-backup-folder <name>` so a backup is written to, and read back from, a
+/// scratch folder in the temporary directory instead of going through the system Files picker, which
+/// runs outside the app and can't be driven reliably by a UI test. Everything else on the export and
+/// restore screens runs as normal. Debug builds only: a Release build always uses the Files picker.
+enum BackupTestFolder {
+    static var url: URL? {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "--ui-testing-backup-folder"), i + 1 < args.count else { return nil }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ui-backups-\(args[i + 1])", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+        #else
+        return nil
+        #endif
+    }
+
+    static var file: URL? { url?.appendingPathComponent("backup.\(Backup.fileExtension)") }
+}
+
 /// Export and import of backup files through the system share and Files interfaces. Nothing is uploaded.
 struct BackupSection: View {
     @Environment(AppModel.self) private var model
@@ -25,7 +45,9 @@ struct BackupSection: View {
             if !model.slots.isEmpty {
                 Button("Back up all profiles…") { exportScope = .everything }
             }
-            Button("Restore from a backup file…") { importing = true }
+            Button("Restore from a backup file…") {
+                if let file = BackupTestFolder.file, let data = try? Data(contentsOf: file) { importRequest = ImportRequest(data: data) } else { importing = true }
+            }
         } header: {
             Text("Backups")
         } footer: {
@@ -115,6 +137,11 @@ struct ExportBackupView: View {
         defer { working = false }
         do {
             let data = try await model.exportBackup(scope, password: usePassword ? password : nil)
+            if let testFile = BackupTestFolder.file {
+                try data.write(to: testFile, options: .atomic)
+                dismiss()
+                return
+            }
             file = BackupFile(data: data)
             exporting = true
         } catch {

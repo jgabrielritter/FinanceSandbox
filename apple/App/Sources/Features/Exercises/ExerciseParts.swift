@@ -403,6 +403,8 @@ struct ExerciseChrome<Plan: Hashable & Sendable>: ViewModifier {
             // Only a submission the engine accepted earns the success haptic; viewing an old
             // attempt does not.
             .haptic(.exerciseCompletion, trigger: work.completions)
+            // Amount fields use the decimal pad; one Done button for the whole exercise screen.
+            .keyboardDoneButton()
             .onChange(of: work.completions) { _, _ in
                 if let attempt = work.viewing { AccessibilityAnnouncer.announce("Attempt \(attempt.number) submitted. Your results are below.") }
             }

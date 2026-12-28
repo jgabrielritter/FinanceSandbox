@@ -1,3 +1,5 @@
+> **Superseded (2026-12-26).** The release procedure for v1 is [v1-release-runbook.md](v1-release-runbook.md), and status is tracked in [v1-release-tracker.md](v1-release-tracker.md). This document is kept as a historical record.
+
 # Native Apple app: App Store release plan
 
 > **Superseded in part (2026-12-22):** the native Apple app is now local-only (no accounts, server or sync). See [native-apple-release-plan.md](native-apple-release-plan.md). The engine-port details below still apply.

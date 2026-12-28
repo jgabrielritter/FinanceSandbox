@@ -139,7 +139,9 @@ struct DarkPaletteTests {
             for surface in [d.background, d.surface, d.surfaceSecondary] {
                 #expect(accent.dark.contrast(with: surface) >= ContrastRequirement.text, "\(accent) on \(surface)")
             }
-            #expect(accent.dark.contrast(with: d.surfaceElevated) >= ContrastRequirement.graphics, "\(accent) on sheets")
+            // Toolbar buttons in sheets (Save, Cancel) are accent-coloured text on the sheet layer.
+            #expect(accent.dark.contrast(with: d.surfaceElevated) >= ContrastRequirement.text, "\(accent) on sheets: \(accent.dark.contrast(with: d.surfaceElevated))")
+            #expect(accent.dark.contrast(with: ThemeTokens.darkHighContrast.surfaceElevated) >= ContrastRequirement.text, "\(accent) on increased-contrast sheets")
         }
     }
 
