@@ -47,5 +47,44 @@ Gains and losses are never shown by color alone. `PerformanceDirection` pairs ea
 
 ## UI tests in CI
 
-_Filled in from PR 14's CI runs._
+Final head `e06ce43`: [Native Apple app run 51919530717](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/51919530717), [CI run 51919530631](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/51919530631).
 
+| Job | Device / OS | Tests | Result |
+|---|---|---|---|
+| iOS Simulator and macOS compile (Xcode 16.4) | generic iOS Simulator, macOS 15 | | Passed |
+| UI tests, iOS 18.5 | iPhone 16 Plus | 26 (15 existing, 8 workflows, 3 accessibility audits) | **26 passed, 0 failed** |
+| UI tests, iOS 18.5 | iPad (10th generation) | 26 | **26 passed, 0 failed** |
+| UI tests, iOS 18.5 | iPhone SE (3rd generation), compact | 11 (8 workflows, every section, main screens, investing flow) | **11 passed, 0 failed** |
+| Release build with the App Store SDK (Xcode 26, iOS 26 SDK), unsigned | generic iOS device | bundle checks: icon, privacy manifest, version 1.0.0 (1), iOS 18 minimum | Passed |
+| Static analyzer, `xcodebuild analyze` (Release, Xcode 26) | generic iOS device | | **ANALYZE SUCCEEDED, 0 findings, 0 warnings** |
+| UI tests, iOS 26 (Xcode 26) | iPhone 17 Pro Max, iPad Pro 13-inch (M5) | | **Not run on the final head.** GitHub had no macOS 26 runner available ("not acquired by Runner … capacity constraints"). The previous run on `0f3176b` ([run 51898866613](https://github.com/jgabrielritter/FinanceSandbox/actions/runs/51898866613)) ran 28 tests on iPhone 17 Pro Max: 26 passed. The 2 failures (budget edit, backup) were fixed afterwards and pass on iOS 18. iPad Pro 13-inch: screenshots and every-section passed; 3 workflow failures were fixed the same way. Re-run on `main` with *Run workflow* once runners are available. |
+
+Defect found by the UI tests and fixed: tapping the empty middle of a budget line didn't open its editor, because a plain-style button reacts only where something is drawn (commit e06ce43). Also found and fixed: the Ocean Blue accent on dark sheets (4.47:1).
+
+## App Store screenshots
+
+Captured by `AppStoreScreenshotTests` on iOS 26 (run 51898866613) and exported at full resolution in the `app-store-screenshots` artifact (kept 30 days). Re-run the workflow to regenerate them.
+
+| Display | Size checked in CI | Screens |
+|---|---|---|
+| iPhone 6.9-inch (iPhone 17 Pro Max) | 1320 × 2868 | 7 light, 7 dark |
+| iPad 13-inch (iPad Pro 13-inch M5) | 2064 × 2752 | 7 light, 7 dark |
+
+## Accessibility audit findings to review (not failing)
+
+`AccessibilityAuditTests` fails on missing labels and small buttons or links, and it passed on every device. It also records pixel-based findings for a person to triage. Latest run (iOS 18.5):
+
+| Finding | iPhone 16 Plus (default / dark / AX5) | iPad (default / dark / AX5) | Assessment |
+|---|---|---|---|
+| Total recorded | 44 / 39 / 7 | 63 / 48 / 13 | |
+| Contrast failed or nearly passed | most of the total | | Mostly secondary text on cards and section headers. The token values pass WCAG AA by calculation (table above). The audit samples rendered pixels, including translucent materials. Check on a device with Increase Contrast off and on (device test AX-4). |
+| Text clipped | e.g. fund names, account names, the change line under net worth | | Single-line labels that truncate at the default size on narrower layouts. P2: let them wrap. |
+| Dynamic Type partially unsupported | labels using fixed-size custom fonts in cards | | P2: move the remaining fixed sizes to text styles. At AX5 the audit found 7 (iPhone) and 13 (iPad) items, none blocking a flow. |
+| Label not human-readable | money amounts such as "-$8,232.56" | | VoiceOver reads the spoken form set in `MoneyText`. Confirm on a device (AX-1). |
+| Hit area too small (non-button elements) | the performance summary lines on Home | | Not interactive. No change needed. |
+
+None blocks a workflow: every flow test passed at the default size, and the AX5 audit found no missing labels or small controls. The items marked P2 are recorded in the tracker for after launch, unless the device walkthrough shows they affect use.
+
+## Physical devices, TestFlight
+
+Not run. See v1-device-test-report.md.

@@ -21,9 +21,9 @@ No financial rule was changed. All existing conformance suites pass.
 
 | ID | Task | Pri | Owner | Status | Depends | Files | Verification | Result | Blockers |
 |---|---|---|---|---|---|---|---|---|---|
-| UX-1 | Done button above number pads, drag to dismiss, on every money form | P1 | Dev | Implemented | CI | `DesignSystem/Components/KeyboardDoneButton.swift`, 10 screens | UI tests tap `keyboard.done` (budget, card payment, checkpoint) | Waiting on CI | Device check AX-1 |
+| UX-1 | Done button above number pads, drag to dismiss, on every money form | P1 | Dev | Verified (simulator) | CI | `DesignSystem/Components/KeyboardDoneButton.swift`, 10 screens | UI tests tap `keyboard.done` (budget, card payment, checkpoint) | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | Device check AX-1 |
 | UX-2 | Small screens and landscape: iPhone locked to portrait, iPad keeps every orientation | P1 | Dev | Implemented | CI | `apple/project.yml`, CI compact run | `verify-release.sh` orientation check; compact iPhone UI run | Repository check passes; compact run waiting on CI | Split View on a device |
-| UX-3 | Explain the below-zero starting net worth on Home | P1 | Dev | Implemented | | `ContentStandards.swift`, `DashboardView.swift` | App Store screenshot 01 shows it | Waiting on CI | |
+| UX-3 | Explain the below-zero starting net worth on Home | P1 | Dev | Implemented | | `ContentStandards.swift`, `DashboardView.swift` | App Store screenshot 01 shows it | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | |
 | P2-G | Savings goals: create, edit, delete; progress from the ledger | P2 | Dev | Verified (logic) / Implemented (UI) | | `AppDocument+Goals.swift`, `GoalEditorView.swift`, `MoneyView.swift`, `AppModel.swift` | `swift test --filter SavingsGoalTests`; UI `testSavingsGoalCanBeAddedEditedAndDeleted` | 4 package tests pass; UI waiting on CI | |
 | P2-E | Job and paycheck: employer, take-home pay, schedule; future paydays only | P2 | Dev | Verified (logic) / Implemented (UI) | | `AppDocument+Employment.swift`, `EmploymentView.swift` | `swift test --filter EmploymentTests`; UI `testPaycheckChangeShowsOnMoney` | 5 package tests pass; UI waiting on CI | |
 
@@ -32,8 +32,8 @@ No financial rule was changed. All existing conformance suites pass.
 | ID | Task | Pri | Owner | Status | Depends | Files | Verification | Result | Blockers |
 |---|---|---|---|---|---|---|---|---|---|
 | AX-1 | VoiceOver walkthrough of 16 flows | P1 | Dev / PO | Blocked | Device, TestFlight | v1-device-test-report.md (AX-1) | On a device | Not run | No physical device |
-| AX-1a | Automated accessibility audit of main screens (labels, hit areas, traits, contrast) | P1 | Dev | Implemented | CI | `UITests/AccessibilityAuditTests.swift` | CI UI runs | Waiting on CI | |
-| AX-2 | Dynamic Type up to AX5 | P1 | Dev | Implemented (automated) / Blocked (device) | CI, device | `AccessibilityAuditTests` at AX5 | CI; device AX-2 | Waiting on CI | Device |
+| AX-1a | Automated accessibility audit of main screens (labels, hit areas, traits, contrast) | P1 | Dev | Implemented | CI | `UITests/AccessibilityAuditTests.swift` | CI UI runs | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | |
+| AX-2 | Dynamic Type up to AX5 | P1 | Dev | Implemented (automated) / Blocked (device) | CI, device | `AccessibilityAuditTests` at AX5 | CI; device AX-2 | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | Device |
 | AX-3 | Contrast for 7 accents in light and dark | P2 | Dev | Verified | | `AccentChoice.swift` (Ocean Blue dark changed to #409CFF), `ThemeTests.swift` | `swift test --filter ThemeTests` | Pass; table in v1-qa-report.md | |
 | AX-4 | Reduce Motion intact | P1 | Dev | Verified (code) / Blocked (device) | | Motion system unchanged; new UI uses no animation | `swift test` (FinancePresentation motion tests) | Pass | Device AX-3 |
 
@@ -41,10 +41,10 @@ No financial rule was changed. All existing conformance suites pass.
 
 | ID | Task | Pri | Owner | Status | Depends | Files | Verification | Result | Blockers |
 |---|---|---|---|---|---|---|---|---|---|
-| TP-1 | UI tests on iOS 18 and iOS 26 | P1 | Dev | Implemented | CI | `.github/workflows/apple-native.yml` (job `ios26-ui`) | PR 14 CI | Waiting on CI | |
-| TP-2 | UI tests: budget, card payment, buy then sell, lesson + relaunch, backup export/import, checkpoint save/restore, goals, paycheck | P1 | Dev | Implemented | CI | `UITests/WorkflowUITests.swift`, `UITestSupport.swift` | PR 14 CI | Waiting on CI | Backup uses a Debug-only folder instead of the Files picker (Files is covered by the device test LP-2) |
-| TP-3 | Compact iPhone run | P1 | Dev | Implemented | CI | `apple-native.yml` compact step | PR 14 CI | Waiting on CI | |
-| TP-4 | `xcodebuild analyze` | P1 | Dev | Implemented | CI | `apple-native.yml` release-sdk | PR 14 CI | Waiting on CI | |
+| TP-1 | UI tests on iOS 18 and iOS 26 | P1 | Dev | Verified (iOS 18) / Blocked (iOS 26 on the final head: no runner) | CI | `.github/workflows/apple-native.yml` (job `ios26-ui`) | PR 14 CI | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | |
+| TP-2 | UI tests: budget, card payment, buy then sell, lesson + relaunch, backup export/import, checkpoint save/restore, goals, paycheck | P1 | Dev | Verified | CI | `UITests/WorkflowUITests.swift`, `UITestSupport.swift` | PR 14 CI | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | Backup uses a Debug-only folder instead of the Files picker (Files is covered by the device test LP-2) |
+| TP-3 | Compact iPhone run | P1 | Dev | Verified | CI | `apple-native.yml` compact step | PR 14 CI | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | |
+| TP-4 | `xcodebuild analyze` | P1 | Dev | Verified (0 findings) | CI | `apple-native.yml` release-sdk | PR 14 CI | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) | |
 | TP-5 | Release validation script with a non-zero exit | P1 | Dev | Verified (Linux part) | | `scripts/apple/verify-release.sh`, `ci.yml` | `scripts/apple/verify-release.sh --quick` | 12 of 12 pass; the full run with swift test passes on Linux; Xcode steps run in CI | |
 
 ## Phase 5: Devices
@@ -92,8 +92,8 @@ No financial rule was changed. All existing conformance suites pass.
 
 | ID | Task | Pri | Owner | Status | Files | Result / blocker |
 |---|---|---|---|---|---|---|
-| AS-1 | iPhone 6.9-inch screenshots (1320 × 2868) | P1 | Dev | Implemented | `UITests/AppStoreScreenshotTests.swift`, CI `ios26-ui` | Waiting on CI |
-| AS-2 | iPad 13-inch screenshots (2064 × 2752) | P1 | Dev | Implemented | same | Waiting on CI |
+| AS-1 | iPhone 6.9-inch screenshots (1320 × 2868) | P1 | Dev | Verified (run 51898866613) | `UITests/AppStoreScreenshotTests.swift`, CI `ios26-ui` | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) |
+| AS-2 | iPad 13-inch screenshots (2064 × 2752) | P1 | Dev | Verified (run 51898866613) | same | Passed in CI: run 51919530717 (iOS 18.5 iPhone, iPad and compact) |
 | AS-3 | Metadata | P1 | Dev / PO | Implemented | v1-app-store-metadata.md | Owner approval; URLs |
 | AS-4 | Review notes | P1 | Dev / PO | Implemented | v1-app-review-notes.md | Owner approval; contact |
 | AS-6 | 3.2.1(viii) explanation and reply | P1 | Dev | Implemented | v1-app-review-notes.md | |
@@ -117,4 +117,5 @@ No financial rule was changed. All existing conformance suites pass.
 | PL-3 | Activity search and analytics | P3 |
 | PL-4 | Mac App Store release | Needs testing on a Mac and its own screenshots |
 | PL-5 | iPhone landscape layouts | Locked to portrait for v1 |
+| PL-7 | Accessibility audit P2 items: let truncated single-line labels wrap; move the remaining fixed font sizes to text styles | Recorded in v1-qa-report.md; no workflow is blocked |
 | PL-6 | Gross salary and deductions in the job screen | v1 edits take-home pay, which is what payroll posts. Gross pay needs the tax module. |
