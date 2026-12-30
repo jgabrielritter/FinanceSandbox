@@ -79,7 +79,7 @@ struct SettingsView: View {
                 LabeledContent("Saving", value: model.saveStatus.label)
                 LabeledContent("Stored", value: "On this device only")
                 LabeledContent("Profiles on this device", value: "\(model.slots.count)")
-                NavigationLink("Checkpoints", value: ProfileRoute.checkpoints)
+                NavigationLink("Checkpoints") { CheckpointsView() }
             } header: {
                 Text("Data and storage")
             } footer: {
@@ -101,13 +101,6 @@ struct SettingsView: View {
         }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Profile")
-        // Value-based link with its destination outside the List: on iPad with iOS 26 a
-        // destination-closure link inside the split view's detail list didn't push.
-        .navigationDestination(for: ProfileRoute.self) { route in
-            switch route {
-            case .checkpoints: CheckpointsView()
-            }
-        }
         .backupPresentations(backup)
         .onAppear { if name.isEmpty { name = model.document?.profile.displayName ?? "" } }
         .sheet(isPresented: $showingSetup) { OnboardingView(rerun: true) }
@@ -126,11 +119,6 @@ struct SettingsView: View {
         case .failure(let e): nameError = e
         }
     }
-}
-
-/// Screens pushed from Profile.
-enum ProfileRoute: Hashable {
-    case checkpoints
 }
 
 /// System, Light, Dark or Market Adaptive; the accent colour; standard or performance accent.

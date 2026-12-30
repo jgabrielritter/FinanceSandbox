@@ -76,7 +76,20 @@ extension XCTestCase {
         if element.waitForExistence(timeout: 1), element.isHittable { return element }
         for _ in 0..<10 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
         for _ in 0..<12 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
+        clearBottomBar(app, element)
         return element
+    }
+
+    /// On iOS 26 the iPad's bottom toolbar (the save status) floats over the list, so a row can be
+    /// on screen, and reported hittable, while a tap on it lands on the toolbar. Drag such a row up
+    /// into the clear part of the screen. A press-and-drag has no momentum, so the list is still
+    /// when the next tap comes.
+    func clearBottomBar(_ app: XCUIApplication, _ element: XCUIElement) {
+        guard element.exists else { return }
+        let window = app.windows.firstMatch.frame
+        guard !window.isEmpty, element.frame.maxY > window.maxY - 140 else { return }
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.6))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -260)))
     }
 
     /// The navigation back button (on iPad the first bar button can be the sidebar toggle).

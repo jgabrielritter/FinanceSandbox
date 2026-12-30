@@ -107,8 +107,8 @@ final class WorkflowUITests: XCTestCase {
         XCTAssertTrue(lesson.waitForExistence(timeout: 5))
         XCTAssertTrue(shows(lesson, "Not started"), "\(lesson.label) \(String(describing: lesson.value))")
         lesson.tap()
-        reveal(app, app.buttons["lesson.complete"].firstMatch).tap()
-        XCTAssertTrue(reveal(app, element(app, containing: "completed this lesson")).waitForExistence(timeout: 5))
+        let completed = element(app, containing: "completed this lesson")
+        tap(reveal(app, app.buttons["lesson.complete"].firstMatch), until: completed)
 
         app = relaunchAndContinue(app, library: library)
         open(app, section: "Learn")

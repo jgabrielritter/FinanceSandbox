@@ -319,6 +319,28 @@ jobs:
                       size = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', target], capture_output=True, text=True).stdout.split()
                       print(target, size[-3], size[-1])
           PY
+      - name: Print failure screenshots into the log (base64 JPEG)
+        if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, subprocess
+          for device in ('iphone26', 'ipad26'):
+              manifest = f'../results/export/{device}/manifest.json'
+              if not os.path.exists(manifest):
+                  continue
+              for test in json.load(open(manifest)):
+                  for item in test.get('attachments', []):
+                      name = item.get('suggestedHumanReadableName', '')
+                      if not name.startswith('failure-'):
+                          continue
+                      jpeg = f'/tmp/{device}-{os.path.splitext(name)[0]}.jpg'
+                      subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '60', '-Z', '1100', os.path.join(os.path.dirname(manifest), item['exportedFileName']), '--out', jpeg], check=True, capture_output=True)
+                      data = base64.b64encode(open(jpeg, 'rb').read()).decode()
+                      print(f'=====BEGIN {device}/{os.path.basename(jpeg)}=====')
+                      for i in range(0, len(data), 4000):
+                          print(data[i:i + 4000])
+                      print(f'=====END {device}/{os.path.basename(jpeg)}=====')
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.ios.outcome == 'success' }}
         with:
