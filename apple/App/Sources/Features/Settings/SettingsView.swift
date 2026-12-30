@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var nameError: DomainError?
     @State private var nameSaved = false
     @State private var showingSetup = false
+    @State private var backup = BackupFlow()
 
     var body: some View {
         let settings = model.settings
@@ -78,13 +79,13 @@ struct SettingsView: View {
                 LabeledContent("Saving", value: model.saveStatus.label)
                 LabeledContent("Stored", value: "On this device only")
                 LabeledContent("Profiles on this device", value: "\(model.slots.count)")
-                NavigationLink("Checkpoints") { CheckpointsView() }
+                NavigationLink("Checkpoints", value: ProfileRoute.checkpoints)
             } header: {
                 Text("Data and storage")
             } footer: {
                 Text("Finance Sandbox has no account and no cloud: every profile, checkpoint and setting stays on this device. Export a backup to keep a copy or move to another device.")
             }
-            BackupSection(scopeProfile: model.activeProfile?.id)
+            BackupSection(scopeProfile: model.activeProfile?.id, flow: backup)
             Section("Ledger") {
                 let report = Ledger.reconcile(model.ledger)
                 LabeledContent("Integrity check", value: report.ok ? "Balanced" : "\(report.issues.count) issues")
@@ -100,6 +101,14 @@ struct SettingsView: View {
         }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Profile")
+        // Value-based link with its destination outside the List: on iPad with iOS 26 a
+        // destination-closure link inside the split view's detail list didn't push.
+        .navigationDestination(for: ProfileRoute.self) { route in
+            switch route {
+            case .checkpoints: CheckpointsView()
+            }
+        }
+        .backupPresentations(backup)
         .onAppear { if name.isEmpty { name = model.document?.profile.displayName ?? "" } }
         .sheet(isPresented: $showingSetup) { OnboardingView(rerun: true) }
         .confirmationDialog("Delete “\(model.activeProfile?.displayName ?? "")”?", isPresented: $confirmingDelete, titleVisibility: .visible) {
@@ -117,6 +126,11 @@ struct SettingsView: View {
         case .failure(let e): nameError = e
         }
     }
+}
+
+/// Screens pushed from Profile.
+enum ProfileRoute: Hashable {
+    case checkpoints
 }
 
 /// System, Light, Dark or Market Adaptive; the accent colour; standard or performance accent.

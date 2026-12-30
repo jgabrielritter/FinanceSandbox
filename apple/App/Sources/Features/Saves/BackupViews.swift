@@ -28,44 +28,67 @@ enum BackupTestFolder {
     static var file: URL? { url?.appendingPathComponent("backup.\(Backup.fileExtension)") }
 }
 
+/// What the backup buttons asked to show. The buttons live in a List row, but the sheets and the
+/// Files picker are attached outside the List (`backupPresentations`): presentation modifiers on
+/// content inside a lazy List don't present reliably on iOS 26 (the export sheet never opened).
+@MainActor
+@Observable
+final class BackupFlow {
+    var exportScope: AppModel.ExportScope?
+    var importing = false
+    var importRequest: ImportRequest?
+}
+
 /// Export and import of backup files through the system share and Files interfaces. Nothing is uploaded.
+/// The screen that shows this section also applies `.backupPresentations(flow)` to its List.
 struct BackupSection: View {
     @Environment(AppModel.self) private var model
     /// The open profile, or nil before one is open (only "everything" can be exported then).
     let scopeProfile: UUID?
-    @State private var exportScope: AppModel.ExportScope?
-    @State private var importing = false
-    @State private var importRequest: ImportRequest?
+    let flow: BackupFlow
 
     var body: some View {
         Section {
             if let id = scopeProfile {
-                Button("Back up this profile…") { exportScope = .profile(id, includeCheckpoints: true) }
+                Button("Back up this profile…") { flow.exportScope = .profile(id, includeCheckpoints: true) }
             }
             if !model.slots.isEmpty {
-                Button("Back up all profiles…") { exportScope = .everything }
+                Button("Back up all profiles…") { flow.exportScope = .everything }
             }
             Button("Restore from a backup file…") {
-                if let file = BackupTestFolder.file, let data = try? Data(contentsOf: file) { importRequest = ImportRequest(data: data) } else { importing = true }
+                if let file = BackupTestFolder.file, let data = try? Data(contentsOf: file) { flow.importRequest = ImportRequest(data: data) } else { flow.importing = true }
             }
         } header: {
             Text("Backups")
         } footer: {
             Text("A backup is a file you keep, for example in Files or iCloud Drive. Finance Sandbox never uploads it. With a password, the file is encrypted with AES-256-GCM; without one, anyone with the file can read it.")
         }
-        .sheet(item: Binding(get: { exportScope.map(ExportRequest.init) }, set: { exportScope = $0?.scope })) { request in
-            ExportBackupView(scope: request.scope)
-        }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.financeSandboxBackup, .json, .data]) { result in
-            guard case .success(let url) = result else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url) { importRequest = ImportRequest(data: data) }
-        }
-        .sheet(item: $importRequest) { request in
-            ImportBackupView(data: request.data)
-        }
     }
+}
+
+private struct BackupPresentations: ViewModifier {
+    @Bindable var flow: BackupFlow
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: Binding(get: { flow.exportScope.map(ExportRequest.init) }, set: { flow.exportScope = $0?.scope })) { request in
+                ExportBackupView(scope: request.scope)
+            }
+            .fileImporter(isPresented: $flow.importing, allowedContentTypes: [.financeSandboxBackup, .json, .data]) { result in
+                guard case .success(let url) = result else { return }
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url) { flow.importRequest = ImportRequest(data: data) }
+            }
+            .sheet(item: $flow.importRequest) { request in
+                ImportBackupView(data: request.data)
+            }
+    }
+}
+
+extension View {
+    /// The export sheet, Files picker and restore sheet for a `BackupSection`, attached outside the List.
+    func backupPresentations(_ flow: BackupFlow) -> some View { modifier(BackupPresentations(flow: flow)) }
 }
 
 private struct ExportRequest: Identifiable {
@@ -73,7 +96,7 @@ private struct ExportRequest: Identifiable {
     var id: String { String(describing: scope) }
 }
 
-private struct ImportRequest: Identifiable {
+struct ImportRequest: Identifiable {
     let data: Data
     let id = UUID()
 }
