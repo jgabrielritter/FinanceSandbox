@@ -123,11 +123,12 @@ struct StartSettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var confirmingDeleteAll = false
     @State private var message: String?
+    @State private var backup = BackupFlow()
 
     var body: some View {
         List { Group {
             AppearanceSettingsSection(profileTheme: nil)
-            BackupSection(scopeProfile: nil)
+            BackupSection(scopeProfile: nil, flow: backup)
             Section {
                 Button("Delete all data on this device…", role: .destructive) { confirmingDeleteAll = true }
             } footer: {
@@ -137,6 +138,7 @@ struct StartSettingsView: View {
         }.listRowBackground(Palette.surface) }
         .themedList()
         .navigationTitle("Settings")
+        .backupPresentations(backup)
         .confirmationDialog("Delete every profile on this device?", isPresented: $confirmingDeleteAll, titleVisibility: .visible) {
             Button("Delete all data", role: .destructive) {
                 if case .failure(let e) = model.deleteAllData() { message = e.description } else { message = "All local data was deleted." }
