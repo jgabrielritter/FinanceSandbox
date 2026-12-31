@@ -144,6 +144,6 @@ final class PlanningUITests: XCTestCase {
         open(app, section: "Learn")
         let again = reveal(app, app.descendants(matching: .any)["path.taxes"].firstMatch)
         XCTAssertTrue(again.waitForExistence(timeout: 5))
-        XCTAssertTrue(again.label.contains("1 of 6"), again.label)
+        XCTAssertTrue(again.label.contains("1 of 5"), again.label)
     }
 }
