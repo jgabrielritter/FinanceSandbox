@@ -594,6 +594,17 @@ final class AppModel {
     func restartScenario(_ runId: String) -> DomainResult<ScenarioEngine.Run> { change { doc, now in doc.restartScenario(runId, now: now) } }
     func deleteScenarioRun(_ runId: String) -> DomainResult<Void> { change { doc, now in doc.deleteScenarioRun(runId, now: now) } }
 
+    var pathRecord: PlanningPaths.Record {
+        document?.planningPathRecord ?? PlanningPaths.Record(lessonsPassed: [], toolsUsed: [], scenariosCompleted: [])
+    }
+
+    /// Answers a path lesson's check. Only a correct first answer writes to the save.
+    func answerPathLesson(_ lessonId: String, answer: Int) -> DomainResult<Bool> {
+        guard PlanningPaths.isCorrect(lessonId: lessonId, answer: answer) else { return .success(false) }
+        if planning.pathLessons[lessonId] != nil { return .success(true) }
+        return change { doc, now in doc.answerPathLesson(lessonId, answer: answer, now: now) }
+    }
+
     /// Commits to the profile database, then shows the change. "Saved" appears only after SQLite commits.
     private func commit(_ doc: AppDocument) -> DomainResult<Void> {
         guard let session else { return .failure(DomainError(.invalidState, "No profile is open")) }

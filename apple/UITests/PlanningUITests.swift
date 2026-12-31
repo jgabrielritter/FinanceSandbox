@@ -125,4 +125,25 @@ final class PlanningUITests: XCTestCase {
         for _ in 0..<6 { app.swipeUp() }
         XCTAssertFalse(app.descendants(matching: .any)["home.healthScore"].firstMatch.exists, "Hidden card is back after relaunch")
     }
+
+    func testPathLessonCompletesOnTheRightAnswer() {
+        let library = #function
+        var app = launchWithNewGame(library)
+        open(app, section: "Learn")
+        let path = reveal(app, app.descendants(matching: .any)["path.taxes"].firstMatch)
+        XCTAssertTrue(path.waitForExistence(timeout: 5), "Taxes path in Learn")
+        tap(path, until: app.navigationBars["Taxes basics"].firstMatch)
+        let lesson = app.descendants(matching: .any)["path.step.lesson:tax-brackets"].firstMatch
+        tap(reveal(app, lesson), until: app.navigationBars["Brackets, marginal and effective rates"].firstMatch)
+        reveal(app, app.buttons["pathLesson.option.0"].firstMatch).tap()
+        XCTAssertTrue(waitFor(app, containing: "Not quite"), "Wrong answer feedback")
+        reveal(app, app.buttons["pathLesson.option.1"].firstMatch).tap()
+        XCTAssertTrue(waitFor(app, containing: "Correct."), "Right answer feedback")
+
+        app = relaunchAndContinue(app, library: library)
+        open(app, section: "Learn")
+        let again = reveal(app, app.descendants(matching: .any)["path.taxes"].firstMatch)
+        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        XCTAssertTrue(again.label.contains("1 of 6"), again.label)
+    }
 }

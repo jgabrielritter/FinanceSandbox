@@ -92,6 +92,26 @@ struct PlanningStateTests {
         #expect(forged.planning.achievements["scenario-explorer"] == nil)
     }
 
+    @Test func pathLessonsCompleteOnlyOnACorrectAnswer() throws {
+        var doc = start
+        let base = Progression.summary(doc)
+        #expect(try doc.answerPathLesson("tax-brackets", answer: 0, now: now).get() == false)
+        #expect(doc.planning.pathLessons.isEmpty, "a wrong answer records nothing")
+        #expect(doc.answerPathLesson("tax-brackets", answer: 9, now: now).failureValue?.code == .validation)
+        #expect(doc.answerPathLesson("nope", answer: 0, now: now).failureValue?.code == .notFound)
+        #expect(try doc.answerPathLesson("tax-brackets", answer: 1, now: now).get())
+        #expect(doc.planning.pathLessons["tax-brackets"] == now)
+        #expect(doc.audit.last?.type == "learning.pathLesson.completed")
+        let audits = doc.audit.count
+        #expect(try doc.answerPathLesson("tax-brackets", answer: 1, now: "2026-12-15T10:00:00.000Z").get())
+        #expect(doc.planning.pathLessons["tax-brackets"] == now && doc.audit.count == audits, "counted once")
+        #expect(Progression.summary(doc).points == base.points + 20)
+        #expect(doc.planningPathRecord.lessonsPassed == ["tax-brackets"])
+        #expect(doc.ledger == start.ledger && doc.learningState == start.learningState, "the catalogue progress is untouched")
+        let reread = try AppDocument(json: doc.encoded())
+        #expect(reread.planning.pathLessons == doc.planning.pathLessons)
+    }
+
     @Test func dashboardLayoutKeepsNetWorthAndToleratesUnknownCards() throws {
         var doc = start
         try doc.setDashboardLayout(DashboardLayout(order: [.health, .overview, .money], hidden: [.overview, .discovery]), now: now).get()

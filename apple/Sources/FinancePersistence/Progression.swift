@@ -4,7 +4,7 @@ import FinanceDomain
 /// Experience points and levels, derived from recorded activity every time (never stored, so they
 /// can't drift from the records). Rewards learning and practice; never simulated profits.
 ///
-/// Points: 20 per completed lesson, 50 per passed exercise, 40 per completed scenario plus 10 per
+/// Points: 20 per completed lesson (catalogue lessons and planning-path lessons), 50 per passed exercise, 40 per completed scenario plus 10 per
 /// objective met (best run of each scenario), 10 per planning tool used, 25 per achievement.
 /// Level = 1 + points ÷ 200.
 public enum Progression {
@@ -28,6 +28,7 @@ public enum Progression {
     public static func summary(_ doc: AppDocument, catalog: LearningCatalog = .standard) -> Summary {
         let learning = doc.learningState
         let lessons = learning.lessons.values.filter { $0.status == .completed }.count
+            + doc.planning.pathLessons.keys.filter { PlanningPaths.lesson($0) != nil }.count
         let passedExercises = Set(learning.attempts.filter(\.evaluation.passed).map(\.exerciseId)).count
         var bestByScenario: [String: Int] = [:]
         for (run, definition) in PlanningAchievements.completedRuns(doc) {
@@ -43,6 +44,7 @@ public enum Progression {
         var days = Set<String>()
         for value in learning.lessons.values { if let at = value.completedAt { days.insert(String(at.prefix(10))) } }
         for at in planning.toolsUsed.values { days.insert(String(at.prefix(10))) }
+        for at in planning.pathLessons.values { days.insert(String(at.prefix(10))) }
         return Summary(points: points, level: 1 + points / pointsPerLevel, pointsIntoLevel: points % pointsPerLevel,
                        lessonsCompleted: lessons, exercisesPassed: passedExercises, scenariosCompleted: bestByScenario.count,
                        toolsUsed: planning.toolsUsed.count, achievementsEarned: earned, achievementsTotal: total,

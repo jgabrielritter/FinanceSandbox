@@ -39,6 +39,7 @@ struct LearnView: View {
                     Text(division.description)
                 }
             }
+            PlanningPathsSection()
             if showsPlannedContent { Section {
                 ForEach(catalog.divisions.filter { $0.status == "planned" }) { division in
                     NavigationLink { PlannedDivisionView(division: division) } label: {

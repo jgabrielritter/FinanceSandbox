@@ -24,10 +24,12 @@ public struct PlanningState: Codable, Hashable, Sendable {
     public var achievements: [String: String]
     /// Optional progress features (levels, achievements on Home). Off hides them; nothing is lost.
     public var gamificationEnabled: Bool
+    /// Planning-path lessons whose knowledge check was answered correctly, and when (ISO 8601).
+    public var pathLessons: [String: String]
 
     public init(version: Int = currentVersion, dashboard: DashboardLayout = .standard, whatIfModels: [WhatIf.Model] = [],
                 scenarioRuns: [ScenarioEngine.Run] = [], toolsUsed: [String: String] = [:], achievements: [String: String] = [:],
-                gamificationEnabled: Bool = true) {
+                gamificationEnabled: Bool = true, pathLessons: [String: String] = [:]) {
         self.version = version
         self.dashboard = dashboard
         self.whatIfModels = whatIfModels
@@ -35,11 +37,12 @@ public struct PlanningState: Codable, Hashable, Sendable {
         self.toolsUsed = toolsUsed
         self.achievements = achievements
         self.gamificationEnabled = gamificationEnabled
+        self.pathLessons = pathLessons
     }
 
     public static let empty = PlanningState()
 
-    enum CodingKeys: String, CodingKey { case version, dashboard, whatIfModels, scenarioRuns, toolsUsed, achievements, gamificationEnabled }
+    enum CodingKeys: String, CodingKey { case version, dashboard, whatIfModels, scenarioRuns, toolsUsed, achievements, gamificationEnabled, pathLessons }
 
     /// Tolerant: a part that can't be read falls back to its default instead of failing the whole save.
     public init(from decoder: Decoder) throws {
@@ -51,6 +54,7 @@ public struct PlanningState: Codable, Hashable, Sendable {
         toolsUsed = (try? c.decode([String: String].self, forKey: .toolsUsed)) ?? [:]
         achievements = (try? c.decode([String: String].self, forKey: .achievements)) ?? [:]
         gamificationEnabled = (try? c.decode(Bool.self, forKey: .gamificationEnabled)) ?? true
+        pathLessons = (try? c.decode([String: String].self, forKey: .pathLessons)) ?? [:]
     }
 }
 
@@ -257,6 +261,31 @@ extension AppDocument {
         planning = p
         appendAudit(at: now, type: "scenario.deleted", summary: "Scenario run deleted")
         return .success(())
+    }
+
+    // MARK: - Learning paths
+
+    /// What the planning paths count as done, from the records.
+    public var planningPathRecord: PlanningPaths.Record {
+        PlanningPaths.Record(lessonsPassed: Set(planning.pathLessons.keys),
+                             toolsUsed: Set(planning.toolsUsed.keys),
+                             scenariosCompleted: Set(PlanningAchievements.completedRuns(self).map(\.0.scenarioId)))
+    }
+
+    /// Answers a path lesson's knowledge check. A correct answer completes the lesson (once); a
+    /// wrong one changes nothing and returns false, so the learner can read the explanation and retry.
+    public mutating func answerPathLesson(_ lessonId: String, answer: Int, now: String) -> DomainResult<Bool> {
+        guard let lesson = PlanningPaths.lesson(lessonId) else { return .failure(DomainError(.notFound, "That lesson isn’t available")) }
+        guard lesson.check.options.indices.contains(answer) else { return .failure(DomainError(.validation, "Choose one of the answers")) }
+        guard PlanningPaths.isCorrect(lessonId: lessonId, answer: answer) else { return .success(false) }
+        var p = planning
+        if p.pathLessons[lessonId] == nil {
+            p.pathLessons[lessonId] = now
+            planning = p
+            appendAudit(at: now, type: "learning.pathLesson.completed", summary: "Lesson “\(lesson.title)” completed")
+            awardPlanningAchievements(now: now)
+        }
+        return .success(true)
     }
 
     // MARK: - Tools and achievements
