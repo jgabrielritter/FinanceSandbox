@@ -9,7 +9,8 @@ final class AppRouter {
     var section: AppSection = .home
 }
 
-/// Top-level navigation: five sections in a tab bar on iPhone and a sidebar on iPad and Mac.
+/// Top-level navigation: five sections in a tab bar on iPhone (Financial Tools, Scenarios and Progress
+/// open from Home there) and all eight in a sidebar on iPad and Mac.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -72,7 +73,7 @@ struct RootView: View {
     private var tabs: some View {
         @Bindable var router = router
         return TabView(selection: $router.section) {
-            ForEach(AppSection.allCases) { item in
+            ForEach(AppSection.tabs) { item in
                 NavigationStack { item.destination.toolbar { ToolbarItem(placement: .topBarLeading) { SaveStatusView().labelStyle(.iconOnly) } } }
                     .tabItem { Label(item.title, systemImage: item.symbol) }
                     .tag(item)
@@ -98,7 +99,10 @@ struct RootView: View {
 }
 
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
-    case home, investing, money, learn, profile
+    case home, investing, money, tools, learn, scenarios, progress, profile
+
+    /// The iPhone tab bar keeps five sections so nothing moves into a More list.
+    static let tabs: [AppSection] = [.home, .investing, .money, .learn, .profile]
 
     var id: String { rawValue }
 
@@ -109,6 +113,9 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .money: return "Money"
         case .learn: return "Learn"
         case .profile: return "Profile"
+        case .tools: return "Financial Tools"
+        case .scenarios: return "Scenarios"
+        case .progress: return "Progress"
         }
     }
 
@@ -119,6 +126,9 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .money: return "banknote"
         case .learn: return "graduationcap"
         case .profile: return "person.crop.circle"
+        case .tools: return "function"
+        case .scenarios: return "signpost.right.and.left"
+        case .progress: return "rosette"
         }
     }
 
@@ -129,6 +139,9 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .money: MoneyView()
         case .learn: LearnView()
         case .profile: SettingsView()
+        case .tools: ToolsView()
+        case .scenarios: ScenariosView()
+        case .progress: ProgressHubView()
         }
     }
 }

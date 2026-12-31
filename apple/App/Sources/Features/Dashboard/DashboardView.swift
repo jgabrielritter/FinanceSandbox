@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import FinanceDomain
+import FinancePersistence
 import FinancePresentation
 
 /// Home: the learner's whole simulated financial picture, most important first. Net worth leads;
@@ -16,6 +17,7 @@ struct DashboardView: View {
     @State private var range: ChartRange?
     @State private var selection: ChartPoint?
     @State private var message: String?
+    @State private var customizing = false
 
     var body: some View {
         let snapshot = model.snapshot
@@ -28,23 +30,10 @@ struct DashboardView: View {
             if let message {
                 Banner(kind: .success, message: message) { self.message = nil }
             }
-            AccountOverview(snapshot: snapshot, overview: overview, today: model.today)
-            if investing.combinedHistory.count >= 2 {
-                investmentsChart(investing.combinedHistory, latest: overview.totalValue)
+            // Cards in the learner's chosen order (Customize Home); net worth always shows.
+            ForEach(model.planning.dashboard.visible) { card in
+                homeCard(card, snapshot: snapshot, investing: investing, overview: overview)
             }
-            QuickActions(overview: overview,
-                         buy: { ticket = TicketRequest(account: preferredAccount(overview, selling: false), side: .buy) },
-                         sell: { ticket = TicketRequest(account: preferredAccount(overview, selling: true), side: .sell) },
-                         transfer: {
-                             if overview.accounts.contains(.brokerage) { transfer = TransferRequest(account: .brokerage, direction: .in) } else { newTransaction = .transfer }
-                         },
-                         record: { newTransaction = .purchase },
-                         clock: { showingClock = true },
-                         portfolio: { router.section = .investing })
-            Highlights(overview: overview)
-            MoneyCards(snapshot: snapshot)
-            LearningPathCard()
-            DiscoveryFeed(investing: investing)
         }
         .navigationTitle("Home")
         .toolbar {
@@ -57,7 +46,12 @@ struct DashboardView: View {
             ToolbarItem {
                 HideBalancesButton()
             }
+            ToolbarItem(placement: .secondaryAction) {
+                Button { customizing = true } label: { Label("Customize Home", systemImage: "slider.horizontal.3") }
+                    .accessibilityIdentifier("home.customize")
+            }
         }
+        .sheet(isPresented: $customizing) { CustomizeHomeView() }
         .sheet(item: $newTransaction) { kind in TransactionFormView(kind: kind) }
         .sheet(isPresented: $showingClock) { ClockSheet() }
         .sheet(item: $ticket) { request in OrderTicketView(request: request) { message = $0 } }
@@ -66,6 +60,42 @@ struct DashboardView: View {
         .motion(Motion.modal, value: message)
         .motion(Motion.modal, value: model.notice)
         .announce(message)
+    }
+
+    @ViewBuilder
+    private func homeCard(_ card: DashboardLayout.Card, snapshot: FinancialSummary.Snapshot, investing: InvestingSnapshot, overview: PortfolioOverview) -> some View {
+        switch card {
+        case .overview:
+            AccountOverview(snapshot: snapshot, overview: overview, today: model.today)
+        case .investmentsChart:
+            if investing.combinedHistory.count >= 2 {
+                investmentsChart(investing.combinedHistory, latest: overview.totalValue)
+            }
+        case .quickActions:
+            QuickActions(overview: overview,
+                         buy: { ticket = TicketRequest(account: preferredAccount(overview, selling: false), side: .buy) },
+                         sell: { ticket = TicketRequest(account: preferredAccount(overview, selling: true), side: .sell) },
+                         transfer: {
+                             if overview.accounts.contains(.brokerage) { transfer = TransferRequest(account: .brokerage, direction: .in) } else { newTransaction = .transfer }
+                         },
+                         record: { newTransaction = .purchase },
+                         clock: { showingClock = true },
+                         portfolio: { router.section = .investing })
+        case .highlights:
+            Highlights(overview: overview)
+        case .money:
+            MoneyCards(snapshot: snapshot)
+        case .learning:
+            LearningPathCard()
+        case .health:
+            HealthScoreCard(result: model.healthScore)
+        case .plan:
+            PlanHubCard()
+        case .progress:
+            ProgressCard()
+        case .discovery:
+            DiscoveryFeed(investing: investing)
+        }
     }
 
     private func investmentsChart(_ points: [ChartPoint], latest: Cents) -> some View {

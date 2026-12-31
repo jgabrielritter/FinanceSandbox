@@ -57,19 +57,19 @@ public struct PlanningState: Codable, Hashable, Sendable {
 /// Which Home cards show, in what order.
 public struct DashboardLayout: Codable, Hashable, Sendable {
     public enum Card: String, Codable, Sendable, CaseIterable, Identifiable {
-        case overview, investmentsChart, quickActions, health, highlights, money, goals, learning, scenarios, progress, discovery
+        // The first six are the cards Home always had, in their original order.
+        case overview, investmentsChart, quickActions, highlights, money, learning, health, plan, progress, discovery
         public var id: String { rawValue }
         public var title: String {
             switch self {
             case .overview: return "Net worth and balances"
             case .investmentsChart: return "Investments chart"
             case .quickActions: return "Shortcuts"
-            case .health: return "Financial health score"
-            case .highlights: return "Market highlights"
-            case .money: return "Cash flow and debts"
-            case .goals: return "Goals"
+            case .highlights: return "Highlights and recent activity"
+            case .money: return "Cash flow, budget and goals"
             case .learning: return "Learning path"
-            case .scenarios: return "Scenarios in progress"
+            case .health: return "Financial health score"
+            case .plan: return "Plan and practice"
             case .progress: return "Progress and achievements"
             case .discovery: return "Discover"
             }

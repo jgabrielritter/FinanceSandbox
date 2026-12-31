@@ -540,6 +540,60 @@ final class AppModel {
     }
     func discardDraft(_ exerciseId: String) { _ = learn { doc, now in .success(doc.discardExerciseDraft(exerciseId, now: now)) } }
 
+    // MARK: - Planning: tools, what-if models, scenarios, Home layout, progress
+    //
+    // Planning data is saved with the profile but never posts to the ledger: models and scenarios
+    // work on their own copies of the numbers.
+
+    var planning: PlanningState { document?.planning ?? .empty }
+    var healthScore: HealthScore.Result {
+        HealthScore.evaluate(HealthScore.inputs(ledger: ledger, asOf: today, goals: document?.goals ?? []))
+    }
+    var progression: Progression.Summary? { document.map { Progression.summary($0) } }
+    /// Starting assumptions copied from the sandbox (a snapshot; editing the model never writes back).
+    var sandboxAssumptions: WhatIf.Assumptions {
+        WhatIf.assumptions(fromLedger: ledger, asOf: today, takeHomePerYear: employment?.takeHomePerYear)
+    }
+
+    /// Records the first result from a tool (for progress and achievements). Later uses write nothing.
+    func recordToolUse(_ toolId: String) {
+        guard document != nil, planning.toolsUsed[toolId] == nil else { return }
+        _ = change { doc, now in .success(doc.recordToolUse(toolId, now: now)) }
+    }
+
+    func setDashboardLayout(_ layout: DashboardLayout) -> DomainResult<Void> {
+        change { doc, now in doc.setDashboardLayout(layout, now: now) }
+    }
+
+    func setGamification(_ enabled: Bool) -> DomainResult<Void> {
+        change { doc, now in doc.setGamification(enabled, now: now) }
+    }
+
+    func saveWhatIfModel(id: String?, name: String, assumptions: WhatIf.Assumptions) -> DomainResult<WhatIf.Model> {
+        change { doc, now in
+            let result = doc.saveWhatIfModel(id: id, name: name, assumptions: assumptions, now: now)
+            if case .success = result { doc.awardPlanningAchievements(now: now) }
+            return result
+        }
+    }
+
+    func duplicateWhatIfModel(_ id: String) -> DomainResult<WhatIf.Model> {
+        change { doc, now in
+            let result = doc.duplicateWhatIfModel(id, now: now)
+            if case .success = result { doc.awardPlanningAchievements(now: now) }
+            return result
+        }
+    }
+
+    func deleteWhatIfModel(_ id: String) -> DomainResult<Void> { change { doc, now in doc.deleteWhatIfModel(id, now: now) } }
+
+    func startScenario(_ scenarioId: String) -> DomainResult<ScenarioEngine.Run> { change { doc, now in doc.startScenario(scenarioId, now: now) } }
+    func chooseInScenario(_ runId: String, optionId: String) -> DomainResult<ScenarioEngine.Run> {
+        change { doc, now in doc.chooseInScenario(runId, optionId: optionId, now: now) }
+    }
+    func restartScenario(_ runId: String) -> DomainResult<ScenarioEngine.Run> { change { doc, now in doc.restartScenario(runId, now: now) } }
+    func deleteScenarioRun(_ runId: String) -> DomainResult<Void> { change { doc, now in doc.deleteScenarioRun(runId, now: now) } }
+
     /// Commits to the profile database, then shows the change. "Saved" appears only after SQLite commits.
     private func commit(_ doc: AppDocument) -> DomainResult<Void> {
         guard let session else { return .failure(DomainError(.invalidState, "No profile is open")) }

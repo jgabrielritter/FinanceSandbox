@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var nameError: DomainError?
     @State private var nameSaved = false
     @State private var showingSetup = false
+    @State private var customizingHome = false
     @State private var backup = BackupFlow()
 
     var body: some View {
@@ -42,6 +43,15 @@ struct SettingsView: View {
             }
             AppearanceSettingsSection(profileTheme: settings.theme)
             DisplaySettingsSection()
+            Section {
+                Button("Customize Home…") { customizingHome = true }
+                    .accessibilityIdentifier("settings.customizeHome")
+                Toggle("Show levels and points", isOn: Binding(get: { model.planning.gamificationEnabled }, set: { _ = model.setGamification($0) }))
+            } header: {
+                Text("Home and progress")
+            } footer: {
+                Text("Turning off levels and points hides them; your achievements and records are kept.")
+            }
             Section {
                 Picker("Motion", selection: Binding(get: { settings.motion }, set: { motion in model.updateSettings { $0.motion = motion } })) {
                     Text("Match system").tag(FinancePersistence.Settings.Motion.system)
@@ -104,6 +114,7 @@ struct SettingsView: View {
         .backupPresentations(backup)
         .onAppear { if name.isEmpty { name = model.document?.profile.displayName ?? "" } }
         .sheet(isPresented: $showingSetup) { OnboardingView(rerun: true) }
+        .sheet(isPresented: $customizingHome) { CustomizeHomeView() }
         .confirmationDialog("Delete “\(model.activeProfile?.displayName ?? "")”?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete profile and its checkpoints", role: .destructive) {
                 if let id = model.activeProfile?.id, case .failure(let e) = model.deleteProfile(id) { message = e.description }

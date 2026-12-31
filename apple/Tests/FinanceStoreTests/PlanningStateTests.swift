@@ -126,7 +126,7 @@ struct PlanningStateTests {
         _ = try doc.saveWhatIfModel(id: nil, name: "Baseline", assumptions: WhatIf.Assumptions(), now: now).get()
         let run = try doc.startScenario("first-job", now: now).get()
         _ = try doc.chooseInScenario(run.id, optionId: "match", now: now).get()
-        try doc.setDashboardLayout(DashboardLayout(order: [.goals, .overview], hidden: [.discovery]), now: now).get()
+        try doc.setDashboardLayout(DashboardLayout(order: [.plan, .overview], hidden: [.discovery]), now: now).get()
         try session.save(doc)
         library.close(slot.id)
 
@@ -142,5 +142,28 @@ struct PlanningStateTests {
         let restored = try library.restore(entry, mode: .asNewProfile(name: "Restored"))
         let restoredDoc = try library.open(restored.id).document
         #expect(restoredDoc.planning == doc.planning)
+    }
+}
+
+@Suite("Progression")
+struct ProgressionTests {
+    @Test func pointsComeOnlyFromRecordedActivity() throws {
+        let url = try #require(Bundle.module.url(forResource: "InitialState", withExtension: "json", subdirectory: "Fixtures"))
+        var doc = try AppDocument(json: Data(contentsOf: url))
+        let now = "2026-12-14T10:00:00.000Z"
+        let base = Progression.summary(doc)
+        doc.recordToolUse("loan", now: now)
+        let afterTool = Progression.summary(doc)
+        #expect(afterTool.points == base.points + 10 && afterTool.toolsUsed == base.toolsUsed + 1)
+        let run = try doc.startScenario("unexpected-expense", now: now).get()
+        _ = try doc.chooseInScenario(run.id, optionId: "savings", now: now).get()
+        let unfinished = Progression.summary(doc)
+        #expect(unfinished.scenariosCompleted == 0, "an unfinished scenario earns nothing")
+        _ = try doc.chooseInScenario(run.id, optionId: "300", now: now).get()
+        let done = Progression.summary(doc)
+        let met = ScenarioEngine.evaluate(doc.scenarioRun(run.id)!, in: ScenarioLibrary.definition("unexpected-expense")!).met
+        #expect(done.scenariosCompleted == 1)
+        #expect(done.points >= unfinished.points + 40 + met * 10)
+        #expect(done.level == 1 + done.points / Progression.pointsPerLevel)
     }
 }

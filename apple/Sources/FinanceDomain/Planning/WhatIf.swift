@@ -274,12 +274,18 @@ public enum WhatIf {
     }
 
     /// Projects several models over the same horizon (the longest of them) for a side-by-side view.
-    public static func compare(_ models: [Model]) -> DomainResult<[(model: Model, result: Result)]> {
-        var out: [(model: Model, result: Result)] = []
+    public struct Comparison: Hashable, Sendable, Identifiable {
+        public var id: String { model.id }
+        public var model: Model
+        public var result: Result
+    }
+
+    public static func compare(_ models: [Model]) -> DomainResult<[Comparison]> {
+        var out: [Comparison] = []
         for model in models {
             switch project(model.assumptions) {
             case .failure(let error): return .failure(DomainError(error.code, "“\(model.name)”: \(error.message)", field: error.field))
-            case .success(let result): out.append((model, result))
+            case .success(let result): out.append(Comparison(model: model, result: result))
             }
         }
         return .success(out)
