@@ -159,8 +159,9 @@ extension XCUIElement {
         if hasText {
             coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
             typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentText.count + 2))
+            // The field's value can lag the deletes (seen on iPad), so give it a moment to read empty.
+            if !becomesEmpty(within: 2) { selectAllText() }
         }
-        if hasText { selectAllText() }
         typeText(text)
         XCTAssertEqual(value as? String, text, "The field doesn't hold only the typed text")
     }
@@ -171,15 +172,25 @@ extension XCUIElement {
         !currentText.isEmpty && currentText != placeholderValue
     }
 
-    /// Selects the field's whole text from the edit menu, so the next typing replaces it.
-    @MainActor private func selectAllText() {
-        let app = XCUIApplication()
-        let selectAll = app.menuItems["Select All"]
-        press(forDuration: 0.8)
-        if !selectAll.waitForExistence(timeout: 2) {
-            tap()
+    @MainActor private func becomesEmpty(within seconds: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while hasText {
+            if Date() > deadline { return false }
+            Thread.sleep(forTimeInterval: 0.2)
         }
-        XCTAssertTrue(selectAll.waitForExistence(timeout: 3), "No Select All in the edit menu")
-        selectAll.tap()
+        return true
+    }
+
+    /// Selects the field's whole text from the edit menu, so the next typing replaces it. An empty
+    /// field offers no Select All, so if the field reads empty by then there's nothing to select.
+    @MainActor private func selectAllText() {
+        let selectAll = XCUIApplication().menuItems["Select All"]
+        press(forDuration: 0.8)
+        if !selectAll.waitForExistence(timeout: 2) { tap() }
+        if selectAll.waitForExistence(timeout: 3) {
+            selectAll.tap()
+        } else {
+            XCTAssertFalse(hasText, "The old text is still there and the edit menu has no Select All")
+        }
     }
 }
