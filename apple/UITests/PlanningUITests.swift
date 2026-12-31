@@ -146,4 +146,25 @@ final class PlanningUITests: XCTestCase {
         XCTAssertTrue(again.waitForExistence(timeout: 5))
         XCTAssertTrue(again.label.contains("1 of 5"), again.label)
     }
+
+    func testLifeEventShowsItsImpact() {
+        let app = launchWithNewGame(#function)
+        openFromHome(app, "home.tools", title: "Financial Tools")
+        tap(reveal(app, app.descendants(matching: .any)["tools.whatIf"].firstMatch), until: app.buttons["whatIf.newFromSandbox"].firstMatch)
+        tap(app.buttons["whatIf.newFromSandbox"].firstMatch, until: app.textFields["whatIf.name"].firstMatch)
+        let name = app.textFields["whatIf.name"].firstMatch
+        name.tap()
+        name.clearAndType("With a layoff")
+        let add = reveal(app, app.buttons["whatIf.addEvent"].firstMatch)
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        let template = app.buttons["Lose your job for 6 months"].firstMatch
+        XCTAssertTrue(template.waitForExistence(timeout: 5))
+        template.tap()
+        XCTAssertTrue(waitFor(app, containing: "No pay for 6 months"), "Event listed in the editor")
+        app.buttons["whatIf.save"].firstMatch.tap()
+        XCTAssertTrue(find(app, "With a layoff", timeout: 8))
+        app.staticTexts["With a layoff"].firstMatch.tap()
+        XCTAssertTrue(reveal(app, element(app, containing: "Compared with the same plan")).waitForExistence(timeout: 8), "Impact card")
+    }
 }

@@ -14,6 +14,8 @@ import Foundation
 /// 6. After the retirement age, pay and contributions stop and spending is drawn from cash, then
 ///    investments, then retirement (taxes on withdrawals are not modelled).
 /// A month where nothing is left to pay spending counts as a shortfall; cash may go negative to show it.
+/// Life events (`LifeEvents`) adjust pay at the start of their year and add costs, stop pay or add
+/// cash in the months they cover; one-time amounts count in that year's spending.
 public enum WhatIf {
     public enum IncomeMode: String, Codable, Sendable, Hashable {
         /// Gross salary through `Payroll` (taxes, 401(k), match).
@@ -50,6 +52,8 @@ public enum WhatIf {
         public var inflationBps: BasisPoints
         /// Optimistic and pessimistic cases use the return ± this spread.
         public var spreadBps: BasisPoints
+        /// Life events on the timeline (job loss, raise, new costs, windfalls). Missing in older saves = none.
+        @DefaultEmpty public var events: [LifeEvent]
 
         public init(currentAge: Int = 25, retirementAge: Int = 65, years: Int = 30, incomeMode: IncomeMode = .grossSalary,
                     annualSalary: Cents = 6_000_000, monthlyTakeHome: Cents = .zero, salaryGrowthBps: BasisPoints = 300,
@@ -58,7 +62,8 @@ public enum WhatIf {
                     monthlyLivingExpenses: Cents = 180_000, monthlyHousing: Cents = 140_000, debts: [DebtPayoff.Debt] = [],
                     extraDebtPayment: Cents = .zero, monthlyInvesting: Cents = 20_000, startingCash: Cents = 300_000,
                     startingInvestments: Cents = .zero, startingRetirement: Cents = .zero, cashYieldBps: BasisPoints = 300,
-                    investmentReturnBps: BasisPoints = 600, inflationBps: BasisPoints = 250, spreadBps: BasisPoints = 200) {
+                    investmentReturnBps: BasisPoints = 600, inflationBps: BasisPoints = 250, spreadBps: BasisPoints = 200,
+                    events: [LifeEvent] = []) {
             self.currentAge = currentAge
             self.retirementAge = retirementAge
             self.years = years
@@ -84,6 +89,7 @@ public enum WhatIf {
             self.investmentReturnBps = investmentReturnBps
             self.inflationBps = inflationBps
             self.spreadBps = spreadBps
+            self.events = events
         }
     }
 
@@ -157,6 +163,7 @@ public enum WhatIf {
                                               PlanningMath.checkAmount(debt.minimumPayment, "debts", "A minimum payment"),
                                               PlanningMath.checkRate(debt.aprBps, "debts", "A debt’s APR")) { return error }
         }
+        if let error = LifeEvents.validate(a.events, years: a.years) { return error }
         return nil
     }
 
@@ -197,15 +204,23 @@ public enum WhatIf {
         var retirementBalance: Cents?
         var firstYearFlow = Cents.zero
         let cashRate = PlanningMath.periodicRate(a.cashYieldBps, periodsPerYear: 12)
+        var takeHomeOverride = a
         for year in 1...a.years {
+            for change in LifeEvents.payChanges(a.events, year: year) {
+                let factor = PlanningMath.periodicRate(change, periodsPerYear: 1)
+                salary = PlanningMath.grow(salary, rate: factor)
+                takeHomeOverride.monthlyTakeHome = PlanningMath.grow(takeHomeOverride.monthlyTakeHome, rate: factor)
+            }
             let age = a.currentAge + year - 1
             let working = age < a.retirementAge
-            let pay = working ? pay(a, salary: salary) : Pay(takeHomeMonthly: Array(repeating: .zero, count: 12), retirementMonthly: Array(repeating: .zero, count: 12))
+            let pay = working ? pay(takeHomeOverride, salary: salary) : Pay(takeHomeMonthly: Array(repeating: .zero, count: 12), retirementMonthly: Array(repeating: .zero, count: 12))
             var yearTakeHome = Cents.zero, yearSpending = Cents.zero, yearDebt = Cents.zero
             for month in 0..<12 {
                 let monthIndex = (year - 1) * 12 + month + 1
-                let income = pay.takeHomeMonthly[month]
-                let spending = living + housing
+                let event = LifeEvents.effect(a.events, monthIndex: monthIndex)
+                let income = event.noPay ? .zero : pay.takeHomeMonthly[month]
+                let retirementIn = event.noPay ? .zero : pay.retirementMonthly[month]
+                let spending = living + housing + event.extraSpending + event.cashOut
                 let open = a.debts.filter { (balances[$0.id] ?? .zero) > .zero }
                 var debtPaid = Cents.zero
                 if !open.isEmpty {
@@ -217,10 +232,10 @@ public enum WhatIf {
                     if debtFree == nil && !balances.values.contains(where: { $0 > .zero }) { debtFree = monthIndex }
                 }
                 let investing = working ? a.monthlyInvesting : .zero
-                cash = PlanningMath.grow(cash, rate: cashRate) + income - spending - debtPaid - investing
+                cash = PlanningMath.grow(cash, rate: cashRate) + income + event.cashIn - spending - debtPaid - investing
                 investments = Growth.monthStep(investments, annualRateBps: returnBps, contribution: investing)
-                retirement = Growth.monthStep(retirement, annualRateBps: returnBps, contribution: pay.retirementMonthly[month])
-                contributions += investing + pay.retirementMonthly[month]
+                retirement = Growth.monthStep(retirement, annualRateBps: returnBps, contribution: retirementIn)
+                contributions += investing + retirementIn
                 if cash < .zero {
                     // Draw down: investments first, then retirement.
                     let fromInvestments = min(investments, -cash)
