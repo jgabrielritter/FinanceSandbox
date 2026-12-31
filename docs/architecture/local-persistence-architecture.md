@@ -34,3 +34,15 @@ run on import only, from the ported TS migrations.
   iCloud capability and uploads nothing itself. Nothing is marked `isExcludedFromBackup`, because the
   saves are the learner's only copy unless they export a backup.
 * No data in `UserDefaults`; the last active profile is in `library.json`.
+
+## Planning state (added with the enhancement)
+
+* Stored inside the existing document under the top-level `planning` key, so the database and the
+  document schema versions are unchanged (1 and 3). Older apps ignore the key; newer apps read saves
+  without it as an empty planning state.
+* Contents: Home layout, gamification switch, what-if models (max 20), scenario runs as choices
+  (max 50), first use of each tool, and earned planning achievements.
+* `PlanningState` has its own version (1) for future in-key upgrades. The accessor merges changes over
+  the stored JSON object, so fields written by a newer version survive an older one's save.
+* It travels with checkpoints, exports and encrypted backups like the rest of the document.
+* Details: [financial-data-integrity.md](financial-data-integrity.md).
