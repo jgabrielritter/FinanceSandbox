@@ -152,12 +152,34 @@ extension XCTestCase {
 
 extension XCUIElement {
     /// Replaces a field's text. Taps at the field's trailing end first so the cursor is after the
-    /// existing text (right-aligned form fields otherwise put it at the start).
+    /// existing text (right-aligned form fields otherwise put it at the start). Where that tap still
+    /// leaves the cursor at the start (seen with Xcode 27.3), the deletes remove nothing, so it
+    /// selects all the text from the edit menu and types over it.
     @MainActor func clearAndType(_ text: String) {
-        if let current = value as? String, !current.isEmpty, current != placeholderValue {
+        if hasText {
             coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
-            typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 2))
+            typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentText.count + 2))
         }
+        if hasText { selectAllText() }
         typeText(text)
+        XCTAssertEqual(value as? String, text, "The field doesn't hold only the typed text")
+    }
+
+    private var currentText: String { value as? String ?? "" }
+
+    private var hasText: Bool {
+        !currentText.isEmpty && currentText != placeholderValue
+    }
+
+    /// Selects the field's whole text from the edit menu, so the next typing replaces it.
+    @MainActor private func selectAllText() {
+        let app = XCUIApplication()
+        let selectAll = app.menuItems["Select All"]
+        press(forDuration: 0.8)
+        if !selectAll.waitForExistence(timeout: 2) {
+            tap()
+        }
+        XCTAssertTrue(selectAll.waitForExistence(timeout: 3), "No Select All in the edit menu")
+        selectAll.tap()
     }
 }
