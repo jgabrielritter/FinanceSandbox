@@ -63,7 +63,7 @@ struct DashboardView: View {
     }
 
     @ViewBuilder
-    private func homeCard(_ card: DashboardLayout.Card, snapshot: FinancialSummary.Snapshot, investing: InvestingSnapshot, overview: PortfolioOverview) -> some View {
+    private func homeCard(_ card: DashboardLayout.Card, snapshot: FinancialSummary.Snapshot, investing: AppModel.InvestingSnapshot, overview: PortfolioOverview) -> some View {
         switch card {
         case .overview:
             AccountOverview(snapshot: snapshot, overview: overview, today: model.today)
