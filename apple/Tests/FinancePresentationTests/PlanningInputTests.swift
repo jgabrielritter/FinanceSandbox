@@ -40,8 +40,8 @@ struct PlanningInputTests {
     }
 
     @Test func toolCatalogIsComplete() {
-        #expect(ToolCatalog.all.count == 12)
-        #expect(Set(ToolCatalog.all.map(\.id)).count == 12)
+        #expect(ToolCatalog.all.count == 13)
+        #expect(Set(ToolCatalog.all.map(\.id)).count == 13)
     }
 }
 

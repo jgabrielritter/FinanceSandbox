@@ -400,3 +400,32 @@ struct ScenarioTests {
         #expect(try cash("skip") == 1_200_00)
     }
 }
+
+@Suite("Planning: certificates of deposit")
+struct DepositTests {
+    @Test func wholeYearsAreExactAndPartYearsRoundOnce() throws {
+        // $10,000 at 4.00% APY for 24 months: 10,000 × 1.04² = 10,816.00
+        let r = try Deposits.cd(.init(principal: 1_000_000, apyBps: 400, termMonths: 24, savingsApyBps: 100)).get()
+        #expect(r.maturityValue == Cents(1_081_600) && r.interest == Cents(81_600))
+        // 1% savings for two years: 10,000 × 1.01² = 10,201.00
+        #expect(r.savingsValue == Cents(1_020_100))
+        // Six months at 4% APY: 10,000 × 1.04^0.5 = 10,198.04
+        #expect(Deposits.value(1_000_000, apyBps: 400, months: 6) == Cents(1_019_804))
+    }
+
+    @Test func anEarlyWithdrawalCanCostPrincipal() throws {
+        // Out after 2 months with a 6-month penalty: balance 10,065.58, penalty 198.04.
+        let r = try Deposits.cd(.init(principal: 1_000_000, apyBps: 400, termMonths: 12, penaltyMonths: 6, withdrawAfterMonths: 2)).get()
+        let early = try #require(r.early)
+        #expect(early.balance == Deposits.value(1_000_000, apyBps: 400, months: 2))
+        #expect(early.penalty == Cents(19_804))
+        #expect(early.received == early.balance - early.penalty)
+        #expect(early.gainOverPrincipal < .zero)
+    }
+
+    @Test func inputsAreChecked() {
+        #expect(Deposits.cd(.init(principal: 100_000, apyBps: 400, termMonths: 0)).failureValue?.field == "termMonths")
+        #expect(Deposits.cd(.init(principal: 100_000, apyBps: 400, termMonths: 12, withdrawAfterMonths: 12)).failureValue?.field == "withdrawAfterMonths")
+        #expect(Deposits.cd(.init(principal: -1, apyBps: 400, termMonths: 12)).failureValue?.field == "principal")
+    }
+}

@@ -75,6 +75,7 @@ struct ToolDestination: View {
         case "paycheck": PaycheckTool()
         case "netWorth": NetWorthTool()
         case "inflation": InflationTool()
+        case "cd": CDTool()
         default: ContentUnavailableView("Tool not found", systemImage: "questionmark.circle")
         }
     }
@@ -847,5 +848,59 @@ struct InflationTool: View {
         }
         .navigationTitle("Inflation")
         .recordsToolUse("inflation", inputs: [amount, rate, years], valid: result?.successValue != nil)
+    }
+}
+
+struct CDTool: View {
+    @State private var principal = "10000"
+    @State private var apy = "4"
+    @State private var term = "12"
+    @State private var penalty = "3"
+    @State private var savingsApy = "1"
+    @State private var compareEarly = false
+    @State private var withdrawAfter = "6"
+
+    private var result: DomainResult<Deposits.CDResult>? {
+        guard let p = PlanningInput.cents(principal), let a = PlanningInput.bps(apy), let t = PlanningInput.integer(term, in: 1...120),
+              let pen = PlanningInput.integer(penalty, in: 0...60), let s = PlanningInput.bps(savingsApy) else { return nil }
+        var early: Int?
+        if compareEarly {
+            guard let w = PlanningInput.integer(withdrawAfter, in: 0...119) else { return nil }
+            early = w
+        }
+        return Deposits.cd(.init(principal: p, apyBps: a, termMonths: t, penaltyMonths: pen, withdrawAfterMonths: early, savingsApyBps: s))
+    }
+
+    var body: some View {
+        Form {
+            Section("Inputs") {
+                AmountField(label: "Deposit", text: $principal)
+                RateField(label: "CD yield (APY)", text: $apy, hint: "Banks quote CDs by APY, which already includes compounding.")
+                WholeNumberField(label: "Term", text: $term, range: 1...120, unit: "months")
+                WholeNumberField(label: "Early withdrawal penalty", text: $penalty, range: 0...60, unit: "months of interest")
+                RateField(label: "Savings account APY to compare", text: $savingsApy)
+                Toggle("Compare taking it out early", isOn: $compareEarly)
+                if compareEarly { WholeNumberField(label: "Take it out after", text: $withdrawAfter, range: 0...119, unit: "months") }
+            }
+            ToolResults(result: result) { r in
+                Section("At maturity") {
+                    ResultRow(label: "CD value", amount: r.maturityValue)
+                    ResultRow(label: "Interest earned", amount: r.interest)
+                    ResultRow(label: "Same money in savings", amount: r.savingsValue, detail: "If the savings rate stays the same, which it may not")
+                }
+                if let early = r.early {
+                    Section("Taking it out after \(early.afterMonths) months") {
+                        ResultRow(label: "Balance so far", amount: early.balance)
+                        ResultRow(label: "Penalty", amount: early.penalty)
+                        ResultRow(label: "You receive", amount: early.received)
+                        ResultRow(label: "Compared with your deposit", amount: early.gainOverPrincipal, style: .signed,
+                                  detail: early.gainOverPrincipal < .zero ? "The penalty is more than the interest earned so far" : nil)
+                    }
+                }
+                Section { AssumptionsNotice(kind: .deterministic, lines: ["The CD’s yield is fixed for the term. Penalties vary by bank; check the account’s terms.", "CDs at FDIC-insured banks are insured up to $250,000 per depositor, per bank, per ownership category."]) }
+            }
+        }
+        .navigationTitle("Certificate of deposit")
+        .recordsToolUse("cd", inputs: [principal, apy, term, penalty, savingsApy, String(compareEarly), withdrawAfter], valid: result?.successValue != nil)
     }
 }

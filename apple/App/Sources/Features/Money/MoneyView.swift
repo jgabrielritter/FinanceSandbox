@@ -41,6 +41,12 @@ struct MoneyView: View {
                     .buttonStyle(SecondaryButtonStyle(fullWidth: false))
                     .accessibilityLabel("Move the clock")
             }
+            NavigationLink { AnalyticsView() } label: {
+                Label("Spending and income by period", systemImage: "chart.pie")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityIdentifier("money.analytics")
             FinancialCard {
                 HStack {
                     Text("Accounts").font(AppFont.sectionTitle).accessibilityAddTraits(.isHeader)
