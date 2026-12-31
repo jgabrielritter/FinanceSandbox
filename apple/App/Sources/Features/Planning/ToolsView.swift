@@ -894,8 +894,8 @@ struct CDTool: View {
                         ResultRow(label: "Balance so far", amount: early.balance)
                         ResultRow(label: "Penalty", amount: early.penalty)
                         ResultRow(label: "You receive", amount: early.received)
-                        ResultRow(label: "Compared with your deposit", amount: early.gainOverPrincipal, style: .signed,
-                                  detail: early.gainOverPrincipal < .zero ? "The penalty is more than the interest earned so far" : nil)
+                        ResultRow(label: "Compared with your deposit", amount: early.gainOverPrincipal,
+                                  detail: early.gainOverPrincipal < .zero ? "The penalty is more than the interest earned so far" : nil, style: .signed)
                     }
                 }
                 Section { AssumptionsNotice(kind: .deterministic, lines: ["The CD’s yield is fixed for the term. Penalties vary by bank; check the account’s terms.", "CDs at FDIC-insured banks are insured up to $250,000 per depositor, per bank, per ownership category."]) }
