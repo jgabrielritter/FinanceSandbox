@@ -13,6 +13,15 @@ How the app keeps figures correct and saves trustworthy.
   and goal rounding.
 * Every planning result carries a `FigureKind` and its assumptions are shown on screen.
 
+## Historical data
+
+`FinanceDomain/Resources/SP500Shiller.csv` holds monthly S&P 500 prices, dividends and CPI from
+January 1871, taken from Robert Shiller's public data via the datasets/s-and-p-500 project (its
+maintainer dedicates the tidied data under the ODC PDDL; Shiller is credited in the app). Only months
+with published dividends are included. Results built from it are labelled historical, cite the
+source, and say past returns don't predict future ones. Replays and benchmarks are tested against an
+independent calculation over the same file.
+
 ## Sandbox isolation
 
 Tools, what-if models and scenario runs never post to the ledger. A test confirms the ledger, goals and
@@ -23,7 +32,9 @@ simulated date stay identical after every planning mutation.
 * The `planning` key is versioned (`PlanningState.version = 1`) and decoded tolerantly: unknown
   fields and unknown Home cards are skipped, missing ones get defaults, and unknown keys are kept on
   write. No document schema bump was needed (still 3).
-* Limits: 20 what-if models, 50 scenario runs.
+* Limits: 20 what-if models, 50 scenario runs, 12 life events per model.
+* What-if models saved before life events existed decode with no events (tested); path lessons are
+  stored as `planning.pathLessons` and count only after a correct answer.
 * Scenario runs store choices, not results. Achievements are only awarded if replaying the choices
   reproduces the claim, so an edited save can't forge one (tested).
 * All planning mutations go through the audited `AppDocument` mutators and the same SQLite write path

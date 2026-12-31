@@ -76,6 +76,7 @@ struct ToolDestination: View {
         case "netWorth": NetWorthTool()
         case "inflation": InflationTool()
         case "cd": CDTool()
+        case "history": MarketHistoryTool()
         default: ContentUnavailableView("Tool not found", systemImage: "questionmark.circle")
         }
     }
@@ -902,5 +903,77 @@ struct CDTool: View {
         }
         .navigationTitle("Certificate of deposit")
         .recordsToolUse("cd", inputs: [principal, apy, term, penalty, savingsApy, String(compareEarly), withdrawAfter], valid: result?.successValue != nil)
+    }
+}
+
+/// Replays real market history: what money invested in the S&P 500 from a chosen year would have
+/// done, and how every holding period of the same length has gone since 1926.
+struct MarketHistoryTool: View {
+    @State private var startYear = "2000"
+    @State private var years = "20"
+    @State private var initial = "1000"
+    @State private var monthly = "200"
+
+    private var input: MarketHistory.ReplayInput? {
+        guard let y = PlanningInput.integer(years, in: 1...100),
+              let s = PlanningInput.integer(startYear, in: (MarketHistory.firstMonth.year + 1)...MarketHistory.lastMonth.year),
+              let i = PlanningInput.cents(initial), let m = PlanningInput.cents(monthly) else { return nil }
+        return MarketHistory.ReplayInput(start: MonthKey(year: s, month: 1), years: y, initial: i, monthly: m)
+    }
+
+    private var result: DomainResult<MarketHistory.ReplayResult>? { input.map { MarketHistory.replay($0) } }
+
+    var body: some View {
+        Form {
+            Section {
+                WholeNumberField(label: "Start in January of", text: $startYear, range: (MarketHistory.firstMonth.year + 1)...MarketHistory.lastMonth.year)
+                WholeNumberField(label: "Years", text: $years, range: 1...100)
+                AmountField(label: "Starting amount", text: $initial)
+                AmountField(label: "Added each month", text: $monthly)
+            } header: {
+                Text("Inputs")
+            } footer: {
+                Text("History available: \(MarketHistory.firstMonth.year + 1) to \(MarketHistory.lastMonth.formatted(.short)).")
+            }
+            ToolResults(result: result) { r in
+                Section("What it would have become") {
+                    ResultRow(label: "Ending balance", amount: r.finalBalance)
+                    ResultRow(label: "In starting-year dollars", amount: r.finalRealBalance, detail: "Prices rose \(PlanningInput.percent(r.inflationBps, digits: 0)) over the period")
+                    ResultRow(label: "You put in", amount: r.totalContributed)
+                    TextResultRow(label: "Market return per year", value: PlanningInput.percent(r.annualizedReturnBps, digits: 1))
+                    TextResultRow(label: "Largest fall along the way", value: "−\(PlanningInput.percent(r.worstDrawdownBps, digits: 0))")
+                    if let best = r.bestYear, let worst = r.worstYear {
+                        TextResultRow(label: "Best and worst year", value: "\(best.calendarYear): \(PlanningInput.percent(best.returnBps, digits: 0)); \(worst.calendarYear): \(PlanningInput.percent(worst.returnBps, digits: 0))")
+                    }
+                }
+                Section("Year by year") {
+                    YearChart(points: r.rows.flatMap { [YearPoint(year: $0.calendarYear, amount: $0.balance, series: "Balance"),
+                                                        YearPoint(year: $0.calendarYear, amount: $0.realBalance, series: "After inflation"),
+                                                        YearPoint(year: $0.calendarYear, amount: $0.contributed, series: "Put in")] },
+                              title: "Balance, balance after inflation, and money put in, by year")
+                }
+                if let y = input?.years, y <= 60, case .success(let b) = MarketHistory.benchmark(years: y) {
+                    Section {
+                        TextResultRow(label: "Worst, after inflation", value: "\(PlanningInput.percent(b.worstRealBps, digits: 1)) a year (from \(b.worstStart.formatted(.short)))")
+                        TextResultRow(label: "Typical (median)", value: "\(PlanningInput.percent(b.medianRealBps, digits: 1)) a year")
+                        TextResultRow(label: "Best", value: "\(PlanningInput.percent(b.bestRealBps, digits: 1)) a year (from \(b.bestStart.formatted(.short)))")
+                        TextResultRow(label: "Periods that beat inflation", value: PlanningInput.percent(b.positiveRealShareBps, digits: 0))
+                    } header: {
+                        Text("Every \(y)-year period since 1926")
+                    } footer: {
+                        Text("\(b.periods) overlapping periods, one starting each month.")
+                    }
+                }
+                Section {
+                    AssumptionsNotice(kind: .historical, lines: [
+                        "Past returns don’t predict future ones. An index fund also charges a small fee; taxes aren’t included.",
+                        "Dividends are reinvested each month. Prices are monthly averages.",
+                        MarketHistory.source,
+                    ])
+                }
+            }
+        }
+        .navigationTitle("Market history")
+        .recordsToolUse("history", inputs: [startYear, years, initial, monthly], valid: result?.successValue != nil)
     }
 }

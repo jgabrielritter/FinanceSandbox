@@ -38,6 +38,13 @@ calculated. Screens format and validate input; they never compute figures.
 | `Household.swift` | 50/30/20 budget, net worth. |
 | `HealthScore.swift` | Six-factor score with documented weights; inputs derived from the ledger summary. |
 | `WhatIf.swift` | Assumption sets, monthly long-range model, comparison, seeding from the ledger. |
+| `LifeEvents.swift` | Timed events on a what-if model and their impact against the same plan without them. |
+| `Deposits.swift` | Certificates of deposit by APY, savings comparison, early-withdrawal penalty. |
+| `Analytics.swift` | Spending and income by period from `FinancialSummary.monthlyCashFlow`, with the prior period. |
+| `History.swift` | Real S&P 500 history (Shiller data, bundled CSV): replays and rolling-period benchmarks. |
+
+Learning paths for these features are in `FinanceDomain/Learning/PlanningPaths.swift`, beside the
+TS-generated catalogue so its progress rules and conformance vectors don't change.
 
 ## Scenario engine (`FinanceDomain/Scenarios`)
 

@@ -100,3 +100,43 @@ tracking and secrets pass on PR 17.
 1. Fix anything the macOS build or UI tests report on PR 17.
 2. Add UI tests for Tools, What-If, Scenarios and Customize Home.
 3. Continue with the implementation plan from step 10.
+
+---
+
+# Part 2 (PR 18)
+
+## Starting and final commit, branch
+Started from `7bd43f5` (PR 17 merged into `main`). Branch `claude/project-thread-gtkxsk`, draft
+[PR 18](https://github.com/jgabrielritter/FinanceSandbox/pull/18). The final commit is the PR head.
+
+## Tests actually run
+* Linux `swift test`: **238 passed**, 0 failed (217 at the end of part 1; 21 new).
+* New UI tests in `apple/UITests/PlanningUITests.swift` (7): calculator, scenario with relaunch, what-if
+  model with relaunch, health score, hiding a Home card with relaunch, a learning-path lesson with
+  relaunch, and a life event's impact. They run in PR 18's macOS checks; their result is in the PR.
+
+## Implemented and verified by automated tests
+| Feature | Code | Tests |
+|---|---|---|
+| Learning paths (5 paths, 10 lessons, checks; tax figures match `TaxRules.us2026`) | `Learning/PlanningPaths.swift`, `AppDocument+Planning.swift` | PlanningPathsTests, PlanningStateTests, PlanningPathToolLinkTests |
+| Life events on what-if models, back-compatible saves | `Planning/LifeEvents.swift`, `WhatIf.swift` | LifeEventTests (hand-checked effects) |
+| Spending and income by period | `Planning/Analytics.swift` | AnalyticsTests (adds up to the monthly cash flow) |
+| CD calculator | `Planning/Deposits.swift` | DepositTests (exact whole years, penalty) |
+| Market history replays and benchmarks | `Planning/History.swift`, `Resources/SP500Shiller.csv` | MarketHistoryTests (independent calculation) |
+
+## Implemented, verified by compile and UI tests in CI only
+Planning paths section in Learn, path and lesson screens; life-event editor and impact card;
+Spending and income screen (from Money); CD and Market history tools (14 tools in all).
+
+## Deferred, with reason
+| Item | Reason |
+|---|---|
+| CD and recurring-transfer accounts in the ledger, rental property | Need a change to the shared ledger format and the TS engine it must match. The CD calculator covers the teaching. |
+| Currency and locale settings | Tax rules, scenarios and the ledger are US-dollar only; a currency switch would show wrong figures. |
+| Optional AI assistant | The app guarantees it makes no network connections (checked in CI by `scripts/apple/verify-release.sh`). An assistant needs network access, so this waits for Gabriel's decision. |
+
+## To confirm before the App Store
+* The bundled S&P 500 data comes from Shiller's public data under a PDDL dedication by the dataset's
+  maintainer; Shiller's own site gives no formal licence. It is widely used for education, but
+  Gabriel may want to confirm he is comfortable shipping it. "S&P 500" is a trademark of S&P Dow
+  Jones Indices; the app only names the index.

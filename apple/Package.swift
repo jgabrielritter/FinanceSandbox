@@ -28,7 +28,7 @@ let package = Package(
     ],
     targets: [
         // Pure financial rules. Foundation only; no UI, storage or networking.
-        .target(name: "FinanceDomain", resources: [.copy("Resources/LearningCatalog.json")]),
+        .target(name: "FinanceDomain", resources: [.copy("Resources/LearningCatalog.json"), .copy("Resources/SP500Shiller.csv")]),
         // The saved document format, schema versions and upgrades, export files.
         .target(name: "FinancePersistence", dependencies: ["FinanceDomain"]),
         // The system SQLite library (part of the iOS and macOS SDKs; libsqlite3 on Linux).

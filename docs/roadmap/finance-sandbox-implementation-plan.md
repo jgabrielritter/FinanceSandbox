@@ -14,13 +14,14 @@ the final report.
 | 6 | `planning` save state, achievements, progression | 4, 5 | Done, tested |
 | 7 | Screens: tools, what-if, scenarios, health, progress, Customize Home, navigation | 1–6 | Written; compiled by macOS CI |
 | 8 | Docs and final report | all | Done |
-| 9 | UI tests for the new screens | 7 | Next |
-| 10 | Learning paths expansion with lessons linked to tools and scenarios | 7 | Later |
-| 11 | Historical replay and benchmarks (needs licensed or bundled public data) | 1 | Later |
-| 12 | Life-event simulator on top of the scenario engine | 5 | Later |
-| 13 | Analytics periods, CDs, recurring transfers, rentals | 1 | Later |
-| 14 | Currency and locale settings | 7 | Later |
-| 15 | Optional AI assistant (own key in Keychain, minimal context) | 7 | Later |
+| 9 | UI tests for the new screens | 7 | Done (PR 18); run in macOS CI |
+| 10 | Learning paths: 5 paths, 10 lessons with checks, linked to tools and scenarios | 7 | Done, tested (PR 18) |
+| 11 | Historical replay and benchmarks from Shiller's public S&P 500 data | 1 | Done, tested (PR 18) |
+| 12 | Life events on what-if models | 4 | Done, tested (PR 18) |
+| 13 | Analytics periods and a CD calculator | 1 | Done, tested (PR 18) |
+| 13b | CD and recurring-transfer ledger accounts, rentals | 1 | Later: needs a shared ledger format change |
+| 14 | Currency and locale settings | 7 | Deferred: the tax rules and the ledger are US-dollar only |
+| 15 | Optional AI assistant (own key in Keychain, minimal context) | 7 | Waiting on Gabriel: needs network access the app now rules out |
 | 16 | App Store prep: screenshots, privacy labels, review notes | 9 | Later |
 
 The App Store release waits for this work, so each later step lands on top of a working build.
