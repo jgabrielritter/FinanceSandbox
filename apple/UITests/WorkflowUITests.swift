@@ -243,9 +243,10 @@ final class WorkflowUITests: XCTestCase {
         let paycheck = reveal(app, app.buttons["money.paycheck"].firstMatch)
         XCTAssertTrue(paycheck.waitForExistence(timeout: 5))
         XCTAssertTrue(paycheck.label.contains("2,011.87"), paycheck.label)
-        paycheck.tap()
         let amount = app.textFields["job.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        // Money now has one more row above, which can leave this one where a first tap lands while
+        // the list is still settling; tap again once if the editor didn't open.
+        tap(paycheck, until: amount, timeout: 5)
         amount.tap()
         amount.clearAndType("2400")
         app.navigationBars.buttons["job.save"].firstMatch.tap()
