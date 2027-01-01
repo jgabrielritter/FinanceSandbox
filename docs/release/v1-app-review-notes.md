@@ -17,6 +17,8 @@ Sign-in required: **No** (leave the demo account fields empty).
 > 6. Open Learn, open "Gross pay vs. take-home pay" and tap Mark lesson complete.
 > 7. Open Money and tap the calendar button (Move the clock) to move the simulated calendar forward 14 days. Payroll, savings interest and scheduled payments post on their simulated dates.
 > 8. Optional: on Money, edit a savings goal or the paycheck, or record a card payment with Record.
+> 9. On Home, open Plan and practice > Scenarios, choose First Job and tap Start scenario. Each decision shows its effect on a fictional budget. Scenarios never change the main simulation.
+> 10. On Home, open Financial tools. The calculators (loans, taxes, retirement and others) work on numbers you enter. Market history replays published historical S&P 500 index data that is bundled in the app; nothing is downloaded.
 >
 > The app is designed as a classroom-style financial simulation. It does not provide real-world trading, investing, brokerage, banking or money management services, and nothing in it is investment advice.
 
@@ -31,7 +33,9 @@ Guideline 3.2.1(viii) covers apps that facilitate trading in financial instrumen
 | No real transactions | Orders post to the app's own double-entry ledger in integer cents (`FinanceDomain/Ledger`). There is no payment, brokerage, banking or card API. Money values are labelled "Simulated money". |
 | No real accounts | Starting accounts come from a bundled fictional scenario. The app has no field for a real account or card number, and no sign-in. |
 | No external services | The app contains no networking code (`URLSession`, sockets and web views are absent; `scripts/apple/verify-release.sh` checks this on every pull request) and no third-party SDKs. The privacy manifest declares no tracking and no data collection. |
-| Educational purpose | 15 lessons and 3 scored challenges (first paycheck, credit card paydown, diversified portfolio). The app's About screen carries an educational disclaimer. Primary category: Education. |
+| Historical data is bundled, not live | The Market history calculator reads a CSV of monthly index levels, dividends and consumer prices up to September 2026, shipped inside the app (`FinanceDomain/Resources/SP500Shiller.csv`, from Robert Shiller's public data). It can't be traded and isn't updated. Results are labelled historical and "past returns don't predict future ones". |
+| Planning tools are calculators | Tax, loan and retirement figures come from stated formulas and the IRS's published 2025 and 2026 figures, with the assumptions shown on screen. Nothing is a personal recommendation. |
+| Educational purpose | 15 lessons, 5 learning paths with 10 more, 10 guided scenarios and 3 scored challenges (first paycheck, credit card paydown, diversified portfolio). The app's About screen carries an educational disclaimer. Primary category: Education. |
 
 Acceptance isn't guaranteed. If App Review asks for clarification, reply with the table above, offer a short screen recording of the steps, and point out that nothing can be deposited, withdrawn or sent outside the app.
 

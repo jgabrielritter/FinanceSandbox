@@ -119,3 +119,19 @@ No financial rule was changed. All existing conformance suites pass.
 | PL-5 | iPhone landscape layouts | Locked to portrait for v1 |
 | PL-7 | Accessibility audit P2 items: let truncated single-line labels wrap; move the remaining fixed font sizes to text styles | Recorded in v1-qa-report.md; no workflow is blocked |
 | PL-6 | Gross salary and deductions in the job screen | v1 edits take-home pay, which is what payroll posts. Gross pay needs the tax module. |
+
+
+## Enhancement release (PRs 17 and 18)
+
+The App Store release waits for this work (Gabriel, December 2026). Evidence is in
+`docs/roadmap/finance-sandbox-final-implementation-report.md`.
+
+| ID | Task | Owner | Status | Verification | Result |
+|---|---|---|---|---|---|
+| EN-1 | Planning engine, 14 calculators, what-if models, scenarios, health score | Dev | Verified | Linux `swift test`; UI tests in PR 17 and 18 CI | PR 17 merged with every check green |
+| EN-2 | Learning paths, life events, analytics, CD and market history | Dev | Implemented | PR 18 CI | Linux suite passes; macOS run in progress |
+| EN-3 | App Store screenshots 08 (scenario) and 09 (market history) | Dev | Implemented | `AppStoreScreenshotTests` in the iOS 26 job | Waiting on CI |
+| EN-4 | Listing copy and review notes updated for the new features | Dev / PO | Owner Action Required | Owner reads v1-app-store-metadata.md and v1-app-review-notes.md | Drafted |
+| EN-5 | Confirm shipping Shiller's historical S&P 500 data | PO | Owner Action Required | Owner decision | Asked in the project thread |
+| EN-6 | Privacy: still no network, no data collected | Dev | Verified | `scripts/apple/verify-release.sh` in CI | Passes on PR 18; AI assistant left out by the owner's decision |
+| EN-7 | Device walkthrough of the new screens (VoiceOver, Dynamic Type) | Dev / PO | Blocked | On a device | No physical device in CI |
