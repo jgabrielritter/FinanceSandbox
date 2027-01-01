@@ -66,6 +66,39 @@ final class AppStoreScreenshotTests: XCTestCase {
         lesson.tap()
         sleep(1)
         keep(app, "appstore-\(prefix)-07-lesson")
+
+        // The light set adds the planning screens; the dark set stops at the lesson.
+        guard prefix == "light" else { return }
+        open(app, section: "Home")
+        let scenarios = reveal(app, app.descendants(matching: .any)["home.scenarios"].firstMatch)
+        XCTAssertTrue(scenarios.waitForExistence(timeout: 5))
+        tap(scenarios, until: app.navigationBars["Scenarios"].firstMatch, timeout: 6)
+        reveal(app, app.descendants(matching: .any)["scenario.first-job"].firstMatch).tap()
+        reveal(app, app.buttons["scenario.start"].firstMatch).tap()
+        XCTAssertTrue(app.buttons["scenario.option.match"].firstMatch.waitForExistence(timeout: 5))
+        app.swipeDown()
+        sleep(1)
+        keep(app, "appstore-\(prefix)-08-scenario")
+
+        open(app, section: "Home")
+        goBackToRoot(app)
+        let tools = reveal(app, app.descendants(matching: .any)["home.tools"].firstMatch)
+        XCTAssertTrue(tools.waitForExistence(timeout: 5))
+        tap(tools, until: app.navigationBars["Financial Tools"].firstMatch, timeout: 6)
+        reveal(app, app.descendants(matching: .any)["tools.history"].firstMatch).tap()
+        XCTAssertTrue(reveal(app, element(app, containing: "Ending balance")).waitForExistence(timeout: 8))
+        app.swipeDown()
+        sleep(1)
+        keep(app, "appstore-\(prefix)-09-history")
+    }
+
+    /// Pops the current tab back to its first screen.
+    private func goBackToRoot(_ app: XCUIApplication) {
+        for _ in 0..<4 where !app.descendants(matching: .any)["home.tools"].firstMatch.exists {
+            let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
+            guard back.exists else { break }
+            back.tap()
+        }
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {

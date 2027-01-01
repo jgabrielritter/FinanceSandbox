@@ -97,6 +97,8 @@ public enum ToolCatalog {
         Tool(id: "paycheck", title: "Paycheck and taxes", summary: "Gross to take-home with a stated tax year.", symbol: "banknote", projects: false),
         Tool(id: "netWorth", title: "Net worth", summary: "Add up what you own and owe.", symbol: "scalemass", projects: false),
         Tool(id: "inflation", title: "Inflation", summary: "What prices and purchasing power do over time.", symbol: "cart", projects: true),
+        Tool(id: "cd", title: "Certificate of deposit", summary: "What a CD pays at maturity, against savings, and the cost of leaving early.", symbol: "lock.square", projects: false),
+        Tool(id: "history", title: "Market history", summary: "Replay real S&P 500 history from any year since 1872, and every period like it.", symbol: "clock.arrow.circlepath", projects: false),
     ]
 
     public static func tool(_ id: String) -> Tool? { all.first { $0.id == id } }

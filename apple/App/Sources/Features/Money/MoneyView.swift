@@ -113,6 +113,11 @@ struct MoneyView: View {
             }
             FinancialCard(title: "Cash flow", subtitle: "Income and spending by month, simulated") {
                 CashFlowChart(history: history).frame(height: Layout.compactChartHeight)
+                NavigationLink { AnalyticsView() } label: {
+                    Label("Spending and income by period", systemImage: "chevron.right").labelStyle(TrailingIconLabelStyle())
+                }
+                .font(AppFont.label)
+                .accessibilityIdentifier("money.analytics")
             }
             FinancialCard(title: "Recent activity") {
                 if model.recent.isEmpty { Text(ContentStandards.Empty.activity).font(AppFont.detail).foregroundStyle(Palette.textSecondary) }

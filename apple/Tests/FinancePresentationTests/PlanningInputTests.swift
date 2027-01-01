@@ -40,7 +40,18 @@ struct PlanningInputTests {
     }
 
     @Test func toolCatalogIsComplete() {
-        #expect(ToolCatalog.all.count == 12)
-        #expect(Set(ToolCatalog.all.map(\.id)).count == 12)
+        #expect(ToolCatalog.all.count == 14)
+        #expect(Set(ToolCatalog.all.map(\.id)).count == 14)
+    }
+}
+
+@Suite("Planning paths link to real tools")
+struct PlanningPathToolLinkTests {
+    @Test func everyToolStepIsInTheCatalog() {
+        for path in PlanningPaths.all {
+            for step in path.steps {
+                if case .tool(let id) = step { #expect(ToolCatalog.tool(id) != nil, "\(path.id): \(id)") }
+            }
+        }
     }
 }

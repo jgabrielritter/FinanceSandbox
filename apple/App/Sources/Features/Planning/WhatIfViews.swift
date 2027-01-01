@@ -110,6 +110,9 @@ struct WhatIfDetailView: View {
                         YearChart(points: result.rows.flatMap { [YearPoint(year: $0.age, amount: $0.netWorth, series: "Net worth"), YearPoint(year: $0.age, amount: $0.debt, series: "Debt")] },
                                   title: "Projected net worth and debt by age", xLabel: "Age")
                     }
+                    if !item.assumptions.events.isEmpty, case .success(let impact) = LifeEvents.impact(item.assumptions) {
+                        LifeEventImpactCard(impact: impact, events: item.assumptions.events)
+                    }
                     FinancialCard(title: "Assumptions") {
                         AssumptionsNotice(kind: .projection, lines: WhatIfText.assumptions(item.assumptions))
                     }
@@ -210,6 +213,15 @@ struct WhatIfEditorView: View {
                                                     set: { text[key] = $0; if let v = PlanningInput.integer($0, in: range) { a[keyPath: path] = v } }), range: range)
     }
 
+    private func addEvent(_ template: LifeEvent) {
+        var event = template
+        var n = a.events.count + 1
+        while a.events.contains(where: { $0.id == "event-\(n)" }) { n += 1 }
+        event.id = "event-\(n)"
+        event.year = min(event.year, a.years)
+        a.events.append(event)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -260,6 +272,25 @@ struct WhatIfEditorView: View {
                         }
                         .onDelete { a.debts.remove(atOffsets: $0) }
                     }
+                }
+                Section {
+                    ForEach($a.events) { $event in
+                        NavigationLink { LifeEventEditorView(event: $event, years: a.years) } label: {
+                            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                                Text(event.name)
+                                Text(event.summary).font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                            }
+                        }
+                    }
+                    .onDelete { a.events.remove(atOffsets: $0) }
+                    if a.events.count < LifeEvent.maxEvents {
+                        NavigationLink { LifeEventTemplatePicker { addEvent($0) } } label: { Label("Add a life event", systemImage: "plus") }
+                            .accessibilityIdentifier("whatIf.addEvent")
+                    }
+                } header: {
+                    Text("Life events")
+                } footer: {
+                    Text("Place events on the timeline to see what they cost. Amounts stay fixed in dollars.")
                 }
                 Section("Assumptions") {
                     rate("return", \.investmentReturnBps, "Investment return per year")
@@ -329,5 +360,105 @@ struct WhatIfCompareView: View {
             }
         }
         .navigationTitle("Compare")
+    }
+}
+
+/// What a model's life events change, compared with the same model without them.
+struct LifeEventImpactCard: View {
+    let impact: LifeEvents.Impact
+    let events: [LifeEvent]
+
+    var body: some View {
+        FinancialCard(title: "Life events", subtitle: "Compared with the same plan without them") {
+            ForEach(events) { event in
+                Label { Text("\(event.name): \(event.summary)").font(AppFont.detail) } icon: { Image(systemName: "calendar") }
+            }
+            MetricGrid {
+                MetricTile(label: "Net worth at the end") { MoneyText(amount: impact.netWorthDifference, style: .signed, sensitive: false) }
+                MetricTile(label: "Retirement balance") { MoneyText(amount: impact.retirementDifference, style: .signed, sensitive: false) }
+            }
+            if impact.extraShortfallMonths > 0 {
+                Label("\(impact.extraShortfallMonths) more month\(impact.extraShortfallMonths == 1 ? "" : "s") when bills couldn’t be covered. A bigger emergency fund would help.", systemImage: "exclamationmark.triangle.fill")
+                    .font(AppFont.detail).foregroundStyle(Palette.warning)
+            }
+            YearChart(points: impact.withEvents.rows.map { YearPoint(year: $0.age, amount: $0.netWorth, series: "With events") }
+                        + impact.withoutEvents.rows.map { YearPoint(year: $0.age, amount: $0.netWorth, series: "Without") },
+                      title: "Net worth with and without the life events", xLabel: "Age")
+        }
+        .accessibilityIdentifier("whatIf.eventImpact")
+    }
+}
+
+/// Edits one life event's year and amounts.
+struct LifeEventEditorView: View {
+    @Binding var event: LifeEvent
+    let years: Int
+    @State private var text: [String: String] = [:]
+
+    private func amountBinding(_ key: String, get: @escaping () -> Cents, set: @escaping (Cents) -> Void) -> Binding<String> {
+        Binding(get: { text[key] ?? PlanningInput.text(cents: get()) }, set: { text[key] = $0; if let v = PlanningInput.cents($0) { set(v) } })
+    }
+
+    private func wholeBinding(_ key: String, range: ClosedRange<Int>, get: @escaping () -> Int, set: @escaping (Int) -> Void) -> Binding<String> {
+        Binding(get: { text[key] ?? String(get()) }, set: { text[key] = $0; if let v = PlanningInput.integer($0, in: range) { set(v) } })
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Name", text: $event.name).accessibilityIdentifier("lifeEvent.name")
+                WholeNumberField(label: "Starts in year", text: wholeBinding("year", range: 1...max(1, years), get: { event.year }, set: { event.year = $0 }), range: 1...max(1, years))
+            }
+            Section {
+                switch event.kind {
+                case .jobLoss(let months):
+                    WholeNumberField(label: "Months without pay", text: wholeBinding("months", range: 1...120, get: { months }, set: { event.kind = .jobLoss(months: $0) }), range: 1...120)
+                case .payChange(let bps):
+                    RateField(label: "Pay change", text: Binding(get: { text["bps"] ?? PlanningInput.text(bps: bps) },
+                                                                 set: { text["bps"] = $0; if let v = PlanningInput.bps($0) { event.kind = .payChange(bps: v) } }),
+                              hint: "Negative for a pay cut")
+                case .recurringCost(let monthly, let months):
+                    AmountField(label: "Extra per month", text: amountBinding("monthly", get: { monthly }, set: { event.kind = .recurringCost(monthly: $0, months: months) }))
+                    WholeNumberField(label: "For how many months", text: wholeBinding("months", range: 1...1_200, get: { months }, set: { event.kind = .recurringCost(monthly: monthly, months: $0) }), range: 1...1_200)
+                case .oneTimeExpense(let amount):
+                    AmountField(label: "Cost", text: amountBinding("amount", get: { amount }, set: { event.kind = .oneTimeExpense(amount: $0) }))
+                case .windfall(let amount):
+                    AmountField(label: "Amount received", text: amountBinding("amount", get: { amount }, set: { event.kind = .windfall(amount: $0) }))
+                }
+            } footer: {
+                Text(event.summary)
+            }
+        }
+        .navigationTitle(event.name.isEmpty ? "Life event" : event.name)
+    }
+}
+
+/// Ready-made life events to add to a model; every number can be changed afterwards.
+struct LifeEventTemplatePicker: View {
+    @Environment(\.dismiss) private var dismiss
+    let add: (LifeEvent) -> Void
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(LifeEvent.templates) { template in
+                    Button {
+                        add(template)
+                        dismiss()
+                    } label: {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(template.name).foregroundStyle(Palette.textPrimary)
+                            Text(template.summary).font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                        }
+                        .frame(minHeight: Layout.minTouch, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("lifeEvent.template.\(template.id)")
+                }
+            } footer: {
+                Text("You can change the year and amounts after adding it.")
+            }
+        }
+        .themedList()
+        .navigationTitle("Add a life event")
     }
 }
