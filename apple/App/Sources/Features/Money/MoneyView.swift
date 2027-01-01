@@ -41,12 +41,6 @@ struct MoneyView: View {
                     .buttonStyle(SecondaryButtonStyle(fullWidth: false))
                     .accessibilityLabel("Move the clock")
             }
-            NavigationLink { AnalyticsView() } label: {
-                Label("Spending and income by period", systemImage: "chart.pie")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(SecondaryButtonStyle())
-            .accessibilityIdentifier("money.analytics")
             FinancialCard {
                 HStack {
                     Text("Accounts").font(AppFont.sectionTitle).accessibilityAddTraits(.isHeader)
@@ -119,6 +113,11 @@ struct MoneyView: View {
             }
             FinancialCard(title: "Cash flow", subtitle: "Income and spending by month, simulated") {
                 CashFlowChart(history: history).frame(height: Layout.compactChartHeight)
+                NavigationLink { AnalyticsView() } label: {
+                    Label("Spending and income by period", systemImage: "chevron.right").labelStyle(TrailingIconLabelStyle())
+                }
+                .font(AppFont.label)
+                .accessibilityIdentifier("money.analytics")
             }
             FinancialCard(title: "Recent activity") {
                 if model.recent.isEmpty { Text(ContentStandards.Empty.activity).font(AppFont.detail).foregroundStyle(Palette.textSecondary) }
