@@ -114,14 +114,16 @@ final class PlanningUITests: XCTestCase {
         tap(customize, until: app.navigationBars["Customize Home"].firstMatch)
         let toggle = reveal(app, app.switches["Financial health score"].firstMatch)
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-        // The switch sits at the row's trailing edge; a tap on the label may not flip it.
-        // The value can lag the tap, so wait for it before trying the other way to tap.
+        // Where the switch sits depends on the width and on the reorder handle edit mode adds, so
+        // tap points in from the trailing edge until the value reads off. A tap on the label or the
+        // handle changes nothing, and the value can lag a tap, so each try waits for it.
         let off = NSPredicate(format: "value == '0'")
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-        if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 3) != .completed {
-            toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+        let width = toggle.frame.width
+        for inset in [36.0, 60.0, 84.0, 110.0, 140.0] where (toggle.value as? String) != "0" {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: width - inset, dy: 0)).tap()
+            if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 2) == .completed { break }
         }
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 3), .completed, "The card's switch is off")
+        XCTAssertEqual(toggle.value as? String, "0", "The card's switch is off")
         app.navigationBars["Customize Home"].buttons["Save"].tap()
 
         app = relaunchAndContinue(app, library: library)
