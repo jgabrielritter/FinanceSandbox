@@ -159,14 +159,11 @@ final class PlanningUITests: XCTestCase {
         let name = app.textFields["whatIf.name"].firstMatch
         name.tap()
         name.clearAndType("With a layoff")
-        name.typeText("\n") // put the keyboard away so the menu opens on the first tap
+        name.typeText("\n") // put the keyboard away before scrolling
         let add = reveal(app, app.buttons["whatIf.addEvent"].firstMatch)
         XCTAssertTrue(add.waitForExistence(timeout: 5))
-        // Menu items show up as buttons or menu items depending on the OS version.
-        let template = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Lose your job for 6 months")).firstMatch
-        add.tap()
-        if !template.waitForExistence(timeout: 4) { reveal(app, add).tap() }
-        XCTAssertTrue(template.waitForExistence(timeout: 5), "Life event templates in the menu")
+        let template = app.buttons["lifeEvent.template.template-job-loss"].firstMatch
+        tap(add, until: template, timeout: 5)
         template.tap()
         XCTAssertTrue(waitFor(app, containing: "No pay for 6 months"), "Event listed in the editor")
         app.buttons["whatIf.save"].firstMatch.tap()

@@ -284,12 +284,8 @@ struct WhatIfEditorView: View {
                     }
                     .onDelete { a.events.remove(atOffsets: $0) }
                     if a.events.count < LifeEvent.maxEvents {
-                        Menu {
-                            ForEach(LifeEvent.templates) { template in
-                                Button(template.name) { addEvent(template) }
-                            }
-                        } label: { Label("Add a life event", systemImage: "plus") }
-                        .accessibilityIdentifier("whatIf.addEvent")
+                        NavigationLink { LifeEventTemplatePicker { addEvent($0) } } label: { Label("Add a life event", systemImage: "plus") }
+                            .accessibilityIdentifier("whatIf.addEvent")
                     }
                 } header: {
                     Text("Life events")
@@ -434,5 +430,35 @@ struct LifeEventEditorView: View {
             }
         }
         .navigationTitle(event.name.isEmpty ? "Life event" : event.name)
+    }
+}
+
+/// Ready-made life events to add to a model; every number can be changed afterwards.
+struct LifeEventTemplatePicker: View {
+    @Environment(\.dismiss) private var dismiss
+    let add: (LifeEvent) -> Void
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(LifeEvent.templates) { template in
+                    Button {
+                        add(template)
+                        dismiss()
+                    } label: {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(template.name).foregroundStyle(Palette.textPrimary)
+                            Text(template.summary).font(AppFont.caption).foregroundStyle(Palette.textSecondary)
+                        }
+                        .frame(minHeight: Layout.minTouch, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("lifeEvent.template.\(template.id)")
+                }
+            } footer: {
+                Text("You can change the year and amounts after adding it.")
+            }
+        }
+        .themedList()
+        .navigationTitle("Add a life event")
     }
 }
