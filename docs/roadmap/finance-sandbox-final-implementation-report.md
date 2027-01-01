@@ -137,6 +137,6 @@ Spending and income screen (from Money); CD and Market history tools (14 tools i
 
 ## To confirm before the App Store
 * The bundled S&P 500 data comes from Shiller's public data under a PDDL dedication by the dataset's
-  maintainer; Shiller's own site gives no formal licence. It is widely used for education, but
-  Gabriel may want to confirm he is comfortable shipping it. "S&P 500" is a trademark of S&P Dow
+  maintainer; Shiller's own site gives no formal licence. Gabriel approved shipping it on
+  1 January 2027, with live market feeds as possible later work. "S&P 500" is a trademark of S&P Dow
   Jones Indices; the app only names the index.

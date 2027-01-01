@@ -132,6 +132,6 @@ The App Store release waits for this work (Gabriel, December 2026). Evidence is 
 | EN-2 | Learning paths, life events, analytics, CD and market history | Dev | Implemented | PR 18 CI | Linux suite passes; macOS run in progress |
 | EN-3 | App Store screenshots 08 (scenario) and 09 (market history) | Dev | Implemented | `AppStoreScreenshotTests` in the iOS 26 job | Waiting on CI |
 | EN-4 | Listing copy and review notes updated for the new features | Dev / PO | Owner Action Required | Owner reads v1-app-store-metadata.md and v1-app-review-notes.md | Drafted |
-| EN-5 | Confirm shipping Shiller's historical S&P 500 data | PO | Owner Action Required | Owner decision | Asked in the project thread |
+| EN-5 | Confirm shipping Shiller's historical S&P 500 data | PO | Verified | Owner decision | Gabriel approved shipping it (1 January 2027) |
 | EN-6 | Privacy: still no network, no data collected | Dev | Verified | `scripts/apple/verify-release.sh` in CI | Passes on PR 18; AI assistant left out by the owner's decision |
 | EN-7 | Device walkthrough of the new screens (VoiceOver, Dynamic Type) | Dev / PO | Blocked | On a device | No physical device in CI |

@@ -22,6 +22,7 @@ the final report.
 | 13b | CD and recurring-transfer ledger accounts, rentals | 1 | Later: needs a shared ledger format change |
 | 14 | Currency and locale settings | 7 | Deferred: the tax rules and the ledger are US-dollar only |
 | 15 | Optional AI assistant (own key in Keychain, minimal context) | 7 | Left out of this release (Gabriel's decision): the app keeps making no network connections |
-| 16 | App Store prep: screenshots, privacy labels, review notes | 9 | Later |
+| 16 | App Store prep: screenshots, listing copy, review notes, tracker | 9 | Done (PR 18); owner steps in the release tracker |
+| 17 | Live market data feeds (future) | 11 | Later, at Gabriel's request. Needs network access, which the app now guarantees it never uses, so it also means new privacy answers and release checks |
 
 The App Store release waits for this work, so each later step lands on top of a working build.
