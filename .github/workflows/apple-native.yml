@@ -226,7 +226,7 @@ jobs:
     # The OS most App Store users and App Review run. Also takes the product page screenshots at the
     # sizes App Store Connect asks for: 6.9-inch iPhone (1320 x 2868) and 13-inch iPad (2064 x 2752).
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 170  # the planning UI tests and two more screenshots pushed it past 120
     defaults:
       run:
         working-directory: apple
