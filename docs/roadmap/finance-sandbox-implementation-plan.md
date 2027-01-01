@@ -21,7 +21,7 @@ the final report.
 | 13 | Analytics periods and a CD calculator | 1 | Done, tested (PR 18) |
 | 13b | CD and recurring-transfer ledger accounts, rentals | 1 | Later: needs a shared ledger format change |
 | 14 | Currency and locale settings | 7 | Deferred: the tax rules and the ledger are US-dollar only |
-| 15 | Optional AI assistant (own key in Keychain, minimal context) | 7 | Waiting on Gabriel: needs network access the app now rules out |
+| 15 | Optional AI assistant (own key in Keychain, minimal context) | 7 | Left out of this release (Gabriel's decision): the app keeps making no network connections |
 | 16 | App Store prep: screenshots, privacy labels, review notes | 9 | Later |
 
 The App Store release waits for this work, so each later step lands on top of a working build.

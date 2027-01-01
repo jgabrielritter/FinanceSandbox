@@ -115,9 +115,13 @@ final class PlanningUITests: XCTestCase {
         let toggle = reveal(app, app.switches["Financial health score"].firstMatch)
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         // The switch sits at the row's trailing edge; a tap on the label may not flip it.
+        // The value can lag the tap, so wait for it before trying the other way to tap.
+        let off = NSPredicate(format: "value == '0'")
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-        if (toggle.value as? String) != "0" { toggle.tap() }
-        XCTAssertEqual(toggle.value as? String, "0", "The card's switch is off")
+        if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 3) != .completed {
+            toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+        }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 3), .completed, "The card's switch is off")
         app.navigationBars["Customize Home"].buttons["Save"].tap()
 
         app = relaunchAndContinue(app, library: library)
@@ -155,11 +159,13 @@ final class PlanningUITests: XCTestCase {
         let name = app.textFields["whatIf.name"].firstMatch
         name.tap()
         name.clearAndType("With a layoff")
+        name.typeText("\n") // put the keyboard away so the menu opens on the first tap
         let add = reveal(app, app.buttons["whatIf.addEvent"].firstMatch)
         XCTAssertTrue(add.waitForExistence(timeout: 5))
-        add.tap()
         let template = app.buttons["Lose your job for 6 months"].firstMatch
-        XCTAssertTrue(template.waitForExistence(timeout: 5))
+        add.tap()
+        if !template.waitForExistence(timeout: 4) { reveal(app, add).tap() }
+        XCTAssertTrue(template.waitForExistence(timeout: 5), "Life event templates in the menu")
         template.tap()
         XCTAssertTrue(waitFor(app, containing: "No pay for 6 months"), "Event listed in the editor")
         app.buttons["whatIf.save"].firstMatch.tap()

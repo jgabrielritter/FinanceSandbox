@@ -77,6 +77,6 @@ planning achievements verified by replaying saved runs. Levels and points can be
 
 CD and recurring-transfer accounts inside the ledger (they need matching changes in the shared
 ledger format), rental property, currency and locale settings, and an optional AI assistant. The
-assistant would need network access, which the app currently guarantees it never uses, so it waits
-for Gabriel's decision. If built, it runs only with the learner's own key kept in the Keychain,
+assistant would need network access, which the app guarantees it never uses, so Gabriel decided to
+leave it out of this release. If built, it runs only with the learner's own key kept in the Keychain,
 sends only the figures on screen, and never stores the key or requests in logs or records.

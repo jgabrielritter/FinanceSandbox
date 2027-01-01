@@ -133,7 +133,7 @@ Spending and income screen (from Money); CD and Market history tools (14 tools i
 |---|---|
 | CD and recurring-transfer accounts in the ledger, rental property | Need a change to the shared ledger format and the TS engine it must match. The CD calculator covers the teaching. |
 | Currency and locale settings | Tax rules, scenarios and the ledger are US-dollar only; a currency switch would show wrong figures. |
-| Optional AI assistant | The app guarantees it makes no network connections (checked in CI by `scripts/apple/verify-release.sh`). An assistant needs network access, so this waits for Gabriel's decision. |
+| Optional AI assistant | Gabriel decided on 1 January 2027 to leave it out of this release, keeping the app's guarantee of no network connections (checked in CI by `scripts/apple/verify-release.sh`). |
 
 ## To confirm before the App Store
 * The bundled S&P 500 data comes from Shiller's public data under a PDDL dedication by the dataset's
